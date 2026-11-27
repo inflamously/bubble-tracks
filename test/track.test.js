@@ -44,10 +44,10 @@ test('render closed: nothing active, a lock instead of prev ‹ active › next'
 test('done refuses fog; fill lifts it', () => {
   const t = sample();
   assert.throws(() => T.done(t), /fog/);
-  T.setType(t, undefined, 'unknown-known');
+  T.setFogMark(t, undefined, 'predict');
   T.fill(t, undefined, 'Check loader');
   assert.strictEqual(T.activeBubble(t).title, 'Check loader');
-  assert.strictEqual(T.activeBubble(t).type, 'unknown-known');
+  assert.strictEqual(T.activeBubble(t).mark, 'predict'); // the mark stays after fill, as the trail
   assert.match(T.done(t), /"Check loader"/);
   assert.strictEqual(T.activeBubble(t).title, 'Patch');
   T.done(t);
@@ -62,7 +62,7 @@ test('addressing: N, active, errors', () => {
   assert.throws(() => T.fog(t, '1.1'), /bad bubble range/);
   assert.throws(() => T.fog(t, 'x'), /bad bubble range/);
   assert.throws(() => T.rename(t, 'x', 'y'), /bad bubble address/);
-  assert.throws(() => T.setType(t, '1', 'maybe'), /unknown fog type/);
+  assert.throws(() => T.fog(t, '3', 'maybe'), /unknown fog type/);
   T.fill(t, '2', 'Planned');
   assert.strictEqual(t.bubbles[1].state, 'todo');
 });
@@ -125,8 +125,6 @@ test('fog: ranges, type shorthands, done bubbles need force', () => {
   assert.throws(() => T.fog(t, '1'), /--force/);
   T.fog(t, '1', undefined, { force: true });
   assert.strictEqual(t.bubbles[0].state, 'fog');
-  T.setType(t, '1', 'uu');
-  assert.strictEqual(t.bubbles[0].type, 'unknown-unknown');
 });
 
 test('fog mark: a fog stores predict or research, old words are read, fog only', () => {
@@ -160,8 +158,6 @@ test('an old file loads: uk reads as predict, uu as research, kk and ku as no ma
 test('fill is fog-only; rename is for planned bubbles', () => {
   const t = five();
   assert.throws(() => T.fill(t, '1', 'x'), /isn't fog/);
-  assert.throws(() => T.setType(t, '1', 'kk'), /"A" isn't fog — only fog has a type/);
-  assert.strictEqual(t.bubbles[0].type, undefined);
   T.rename(t, '1', 'Alpha');
   assert.strictEqual(t.bubbles[0].title, 'Alpha');
   T.fog(t, '2');

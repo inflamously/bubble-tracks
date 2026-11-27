@@ -1,4 +1,4 @@
-// The fog lifecycle: turn bubbles into fog, say why, classify them, keep the human's words, fill them with their content.
+// The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
 import { normalizeMark, normalizeType, checkType, resolve, resolveRange } from '../model.js';
 import { titleNote } from './rename.js';
 /** Turn a bubble (or N:M range) into fog. Done bubbles need `force`. A fog without a reason only warns: it is still made. */
@@ -24,18 +24,6 @@ export function fog(track, spec, type, { force = false } = {}) {
     if (picked.length === 1)
         return `${msg} — no reason yet, say why it's unclear: why ${unsaid[0]} <text>`;
     return `${msg} — no reason yet on ${unsaid.join(', ')}, say why each is unclear: why N <text>`;
-}
-/** Record the human's classification of a fog bubble. Only fog has a type: a planned bubble is refused, as `why` and `fill` refuse it. */
-export function setType(track, addr, type) {
-    if (!type)
-        throw new Error('type needs a value');
-    type = normalizeType(type);
-    checkType(type);
-    const b = track.bubbles[resolve(track, addr)];
-    if (b.state !== 'fog')
-        throw new Error(`"${b.title}" isn't fog — only fog has a type; fog it first: fog N ${type}`);
-    b.type = type;
-    return `"${b.title}" classified as ${type}`;
 }
 /** Store what a fog waits for: predict or research. An old type word is read as its mark; kk and ku clear it. Fog only. */
 export function setFogMark(track, addr, word) {

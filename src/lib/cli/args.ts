@@ -86,7 +86,9 @@ export const HELP = `bubble-tracks — the bubble language
                                 after the human confirms)
   fog [N | N:M] [TYPE]          turn bubbles into fog (done ones need --force)
   why [N] <text> | why [N] -    say (or clear) why a fog bubble is unclear: not what it is
-  type [N] <TYPE>               classify a fog bubble
+  next [N] predict | next [N] research
+                                say what a fog waits for: the agent predicts the bubble and the human
+                                confirms, or the agent researches and the human guides. It stays fog
   answer [N] <text> | answer [N] -
                                 keep (or clear) the human's own words on a fog that stays fog
   fill [N] <title>              the human's content for a fog bubble: fog -> todo

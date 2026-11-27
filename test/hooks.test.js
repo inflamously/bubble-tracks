@@ -147,14 +147,14 @@ test('CLI: init, add, show exit 3 at fog, fill, done', () => {
   const show = cli('show');
   assert.strictEqual(show.status, 3);
   assert.match(show.stdout, /needs you/);
-  assert.strictEqual(cli('type', 'known-known').status, 0);
+  assert.strictEqual(cli('next', 'research').status, 0);
   assert.strictEqual(cli('fill', 'Second').status, 0);
   assert.strictEqual(cli('show').status, 0);
   assert.match(cli('done').stdout, /all done/);
   const saved = JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', 'track.json'), 'utf8'));
   assert.deepStrictEqual(saved.bubbles, [
     { title: 'First', state: 'done', id: 1 },
-    { title: 'Second', state: 'done', type: 'known-known', id: 2 },
+    { title: 'Second', state: 'done', id: 2, mark: 'research' },
   ]);
 });
 

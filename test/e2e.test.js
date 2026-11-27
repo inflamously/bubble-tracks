@@ -115,10 +115,23 @@ describe('e2e: a development track from sketch to close', () => {
     step(['rename', '3', 'Guess'], /"\?\?\?" is fog — plan it with fill/, 1); // fog is the human's to plan
     step(['why', '3', 'no output format chosen'], [/why on "\?\?\?": no output format chosen/, /\n {8}why: no output format chosen/]);
     step(['why', '1', 'x'], /"Parse input" isn't fog — use hint for a note on it/, 1);
-    step(['type', '1', 'ku'], /"Parse input" isn't fog — only fog has a type; fog it first: fog N known-unknown/, 1);
-    step(['type', '3', 'uk'], [/classified as unknown-known/, /❓ fog {4}\?\?\? \[predict\]\n {8}why: no output format chosen/]); // the listing prints the mark
-    step(['type', '3', 'uu'], [/classified as unknown-unknown/, /❓ fog {4}\?\?\? \[research\]\n {8}why: no output format chosen/]);
-    step(['type', '3', 'ku'], [/classified as known-unknown/, /❓ fog {4}\?\?\? \[known-unknown\]/]);
+    step(['next', '1', 'predict'], /"Parse input" isn't fog — only fog waits for something; fog it first: fog N/, 1);
+    step(['next', '3'], /next needs a value/, 1);
+    step(['next', '3', 'maybe'], /unknown fog mark "maybe" \(use: predict, research\)/, 1);
+    step(['next', '3', 'predict'], [/"\?\?\?" waits for predict/, /❓ fog {4}\?\?\? \[predict\]\n {8}why: no output format chosen/]); // the listing prints the mark
+    step(['next', '3', 'ku'], [/"\?\?\?" waits for the human/, /❓ fog {4}\?\?\?\n {8}why: no output format chosen/]); // an old word: kk and ku clear the mark
+    step(['next', '3', 'uk'], [/"\?\?\?" waits for predict/, /❓ fog {4}\?\?\? \[predict\]/]); // uk reads as predict, uu as research
+    step(['type', '1', 'uu'], /"Parse input" isn't fog — only fog waits for something/, 1); // type is next's old name: unnamed, still works
+    step(['type', '3', 'uu'], [/"\?\?\?" waits for research/, /❓ fog {4}\?\?\? \[research\]\n {8}why: no output format chosen/]);
+    it('the fog stores the mark, and no type', () => {
+      const bubble = read('dev').bubbles[2];
+      assert.deepStrictEqual([bubble.mark, bubble.type], ['research', undefined]);
+    });
+    step(['help'], /\n {2}next \[N\] predict \| next \[N\] research\n/);
+    it('the help names next, and no longer type', () => {
+      const help = spawnSync(process.execPath, [CLI, '--dir', dir, 'help'], { encoding: 'utf8' }).stdout;
+      assert.doesNotMatch(help, /\n {2}type \[N\]/);
+    });
     step(['answer', '3', 'json or csv, whatever the team reads'], [/answer on "\?\?\?": json or csv/, /\n {8}human: json or csv, whatever the team reads/]);
     step(['fill', '3', 'Pick format'], [/filled "Pick format"/, /S ◐──○──○──○ F/, /why: no output format chosen\n {8}human: json or csv/]);
     it('the filled bubble keeps why and answer, as the trail of how it was planned', () => {
@@ -181,7 +194,7 @@ describe('e2e: a development track from sketch to close', () => {
   });
 
   describe('own: the human takes bubbles, and hands them back', () => {
-    step(['own', '3'], [/"Pick format" is the human's to do/, /S ●──◐──◇ F/, /3 {3}◇ todo {3}Pick format \[known-unknown\]\n {8}owner: human/]);
+    step(['own', '3'], [/"Pick format" is the human's to do/, /S ●──◐──◇ F/, /3 {3}◇ todo {3}Pick format \[research\]\n {8}owner: human/]);
     step(['own'], [/"Check input" is the human's to do/, /S ●──◈──◇ F {3}Parse input ‹ ◈ Check input › Pick format/]); // no N: the active bubble
     step(['show'], /\n\n◈ "Check input" is the human's to do — don't do its work yourself\. Hint at the steps; once they say it's done, check it, then run done\.$/); // a notice, exit 0: 3 is fog's alone
     step(['own', '2:3', '-'], [/"Check input", "Pick format" are the agent's to do/, /S ●──◐──○ F/]);
@@ -221,9 +234,9 @@ describe('e2e: a development track from sketch to close', () => {
     step(['add', 'Extra', '--to', 'dev-alt'], /added bubble "Extra" \(⚠ 1 word — a title is 2–4 words; details go in a hint\) — on track "dev-alt"; the current track stays "dev"/);
     step(['hint', '2', 'from dev', '--to', 'dev-alt'], /↳ from dev/);
     step(['move', '3', '--to', 'dev-alt'], [/moved "Pick format" to track "dev-alt"\n\nAlt idea {3}S /, /Dev flow {3}S ●──● F {3}all done/]);
-    it('the moved bubble keeps its fog type', () => {
+    it('the moved bubble keeps its fog mark', () => {
       assert.deepStrictEqual(read('dev-alt').bubbles.map((b) => b.title), ['Spike', 'Extra', 'Pick format']);
-      assert.strictEqual(read('dev-alt').bubbles[2].type, 'known-unknown');
+      assert.strictEqual(read('dev-alt').bubbles[2].mark, 'research');
     });
   });
 

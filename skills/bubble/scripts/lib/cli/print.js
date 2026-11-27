@@ -46,7 +46,7 @@ export function printTrack(file, track, opts, guards = false) {
     const active = lib.activeBubble(track);
     if (active && active.state === 'fog') {
         console.log('');
-        console.log(`⚠ "${active.title}" is fog — the human plans it. Ask them to classify it (${lib.TYPES.join(', ')}) and fill it.`);
+        console.log(`⚠ "${active.title}" is fog — the human plans it. Ask them for their idea (fill) or what they know so far (answer), or mark what it waits for: ${lib.MARKS.map((mark) => `next N ${mark}`).join(', ')}.`);
         if (active.answer)
             console.log('  Their words above are the start: turn them, with the human, into a fill, a hint, a guard, new bubbles or a fork.');
         return 3;

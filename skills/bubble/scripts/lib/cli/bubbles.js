@@ -8,7 +8,7 @@ import { printGuards, printTrack } from './print.js';
 const STOP = '⏸ stop — show this track to the human and wait. They may move, insert, remove, rename, hint or fog ' +
     'bubbles before the next one starts.';
 /** Every bubble-level command, so an unknown one is named before any track is looked up. */
-const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'own', 'finding', 'fog', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
+const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'own', 'finding', 'fog', 'next', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
 /** Commands that take --to <track>: add, insert and hint write into it; move sends bubbles to it. */
 const TO_COMMANDS = ['add', 'insert', 'hint', 'move', 'mv'];
 /** The current track, loaded; throws when there is none or it can't be read. */
@@ -185,9 +185,11 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
             msg = lib.fog(track, spec, args[0], { force: opts.force });
             break;
         }
+        case 'next':
         case 'type': {
+            // type is the old name of next: it still works, but the help names only next
             const addr = isAddr(args[0]) ? args.shift() : undefined;
-            msg = lib.setType(track, addr, args[0]);
+            msg = lib.setFogMark(track, addr, args[0]);
             break;
         }
         case 'why':

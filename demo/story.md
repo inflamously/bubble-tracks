@@ -159,3 +159,13 @@ bubble done
 ```
 
 > agent: Delete items is done. The last bubble is fog: what counts as finished for the MVP is unsaid, and only you plan fog.
+
+## 11. The fog waits for research
+
+> human: I don't know yet what finished means. Research it first.
+
+```
+bubble next 5 research
+```
+
+> agent: The fog now waits for research. I look into it and you guide me. It stays fog until you say what it is.
