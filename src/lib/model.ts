@@ -1,8 +1,19 @@
-// The bubble model: fog types, ownership, which bubble is active, and how addresses resolve to bubbles.
+// The bubble model: fog types and marks, ownership, which bubble is active, and how addresses resolve to bubbles.
 
 export const TYPES = ['known-known', 'known-unknown', 'unknown-known', 'unknown-unknown'] as const;
 export type FogType = (typeof TYPES)[number];
 const TYPE_ALIASES: Record<string, FogType> = { kk: 'known-known', ku: 'known-unknown', uk: 'unknown-known', uu: 'unknown-unknown' };
+
+/** What a fog waits for: the agent predicts the bubble, or the agent researches it. The human's other two replies store no mark. */
+export const MARKS = ['predict', 'research'] as const;
+export type FogMark = (typeof MARKS)[number];
+/** The old fog types, read as marks: the two "known" levels were the human's own replies, so they leave no mark. */
+const MARK_OF_TYPE: Record<FogType, FogMark | undefined> = {
+  'known-known': undefined,
+  'known-unknown': undefined,
+  'unknown-known': 'predict',
+  'unknown-unknown': 'research',
+};
 
 /** Who does the bubbles' work on a track: the agent, the human on the bubbles they pick, or the human on all of them. */
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'] as const;
@@ -17,7 +28,8 @@ export interface Bubble {
   title: string;
   state: BubbleState;
   id?: number;
-  type?: FogType;
+  type?: FogType; // the old fog classification: still read (see markOf), no longer written once a mark is set
+  mark?: FogMark; // what the fog waits for: predict or research
   hint?: string;
   owner?: 'user'; // the human does this bubble's work; set only on a hybrid track
   why?: string; // why it is fog: what is unclear (not what it is); set while fog, kept after fill
@@ -57,6 +69,20 @@ export function checkType(type: string | undefined): asserts type is FogType | u
   if (type !== undefined && !(TYPES as readonly string[]).includes(type)) {
     throw new Error(`unknown fog type "${type}" (use: ${TYPES.join(', ')} — or kk, ku, uk, uu)`);
   }
+}
+
+/** Read a word as a mark: predict or research, or an old type (uk is predict, uu is research, kk and ku are no mark). */
+export function normalizeMark(word: string | undefined): FogMark | undefined {
+  if (word === undefined) return undefined;
+  if ((MARKS as readonly string[]).includes(word)) return word as FogMark;
+  const type = TYPE_ALIASES[word] || word;
+  if (!(TYPES as readonly string[]).includes(type)) throw new Error(`unknown fog mark "${word}" (use: ${MARKS.join(', ')})`);
+  return MARK_OF_TYPE[type as FogType];
+}
+
+/** What a fog waits for: its mark, or the mark an old file's type stands for. */
+export function markOf(bubble: Bubble): FogMark | undefined {
+  return bubble.mark || (bubble.type && MARK_OF_TYPE[bubble.type]);
 }
 
 /** The track's ownership mode; a track that stores none is the agent's. */

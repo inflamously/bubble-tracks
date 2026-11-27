@@ -1,5 +1,5 @@
 // The fog lifecycle: turn bubbles into fog, say why, classify them, keep the human's words, fill them with their content.
-import { normalizeType, checkType, resolve, resolveRange } from '../model.js';
+import { normalizeMark, normalizeType, checkType, resolve, resolveRange } from '../model.js';
 import { titleNote } from './rename.js';
 /** Turn a bubble (or N:M range) into fog. Done bubbles need `force`. A fog without a reason only warns: it is still made. */
 export function fog(track, spec, type, { force = false } = {}) {
@@ -36,6 +36,22 @@ export function setType(track, addr, type) {
         throw new Error(`"${b.title}" isn't fog — only fog has a type; fog it first: fog N ${type}`);
     b.type = type;
     return `"${b.title}" classified as ${type}`;
+}
+/** Store what a fog waits for: predict or research. An old type word is read as its mark; kk and ku clear it. Fog only. */
+export function setFogMark(track, addr, word) {
+    if (!word)
+        throw new Error('next needs a value');
+    const mark = normalizeMark(word);
+    const bubble = track.bubbles[resolve(track, addr)];
+    if (bubble.state !== 'fog')
+        throw new Error(`"${bubble.title}" isn't fog — only fog waits for something; fog it first: fog N`);
+    delete bubble.type; // the mark replaces the old type
+    if (!mark) {
+        delete bubble.mark;
+        return `"${bubble.title}" waits for the human`;
+    }
+    bubble.mark = mark;
+    return `"${bubble.title}" waits for ${mark}`;
 }
 /** A fog-only text field, set or cleared ("-" or empty). */
 function setFogText(track, addr, field, text, label) {

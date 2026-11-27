@@ -27,9 +27,9 @@ test('fallback.md names every Track and Bubble field', () => {
   assert.deepStrictEqual(missing([...fields('Track'), ...fields('Bubble')]), []);
 });
 
-test('fallback.md names every bubble state and fog type', () => {
+test('fallback.md names every bubble state, fog type and fog mark', () => {
   const states = /type BubbleState = ([^;]+);/.exec(model)[1].match(/'(\w+)'/g).map((s) => s.slice(1, -1));
-  assert.deepStrictEqual(missing([...states, ...T.TYPES, 'kk', 'ku', 'uk', 'uu']), []);
+  assert.deepStrictEqual(missing([...states, ...T.TYPES, ...T.MARKS, 'kk', 'ku', 'uk', 'uu']), []);
 });
 
 test('fallback.md covers every CLI command, by hand or as CLI-only', () => {

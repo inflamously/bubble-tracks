@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import * as T from '../skills/bubble/scripts/lib/index.js';
 
 const sample = () => ({
@@ -124,6 +127,34 @@ test('fog: ranges, type shorthands, done bubbles need force', () => {
   assert.strictEqual(t.bubbles[0].state, 'fog');
   T.setType(t, '1', 'uu');
   assert.strictEqual(t.bubbles[0].type, 'unknown-unknown');
+});
+
+test('fog mark: a fog stores predict or research, old words are read, fog only', () => {
+  const t = five();
+  T.fog(t, '2:4', 'uu');
+  assert.strictEqual(T.setFogMark(t, '2', 'predict'), '"B" waits for predict');
+  assert.deepStrictEqual([t.bubbles[1].mark, t.bubbles[1].type], ['predict', undefined]); // the mark replaces the type
+  T.setFogMark(t, '3', 'uu');
+  T.setFogMark(t, '4', 'unknown-known');
+  assert.deepStrictEqual(t.bubbles.slice(2, 4).map((bubble) => bubble.mark), ['research', 'predict']);
+  assert.strictEqual(T.setFogMark(t, '2', 'ku'), '"B" waits for the human'); // kk and ku are the human's replies: no mark
+  assert.strictEqual('mark' in t.bubbles[1], false);
+  assert.throws(() => T.setFogMark(t, '2', 'maybe'), /unknown fog mark "maybe" \(use: predict, research\)/);
+  assert.throws(() => T.setFogMark(t, '2'), /next needs a value/);
+  assert.throws(() => T.setFogMark(t, '1', 'predict'), /"A" isn't fog — only fog waits for something/);
+  assert.strictEqual(t.bubbles[0].mark, undefined);
+});
+
+test('an old file loads: uk reads as predict, uu as research, kk and ku as no mark', () => {
+  const types = ['known-known', 'known-unknown', 'unknown-known', 'unknown-unknown'];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-old-'));
+  const file = path.join(dir, 'old.json');
+  fs.writeFileSync(file, JSON.stringify({ title: 'Old', bubbles: types.map((type) => ({ title: '???', state: 'fog', type })) }));
+  const t = T.loadTrack(file);
+  assert.deepStrictEqual(t.bubbles.map(T.markOf), [undefined, undefined, 'predict', 'research']);
+  assert.deepStrictEqual(t.bubbles.map((bubble) => bubble.type), types); // reading changes nothing in the file's data
+  assert.strictEqual(T.markOf({ title: '???', state: 'fog', type: 'unknown-unknown', mark: 'predict' }), 'predict'); // a mark wins
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('fill is fog-only; rename is for planned bubbles', () => {

@@ -1,6 +1,15 @@
-// The bubble model: fog types, ownership, which bubble is active, and how addresses resolve to bubbles.
+// The bubble model: fog types and marks, ownership, which bubble is active, and how addresses resolve to bubbles.
 export const TYPES = ['known-known', 'known-unknown', 'unknown-known', 'unknown-unknown'];
 const TYPE_ALIASES = { kk: 'known-known', ku: 'known-unknown', uk: 'unknown-known', uu: 'unknown-unknown' };
+/** What a fog waits for: the agent predicts the bubble, or the agent researches it. The human's other two replies store no mark. */
+export const MARKS = ['predict', 'research'];
+/** The old fog types, read as marks: the two "known" levels were the human's own replies, so they leave no mark. */
+const MARK_OF_TYPE = {
+    'known-known': undefined,
+    'known-unknown': undefined,
+    'unknown-known': 'predict',
+    'unknown-unknown': 'research',
+};
 /** Who does the bubbles' work on a track: the agent, the human on the bubbles they pick, or the human on all of them. */
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'];
 /** Expand kk/ku/uk/uu shorthands; undefined stays undefined. */
@@ -11,6 +20,21 @@ export function checkType(type) {
     if (type !== undefined && !TYPES.includes(type)) {
         throw new Error(`unknown fog type "${type}" (use: ${TYPES.join(', ')} — or kk, ku, uk, uu)`);
     }
+}
+/** Read a word as a mark: predict or research, or an old type (uk is predict, uu is research, kk and ku are no mark). */
+export function normalizeMark(word) {
+    if (word === undefined)
+        return undefined;
+    if (MARKS.includes(word))
+        return word;
+    const type = TYPE_ALIASES[word] || word;
+    if (!TYPES.includes(type))
+        throw new Error(`unknown fog mark "${word}" (use: ${MARKS.join(', ')})`);
+    return MARK_OF_TYPE[type];
+}
+/** What a fog waits for: its mark, or the mark an old file's type stands for. */
+export function markOf(bubble) {
+    return bubble.mark || (bubble.type && MARK_OF_TYPE[bubble.type]);
 }
 /** The track's ownership mode; a track that stores none is the agent's. */
 export function ownershipOf(track) {

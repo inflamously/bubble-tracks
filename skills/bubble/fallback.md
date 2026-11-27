@@ -61,6 +61,7 @@ Bubble fields:
 - `state`: `todo`, `fog` or `done`. Never store `active`: the **active bubble is the first one that isn't `done`**.
 - `id`: stable and never reused. Take it from `nextId`, then add 1 to `nextId`.
 - `type`: the fog classification: `known-known`, `known-unknown`, `unknown-known` or `unknown-unknown`. Set it only while the bubble is fog.
+- `mark`: what a fog waits for: `predict` (the agent predicts the bubble, the human confirms) or `research` (the agent researches, the human guides). Set it only while the bubble is fog, and remove `type` when you set it. In an old file, read `type` `unknown-known` as `predict` and `unknown-unknown` as `research`.
 - `hint`: the human's note for this bubble. On a todo bubble it ends with `[Boundary: …]`.
 - `owner`: `user` when the human does this bubble's work. Only on a `hybrid` track. Never change it on a `done` bubble.
 - `why`: set while fog: one line on why it's unclear (not what it is).
