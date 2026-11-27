@@ -85,7 +85,7 @@ That 20-character cut is why SKILL.md asks for 2–4 word titles: a longer title
 
 **Which symbol:** `symbolFor` checks fog, then done, then "is this the active index (or has the old `active` state)" → `◐`, else `○`. The active bubble isn't stored; it's computed with `activeIndex` on every render.
 
-### The listing: `list(track, opts)`
+### The listing: `renderBubbleList(track, opts)`
 
 What `show` prints under the line: `→` on the active row, a 1-based number (the address the commands use), symbol, state, title, then `[type]`, `⑂ fork`, `↗ side` links, and the hint on its own `↳` line. The handoff note is added by `cli/print.ts`, not here.
 

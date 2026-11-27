@@ -1,25 +1,44 @@
-// The numbered listing that `show` prints.
+// The numbered listing that `show` prints: one head line per bubble, then its detail lines, indented.
 
-import { activeIndex, ownedByHuman, ownershipOf, type Track } from '../model.js';
-import { symbolFor, symbolsFor, type RenderOpts } from './symbols.js';
+import { activeIndex, markOf, ownedByHuman, ownershipOf, type Bubble, type Track } from '../model.js';
+import { symbolFor, symbolsFor, type RenderOpts, type Symbols } from './symbols.js';
 
-/** Multi-line listing of the track, with addressable indexes. */
-export function list(track: Track, opts?: RenderOpts): string {
-  const sym = symbolsFor(opts);
-  const index = track.closed || track.draft ? -1 : activeIndex(track); // a draft is a proposal: nothing is active yet
+const DETAIL_INDENT = ' '.repeat(8);
+
+/** The bubble's own line: the active arrow, its position, symbol, state and title, then its mark and its links. */
+function headLine(bubble: Bubble, position: number, isActive: boolean, human: boolean, symbols: Symbols): string {
+  const arrow = isActive ? '→' : ' ';
+  const number = String(position).padEnd(3);
+  const symbol = symbolFor(bubble, isActive, symbols, human);
+  const state = bubble.state.padEnd(6);
+  const waitsFor = markOf(bubble) || bubble.type; // the mark, or an old type that stands for none
+  const mark = waitsFor ? ` [${waitsFor}]` : '';
+  const fork = bubble.fork ? ` ${symbols.fork} ${bubble.fork}` : '';
+  const sides = (bubble.sides || []).map((side) => ` ${symbols.side} ${side}`).join('');
+  return `${arrow} ${number} ${symbol} ${state} ${bubble.title}${mark}${fork}${sides}`;
+}
+
+/** The lines under a bubble, in the order they print: owner, why, the human's words, the hint, the findings. */
+function detailLines(bubble: Bubble, showOwner: boolean): string[] {
+  const lines: string[] = [];
+  if (showOwner) lines.push('owner: human');
+  if (bubble.why) lines.push(`why: ${bubble.why}`);
+  if (bubble.answer) lines.push(`human: ${bubble.answer}`);
+  if (bubble.hint) lines.push(`↳ ${bubble.hint}`);
+  (bubble.findings || []).forEach((finding, n) => lines.push(`found ${n + 1}: ${finding}`));
+  return lines;
+}
+
+/** Render the bubbles of one track as a numbered listing, so each has an address. */
+export function renderBubbleList(track: Track, opts?: RenderOpts): string {
+  const symbols = symbolsFor(opts);
+  const active = track.closed || track.draft ? -1 : activeIndex(track); // a draft is a proposal: nothing is active yet
   const hybrid = ownershipOf(track) === 'hybrid'; // on a user track every bubble is the human's, so no line says it
-  return (track.bubbles || [])
-    .map((b, i) => {
-      const mark = i === index ? '→' : ' ';
-      const type = b.type ? ` [${b.type}]` : '';
-      const fork = (b.fork ? ` ${sym.fork} ${b.fork}` : '') + (b.sides || []).map((s) => ` ${sym.side} ${s}`).join('');
-      const human = ownedByHuman(track, b);
-      const owner = human && hybrid ? '\n        owner: human' : '';
-      const why = b.why ? `\n        why: ${b.why}` : '';
-      const answer = b.answer ? `\n        human: ${b.answer}` : '';
-      const hint = b.hint ? `\n        ↳ ${b.hint}` : '';
-      const found = (b.findings || []).map((f, n) => `\n        found ${n + 1}: ${f}`).join('');
-      return `${mark} ${String(i + 1).padEnd(3)} ${symbolFor(b, i === index, sym, human)} ${b.state.padEnd(6)} ${b.title}${type}${fork}${owner}${why}${answer}${hint}${found}`;
-    })
-    .join('\n');
+  const lines: string[] = [];
+  (track.bubbles || []).forEach((bubble, index) => {
+    const human = ownedByHuman(track, bubble);
+    lines.push(headLine(bubble, index + 1, index === active, human, symbols));
+    for (const detail of detailLines(bubble, human && hybrid)) lines.push(DETAIL_INDENT + detail);
+  });
+  return lines.join('\n');
 }

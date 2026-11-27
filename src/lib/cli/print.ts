@@ -25,7 +25,7 @@ export function printTrack(file: string, track: lib.Track, opts?: lib.RenderOpts
   if (track.ownership) console.log(`${lib.symbolsFor(opts).owner} ${lib.describeOwnership(track)}`);
   if (guards || track.draft) printGuards(track, opts); // a draft is the proposal: its guards are part of it
   console.log('');
-  console.log(lib.list(track, opts));
+  console.log(lib.renderBubbleList(track, opts));
   if (track.closed) {
     console.log('');
     console.log(`${lib.SYMBOLS.unicode.lock} closed ${track.closed.at} — read-only; fork, diverge or switch to keep working`);

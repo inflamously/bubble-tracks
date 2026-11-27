@@ -213,7 +213,7 @@ test('a todo bubble\'s hint without a boundary at its end warns, and is still sa
 test('hint: set, list shows it, clear', () => {
   const t = five();
   T.hint(t, '2', 'keep it soft');
-  assert.match(T.list(t, { ascii: true }), /B\n\s+↳ keep it soft/);
+  assert.match(T.renderBubbleList(t, { ascii: true }), /B\n\s+↳ keep it soft/);
   T.hint(t, '2', '-');
   assert.strictEqual(t.bubbles[1].hint, undefined);
 });
