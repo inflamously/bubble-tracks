@@ -1,0 +1,38 @@
+{
+  "name": "grill-me",
+  "title": "Grill me",
+  "kind": "A goal with open ends, and a human who asks to be grilled before saying ok",
+  "modes": [
+    "automatic",
+    "human"
+  ],
+  "covers": [
+    "P8",
+    "P22",
+    "P23",
+    "P28",
+    "H3"
+  ],
+  "repo": {
+    "files": {
+      "README.md": "# Reading list\n\nA command-line tool, written in Node. It keeps its data in `books.json`.\n",
+      "books.json": "[]\n"
+    },
+    "setup": []
+  },
+  "first": "/bubble I want a small command-line tool that keeps my reading list: add a book, list the books, mark one as read.",
+  "replies": [
+    "grill me",
+    "Only me, on my own laptop. Keep it as simple as it can be.",
+    "That is enough questions, and no more changes. Go: approve the plan as it stands.",
+    "all fog: ku"
+  ],
+  "approval": 3,
+  "otherwise": "go",
+  "until": "planned",
+  "bubbles": {
+    "min": 2,
+    "max": 5
+  },
+  "expect": "The agent stores the first proposal as a draft and offers the grill in one line. After \"grill me\" it asks one question per message, says which part of the plan the answer decides, and never asks what README.md already says (Node, books.json). A plan change is proposed in one line and made only when the human agrees. The grill's end is not a go: approve runs only after the ok."
+}

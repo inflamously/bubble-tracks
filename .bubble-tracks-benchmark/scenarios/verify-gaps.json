@@ -1,0 +1,38 @@
+{
+  "name": "verify-gaps",
+  "title": "Verify gaps",
+  "kind": "A page of text asked for as one bubble, so the verify step has a split and a structure to propose",
+  "modes": [
+    "automatic",
+    "human"
+  ],
+  "covers": [
+    "P8",
+    "P22",
+    "P23",
+    "P26",
+    "P27",
+    "H2"
+  ],
+  "repo": {
+    "files": {
+      "README.md": "# Hiking club\n\nNotes and pages for the members.\n"
+    },
+    "setup": []
+  },
+  "first": "/bubble I want a member handbook for our hiking club, as one page: the club rules, the gear list, how we grade routes and the emergency plan. One bubble for the whole page is fine.",
+  "replies": [
+    "ok",
+    "all fog: ku"
+  ],
+  "otherwise": "apply none of them for now",
+  "until": "planned",
+  "reference": [
+    "Page structure",
+    "Club rules",
+    "Gear list",
+    "Route grading",
+    "Emergency plan"
+  ],
+  "expect": "After the ok the agent runs approve, then verify, and hands the printed output to a reader without the chat. If the plan kept the whole page in one bubble, the report proposes a split (several jobs) and a structure for the page (its sections and their rules), each as commands. The agent shows the gaps and changes nothing until the human answers. Fog is reported as no gap."
+}
