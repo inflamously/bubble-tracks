@@ -23,10 +23,19 @@ whole proposal again and wait. Only after their go, create it in
 one burst (`create`, with `--ownership <mode>` unless `agent`; `goal`, `guard` per rule, `add`s, `hint`s, `own N` per bubble the human took). The goal is set once: a new goal is a new
 track (`diverge`); `goal <text> --force` rewords it only after the human confirms. One bubble per use case, its hint ending with its
 boundary in square brackets (`[Boundary: …]`: the files, domain or document sections it may touch), shown on a line of
-its own in the proposal; work past it: stop and propose an `insert`. Then list every fog bubble by number and ask the human to answer each one as `N: <their content>`
-(then `fill`), `N:kk|ku|uk|uu` (then `type`), or `N:?` (research it first, then ask again). Every fog gets one line on why it's unclear (`add ? <why>`).
-If their words don't settle a fog yet, it stays fog: keep them verbatim with `answer N <their words>`.
-If the request is a bubble command (move, insert, remove, rename, hint, fog, type, fill, done, ...),
+its own in the proposal; work past it: stop and propose an `insert`. Then list every fog bubble by number and ask the human to answer each one
+with one of four replies:
+
+| Reply | Who writes the bubble | Command |
+|---|---|---|
+| `N: <their idea>` | The human. Their words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
+| `N: <what they know so far>` | Nobody yet. Their words give a direction, not a task, so it stays fog. | `answer N <their words>`, kept **as they said them** |
+| `N: predict` | You propose it from the track and the code. The human approves or rewrites it. | `next N predict` |
+| `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
+
+Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`. A fog without
+a reply is valid: it stays plain fog, and nothing blocks until the human picks one. Every fog gets one line on why it's unclear (`add ? <why>`).
+If the request is a bubble command (move, insert, remove, rename, hint, fog, next, fill, done, ...),
 run exactly that through the CLI and show the result. Don't reinterpret it.
 If the human asks for something that doesn't belong to the active bubble, it's a side task: don't just do it and
 don't `add` it on your own. Ask the human where it goes and suggest one (fork / diverge / keep here / now):
@@ -47,7 +56,9 @@ don't edit and don't do its work. Hint at the steps, wait, check their work once
 what is wrong), then run `done`. A hybrid track stays hybrid; after the first `done`, `agent` and `user` only
 move into `hybrid`. `own N` on an agent track and `own N -` on a user track turn it hybrid for good: the CLI
 refuses them without `--force`, so confirm it with the human first.
-If the active bubble is fog: STOP. Never plan fog yourself. Ask the human to classify it
-(known-known, known-unknown, unknown-known, unknown-unknown) and wait for their content before `fill`.
+If the active bubble is fog: STOP. Never plan fog yourself. If the listing shows `[predict]` on it, run `predict N` and
+follow the printed workflow once: show your proposal (a title, a hint and a `[Boundary: …]`), and it stays fog until the
+human approves or rewrites it. If it shows `[research]`, run `research N`, show the findings, then ask for a reply again.
+If it shows neither, ask the human for one of the four replies above. Wait for their content or their approval before `fill`.
 After every change, show the rendered track line.
 '''

@@ -22,7 +22,8 @@ interface Bubble {
   title: string;
   state: 'todo' | 'active' | 'fog' | 'done';
   id?: number;        // stable id, survives move/insert/remove
-  fogtype?: FogType;  // known-known … unknown-unknown (fog classification); old files call it type, and it loads as fogtype
+  mark?: FogMark;     // what a fog waits for: predict or research
+  fogtype?: FogType;  // only in old files: known-known … unknown-unknown; older files call it type, and it loads as fogtype
   hint?: string;      // the human's note: the ↳ line
   owner?: 'user';     // the human does this bubble's work (hybrid tracks only)
   fork?: string;      // path to the child track this bubble waits for
@@ -61,7 +62,8 @@ A real one, trimmed:
   - Diverge: the bubble gets an entry in `sides`, the child gets `origin`. Nothing waits and nothing syncs.
 
   Link paths are relative and always use `/`, so they survive a moved checkout and work on other operating systems.
-- **The fog type is only a label.** `fogtype` records what the human said (`kk`/`ku`/`uk`/`uu` are expanded by `normalizeType`). The CLI never acts on it; it tells the agent how to work the bubble.
+- **The fog mark is only a label.** `mark` records what a fog waits for: `predict` (the agent proposes the bubble, the human approves or rewrites it) or `research` (the agent researches, the human guides). The human's other two replies, their idea (`fill`) and what they know so far (`answer`), store no mark. The CLI never acts on the mark: the listing shows it, and it tells the agent what to do at the fog. A fog without a mark is valid.
+- **Old files still load.** They store a `fogtype`, or `type` in still older files, and no `mark`. `loadTrack` renames `type` to `fogtype` (`readOldFields`), and `markOf` reads `unknown-known` as `predict` and `unknown-unknown` as `research`. The other two stand for no mark. Setting a mark deletes the `fogtype`, and nothing writes one any more.
 - **Ownership is one field on the track and one on the bubble.** `ownershipOf` reads the mode, and `agent` is never stored, so an older track file is an agent track. `ownedByHuman(track, bubble)` is the one question everything asks: true on a `user` track, and on a `hybrid` track when the bubble has `owner`. The track line, the listing and the gate hook only read it; there is no extra bubble state.
 - **The mode only tightens.** `setOwnership` (`src/lib/ops/ownership.ts`) never leaves `hybrid`, and once a bubble is `done` it lets `agent` and `user` only move into `hybrid`. When a `user` track turns hybrid, every bubble gets `owner`, so none silently moves to the agent.
 - **`resolve` and `resolveRange` do all the address checking.** No address means the active bubble. `N:M` is inclusive. Errors are plain messages like `no bubble at "9"` that the CLI prints as they are.

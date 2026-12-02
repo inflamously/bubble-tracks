@@ -125,16 +125,16 @@ You steer with the same short commands in three ways:
 
 ### Fog
 
-When the agent reaches a fog bubble, you either say what it is or classify it:
+When the agent reaches a fog bubble, you answer it with one of four replies:
 
-| Type | Who does what |
-|---|---|
-| `known-known` | You write the bubble. |
-| `known-unknown` | The agent researches or spikes options, and you pick one. |
-| `unknown-known` | The agent surfaces what the codebase and docs already say, and you confirm. |
-| `unknown-unknown` | The agent interviews you, one question at a time. |
+| Reply | Who writes the bubble | Command |
+|---|---|---|
+| `N: <your idea>` | You. Your words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
+| `N: <what you know so far>` | Nobody yet. Your words give a direction, not a task, so it stays fog. | `answer N <your words>`, kept as you said them |
+| `N: predict` | The agent proposes it from the track and the code. You approve or rewrite it. | `next N predict` |
+| `N: research` | Nobody yet. The agent researches, you guide, and then you reply again. | `next N research` |
 
-If you don't know enough to say, answer `N:?` and the agent researches the bubble first.
+Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`. A fog without a reply is valid: it stays plain fog until you pick one.
 
 ### Ownership
 
@@ -225,13 +225,14 @@ A leading `bubble` word is optional, and a whole phrase can be passed as one quo
 | `handoff <note>` · `handoff -` | Save (or clear) the note a fresh chat resumes from |
 | `hint N <text>` · `hint N -` | Attach (or clear) a note for that bubble |
 | `own [N \| N:M]` · `own [N \| N:M] -` | Take bubbles to do yourself, or hand them back to the agent (not done ones). `own` on an agent track and `own -` on a user track switch it to hybrid for good, so they need `--force` |
-| `fog [N \| N:M] [TYPE]` | Turn bubbles into fog (done bubbles need `--force`; not while its fork is open) |
+| `fog [N \| N:M] [predict \| research]` | Turn bubbles into fog, and with a word say what they wait for (done bubbles need `--force`; not while its fork is open) |
 | `why [N] <text>` · `why [N] -` | Say (or clear) why a fog bubble is unclear |
-| `type [N] <TYPE>` | Set the fog type: `kk` · `ku` · `uk` · `uu` (or the full names) |
+| `next [N] predict` · `next [N] research` | Say what a fog waits for: the agent's prediction or its research. It stays fog |
 | `answer [N] <text>` · `answer [N] -` | Keep (or clear) your own words on a fog that stays fog |
 | `fill [N] <title>` | Plan a fog bubble with your content: fog → todo |
 | `done` | Pop the active bubble, then ⏸ stop; the last one closes the track |
 | `research [N] [focus]` | Print the research workflow and bubble N's context, to run once |
+| `predict [N] [focus]` | Print the predict workflow and fog N's context, to run once: the agent proposes the bubble, you decide |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note (or drop) what research found for bubble N |
 | `abilities` | List the abilities: name, type, project or user, description |
 | `bubble:<name> [text]` | Print an ability's workflow and its context, to run once |
@@ -254,7 +255,7 @@ A leading `bubble` word is optional, and a whole phrase can be passed as one quo
   "guards": ["No changes to the public API"],
   "bubbles": [
     { "title": "Repro", "state": "done", "id": 1 },
-    { "title": "???", "state": "fog", "type": "unknown-unknown", "why": "the cause is unknown", "id": 2 },
+    { "title": "???", "state": "fog", "mark": "research", "why": "the cause is unknown", "id": 2 },
     { "title": "Patch", "state": "todo", "hint": "Fix the cause. [Boundary: src/generate/]", "id": 3 }
   ],
   "nextId": 4
