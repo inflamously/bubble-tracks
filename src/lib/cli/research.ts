@@ -24,7 +24,7 @@ const STOP =
   '⏸ stop — show the findings and proposals to the human and wait. Research runs again only when the human asks.';
 
 /** Print bubble i's context: the goal and guards that bound it, the bubble itself, and its neighbours. */
-function printContext({ name, track }: lib.Found & { track: lib.Track }, i: number, opts: lib.RenderOpts): void {
+export function printContext({ name, track }: lib.Found & { track: lib.Track }, i: number, opts: lib.RenderOpts): void {
   const b = track.bubbles[i];
   const title = track.title ? ` — ${track.title}` : '';
   const active = i === lib.activeIndex(track) ? ', active' : '';

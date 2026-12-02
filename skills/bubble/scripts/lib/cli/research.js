@@ -19,7 +19,7 @@ const WORKFLOW = (n) => [
 ];
 const STOP = '⏸ stop — show the findings and proposals to the human and wait. Research runs again only when the human asks.';
 /** Print bubble i's context: the goal and guards that bound it, the bubble itself, and its neighbours. */
-function printContext({ name, track }, i, opts) {
+export function printContext({ name, track }, i, opts) {
     const b = track.bubbles[i];
     const title = track.title ? ` — ${track.title}` : '';
     const active = i === lib.activeIndex(track) ? ', active' : '';

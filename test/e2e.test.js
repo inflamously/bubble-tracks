@@ -133,6 +133,14 @@ describe('e2e: a development track from sketch to close', () => {
       assert.doesNotMatch(help, /\n {2}type \[N\]/);
     });
     step(['answer', '3', 'json or csv, whatever the team reads'], [/answer on "\?\?\?": json or csv/, /\n {8}human: json or csv, whatever the team reads/]);
+    // predict prints the workflow for a fog and changes nothing; the fog stays the human's to fill
+    step(['predict', '3', 'keep', 'it', 'small'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /the human adds: keep it small/, /3\. Propose: a title \(2–4 words\), a hint that says what the bubble does, and its \[Boundary: …\]/, /── context: bubble #3 on track "dev"/, /human: json or csv, whatever the team reads/, /⏸ stop — show the proposal to the human and wait\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title> and hint 3 <text>\./]);
+    step(['predict', '2'], /"Check input" isn't fog — only fog is predicted; fog it first: fog N/, 1);
+    it('predict left the fog as it was', () => {
+      const bubble = read('dev').bubbles[2];
+      assert.deepStrictEqual([bubble.state, bubble.title, bubble.mark], ['fog', '???', 'research']);
+    });
+    step(['help'], /\n {2}predict \[N\] \[focus\] /);
     step(['fill', '3', 'Pick format'], [/filled "Pick format"/, /S ◐──○──○──○ F/, /why: no output format chosen\n {8}human: json or csv/]);
     it('the filled bubble keeps why and answer, as the trail of how it was planned', () => {
       const b = read('dev').bubbles[2];

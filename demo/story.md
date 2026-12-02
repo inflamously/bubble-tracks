@@ -198,3 +198,13 @@ bubble why 5 "Unsaid what an undo covers"
 ```
 
 > agent: Undo delete is fog again and waits for my prediction, in one step. It stays fog until you approve or rewrite what I propose.
+
+## 14. The agent predicts the fog
+
+> human: Go on, predict it.
+
+```
+bubble predict 5
+```
+
+> agent: My proposal: Undo delete brings back the last deleted item, from the list view. [Boundary: the item list] It is only a proposal, so the bubble stays fog until you approve or rewrite it.
