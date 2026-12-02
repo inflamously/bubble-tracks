@@ -1,10 +1,9 @@
 // The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
-import { normalizeMark, normalizeType, checkType, resolve, resolveRange } from '../model.js';
+import { normalizeMark, resolve, resolveRange } from '../model.js';
 import { titleNote } from './rename.js';
-/** Turn a bubble (or N:M range) into fog. Done bubbles need `force`. A fog without a reason only warns: it is still made. */
-export function fog(track, spec, type, { force = false } = {}) {
-    type = normalizeType(type);
-    checkType(type);
+/** Turn a bubble (or N:M range) into fog, and with a word say what it waits for. Done bubbles need `force`. A fog without a reason only warns: it is still made. */
+export function fog(track, spec, word, { force = false } = {}) {
+    const mark = normalizeMark(word);
     const [from, to] = spec === undefined ? [resolve(track), resolve(track)] : resolveRange(track, spec);
     const picked = track.bubbles.slice(from, to + 1);
     const finished = picked.filter((b) => b.state === 'done');
@@ -12,16 +11,23 @@ export function fog(track, spec, type, { force = false } = {}) {
         throw new Error(`${finished.map((b) => `"${b.title}"`).join(', ')} ${finished.length > 1 ? 'are' : 'is'} done — ` +
             'confirm with the human, then re-run with --force');
     }
-    for (const b of picked) {
-        b.state = 'fog';
-        if (type)
-            b.type = type;
+    for (const bubble of picked) {
+        bubble.state = 'fog';
+        if (word === undefined)
+            continue; // fog alone: whatever the bubble waited for stays
+        delete bubble.type; // the mark replaces the old type
+        if (mark)
+            bubble.mark = mark;
+        else
+            delete bubble.mark; // an old word for the human's own reply: no mark
     }
-    const msg = picked.length === 1 ? `"${picked[0].title}" is now fog` : `bubbles ${from + 1}–${to + 1} are now fog`;
+    const single = picked.length === 1;
+    const waits = mark ? ` and ${single ? 'waits' : 'wait'} for ${mark}` : '';
+    const msg = (single ? `"${picked[0].title}" is now fog` : `bubbles ${from + 1}–${to + 1} are now fog`) + waits;
     const unsaid = picked.map((b, i) => (b.why ? 0 : from + i + 1)).filter(Boolean);
     if (!unsaid.length)
         return msg;
-    if (picked.length === 1)
+    if (single)
         return `${msg} — no reason yet, say why it's unclear: why ${unsaid[0]} <text>`;
     return `${msg} — no reason yet on ${unsaid.join(', ')}, say why each is unclear: why N <text>`;
 }

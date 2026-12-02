@@ -87,6 +87,7 @@ N is a 1-based position on the track. When N is left out, it means the active bu
 | `add <title>` · `add ? <why>` | Append `{ "title", "state": "todo", "id" }`, or `{ "title": "???", "state": "fog", "id", "why" }` for fog. Take the id from `nextId`. |
 | `insert at N …` | Like `add`, but put the bubble at position N. |
 | `fill [N] <title>` | Only for a fog bubble: set `title`, and set `state` to `todo`. |
+| `next [N] predict` · `next [N] research` | Only for a fog bubble: set `mark`, and delete `type`. |
 | `type [N] <TYPE>` | Only for a fog bubble: set `type`. Expand `kk`, `ku`, `uk` and `uu`. |
 | `why [N] <text>` · `answer [N] <text>` | Only for a fog bubble: set `why` or `answer`, or delete the field with `-`. |
 | `hint N <text>` · `hint N -` | Set `hint`, or delete the field with `-`. A todo bubble's hint ends with `[Boundary: …]`. |

@@ -169,3 +169,32 @@ bubble next 5 research
 ```
 
 > agent: The fog now waits for research. I look into it and you guide me. It stays fog until you say what it is.
+
+## 12. The fog waits for a prediction
+
+> human: The research can wait. You know the track and the code: predict what finished means.
+
+```
+bubble next 5 predict
+```
+
+> agent: The fog now waits for my prediction. I propose the bubble from the track and the code, and it stays fog until you approve or rewrite it.
+
+## 13. A planned bubble turns back into fog
+
+> human: Before the MVP is finished, I want an undo for deleted items.
+
+```
+bubble insert at 5 "Undo delete"
+```
+
+> agent: Undo delete is on the track, before the last fog.
+
+> human: Hm, I can't say yet what an undo should cover. Make it fog and predict it from what the app does.
+
+```
+bubble fog 5 predict
+bubble why 5 "Unsaid what an undo covers"
+```
+
+> agent: Undo delete is fog again and waits for my prediction, in one step. It stays fog until you approve or rewrite what I propose.

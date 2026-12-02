@@ -158,6 +158,17 @@ describe('e2e: a development track from sketch to close', () => {
     step(['fog', '4'], [/"Write output" is now fog — no reason yet, say why it's unclear: why 4 <text>/, /4 {3}❓ fog {4}Write output/]);
     step(['why', '4', 'no writer picked yet'], /why on "Write output": no writer picked yet/);
     step(['fog', '4'], /"Write output" is now fog\n/); // it has its reason: nothing to warn about
+    // fog with a word also says what the fog waits for, in one step
+    step(['fog', '4', 'predict'], [/"Write output" is now fog and waits for predict\n/, /4 {3}❓ fog {4}Write output \[predict\]/]);
+    step(['fog', '4', 'research'], [/"Write output" is now fog and waits for research\n/, /4 {3}❓ fog {4}Write output \[research\]/]);
+    step(['fog', '4', 'uk'], [/"Write output" is now fog and waits for predict\n/, /Write output \[predict\]/]); // the old words, read as in next
+    step(['fog', '4', 'ku'], [/"Write output" is now fog\n/, /4 {3}❓ fog {4}Write output\n/]); // kk and ku: no mark
+    step(['fog', '4', 'maybe'], /unknown fog mark "maybe" \(use: predict, research\)/, 1);
+    step(['help'], /\n {2}fog \[N \| N:M\] \[predict \| research\]\n/);
+    it('the help names no old fog type', () => {
+      const help = spawnSync(process.execPath, [CLI, '--dir', dir, 'help'], { encoding: 'utf8' }).stdout;
+      assert.doesNotMatch(help, /TYPE|known-known|\bkk\b/);
+    });
     step(['why', '4', '-'], /cleared why on "Write output"/);
     step(['move', '4', 'to', '1'], [/moved "Write output" to 1/, /⚠ "Write output" is fog/]);
     step(['show'], /❓ needs you/, 3); // the fog gate

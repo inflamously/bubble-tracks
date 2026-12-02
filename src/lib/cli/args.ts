@@ -2,7 +2,7 @@
 // and a whole phrase can be passed as one quoted argument: node bubble.js "move 2 to 5".
 
 import { parseArgs as parseFlags } from 'node:util';
-import { OWNERSHIPS, TYPES } from '../model.js';
+import { OWNERSHIPS } from '../model.js';
 import type { RenderOpts } from '../render/index.js';
 
 export type CliOpts = ReturnType<typeof flags>['values'];
@@ -84,7 +84,9 @@ export const HELP = `bubble-tracks — the bubble language
                                 back to the agent; not done ones. Any time: own on an agent track and
                                 own - on a user track switch it to hybrid, for good (needs --force,
                                 after the human confirms)
-  fog [N | N:M] [TYPE]          turn bubbles into fog (done ones need --force)
+  fog [N | N:M] [predict | research]
+                                turn bubbles into fog (done ones need --force); with a word, also
+                                say what they wait for, as next does
   why [N] <text> | why [N] -    say (or clear) why a fog bubble is unclear: not what it is
   next [N] predict | next [N] research
                                 say what a fog waits for: the agent predicts the bubble and the human
@@ -108,7 +110,6 @@ export const HELP = `bubble-tracks — the bubble language
                                 (<name>.md in .bubble-tracks/abilities/, then ~/.bubble-tracks/abilities/)
 
   N: position on the track (omitted = the active bubble). N:M: N through M, inclusive.
-  TYPE: ${TYPES.join(' | ')}  (or kk | ku | uk | uu)
   MODE: ${OWNERSHIPS.join(' | ')}
   Options: --dir <repo> (default: cwd)   --ascii (or BUBBLES_ASCII=1)   --force
            --to <track> (or --to=<track>): add, insert and hint write into that track; the current track stays current
