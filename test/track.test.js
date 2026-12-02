@@ -62,7 +62,7 @@ test('addressing: N, active, errors', () => {
   assert.throws(() => T.fog(t, '1.1'), /bad bubble range/);
   assert.throws(() => T.fog(t, 'x'), /bad bubble range/);
   assert.throws(() => T.rename(t, 'x', 'y'), /bad bubble address/);
-  assert.throws(() => T.fog(t, '3', 'maybe'), /unknown fog type/);
+  assert.throws(() => T.fog(t, '3', 'maybe'), /unknown fog mark/);
   T.fill(t, '2', 'Planned');
   assert.strictEqual(t.bubbles[1].state, 'todo');
 });
@@ -117,10 +117,15 @@ test('remove: single and range', () => {
   assert.throws(() => T.remove(t, '3:2'), /bad bubble range/);
 });
 
-test('fog: ranges, type shorthands, done bubbles need force', () => {
+test('fog: ranges, marks and old words, done bubbles need force', () => {
   const t = five();
-  T.fog(t, '2:3', 'ku');
-  assert.deepStrictEqual(t.bubbles.slice(1, 3).map((b) => [b.state, b.type]), [['fog', 'known-unknown'], ['fog', 'known-unknown']]);
+  assert.strictEqual(T.fog(t, '2:3', 'research'), 'bubbles 2–3 are now fog and wait for research — no reason yet on 2, 3, say why each is unclear: why N <text>');
+  assert.deepStrictEqual(t.bubbles.slice(1, 3).map((bubble) => [bubble.state, bubble.mark]), [['fog', 'research'], ['fog', 'research']]);
+  T.fog(t, '2', 'uk'); // an old word, read as its mark
+  T.fog(t, '3', 'ku'); // the human's own reply: no mark, and no fogtype
+  assert.deepStrictEqual(t.bubbles.slice(1, 3).map((bubble) => [bubble.mark, bubble.fogtype]), [['predict', undefined], [undefined, undefined]]);
+  T.fog(t, '2'); // fog alone keeps what the bubble waits for
+  assert.strictEqual(t.bubbles[1].mark, 'predict');
   T.done(t);
   assert.throws(() => T.fog(t, '1'), /--force/);
   T.fog(t, '1', undefined, { force: true });
@@ -131,7 +136,7 @@ test('fog mark: a fog stores predict or research, old words are read, fog only',
   const t = five();
   T.fog(t, '2:4', 'uu');
   assert.strictEqual(T.setFogMark(t, '2', 'predict'), '"B" waits for predict');
-  assert.deepStrictEqual([t.bubbles[1].mark, t.bubbles[1].type], ['predict', undefined]); // the mark replaces the type
+  assert.deepStrictEqual([t.bubbles[1].mark, t.bubbles[1].fogtype], ['predict', undefined]); // the mark replaces the fogtype
   T.setFogMark(t, '3', 'uu');
   T.setFogMark(t, '4', 'unknown-known');
   assert.deepStrictEqual(t.bubbles.slice(2, 4).map((bubble) => bubble.mark), ['research', 'predict']);
@@ -150,8 +155,9 @@ test('an old file loads: uk reads as predict, uu as research, kk and ku as no ma
   fs.writeFileSync(file, JSON.stringify({ title: 'Old', bubbles: types.map((type) => ({ title: '???', state: 'fog', type })) }));
   const t = T.loadTrack(file);
   assert.deepStrictEqual(t.bubbles.map(T.markOf), [undefined, undefined, 'predict', 'research']);
-  assert.deepStrictEqual(t.bubbles.map((bubble) => bubble.type), types); // reading changes nothing in the file's data
-  assert.strictEqual(T.markOf({ title: '???', state: 'fog', type: 'unknown-unknown', mark: 'predict' }), 'predict'); // a mark wins
+  assert.deepStrictEqual(t.bubbles.map((bubble) => bubble.fogtype), types); // an old file calls the field type: it loads as fogtype
+  assert.deepStrictEqual(Object.keys(t.bubbles[0]), ['title', 'state', 'fogtype']); // in the same place, and type is gone
+  assert.strictEqual(T.markOf({ title: '???', state: 'fog', fogtype: 'unknown-unknown', mark: 'predict' }), 'predict'); // a mark wins
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

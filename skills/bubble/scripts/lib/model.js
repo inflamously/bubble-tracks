@@ -32,9 +32,19 @@ export function normalizeMark(word) {
         throw new Error(`unknown fog mark "${word}" (use: ${MARKS.join(', ')})`);
     return MARK_OF_TYPE[type];
 }
-/** What a fog waits for: its mark, or the mark an old file's type stands for. */
+/** An old file calls a bubble's fogtype `type`: move it over, in the same place, so the rest of the code reads one name. */
+export function readOldFields(track) {
+    track.bubbles = track.bubbles.map((bubble) => {
+        if (!bubble || typeof bubble !== 'object' || !('type' in bubble))
+            return bubble;
+        const fields = Object.entries(bubble).filter(([field]) => field !== 'fogtype' || !('type' in bubble));
+        return Object.fromEntries(fields.map(([field, value]) => [field === 'type' ? 'fogtype' : field, value]));
+    });
+    return track;
+}
+/** What a fog waits for: its mark, or the mark an old file's fogtype stands for. */
 export function markOf(bubble) {
-    return bubble.mark || (bubble.type && MARK_OF_TYPE[bubble.type]);
+    return bubble.mark || (bubble.fogtype && MARK_OF_TYPE[bubble.fogtype]);
 }
 /** The track's ownership mode; a track that stores none is the agent's. */
 export function ownershipOf(track) {

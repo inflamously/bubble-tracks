@@ -8,7 +8,7 @@ function headLine(bubble, position, isActive, human, symbols) {
     const number = String(position).padEnd(3);
     const symbol = symbolFor(bubble, isActive, symbols, human);
     const state = bubble.state.padEnd(6);
-    const waitsFor = markOf(bubble) || bubble.type; // the mark, or an old type that stands for none
+    const waitsFor = markOf(bubble) || bubble.fogtype; // the mark, or an old fogtype that stands for none
     const mark = waitsFor ? ` [${waitsFor}]` : '';
     const fork = bubble.fork ? ` ${symbols.fork} ${bubble.fork}` : '';
     const sides = (bubble.sides || []).map((side) => ` ${symbols.side} ${side}`).join('');

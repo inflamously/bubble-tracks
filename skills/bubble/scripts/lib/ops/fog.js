@@ -15,7 +15,7 @@ export function fog(track, spec, word, { force = false } = {}) {
         bubble.state = 'fog';
         if (word === undefined)
             continue; // fog alone: whatever the bubble waited for stays
-        delete bubble.type; // the mark replaces the old type
+        delete bubble.fogtype; // the mark replaces the old fogtype
         if (mark)
             bubble.mark = mark;
         else
@@ -39,7 +39,7 @@ export function setFogMark(track, addr, word) {
     const bubble = track.bubbles[resolve(track, addr)];
     if (bubble.state !== 'fog')
         throw new Error(`"${bubble.title}" isn't fog — only fog waits for something; fog it first: fog N`);
-    delete bubble.type; // the mark replaces the old type
+    delete bubble.fogtype; // the mark replaces the old fogtype
     if (!mark) {
         delete bubble.mark;
         return `"${bubble.title}" waits for the human`;

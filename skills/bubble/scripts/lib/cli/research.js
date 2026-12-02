@@ -27,7 +27,7 @@ function printContext({ name, track }, i, opts) {
     if (track.goal)
         console.log(`${lib.symbolsFor(opts).goal} goal: ${track.goal}`);
     printGuards(track, opts);
-    console.log(`#${i + 1} "${b.title}" (${b.state}${active}${b.type ? `, ${b.type}` : ''})`);
+    console.log(`#${i + 1} "${b.title}" (${b.state}${active}${b.fogtype ? `, ${b.fogtype}` : ''})`);
     if (b.why)
         console.log(`why: ${b.why}`);
     if (b.answer)

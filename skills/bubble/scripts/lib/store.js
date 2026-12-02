@@ -3,6 +3,7 @@
 // No `current` file = the default track, .bubble-tracks/track.json (name "track").
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { readOldFields } from './model.js';
 export const TRACK_DIR = '.bubble-tracks';
 const CURRENT_FILE = 'current';
 export const DEFAULT_NAME = 'track';
@@ -76,7 +77,7 @@ export function loadTrack(file) {
     const track = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!track || !Array.isArray(track.bubbles))
         throw new Error('missing "bubbles" array');
-    return track;
+    return readOldFields(track);
 }
 /** Atomic write: temp file + rename. */
 export function saveTrack(file, track) {

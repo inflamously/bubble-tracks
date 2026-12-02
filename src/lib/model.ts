@@ -28,7 +28,7 @@ export interface Bubble {
   title: string;
   state: BubbleState;
   id?: number;
-  type?: FogType; // the old fog classification: still read (see markOf), no longer written once a mark is set
+  fogtype?: FogType; // the old fog classification, called type in old files (see readOldFields): still read (see markOf), no longer written
   mark?: FogMark; // what the fog waits for: predict or research
   hint?: string;
   owner?: 'user'; // the human does this bubble's work; set only on a hybrid track
@@ -80,9 +80,19 @@ export function normalizeMark(word: string | undefined): FogMark | undefined {
   return MARK_OF_TYPE[type as FogType];
 }
 
-/** What a fog waits for: its mark, or the mark an old file's type stands for. */
+/** An old file calls a bubble's fogtype `type`: move it over, in the same place, so the rest of the code reads one name. */
+export function readOldFields(track: Track): Track {
+  track.bubbles = track.bubbles.map((bubble) => {
+    if (!bubble || typeof bubble !== 'object' || !('type' in bubble)) return bubble;
+    const fields = Object.entries(bubble).filter(([field]) => field !== 'fogtype' || !('type' in bubble));
+    return Object.fromEntries(fields.map(([field, value]) => [field === 'type' ? 'fogtype' : field, value])) as unknown as Bubble;
+  });
+  return track;
+}
+
+/** What a fog waits for: its mark, or the mark an old file's fogtype stands for. */
 export function markOf(bubble: Bubble): FogMark | undefined {
-  return bubble.mark || (bubble.type && MARK_OF_TYPE[bubble.type]);
+  return bubble.mark || (bubble.fogtype && MARK_OF_TYPE[bubble.fogtype]);
 }
 
 /** The track's ownership mode; a track that stores none is the agent's. */

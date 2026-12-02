@@ -123,9 +123,9 @@ describe('e2e: a development track from sketch to close', () => {
     step(['next', '3', 'uk'], [/"\?\?\?" waits for predict/, /❓ fog {4}\?\?\? \[predict\]/]); // uk reads as predict, uu as research
     step(['type', '1', 'uu'], /"Parse input" isn't fog — only fog waits for something/, 1); // type is next's old name: unnamed, still works
     step(['type', '3', 'uu'], [/"\?\?\?" waits for research/, /❓ fog {4}\?\?\? \[research\]\n {8}why: no output format chosen/]);
-    it('the fog stores the mark, and no type', () => {
+    it('the fog stores the mark, and no fogtype', () => {
       const bubble = read('dev').bubbles[2];
-      assert.deepStrictEqual([bubble.mark, bubble.type], ['research', undefined]);
+      assert.deepStrictEqual([bubble.mark, bubble.fogtype], ['research', undefined]);
     });
     step(['help'], /\n {2}next \[N\] predict \| next \[N\] research\n/);
     it('the help names next, and no longer type', () => {

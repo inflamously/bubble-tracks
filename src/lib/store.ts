@@ -4,7 +4,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { Track } from './model.js';
+import { readOldFields, type Track } from './model.js';
 
 /** What findTrack returns: where the current track is, and the track (or why it could not be read). */
 export interface Found {
@@ -91,7 +91,7 @@ export function clearCurrent(bubblesDir: string): void {
 export function loadTrack(file: string): Track {
   const track = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!track || !Array.isArray(track.bubbles)) throw new Error('missing "bubbles" array');
-  return track;
+  return readOldFields(track);
 }
 
 /** Atomic write: temp file + rename. */
