@@ -49,7 +49,8 @@ function printContext(ability, { found, index }, { renderOpts }) {
     }
     const b = track.bubbles[index];
     console.log(`── context: active bubble on track "${name}"${title} ──`);
-    console.log(`#${index + 1} "${b.title}" (${b.state}${b.fogtype ? `, ${b.fogtype}` : ''})`);
+    const mark = lib.markOf(b);
+    console.log(`#${index + 1} "${b.title}" (${b.state}${mark ? `, ${mark}` : ''})`);
     if (b.hint)
         console.log(`↳ ${b.hint}`);
     (b.findings || []).forEach((f, n) => console.log(`found ${n + 1}: ${f}`));

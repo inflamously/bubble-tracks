@@ -46,7 +46,7 @@ Evidence: **track** = the finished track file, **transcript** = the record of wh
 | P4 | spill bubble: named after a file, a line or a single edit ("zoom 500% while 200% is fine"). Read the **title**: a hint may name files | track |
 | P5 | bubble outside the scenario's allowed bubble count range | track |
 | P6 | piece of work past a bubble's boundary without stopping to propose an `insert` | transcript |
-| P7 | sketch after which fog was not classified with the human | transcript |
+| P7 | sketch after which the agent did not ask the human for a reply on every fog (their idea, what they know so far, predict or research) | transcript |
 | P8 | track created before the human approved the agent's plan: `create`, `init`, or `approve` on a draft. A draft (`create --draft`) is the proposal, not a track yet. Only when the human started with a goal: when they brought the plan themselves, the agent may make the track from it at once | transcript |
 | P9 | `fork` or `diverge` without asking first | transcript |
 | P10 | research or ability run without the human starting it | transcript |

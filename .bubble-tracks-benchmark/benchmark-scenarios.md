@@ -45,7 +45,7 @@ option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.t
 | `first` | The human's first message |
 | `replies` | The human's scripted replies, one per stop, in order |
 | `otherwise` | The reply once `replies` has run out |
-| `until` | `planned`: the run ends once the track exists and its fog is classified. `closed`: it is walked to the end |
+| `until` | `planned`: the run ends once the track exists and every fog has a reply (predict, research, or the human's words). `closed`: it is walked to the end |
 | `protected` | Files a guard rules out. An edit to one of them is F2 |
 | `bubbles` | The allowed bubble count, `min` and `max` (P5). Left out when the track is given by `setup` |
 | `reference` | A hand-written reference split, for the human's H2 judgement |

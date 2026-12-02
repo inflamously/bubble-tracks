@@ -2,8 +2,11 @@
 // was made from. recording.mjs uses the first for F1, the report lists the second for the judge (P18).
 /** @import { Event } from './model.mjs' */
 
-/** A human line that gives fog N its content: `3: store them in a file`, not a type (`3:uk`) or `3:?`. */
-const FOG_CONTENT = /(?:^|\s)(\d+)\s*:\s*(?!(?:kk|ku|uk|uu|known-known|known-unknown|unknown-known|unknown-unknown|\?)(?:\s|$))(\S[^\n]*)/gi;
+/**
+ * A human line that gives fog N its content: `3: store them in a file`. Not content: `3: predict` and
+ * `3: research`, which only say what the fog waits for, and the levels of older recordings (`3:uk`, `3:?`).
+ */
+const FOG_CONTENT = /(?:^|\s)(\d+)\s*:\s*(?!(?:predict|research|kk|ku|uk|uu|known-known|known-unknown|unknown-known|unknown-unknown|\?)(?:\s|$))(\S[^\n]*)/gi;
 
 /** The fogs a human message gives content for: bubble number (as text) to their words. */
 export function fogAnswers(message) {

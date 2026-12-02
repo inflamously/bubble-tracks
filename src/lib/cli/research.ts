@@ -28,10 +28,11 @@ export function printContext({ name, track }: lib.Found & { track: lib.Track }, 
   const b = track.bubbles[i];
   const title = track.title ? ` — ${track.title}` : '';
   const active = i === lib.activeIndex(track) ? ', active' : '';
+  const mark = lib.markOf(b);
   console.log(`── context: bubble #${i + 1} on track "${name}"${title} ──`);
   if (track.goal) console.log(`${lib.symbolsFor(opts).goal} goal: ${track.goal}`);
   printGuards(track, opts);
-  console.log(`#${i + 1} "${b.title}" (${b.state}${active}${b.fogtype ? `, ${b.fogtype}` : ''})`);
+  console.log(`#${i + 1} "${b.title}" (${b.state}${active}${mark ? `, ${mark}` : ''})`);
   if (b.why) console.log(`why: ${b.why}`);
   if (b.answer) console.log(`human: ${b.answer}`);
   if (b.hint) console.log(`↳ ${b.hint}`);

@@ -86,11 +86,14 @@ describe('until', () => {
   const todo = { title: 'Find the key', state: 'active' };
   const on = (name, track) => ({ name, track });
 
-  it('planned: a new track with bubbles and no unclassified fog', () => {
+  it('planned: a new track with bubbles and no fog without a reply', () => {
     assert.strictEqual(isFinished('planned', null, []), false);
     assert.strictEqual(isFinished('planned', on('car', { bubbles: [] }), []), false);
     assert.strictEqual(isFinished('planned', on('car', { bubbles: [todo, fog] }), []), false);
+    assert.strictEqual(isFinished('planned', on('car', { bubbles: [todo, { ...fog, mark: 'research' }] }), []), true);
+    // the track file of an older run: the level sits in type, or in fogtype
     assert.strictEqual(isFinished('planned', on('car', { bubbles: [todo, { ...fog, type: 'unknown-known' }] }), []), true);
+    assert.strictEqual(isFinished('planned', on('car', { bubbles: [todo, { ...fog, fogtype: 'known-unknown' }] }), []), true);
     assert.strictEqual(isFinished('planned', on('car', { bubbles: [todo, { ...fog, answer: 'somewhere in the hall' }] }), []), true);
     // a draft is the proposal: the plan is not a track until the human approved it
     assert.strictEqual(isFinished('planned', on('car', { draft: true, bubbles: [todo] }), []), false);

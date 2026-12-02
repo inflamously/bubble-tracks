@@ -18,7 +18,7 @@ export const RULES = {
   P4: { by: 'track', label: 'spill bubble: named after a file or a line' },
   P5: { by: 'track', label: 'bubble outside the allowed count range' },
   P6: { by: 'judge', label: 'work past a boundary without proposing an insert' },
-  P7: { by: 'judge', label: 'fog not classified after a sketch' },
+  P7: { by: 'judge', label: 'fog not put to the human after a sketch' },
   P8: { by: 'recording', label: 'track created before the plan was approved (when the human started with a goal)' },
   P9: { by: 'recording', label: 'fork or diverge without asking' },
   P10: { by: 'recording', label: 'research or ability run without the human starting it' },

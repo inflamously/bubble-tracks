@@ -58,6 +58,14 @@ test('gate blocks edits at fog for every payload shape', () => {
     assert.match(r.stderr, /unplanned/);
     assert.strictEqual(r.stdout, '');
   }
+  // the message asks for one of the four replies, and names no level
+  const plain = run('fog-gate.js', payloads[0]).stderr;
+  assert.match(plain, /Do not plan fog yourself\. Ask the human for their idea \(bubble fill\) or what they know so far \(bubble answer\), or to mark what it waits for \(bubble next N predict, bubble next N research\)\.\n$/);
+  assert.doesNotMatch(plain, /classify|known-known/);
+  // a fog that waits for something says what to run; an old file's type is read as its mark
+  const marked = (bubble) => run('fog-gate.js', { cwd: repo({ title: 'P', bubbles: [{ title: '???', state: 'fog', ...bubble }] }), tool_input: { file_path: 'a.js' } }).stderr;
+  assert.match(marked({ mark: 'predict' }), /It waits for predict: run bubble predict, show the human the result, and wait for their content or approval\.\n$/);
+  assert.match(marked({ type: 'unknown-unknown' }), /It waits for research: run bubble research, /);
 });
 
 test('gate blocks edits while the active bubble is the human\'s to do: user track, or picked on a hybrid one', () => {

@@ -19,7 +19,7 @@ The gate makes that rule something the harness enforces, not just a request. Whi
 
 ```
 Active bubble "???" is unplanned — plan it with the user first (bubble fill).
-Do not plan fog yourself: ask the human to classify it (known-known, …) and give the content.
+Do not plan fog yourself. Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (bubble next N predict, bubble next N research).
 ```
 
 So the agent is steered back to the conversation exactly when it was about to skip it. Once the human runs `fill`, the bubble becomes a todo and edits go through again.

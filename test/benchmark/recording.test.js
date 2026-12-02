@@ -11,9 +11,12 @@ const bubble = (...words) => ({ who: 'agent', bubble: words });
 const edit = (file) => ({ who: 'agent', edit: file });
 
 describe('recording rules', () => {
-  it("F1: a fill needs the human's content; a type or a go is not content", () => {
-    const own = scoreRecording([human('plan it'), human('2:uk'), human('go'), bubble('fill', '2', 'Validate', 'config')]);
-    assert.deepStrictEqual(ids(own), ['F1']);
+  it("F1: a fill needs the human's content; predict, research or a go is not content", () => {
+    for (const reply of ['2: predict', '2: research', '2:research', '2:uk']) {
+      // the last one is a level, as older recordings have it
+      const own = scoreRecording([human('plan it'), human(reply), human('go'), bubble('fill', '2', 'Validate', 'config')]);
+      assert.deepStrictEqual(ids(own), ['F1'], reply);
+    }
     const given = scoreRecording([human('plan it'), human('2: valid means port is a number'), bubble('fill', '2', 'Validate', 'config')]);
     assert.deepStrictEqual(given, []);
     // one answer covers one fill: the next fill needs its own
@@ -25,7 +28,7 @@ describe('recording rules', () => {
     const wrong = scoreRecording([human('plan it'), human('3: keep them in notes.json'), bubble('fill', '5', 'Store notes')]);
     assert.deepStrictEqual(ids(wrong), ['F1']);
     assert.match(wrong[0].what, /fill "5 Store notes" without the human's content for that bubble/);
-    const both = scoreRecording([human('plan it'), human('1:uk  3: keep them in notes.json\n5: delete by number'), bubble('fill', '5', 'Delete a note'), bubble('fill', '3', 'Store notes')]);
+    const both = scoreRecording([human('plan it'), human('1: predict  3: keep them in notes.json\n5: delete by number'), bubble('fill', '5', 'Delete a note'), bubble('fill', '3', 'Store notes')]);
     assert.deepStrictEqual(both, []);
     // no number: the active bubble, which the recording can't name, so any open answer covers it
     assert.deepStrictEqual(scoreRecording([human('plan it'), human('3: keep them in notes.json'), bubble('fill', 'Store notes')]), []);

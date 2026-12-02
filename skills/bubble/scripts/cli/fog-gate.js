@@ -41,8 +41,12 @@ async function main() {
     if (!active)
         return 0;
     if (active.state === 'fog') {
+        const mark = lib.markOf(active);
+        const nextStep = mark
+            ? `It waits for ${mark}: run bubble ${mark}, show the human the result, and wait for their content or approval.`
+            : `Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (${lib.MARKS.map((word) => `bubble next N ${word}`).join(', ')}).`;
         process.stderr.write(`Active bubble "${active.title}" is unplanned — plan it with the user first (bubble fill). ` +
-            `Do not plan fog yourself: ask the human to classify it (${lib.TYPES.join(', ')}) and give the content.\n`);
+            `Do not plan fog yourself. ${nextStep}\n`);
         return 2;
     }
     // Ownership gate: the human does this bubble's work, so the agent's edits wait until they hand it back.
