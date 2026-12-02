@@ -43,7 +43,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `insert at N <title>` · `insert at N ? <why>` | Insert a todo (or fog) bubble at position N |
 | `remove N` · `remove N:M` | Delete a bubble or a range. Refuses a bubble whose fork or side track is still open: close or delete that track first. |
 | `move N to M` · `move N:M to M` | Move a bubble or block so it starts at position M |
-| `move N --to <track>` · `move N:M --to <track>` | Move a bubble or block to the end of another existing track (state, type and hint kept; new ids). Refuses bubbles with a fork or side track. |
+| `move N --to <track>` · `move N:M --to <track>` | Move a bubble or block to the end of another existing track (state, mark and hint kept; new ids). Refuses bubbles with a fork or side track. |
 | `rename N <title>` | Retitle a planned bubble (not fog) |
 | `title <text>` | Rename the track itself (keep it short too) |
 | `goal <text>` | Set the track's goal, **once**: the one end result every bubble serves. `show` prints it. It can't be cleared or replaced: a new goal is a new track (`diverge`). `--force` rewords it, only after the human confirms. |
@@ -52,13 +52,14 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `guard show` | List the guards. `switch` (resume) and every guard change print them too; `show` doesn't. |
 | `handoff <note>` · `handoff -` | Save (or clear) the note a fresh chat reads to resume this track |
 | `hint N <text>` · `hint N -` | Attach (or clear) the human's note for that bubble. Warns when a todo bubble's hint doesn't end with `[Boundary: …]`. |
-| `fog [N \| N:M] [TYPE]` | Turn bubbles into fog. Done bubbles need `--force`, after the human confirms. Refuses a bubble whose fork is still open. Warns when a fog has no `why` yet. |
+| `fog [N \| N:M] [predict \| research]` | Turn bubbles into fog. With `predict` or `research`, also say what they wait for, as `next` does. Done bubbles need `--force`, after the human confirms. Refuses a bubble whose fork is still open. Warns when a fog has no `why` yet. |
 | `why [N] <text>` · `why [N] -` | Say (or clear) why a fog bubble is unclear: not what it is |
-| `type [N] <TYPE>` | Record the human's fog classification. Fog only: the CLI refuses any other bubble. |
+| `next [N] predict` · `next [N] research` | Record what a fog waits for: your prediction or your research. It stays fog. Fog only: the CLI refuses any other bubble. |
 | `answer [N] <text>` · `answer [N] -` | Keep (or clear) the human's own words on a fog that stays fog |
 | `fill [N] <title>` | The human's content for a fog bubble: fog → todo |
 | `done` | Pop the active bubble, then ⏸ stop. The last `done` closes the track, with no ask (see **Closed tracks**). |
 | `research [N] [focus]` | Print the research workflow and bubble N's whole context, to run once. See **Research**. Changes nothing itself. |
+| `predict [N] [focus]` | Print the predict workflow and fog N's whole context, to run once: you propose the bubble, the human decides. Fog only. Changes nothing itself. |
 | `own [N \| N:M]` · `own [N \| N:M] -` | The human takes bubbles to do themselves, or hands them back to you. Not for done bubbles. `own` on an `agent` track and `own -` on a `user` track switch the track to `hybrid` for good: the CLI refuses them without `--force`, after the human confirms. See **Ownership**. |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note what research found for bubble N (a guide or tip, with its source), drop finding M, or drop them all |
 | `verify` | Print the verify workflow and the whole current track, for a subagent with no chat context to run once. It reports the plan's gaps. Changes nothing itself. See **Verify once** in step 1. |
@@ -72,7 +73,6 @@ Every bubble command acts on the **current track**. Each track is its own idea o
 A word that starts with `-` is read as an option, so a title or hint with one, like `-v`, goes after `--`: `hint 2 -- use -v for verbose`. A lone `-` (as in `hint N -`) is fine. Options go before or after the text, each once: the CLI refuses an option in the middle of the text (`add Move --to x spacing`) or one given twice with different values, so nothing gets dropped silently.
 
 N: position on the track; omitted = the active bubble. `N:M` = N through M, inclusive.
-TYPE: `known-known` · `known-unknown` · `unknown-known` · `unknown-unknown` (or `kk` · `ku` · `uk` · `uu`).
 MODE: `agent` · `hybrid` · `user`.
 
 ### The human's commands
@@ -149,29 +149,30 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
    - Apply nothing on your own. The human approves each change, and can add changes of their own here. Make each one with one CLI command. A gap never fills a fog.
    - Don't run `verify` again unless the human asks.
 
-   Then classify the fog (step 2). Start the first bubble only when the human says go again.
+   Then ask for a reply on every fog (step 2). Start the first bubble only when the human says go again.
 
    **Seams: one bubble per use case**, not one per file and not one bubble for the whole goal. Its boundary names the places it may touch, so the work stays scoped and easy to review. A place is whatever the work is made of: files, a domain, a section of a document, a system, a step in a process. Always write it in square brackets, `[Boundary: …]`, with the places separated by commas, so it stands out from the sentences around it. In the proposal it stands on its own line under the bubble, so the human can check all boundaries at a glance. On the track it is the end of the bubble's hint: `hint` warns when it is missing. If a bubble needs work past its boundary, stop and propose an `insert` instead of doing it.
 2. **Sketch.** For later passes on an existing track (or after `init`), make one rough pass from the active bubble to F. Steps that are clear become todo bubbles with short titles; add a `hint` when a step needs more words. Anything unclear becomes `add ? <why>`: fog, plus one line on **why** it's unclear (what's missing or undecided), never what it is. Keep it short and don't over-plan.
-   - **Then always classify every fog bubble in one go.** Do this after every sketch, without skipping it. List every fog bubble by number and ask the human to answer each line with either:
-     - `N: <what they think it is>`: their content. Run `fill N` with a short title, and put the detail in a `hint`.
-       If their words don't settle it yet (a direction, not a task), it stays fog: keep them **as they said them** with `answer N <their words>`, and type it if they gave a level.
-     - `N:kk` · `N:ku` · `N:uk` · `N:uu`: the knowledge level. Run `type N`.
-     - `N:?`: they don't know enough to say yet. Run `research N` on it (see **Research**), show the findings, then ask them to classify or fill it again. It stays fog until they do.
+   - **Then always ask for a reply on every fog bubble in one go.** Do this after every sketch, without skipping it. List every fog bubble by number and ask the human to answer each line with one of four replies:
 
-     For example: `1:uk  2: tighten the fog gate  3:?`. The levels shape everything after this, because they decide how you work each bubble in step 4.
+     | Reply | Who writes the bubble | Command |
+     |---|---|---|
+     | `N: <their idea>` | The human. Their words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
+     | `N: <what they know so far>` | Nobody yet. Their words give a direction, not a task, so it stays fog. | `answer N <their words>`, kept **as they said them** |
+     | `N: predict` | You propose it from the track and the code. The human approves or rewrites it. | `next N predict` |
+     | `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
+
+     For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
 3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `done`. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them.
    - **A bubble the human does is not yours to implement.** If `show` ends with `◈ "…" is the human's to do`, hint at the steps, wait, check their work, then run `done` (see **Ownership**).
    - **A guard stands even against a direct ask from the human.** If they ask for something a guard rules out, don't do it on this track: say which guard it hits and route the work where it belongs (`add <title> --to <track>`, or offer `fork` / `diverge`).
 4. **Hit fog → STOP.** When the active bubble is fog (`show` exits 3, or an edit is blocked):
    - **Never plan fog yourself.** Don't invent its content and don't run `fill` on your own.
-   - Ask the human to classify it, using the same `N: text` / `N:kk|ku|uk|uu` / `N:?` reply format (and if more fog lies ahead, ask about all of it at once):
-     - **known-known**: they write the bubble.
-     - **known-unknown**: you research (see **Research**) or spike options, they pick.
-     - **unknown-known**: you surface what the codebase and docs already say, they confirm.
-     - **unknown-unknown**: you interview them, one question at a time.
-   - Record the answer with `type`. The type can change as you go.
+   - **The fog waits for something** (the listing shows `[predict]` or `[research]`): the human already replied, so do that work now.
+     - `[predict]`: run `predict N` and follow the printed workflow once. Show your proposal: a title, a hint and a `[Boundary: …]`. It stays fog until the human approves or rewrites it.
+     - `[research]`: run `research N` (see **Research**), show the findings, then ask the human for a reply again.
+   - **The fog waits for nothing:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.
    - Only after the human gives or approves the content, run `fill` (single task). If it's really several tasks, `fill` it with the first and `insert at` the rest right after it on the same line.
 5. **⏸ Stop after every bubble.** After `done`, the CLI prints a ⏸ line. After the last one it prints `all done — closed track …` instead: the track is finished, so don't ask whether to close it. Show the track, summarize what you did, and **wait for the human** before starting the next bubble. This is their chance to move, insert, remove, rename, hint or fog bubbles. Start the next bubble only when they say go (or give an edit, then go).
@@ -201,7 +202,7 @@ A track stays clean when every bubble on it serves one goal. If the human asks f
 - Keep it out of the bubble's commit: it gets its own.
 - If it changes something a later bubble relies on, leave a `hint` on that bubble, so a fresh chat knows.
 
-After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases; the track already exists), and classify all fog. Small, related follow-ups (a missing step of the same goal) still go on the current track with `insert`.
+After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases; the track already exists), and ask for a reply on all fog. Small, related follow-ups (a missing step of the same goal) still go on the current track with `insert`.
 
 Work that belongs to a track that **already exists** doesn't need a split: record it there with `add <title> --to <track>` (plus `hint N <text> --to <track>`) and keep walking. To regroup bubbles that ended up on the wrong track, `move N:M --to <track>`.
 
@@ -254,12 +255,12 @@ The other rules still hold at such a bubble:
 
 Research fills the human's knowledge gaps: a topic they don't know, or the information a bubble needs before it can be built or planned. It works on any bubble, any time, fog included.
 
-- **The human starts it**: "let's research", "research 4", or `N:?` when classifying fog. You may *offer* it when a bubble clearly needs information nobody has yet, but run it only after they say yes.
+- **The human starts it**: "let's research", "research 4", or the reply `N: research` on a fog. You may *offer* it when a bubble clearly needs information nobody has yet, but run it only after they say yes.
 - **Run `research [N] [focus]`** (N omitted = the active bubble; any words after it are the human's focus) and follow the printed workflow once against the printed context.
 - **Extend the human's intent, never overrule it.** Research adds to what they asked for. It doesn't rename the bubble, rewrite its hint or fill its fog. A finding that goes against what they asked is a question for them, not a change.
 - **Stay on the target bubble.** Bring back at least 2–3 guides or tips, each with what it means for this bubble and its source. If you can start subagents, give each one focused question plus the printed context instead of the whole chat, so the research stays focused and this chat stays light.
 - **Note each one on the bubble** with `finding N <tip — source>`. The listing shows them as `found 1:`, `found 2:`…, so whoever builds the bubble later reads them as context.
-- **Then propose, don't apply**: a missing step of this bubble → `insert at N+1 <title>`; another direction → `fork` or `diverge`; on fog, the findings help the human classify and `fill` it. Then ⏸ stop and wait for the human.
+- **Then propose, don't apply**: a missing step of this bubble → `insert at N+1 <title>`; another direction → `fork` or `diverge`; on fog, the findings help the human reply again or `fill` it. Then ⏸ stop and wait for the human.
 
 ## Abilities
 

@@ -1,6 +1,6 @@
 # bubble-tracks without Node
 
-Read this only when the CLI can't run because `node` is missing. Then the shell says so: exit 127 with `command not found`; in cmd.exe, exit 9009 with `is not recognized as an internal or external command`; in PowerShell, `The term 'node' is not recognized`. Everything in SKILL.md still applies: sketch, classify fog, walk, ⏸ stop after every bubble, hand off. The only change is that you edit the track files yourself. This is the one case where hand-editing `.bubble-tracks/` is allowed.
+Read this only when the CLI can't run because `node` is missing. Then the shell says so: exit 127 with `command not found`; in cmd.exe, exit 9009 with `is not recognized as an internal or external command`; in PowerShell, `The term 'node' is not recognized`. Everything in SKILL.md still applies: sketch, ask about fog, walk, ⏸ stop after every bubble, hand off. The only change is that you edit the track files yourself. This is the one case where hand-editing `.bubble-tracks/` is allowed.
 
 Tell the human once: *"Node isn't available here, so I'm editing the track by hand. Fork, diverge, close, delete and move --to need Node."*
 
@@ -19,7 +19,7 @@ With Node, the CLI checks these rules on every command. Without it, check each o
 - **A title has 2–4 words.** This holds for `add`, `insert`, `fill` and `rename`. The track line cuts each label at 20 characters, so a longer title is cut off. Details, scope and file lists go in the `hint`. The CLI only warns here: if the human wants another length, keep their title.
 - **Every fog has a `why`.** It says in one line why the bubble is unclear: what is missing or undecided, never what the bubble is. When you make a fog with `add ?` or `fog` and have no reason yet, ask the human for it or write it, then set `why`.
 - **A todo bubble's hint ends with its boundary.** The boundary is `[Boundary: …]`, in square brackets, with the places the bubble may touch separated by commas. A fog bubble and a done bubble need none.
-- **Only a fog bubble has a `fogtype`.** Don't set `fogtype` on a todo or done bubble. If the human classifies a planned bubble, it has to become fog first. A filled bubble keeps the `fogtype` it got as fog.
+- **Only a fog bubble gets a `mark`.** Don't set `mark` on a todo or done bubble. If the human wants a planned bubble predicted or researched, it has to become fog first. A filled bubble keeps the `mark` it got as fog.
 - **Turning a track `hybrid` is permanent.** `own` on a track with no `ownership`, and `own … -` on a `user` track, both do it. Say that there is no way back, and make the edit only after the human confirms. On a track that is already `hybrid`, `own` needs no confirmation.
 
 ## Where tracks live
@@ -35,7 +35,7 @@ With Node, the CLI checks these rules on every command. Without it, check each o
   "title": "Fix generation",
   "bubbles": [
     { "title": "Reproduce the bug", "state": "done", "id": 1 },
-    { "title": "???", "state": "fog", "id": 2, "fogtype": "unknown-known", "why": "unclear which inputs break the generator" },
+    { "title": "???", "state": "fog", "id": 2, "mark": "predict", "why": "unclear which inputs break the generator" },
     { "title": "Patch the generator", "state": "todo", "id": 3, "hint": "Fix the off-by-one in the loop. [Boundary: gen.py]" }
   ],
   "nextId": 4,
@@ -60,8 +60,8 @@ Bubble fields:
 - `title`: 2–4 words; fog bubbles have `???` until filled.
 - `state`: `todo`, `fog` or `done`. Never store `active`: the **active bubble is the first one that isn't `done`**.
 - `id`: stable and never reused. Take it from `nextId`, then add 1 to `nextId`.
-- `fogtype`: the fog classification: `known-known`, `known-unknown`, `unknown-known` or `unknown-unknown`. Set it only while the bubble is fog. An old file calls this field `type`: rename it to `fogtype` when you edit the bubble.
-- `mark`: what a fog waits for: `predict` (the agent predicts the bubble, the human confirms) or `research` (the agent researches, the human guides). Set it only while the bubble is fog, and remove `fogtype` when you set it. In an old file, read `fogtype` `unknown-known` as `predict` and `unknown-unknown` as `research`.
+- `fogtype`: only in old files: the fog classification `known-known`, `known-unknown`, `unknown-known` or `unknown-unknown`. Never set it. A still older file calls this field `type`: read it the same way.
+- `mark`: what a fog waits for: `predict` (the agent predicts the bubble, the human confirms) or `research` (the agent researches, the human guides). Set it only while the bubble is fog, and delete `fogtype` when you set it. A fog without `mark` is valid: it waits for the human. In an old file, read `fogtype` `unknown-known` as `predict` and `unknown-unknown` as `research`; the other two mean no mark.
 - `hint`: the human's note for this bubble. On a todo bubble it ends with `[Boundary: …]`.
 - `owner`: `user` when the human does this bubble's work. Only on a `hybrid` track. Never change it on a `done` bubble.
 - `why`: set while fog: one line on why it's unclear (not what it is).
@@ -87,19 +87,19 @@ N is a 1-based position on the track. When N is left out, it means the active bu
 | `add <title>` · `add ? <why>` | Append `{ "title", "state": "todo", "id" }`, or `{ "title": "???", "state": "fog", "id", "why" }` for fog. Take the id from `nextId`. |
 | `insert at N …` | Like `add`, but put the bubble at position N. |
 | `fill [N] <title>` | Only for a fog bubble: set `title`, and set `state` to `todo`. |
-| `next [N] predict` · `next [N] research` | Only for a fog bubble: set `mark`, and delete `fogtype`. |
-| `type [N] <TYPE>` | Only for a fog bubble: set `fogtype`. Expand `kk`, `ku`, `uk` and `uu`. |
+| `next [N] predict` · `next [N] research` | Only for a fog bubble: set `mark`, and delete `fogtype`. It stays fog. |
 | `why [N] <text>` · `answer [N] <text>` | Only for a fog bubble: set `why` or `answer`, or delete the field with `-`. |
 | `hint N <text>` · `hint N -` | Set `hint`, or delete the field with `-`. A todo bubble's hint ends with `[Boundary: …]`. |
 | `own [N \| N:M]` · `own [N \| N:M] -` | Only when the human asks, and only for bubbles that aren't `done`: set `owner` to `user`, or delete the field with `-`. On a track with no `ownership`, `own` first sets `ownership` to `hybrid`; `own … -` has nothing to hand back there. On a `user` track, `own` changes nothing; `own … -` first makes the track `hybrid` as the `switch` row says, then deletes `owner` on those bubbles. Both steps into `hybrid` are permanent: make them only after the human confirms (with Node, `--force`). |
 | `handoff <note>` · `handoff -` | Set `handoff` to `{ "note", "at" }`, or delete it with `-`. |
 | `finding N <text>` · `finding N M -` · `finding N -` | Append to `findings`, drop finding M, or delete `findings` with `-`. Delete the field when it ends up empty. `show` lists them as `found 1:`, `found 2:`… |
-| `research [N] [focus]` | Changes nothing. Follow SKILL.md's **Research** section on bubble N, with its context: the track's `goal` and `guards`, the bubble's `title`, `state`, `fogtype`, `why`, `answer`, `hint` and `findings`, and the bubbles before and after it. Not on a closed track. |
+| `research [N] [focus]` | Changes nothing. Follow SKILL.md's **Research** section on bubble N, with its context: the track's `goal` and `guards`, the bubble's `title`, `state`, `mark`, `why`, `answer`, `hint` and `findings`, and the bubbles before and after it. Not on a closed track. |
+| `predict [N] [focus]` | Changes nothing. Only for a fog bubble: read the track and the code in reach, with the same context as `research`. Propose a `title`, a `hint` and its `[Boundary: …]`, show them to the human, and stop. The fog becomes todo only when the human approves or rewrites the proposal. |
 | `verify` | Changes nothing. Follow **Verify once** in SKILL.md's step 1 on the current track: its `title`, `goal` and `guards`, and every bubble's `title`, `state`, `why`, `answer` and `hint`. A reader with no chat context looks for a vague boundary, a missing guard, a bubble to split (several jobs, a wide boundary, or mixed kinds of work), no structure named (no format and ruleset for the result), and a hint that needs the chat. Each gap is a proposed change for the human to approve. Not on a closed track or one with no bubbles. |
 | `goal <text>` | Set `goal` if the track has none. It's set once: never delete it, and change its wording only after the human confirms (`--force`). A new goal is a new track. |
 | `guard <text>` · `guard N <text>` · `guard drop N` · `guard drop --all` · `guard show` | Append to `guards`, or replace guard N in place. `drop` removes guard N; `drop --all` deletes `guards`, only after the human confirms. Delete the field when it ends up empty. `guard show` lists them; `show` doesn't, only `switch` does. |
 | `done` | Set the active bubble's `state` to `done` (never a fog bubble), then ⏸ stop. If it has a `fork`, don't pop it: that bubble waits for its fork track. If that was the last bubble, the track is finished: with Node it closes now. By hand, leave `closed` unset (close needs Node), tell the human, and treat it as closed: a follow-up is a diverge or a new track. |
-| `rename N` · `title` · `remove` · `move N to M` · `fog` | Edit `title`, delete bubbles, reorder the array, or set `state` to `fog`. Done bubbles turn into fog only after the human confirms. Don't remove a bubble whose `fork` or `sides` track is still open (exists and isn't `closed`), or fog one whose `fork` is. |
+| `rename N` · `title` · `remove` · `move N to M` · `fog` | Edit `title`, delete bubbles, reorder the array, or set `state` to `fog`. `fog N predict` and `fog N research` also set `mark`, as `next` does. Done bubbles turn into fog only after the human confirms. Don't remove a bubble whose `fork` or `sides` track is still open (exists and isn't `closed`), or fog one whose `fork` is. |
 | `tracks` · `--closed` · `--all` | List the `*.json` files and mark the current one with `→`. Skip tracks that have `closed` (unless current) and say how many you skipped; `--closed` lists only those, `--all` lists everything. |
 
 If a track has `closed`, it's read-only, so don't change it. `fork`, `diverge`, `close`, `delete` and `move … --to` keep links between tracks in sync. Leave them for when Node is available and tell the human that.

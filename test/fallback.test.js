@@ -11,6 +11,8 @@ const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const fallback = read('skills/bubble/fallback.md');
 const model = read('src/lib/model.ts');
+/** The old short words for a fog type: the CLI still reads them, and no skill text names them. */
+const OLD_WORDS = ['kk', 'ku', 'uk', 'uu'];
 
 /** Field names of `interface <name> { ... }` in src/lib/model.ts. */
 function fields(name) {
@@ -27,16 +29,17 @@ test('fallback.md names every Track and Bubble field', () => {
   assert.deepStrictEqual(missing([...fields('Track'), ...fields('Bubble')]), []);
 });
 
-test('fallback.md names every bubble state, fog type and fog mark', () => {
+test('fallback.md names every bubble state, fog mark and old fog type, and none of the old words', () => {
   const states = /type BubbleState = ([^;]+);/.exec(model)[1].match(/'(\w+)'/g).map((s) => s.slice(1, -1));
-  assert.deepStrictEqual(missing([...states, ...T.TYPES, ...T.MARKS, 'kk', 'ku', 'uk', 'uu']), []);
+  assert.deepStrictEqual(missing([...states, ...T.TYPES, ...T.MARKS]), []); // the old types are data in old files: read by hand
+  assert.deepStrictEqual(OLD_WORDS.filter((word) => !missing([word]).length), []); // they still work, unnamed
 });
 
 test('fallback.md covers every CLI command, by hand or as CLI-only', () => {
   const src = read('src/lib/cli/bubbles.ts') + read('src/lib/cli/tracks.ts');
-  const aliases = ['status', 'rm', 'mv'];
+  const aliases = ['status', 'rm', 'mv', 'type']; // type is the old name of next: it still works, unnamed
   const commands = [...src.matchAll(/case '(\w+)':/g)].map((m) => m[1]).filter((c) => !aliases.includes(c));
-  commands.push('research'); // its own module, cli/research.ts
+  commands.push('research', 'predict'); // their own modules, cli/research.ts and cli/predict.ts
   assert.ok(commands.length > 15, 'found too few commands — did the CLI move?');
   assert.deepStrictEqual(missing(commands), []);
 });
