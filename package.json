@@ -1,6 +1,6 @@
 {
   "name": "bubble-tracks",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Gamified fog-of-war planning for agents (Claude Code, Codex CLI, Gemini CLI, AGENTS.md).",
   "license": "MIT",
