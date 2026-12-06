@@ -81,9 +81,22 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 
 ## How to work
 
+**How every reply asks.** The human answers fast, often with a bare "ok", so make each question one they can answer with a number:
+
+- Ask at most one question per reply, and put it at the end, after the next step it decides.
+- Give it numbered options, with `other: type it` last. The human replies with a number or in their own words.
+- A bare "ok" never answers a question with options. Ask again in one line, with the same options.
+- Keep lines short. The fog replies in step 2 keep their own `N: …` format.
+
+```
+Next: bubble 4 "Welcome mail".
+1. Go: start bubble 4.
+2. Other: type it.
+```
+
 0. **Resume or start.** `/bubble switch <name>` is often the first line of a fresh chat. Run `tracks` first, on its own, and read it before you run `switch`: a `switch` on a name that doesn't exist creates that track, unless it's close to an open one, which it refuses and names.
    - **It's a draft** (`switch` prints `resumed draft`): the human hasn't approved the plan yet. Go on at **Refine until go** in step 1.
-   - **It exists:** run `switch <name>` right away, without asking why. You have no memory of this track, so the track is your context. Read every bubble, its `↳` hint, the `✎ handoff` note, the goal and the guards it prints, then say in one line where you are (prev ‹ active › next) and continue at the active bubble with the usual rules. It's a ⏸ stop if the human hasn't said go.
+   - **It exists:** run `switch <name>` right away, without asking why. You have no memory of this track, so the track is your context. Read every bubble, its `↳` hint, the `✎ handoff` note, the goal and the guards it prints, then say where you are as for "where are we" (step 7) and continue at the active bubble with the usual rules. It's a ⏸ stop if the human hasn't said go.
    - **It's new** (or the human says "I want X" with no track): go to step 1. Don't create the track yet.
 
    If the name is short for an existing track or close to one (`flow` → `flow-analysis`), resume that track and say so in one line. If you see a better name for a new one, use it and say so instead of asking. For example, `switch single commit` becomes `switch single-commit "Single commit"`.
@@ -137,7 +150,7 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 
    You may offer the grill once per plan, in one line under the first proposal: *"Say 'grill me' if you want me to question this plan."* Never start it on your own, and don't offer it again.
 
-   **Go runs `approve`.** Run it only when the human says go to the draft as it stands ("ok", "go", "create it"). If one reply approves and changes it ("ok, but add a guard …"), apply the change, run `approve` and say what you changed. If the human drops the plan, confirm, then run `delete <name> --force`.
+   **Go runs `approve`.** Run it only when the human says go to the draft as it stands ("go", "create it", or the number of the go option). A bare "ok" is not a go: ask again with the options. If one reply approves and changes it ("ok, but add a guard …"), apply the change, run `approve` and say what you changed. If the human drops the plan, confirm, then run `delete <name> --force`.
 
    **Verify once, right after `approve`.** The plan is a track now. Run `verify` and follow the printed workflow once, before any work starts:
    - Give the printed output to one subagent, and nothing from the chat. It reads the track as the builder will: with the track only.
@@ -176,7 +189,7 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
    - **The fog waits for nothing:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.
    - Only after the human gives or approves the content, run `fill` (single task). If it's really several tasks, `fill` it with the first and `insert at` the rest right after it on the same line.
-5. **⏸ Stop after every bubble.** After `done`, the CLI prints a ⏸ line. After the last one it prints `all done — closed track …` instead: the track is finished, so don't ask whether to close it. Show the track, summarize what you did, and **wait for the human** before starting the next bubble. This is their chance to move, insert, remove, rename, hint or fog bubbles. Start the next bubble only when they say go (or give an edit, then go).
+5. **⏸ Stop after every bubble.** After `done`, the CLI prints a ⏸ line. After the last one it prints `all done — closed track …` instead: the track is finished, so don't ask whether to close it. Show the track, summarize what you did, and end with the go option for the next bubble, as in **How every reply asks**. Then **wait for the human**. This is their chance to move, insert, remove, rename, hint or fog bubbles. Start the next bubble only when they pick go (or give an edit, then go).
 6. **Hand off when the chat gets heavy.** At a ⏸ stop, offer a fresh chat if:
    - this chat was compacted or summarized,
    - about 3 or more bubbles were finished in this chat, or
@@ -184,7 +197,8 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 
    First save what only this chat knows: `handoff <note>` (what's half done, the decisions made and why, gotchas, and the next concrete step), plus `hint`s on the bubbles ahead. Keep the note to a few lines. Then tell the human: *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. Don't push it: if they want to keep going, keep going.
 7. **Show progress.** After every change, show the user the rendered line the CLI prints. Most agents have no status line, so this is how they see the track.
-   When the human asks for a list or overview (`list`, "list tracks", "where are we"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).
+   When the human asks "where are we" (or "where was I"), run `show` and answer in three short lines under the track line: the active bubble, the next step, and what it waits for (a go, a fog reply, or the human's own work).
+   When the human asks for a list or overview (`list`, "list tracks"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).
 
 ## Fork or diverge: keep each track to one domain
 
@@ -241,7 +255,14 @@ Ownership changes only who does the work. In every mode you draft the plan, the 
 **At a bubble the human does** (`show` ends with `◈ "…" is the human's to do`):
 
 1. **Don't do its work.** Make no edits and run no commands that do the bubble for them. The gate blocks your edits anyway.
-2. **Hint at the steps.** Say in a few lines what the steps could be and where to look. Take them from the bubble's hint, its boundary, its findings, the guards and what you see in the project. Give steps and pointers, not the finished result, unless the human asks to see it.
+2. **Hint at the steps, from the project.** First read the places in the bubble's boundary, then the hint, its findings and the guards. Give the human, in short lines:
+   - **Where it stands:** what the work does today, at its exact place: a file and line (`src/runner/model.ts:17`), a heading in a document, a cell in a sheet.
+   - **The steps:** numbered, each with the place it changes and what changes there. If two ways are sound, give both and say which you recommend and why.
+   - **A pattern to copy:** a place in the project that already solves something like it, if there is one.
+   - **Questions to check:** one or two questions that lead to the choice the human must make, like "what does `spawn()` pass on when `env` is not set?" or "who reads this page first?".
+   - **What stays:** what must not change, and why (a guard, the boundary, code that relies on it).
+
+   Give pointers, not the finished result, unless the human asks to see it. If a step fails on their side (a missing command, another platform), say why in one line and give the step that works there.
 3. **Wait, and answer.** The human works at their own pace. Answer their questions while they do.
 4. **Check the work once they say it's done.** Check it against the bubble's title, its hint, its `[Boundary: …]` and the guards. Report what you found in a few lines. If something is wrong, the human fixes it. Don't fix it yourself.
 5. **Then run `done`.** Run it when the check passes, or when the human says the work stands as it is. Then ⏸ stop as after every bubble.
