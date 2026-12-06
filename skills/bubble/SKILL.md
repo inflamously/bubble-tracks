@@ -59,7 +59,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `fill [N] <title>` | The human's content for a fog bubble: fog → todo |
 | `done` | Pop the active bubble, then ⏸ stop. The last `done` closes the track, with no ask (see **Closed tracks**). |
 | `research [N] [focus]` | Print the research workflow and bubble N's whole context, to run once. See **Research**. Changes nothing itself. |
-| `predict [N] [focus]` | Print the predict workflow and fog N's whole context, to run once: you propose the bubble, the human decides. Fog only. Changes nothing itself. |
+| `predict [N] [title]` | Print the predict workflow and fog N's whole context, to run once: you propose the bubble, the human decides. With a title, store it as the prediction on fog N, which stays fog. Fog only. |
 | `own [N \| N:M]` · `own [N \| N:M] -` | The human takes bubbles to do themselves, or hands them back to you. Not for done bubbles. `own` on an `agent` track and `own -` on a `user` track switch the track to `hybrid` for good: the CLI refuses them without `--force`, after the human confirms. See **Ownership**. |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note what research found for bubble N (a guide or tip, with its source), drop finding M, or drop them all |
 | `verify` | Print the verify workflow and the whole current track, for a subagent with no chat context to run once. It reports the plan's gaps. Changes nothing itself. See **Verify once** in step 1. |
@@ -158,11 +158,11 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
      | Reply | Who writes the bubble | Command |
      |---|---|---|
      | `N: <their idea>` | The human. Their words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
-     | `N: <what they know so far>` | Nobody yet. Their words give a direction, not a task, so it stays fog. | `answer N <their words>`, kept **as they said them** |
-     | `N: predict` | You propose it from the track and the code. The human approves or rewrites it. | `next N predict` |
+     | `N: <what they know so far>` | You, with the human: their words give a direction, so it stays fog. You read the code and ask a few questions first. | `answer N <their words>`, kept **as they said them**, then `predict N <title>` |
+     | `N: predict` | You propose it from the track and the code, and store it. The human accepts it or rewrites it. | `next N predict`, then `predict N <title>` |
      | `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
 
-     For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
+     For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
 3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `done`. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them.
    - **A bubble the human does is not yours to implement.** If `show` ends with `◈ "…" is the human's to do`, hint at the steps, wait, check their work, then run `done` (see **Ownership**).
@@ -170,7 +170,8 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 4. **Hit fog → STOP.** When the active bubble is fog (`show` exits 3, or an edit is blocked):
    - **Never plan fog yourself.** Don't invent its content and don't run `fill` on your own.
    - **The fog waits for something** (the listing shows `[predict]` or `[research]`): the human already replied, so do that work now.
-     - `[predict]`: run `predict N` and follow the printed workflow once. Show your proposal: a title, a hint and a `[Boundary: …]`. It stays fog until the human approves or rewrites it.
+     - `[predict]`: run `predict N` and follow the printed workflow once. Store your proposal with `predict N <title>` and `hint N <text>` (with its `[Boundary: …]`), then show it to the human.
+     - `[predicted]`: the proposal waits for the human. Show it and wait: bare `fill N` accepts it, `fill N <title>` rewrites it.
      - `[research]`: run `research N` (see **Research**), show the findings, then ask the human for a reply again.
    - **The fog waits for nothing:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.

@@ -130,11 +130,11 @@ When the agent reaches a fog bubble, you answer it with one of four replies:
 | Reply | Who writes the bubble | Command |
 |---|---|---|
 | `N: <your idea>` | You. Your words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
-| `N: <what you know so far>` | Nobody yet. Your words give a direction, not a task, so it stays fog. | `answer N <your words>`, kept as you said them |
-| `N: predict` | The agent proposes it from the track and the code. You approve or rewrite it. | `next N predict` |
+| `N: <what you know so far>` | The agent and you work it out: your words give a direction, so it stays fog. The agent reads the code, asks you a few questions, then stores its proposal. | `answer N <your words>`, then the agent runs `predict N <title>` |
+| `N: predict` | The agent proposes it from the track and the code, and stores it. You accept it with `fill N`, or rewrite it. | `next N predict` |
 | `N: research` | Nobody yet. The agent researches, you guide, and then you reply again. | `next N research` |
 
-Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`. A fog without a reply is valid: it stays plain fog until you pick one.
+Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`. A fog without a reply is valid: it stays plain fog until you pick one.
 
 ### Ownership
 
@@ -232,7 +232,7 @@ A leading `bubble` word is optional, and a whole phrase can be passed as one quo
 | `fill [N] <title>` | Plan a fog bubble with your content: fog → todo |
 | `done` | Pop the active bubble, then ⏸ stop; the last one closes the track |
 | `research [N] [focus]` | Print the research workflow and bubble N's context, to run once |
-| `predict [N] [focus]` | Print the predict workflow and fog N's context, to run once: the agent proposes the bubble, you decide |
+| `predict [N] [title]` | Print the predict workflow and fog N's context, to run once. With a title, store it as the prediction on fog N: the agent proposes the bubble, you decide |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note (or drop) what research found for bubble N |
 | `abilities` | List the abilities: name, type, project or user, description |
 | `bubble:<name> [text]` | Print an ability's workflow and its context, to run once |
