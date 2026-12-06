@@ -46,6 +46,14 @@ export function setFogMark(track: Track, addr: Addr, word: string | undefined): 
   return `"${bubble.title}" waits for ${mark}`;
 }
 
+/** Store the agent's prediction for a fog bubble: its proposed title, kept on the fog until the human decides. Fog only. */
+export function setPrediction(track: Track, addr: Addr, title: string): string {
+  const b = track.bubbles[resolve(track, addr)];
+  if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — only fog is predicted; fog it first: fog N`);
+  b.prediction = title;
+  return `predicted "${title}" for "${b.title}" — the human approves it or rewrites it`;
+}
+
 /** A fog-only text field, set or cleared ("-" or empty). */
 function setFogText(track: Track, addr: Addr, field: 'why' | 'answer', text: string, label: string): string {
   const b = track.bubbles[resolve(track, addr)];

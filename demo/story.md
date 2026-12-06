@@ -208,3 +208,13 @@ bubble predict 5
 ```
 
 > agent: My proposal: Undo delete brings back the last deleted item, from the list view. [Boundary: the item list] It is only a proposal, so the bubble stays fog until you approve or rewrite it.
+
+## 15. The agent stores its prediction
+
+> human: Keep that, and store it on the fog.
+
+```
+bubble predict 5 Undo delete from the list
+```
+
+> agent: Stored. The fog keeps my proposal until you approve it or rewrite it.

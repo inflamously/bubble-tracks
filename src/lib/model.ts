@@ -30,6 +30,7 @@ export interface Bubble {
   id?: number;
   fogtype?: FogType; // the old fog classification, called type in old files (see readOldFields): still read (see markOf), no longer written
   mark?: FogMark; // what the fog waits for: predict or research
+  prediction?: string; // the agent's proposed title for this fog, stored by predict N <title> until the human fills or rewrites it
   hint?: string;
   owner?: 'user'; // the human does this bubble's work; set only on a hybrid track
   why?: string; // why it is fog: what is unclear (not what it is); set while fog, kept after fill
