@@ -11,19 +11,21 @@ function headLine(bubble: Bubble, position: number, isActive: boolean, human: bo
   const number = String(position).padEnd(3);
   const symbol = symbolFor(bubble, isActive, symbols, human);
   const state = bubble.state.padEnd(6);
-  const waitsFor = markOf(bubble) || bubble.fogtype; // the mark, or an old fogtype that stands for none
+  // a stored prediction shows as predicted: the agent is done and the human's turn comes next
+  const waitsFor = bubble.prediction ? 'predicted' : markOf(bubble) || bubble.fogtype; // the mark, or an old fogtype that stands for none
   const mark = waitsFor ? ` [${waitsFor}]` : '';
   const fork = bubble.fork ? ` ${symbols.fork} ${bubble.fork}` : '';
   const sides = (bubble.sides || []).map((side) => ` ${symbols.side} ${side}`).join('');
   return `${arrow} ${number} ${symbol} ${state} ${bubble.title}${mark}${fork}${sides}`;
 }
 
-/** The lines under a bubble, in the order they print: owner, why, the human's words, the hint, the findings. */
+/** The lines under a bubble, in the order they print: owner, why, the human's words, the prediction, the hint, the findings. */
 function detailLines(bubble: Bubble, showOwner: boolean): string[] {
   const lines: string[] = [];
   if (showOwner) lines.push('owner: human');
   if (bubble.why) lines.push(`why: ${bubble.why}`);
   if (bubble.answer) lines.push(`human: ${bubble.answer}`);
+  if (bubble.prediction) lines.push(`prediction: ${bubble.prediction}`);
   if (bubble.hint) lines.push(`↳ ${bubble.hint}`);
   (bubble.findings || []).forEach((finding, n) => lines.push(`found ${n + 1}: ${finding}`));
   return lines;

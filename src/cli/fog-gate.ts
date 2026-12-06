@@ -51,7 +51,9 @@ async function main(): Promise<number> {
 
   if (active.state === 'fog') {
     const mark = lib.markOf(active);
-    const nextStep = mark
+    const nextStep = active.prediction
+      ? `The agent's prediction "${active.prediction}" waits for the human: bubble fill accepts it, or bubble fill N <title> rewrites it.`
+      : mark
       ? `It waits for ${mark}: run bubble ${mark}, show the human the result, and wait for their content or approval.`
       : `Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (${lib.MARKS.map((word) => `bubble next N ${word}`).join(', ')}).`;
     process.stderr.write(

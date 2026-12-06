@@ -66,6 +66,8 @@ test('gate blocks edits at fog for every payload shape', () => {
   const marked = (bubble) => run('fog-gate.js', { cwd: repo({ title: 'P', bubbles: [{ title: '???', state: 'fog', ...bubble }] }), tool_input: { file_path: 'a.js' } }).stderr;
   assert.match(marked({ mark: 'predict' }), /It waits for predict: run bubble predict, show the human the result, and wait for their content or approval\.\n$/);
   assert.match(marked({ type: 'unknown-unknown' }), /It waits for research: run bubble research, /);
+  // a stored prediction waits for the human, whatever its mark
+  assert.match(marked({ mark: 'predict', prediction: 'Pick format' }), /The agent's prediction "Pick format" waits for the human: bubble fill accepts it, or bubble fill N <title> rewrites it\.\n$/);
 });
 
 test('gate blocks edits while the active bubble is the human\'s to do: user track, or picked on a hybrid one', () => {

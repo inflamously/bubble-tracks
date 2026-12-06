@@ -62,7 +62,7 @@ Bubble fields:
 - `id`: stable and never reused. Take it from `nextId`, then add 1 to `nextId`.
 - `fogtype`: only in old files: the fog classification `known-known`, `known-unknown`, `unknown-known` or `unknown-unknown`. Never set it. A still older file calls this field `type`: read it the same way.
 - `mark`: what a fog waits for: `predict` (the agent predicts the bubble, the human confirms) or `research` (the agent researches, the human guides). Set it only while the bubble is fog, and delete `fogtype` when you set it. A fog without `mark` is valid: it waits for the human. In an old file, read `fogtype` `unknown-known` as `predict` and `unknown-unknown` as `research`; the other two mean no mark.
-- `prediction`: only while fog: the title the agent proposed for it, stored by `predict N <title>`. The fog stays fog until the human fills it. Bare `fill N` accepts it as the title and removes it. Never set it on a todo or done bubble.
+- `prediction`: only while fog: the title the agent proposed for it, stored by `predict N <title>`. The fog stays fog until the human fills it. The listing shows it as `[predicted]` and prints it under the fog. Bare `fill N` accepts it as the title and removes it. Never set it on a todo or done bubble.
 - `hint`: the human's note for this bubble. On a todo bubble it ends with `[Boundary: …]`.
 - `owner`: `user` when the human does this bubble's work. Only on a `hybrid` track. Never change it on a `done` bubble.
 - `why`: set while fog: one line on why it's unclear (not what it is).

@@ -146,6 +146,7 @@ describe('e2e: a development track from sketch to close', () => {
       const bubble = read('dev').bubbles[2];
       assert.deepStrictEqual([bubble.state, bubble.title, bubble.prediction], ['fog', '???', 'Pick output format']);
     });
+    step(['show'], [/3 {3}❓ fog {4}\?\?\? \[predicted\]/, /prediction: Pick output format/]); // a stored prediction shows as predicted
     step(['help'], /\n {2}predict \[N\] \[title\] /);
     step(['fill', '3'], [/accepted the prediction "Pick output format"/, /S ◐──○──○──○ F/, /why: no output format chosen\n {8}human: json or csv/]); // bare fill accepts the stored prediction
     it('the filled bubble keeps why and answer, as the trail of how it was planned', () => {
