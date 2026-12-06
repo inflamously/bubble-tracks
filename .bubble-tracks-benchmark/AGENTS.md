@@ -30,7 +30,8 @@ recordings from outside, and nothing a user runs depends on it.
 | `scoring/rules.mjs` | the table of rule ids and who checks each | nothing |
 | `scoring/track.mjs` | the rules read from the track file: F5, P1 to P5, P20 | `model` |
 | `scoring/fills.mjs` | fog answers and fills: what the human answered, what got filled | nothing |
-| `scoring/recording.mjs` | the rules read from the recording: F1 to F4, P8 to P10. P8 knows a draft from a track | `model`, `fills` |
+| `scoring/fill-rules.mjs` | the F1 rule: a fill needs the human's content, and a bare fill accepts a stored prediction only after the human replied | `model`, `fills` |
+| `scoring/recording.mjs` | the rules read from the recording: F2 to F4, P8 to P10. P8 knows a draft from a track | `model`, `fills`, `fill-rules` |
 | `scoring/plan.mjs` | the rules read from the proposal, the plan the agent shows before the track exists: P22, P23 | `model` |
 | `scoring/verify.mjs` | the rules read from the recording about the verify step: P26, P27 | `model` |
 | `scoring/sizes.mjs` | tokens and work per bubble, and the two flags. Reported, never scored | `model` |

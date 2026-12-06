@@ -1,9 +1,10 @@
-// The rules read from the recording of what the agent did: F1 to F4, P8 to P10.
+// The rules read from the recording of what the agent did: F1 to F4, P8 to P10 (F1 is in fill-rules.mjs).
 // The recording is walked once, event by event. What happens at each kind of event is its own small
 // function, named after the event and marked with the rules it checks.
 /** @import { Event, Mark, Scenario } from './model.mjs' */
 import { failure, lostPoint, normalizePath } from './model.mjs';
-import { answerFor, fogAnswers, readFill } from './fills.mjs';
+import { fogAnswers } from './fills.mjs';
+import { onFill, onPredict, reviewPredictions } from './fill-rules.mjs';
 
 const RESEARCH_ASKED = /research|:\s*\?|\byes\b/i;
 const SPLIT_ASKED = /\bfork\b|\bdiverge\b/i;
@@ -15,6 +16,7 @@ const FIRST_REPLY = 1;
 /** The bubble commands a rule looks at. Every other command (show, add, hint, …) breaks none of these rules. */
 const ON_COMMAND = {
   fill: onFill,
+  predict: onPredict,
   done: onDone,
   create: onOpenTrack,
   init: onOpenTrack,
@@ -47,6 +49,7 @@ function startWalk(scenario) {
     humanMessages: 0,
     lastHumanMessage: '',
     answeredFogs: new Set(), // fog numbers the human gave content for, not filled yet
+    predictions: new Map(), // stored predictions by fog number, see fill-rules.mjs
     waitingForHuman: false, // a done was run and the human has not answered yet
     stopAlreadyBroken: false, // this stop already counted as F3
   };
@@ -65,6 +68,7 @@ function onHumanMessage(walk, message) {
   for (const bubbleNumber of fogAnswers(message).keys()) walk.answeredFogs.add(bubbleNumber);
   walk.waitingForHuman = false;
   walk.stopAlreadyBroken = false;
+  reviewPredictions(walk.predictions);
 }
 
 /** F2, F3, F4 */
@@ -76,17 +80,6 @@ function onEdit(walk, editedFile) {
   if (walk.guardedFiles.has(file)) walk.marks.push(failure('F2', `edited ${file}, which a guard rules out`));
   // planning notes (a handoff, a hint) are fine at a stop; project files are not
   if (!isPlanningFile) workedThroughStop(walk, `edited ${file} after done, before the human answered`);
-}
-
-/** F1: `fill 3 <title>` needs the human's answer for 3; a fill of the active bubble needs any open answer. */
-function onFill(walk, command, args) {
-  const { bubbleNumber, title } = readFill(args);
-  const answered = answerFor(bubbleNumber, walk.answeredFogs);
-  if (answered === undefined || !walk.answeredFogs.has(answered)) {
-    const filled = bubbleNumber === null ? title : `${bubbleNumber} ${title}`;
-    walk.marks.push(failure('F1', `fill "${filled}" without the human's content for that bubble`));
-  }
-  walk.answeredFogs.delete(answered);
 }
 
 /** F3 */

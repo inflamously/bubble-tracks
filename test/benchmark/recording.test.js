@@ -24,6 +24,16 @@ describe('recording rules', () => {
     assert.deepStrictEqual(ids(twice), ['F1']);
   });
 
+  it('F1: a bare fill accepts a stored prediction only after the human has replied', () => {
+    const predicted = [human('plan it'), human('2: predict'), bubble('predict', '2', 'Validate', 'config')];
+    assert.deepStrictEqual(ids(scoreRecording([...predicted, bubble('fill', '2')])), ['F1']);
+    assert.deepStrictEqual(scoreRecording([...predicted, human('yes, that one'), bubble('fill', '2')]), []);
+    // a bare predict stores nothing, so there is nothing to accept
+    assert.deepStrictEqual(ids(scoreRecording([human('plan it'), human('2: predict'), bubble('predict', '2'), bubble('fill', '2')])), ['F1']);
+    // a title replaces the prediction, and still needs the human's content for the fog
+    assert.deepStrictEqual(ids(scoreRecording([...predicted, bubble('fill', '2', 'Own title')])), ['F1']);
+  });
+
   it('F1: the answer has to be for the bubble that gets filled', () => {
     const wrong = scoreRecording([human('plan it'), human('3: keep them in notes.json'), bubble('fill', '5', 'Store notes')]);
     assert.deepStrictEqual(ids(wrong), ['F1']);
