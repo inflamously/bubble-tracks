@@ -44,9 +44,11 @@ async function main() {
         const mark = lib.markOf(active);
         const nextStep = active.prediction
             ? `The agent's prediction "${active.prediction}" waits for the human: bubble fill accepts it, or bubble fill N <title> rewrites it.`
-            : mark
-                ? `It waits for ${mark}: run bubble ${mark}, show the human the result, and wait for their content or approval.`
-                : `Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (${lib.MARKS.map((word) => `bubble next N ${word}`).join(', ')}).`;
+            : active.answer
+                ? `The human said what they know so far: read the code, ask them a few questions one at a time, then store your proposal: bubble predict N <title>.`
+                : mark
+                    ? `It waits for ${mark}: run bubble ${mark}, show the human the result, and wait for their content or approval.`
+                    : `Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (${lib.MARKS.map((word) => `bubble next N ${word}`).join(', ')}).`;
         process.stderr.write(`Active bubble "${active.title}" is unplanned — plan it with the user first (bubble fill). ` +
             `Do not plan fog yourself. ${nextStep}\n`);
         return 2;

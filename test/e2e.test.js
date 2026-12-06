@@ -134,7 +134,7 @@ describe('e2e: a development track from sketch to close', () => {
     });
     step(['answer', '3', 'json or csv, whatever the team reads'], [/answer on "\?\?\?": json or csv/, /\n {8}human: json or csv, whatever the team reads/]);
     // predict with no title prints the workflow for a fog and changes nothing; the fog stays the human's to fill
-    step(['predict', '3'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /3\. Propose: a title \(2–4 words\), a hint that says what the bubble does, and its \[Boundary: …\]/, /── context: bubble #3 on track "dev"/, /#3 "\?\?\?" \(fog, research\)/, /human: json or csv, whatever the team reads/, /⏸ stop — the proposal waits on the fog\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title> and hint 3 <text>\./]);
+    step(['predict', '3'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /3\. Propose: a title \(2–4 words\), a hint that says what the bubble does, and its \[Boundary: …\]/, /Rough idea: the human said what they know so far/, /── context: bubble #3 on track "dev"/, /#3 "\?\?\?" \(fog, research\)/, /human: json or csv, whatever the team reads/, /⏸ stop — the proposal waits on the fog\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title> and hint 3 <text>\./]);
     step(['predict', '2'], /"Check input" isn't fog — only fog is predicted; fog it first: fog N/, 1);
     it('predict with no title left the fog as it was', () => {
       const bubble = read('dev').bubbles[2];
@@ -188,7 +188,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['move', '4', 'to', '1'], [/moved "Write output" to 1/, /⚠ "Write output" is fog/]);
     step(['show'], /❓ needs you/, 3); // the fog gate
     step(['switch', 'dev'], /⚠ "Write output" is fog/); // warns, but exit 3 is show's alone
-    step(['answer', 'maybe stdout'], [/answer on "Write output": maybe stdout/, /Their words above are the start/]);
+    step(['answer', 'maybe stdout'], [/answer on "Write output": maybe stdout/, /the human said what they know so far\. Read the code, ask them a few questions one at a time, then store your proposal: predict N <title>\./]);
     step(['answer', '1', '-'], /cleared answer on "Write output"/);
     step(['answer', '1', '-'], /no answer on "Write output" to clear/);
     step(['move', '1', 'to', '4'], /S ◐──○──○──❓ F/);

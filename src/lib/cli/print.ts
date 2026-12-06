@@ -45,10 +45,12 @@ export function printTrack(file: string, track: lib.Track, opts?: lib.RenderOpts
     console.log('');
     if (active.prediction) {
       console.log(`⚠ "${active.title}" is fog — the agent's prediction "${active.prediction}" waits for the human: accept it with fill, or rewrite it with fill N <title>.`);
+    } else if (active.answer) {
+      // a rough idea: the human's words are the start, and the agent works them out with the human before it predicts
+      console.log(`⚠ "${active.title}" is fog — the human said what they know so far. Read the code, ask them a few questions one at a time, then store your proposal: predict N <title>.`);
     } else {
       console.log(`⚠ "${active.title}" is fog — the human plans it. Ask them for their idea (fill) or what they know so far (answer), or mark what it waits for: ${lib.MARKS.map((mark) => `next N ${mark}`).join(', ')}.`);
     }
-    if (active.answer) console.log('  Their words above are the start: turn them, with the human, into a fill, a hint, a guard, new bubbles or a fork.');
     return 3;
   }
   if (active && lib.ownedByHuman(track, active)) {

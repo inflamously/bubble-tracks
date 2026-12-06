@@ -35,6 +35,7 @@ export function runPredictCommand(cmd: string, args: string[], { dir, renderOpts
   console.log(`predict #${index + 1} "${bubble.title}" — run this once; you propose the bubble, the human decides`);
   console.log('');
   for (const line of WORKFLOW(index + 1)) console.log(line);
+  if (bubble.answer) console.log('  Rough idea: the human said what they know so far (above). Ask them a few questions, one at a time, before step 3.');
   console.log('');
   printContext(found, index, renderOpts);
   console.log('');

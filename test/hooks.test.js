@@ -66,6 +66,8 @@ test('gate blocks edits at fog for every payload shape', () => {
   const marked = (bubble) => run('fog-gate.js', { cwd: repo({ title: 'P', bubbles: [{ title: '???', state: 'fog', ...bubble }] }), tool_input: { file_path: 'a.js' } }).stderr;
   assert.match(marked({ mark: 'predict' }), /It waits for predict: run bubble predict, show the human the result, and wait for their content or approval\.\n$/);
   assert.match(marked({ type: 'unknown-unknown' }), /It waits for research: run bubble research, /);
+  // a rough idea (the human's words, no prediction yet): the agent asks, then predicts
+  assert.match(marked({ answer: 'json or csv' }), /The human said what they know so far: read the code, ask them a few questions one at a time, then store your proposal: bubble predict N <title>\.\n$/);
   // a stored prediction waits for the human, whatever its mark
   assert.match(marked({ mark: 'predict', prediction: 'Pick format' }), /The agent's prediction "Pick format" waits for the human: bubble fill accepts it, or bubble fill N <title> rewrites it\.\n$/);
 });
