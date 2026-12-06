@@ -157,6 +157,20 @@ test('prediction: predict N <title> stores the proposal on a fog, fog only, and 
   assert.strictEqual(t.bubbles[0].prediction, undefined);
 });
 
+test('fill: bare fill accepts the prediction, a title replaces it, and neither is possible without one', () => {
+  const t = five();
+  T.fog(t, '2', 'predict');
+  T.setPrediction(t, '2', 'Pick format');
+  assert.strictEqual(T.fill(t, '2'), 'accepted the prediction "Pick format"');
+  assert.deepStrictEqual([t.bubbles[1].state, t.bubbles[1].title, t.bubbles[1].prediction], ['todo', 'Pick format', undefined]);
+  T.fog(t, '3');
+  T.setPrediction(t, '3', 'Guessed');
+  assert.strictEqual(T.fill(t, '3', 'Own words'), 'filled "Own words"');
+  assert.strictEqual(t.bubbles[2].prediction, undefined);
+  T.fog(t, '4');
+  assert.throws(() => T.fill(t, '4'), /needs a title, or predict N <title> first/);
+});
+
 test('an old file loads: uk reads as predict, uu as research, kk and ku as no mark', () => {
   const types = ['known-known', 'known-unknown', 'unknown-known', 'unknown-unknown'];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-old-'));

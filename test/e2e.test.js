@@ -147,7 +147,7 @@ describe('e2e: a development track from sketch to close', () => {
       assert.deepStrictEqual([bubble.state, bubble.title, bubble.prediction], ['fog', '???', 'Pick output format']);
     });
     step(['help'], /\n {2}predict \[N\] \[title\] /);
-    step(['fill', '3', 'Pick format'], [/filled "Pick format"/, /S ◐──○──○──○ F/, /why: no output format chosen\n {8}human: json or csv/]);
+    step(['fill', '3'], [/accepted the prediction "Pick output format"/, /S ◐──○──○──○ F/, /why: no output format chosen\n {8}human: json or csv/]); // bare fill accepts the stored prediction
     it('the filled bubble keeps why and answer, as the trail of how it was planned', () => {
       const b = read('dev').bubbles[2];
       assert.strictEqual(b.why, 'no output format chosen');
@@ -200,7 +200,7 @@ describe('e2e: a development track from sketch to close', () => {
       assert.deepStrictEqual(read('dev').bubbles.map((b) => [b.title, b.state]), [
         ['Parse input', 'todo'],
         ['Check input', 'todo'],
-        ['Pick format', 'todo'],
+        ['Pick output format', 'todo'],
       ]);
     });
   });
@@ -219,10 +219,10 @@ describe('e2e: a development track from sketch to close', () => {
   });
 
   describe('own: the human takes bubbles, and hands them back', () => {
-    step(['own', '3'], [/"Pick format" is the human's to do/, /S ●──◐──◇ F/, /3 {3}◇ todo {3}Pick format \[research\]\n {8}owner: human/]);
-    step(['own'], [/"Check input" is the human's to do/, /S ●──◈──◇ F {3}Parse input ‹ ◈ Check input › Pick format/]); // no N: the active bubble
+    step(['own', '3'], [/"Pick output format" is the human's to do/, /S ●──◐──◇ F/, /3 {3}◇ todo {3}Pick output format \[research\]\n {8}owner: human/]);
+    step(['own'], [/"Check input" is the human's to do/, /S ●──◈──◇ F {3}Parse input ‹ ◈ Check input › Pick output format/]); // no N: the active bubble
     step(['show'], /\n\n◈ "Check input" is the human's to do — don't do its work yourself\. Hint at the steps; once they say it's done, check it, then run done\.$/); // a notice, exit 0: 3 is fog's alone
-    step(['own', '2:3', '-'], [/"Check input", "Pick format" are the agent's to do/, /S ●──◐──○ F/]);
+    step(['own', '2:3', '-'], [/"Check input", "Pick output format" are the agent's to do/, /S ●──◐──○ F/]);
     step(['own', '1'], /"Parse input" is done — a done bubble keeps its owner/, 1);
     step(['own', '2', 'mine'], /usage: own \[N \| N:M\] \| own \[N \| N:M\] -/, 1);
     it('dev.json holds no owner once every bubble is handed back', () => {
@@ -258,9 +258,9 @@ describe('e2e: a development track from sketch to close', () => {
     step(['add', 'Extra', '--to', 'dev-alt', 'spacing'], /--to splits the text — put options after it \(text starting with - goes after --\)/, 1);
     step(['add', 'Extra', '--to', 'dev-alt'], /added bubble "Extra" \(⚠ 1 word — a title is 2–4 words; details go in a hint\) — on track "dev-alt"; the current track stays "dev"/);
     step(['hint', '2', 'from dev', '--to', 'dev-alt'], /↳ from dev/);
-    step(['move', '3', '--to', 'dev-alt'], [/moved "Pick format" to track "dev-alt"\n\nAlt idea {3}S /, /Dev flow {3}S ●──● F {3}all done/]);
+    step(['move', '3', '--to', 'dev-alt'], [/moved "Pick output format" to track "dev-alt"\n\nAlt idea {3}S /, /Dev flow {3}S ●──● F {3}all done/]);
     it('the moved bubble keeps its fog mark', () => {
-      assert.deepStrictEqual(read('dev-alt').bubbles.map((b) => b.title), ['Spike', 'Extra', 'Pick format']);
+      assert.deepStrictEqual(read('dev-alt').bubbles.map((b) => b.title), ['Spike', 'Extra', 'Pick output format']);
       assert.strictEqual(read('dev-alt').bubbles[2].mark, 'research');
     });
   });

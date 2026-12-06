@@ -218,3 +218,13 @@ bubble predict 5 Undo delete from the list
 ```
 
 > agent: Stored. The fog keeps my proposal until you approve it or rewrite it.
+
+## 16. The human accepts the prediction
+
+> human: That is what I meant. Accept it.
+
+```
+bubble fill 5
+```
+
+> agent: Undo delete is todo now, with my proposed title.

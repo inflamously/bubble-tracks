@@ -62,7 +62,7 @@ Bubble fields:
 - `id`: stable and never reused. Take it from `nextId`, then add 1 to `nextId`.
 - `fogtype`: only in old files: the fog classification `known-known`, `known-unknown`, `unknown-known` or `unknown-unknown`. Never set it. A still older file calls this field `type`: read it the same way.
 - `mark`: what a fog waits for: `predict` (the agent predicts the bubble, the human confirms) or `research` (the agent researches, the human guides). Set it only while the bubble is fog, and delete `fogtype` when you set it. A fog without `mark` is valid: it waits for the human. In an old file, read `fogtype` `unknown-known` as `predict` and `unknown-unknown` as `research`; the other two mean no mark.
-- `prediction`: only while fog: the title the agent proposed for it, stored by `predict N <title>`. The fog stays fog until the human fills or rewrites it. Never set it on a todo or done bubble.
+- `prediction`: only while fog: the title the agent proposed for it, stored by `predict N <title>`. The fog stays fog until the human fills it. Bare `fill N` accepts it as the title and removes it. Never set it on a todo or done bubble.
 - `hint`: the human's note for this bubble. On a todo bubble it ends with `[Boundary: …]`.
 - `owner`: `user` when the human does this bubble's work. Only on a `hybrid` track. Never change it on a `done` bubble.
 - `why`: set while fog: one line on why it's unclear (not what it is).
@@ -87,7 +87,7 @@ N is a 1-based position on the track. When N is left out, it means the active bu
 | `approve` | Only on the human's go, and only when the draft has a bubble: delete `draft`. The track is a normal track from then on. |
 | `add <title>` · `add ? <why>` | Append `{ "title", "state": "todo", "id" }`, or `{ "title": "???", "state": "fog", "id", "why" }` for fog. Take the id from `nextId`. |
 | `insert at N …` | Like `add`, but put the bubble at position N. |
-| `fill [N] <title>` | Only for a fog bubble: set `title`, and set `state` to `todo`. |
+| `fill [N] [title]` | Only for a fog bubble: set `title`, and set `state` to `todo`. Bare, the title is the stored `prediction`, which is then removed. Without a `title` and without a `prediction`, refuse. Never fill fog yourself. |
 | `next [N] predict` · `next [N] research` | Only for a fog bubble: set `mark`, and delete `fogtype`. It stays fog. |
 | `why [N] <text>` · `answer [N] <text>` | Only for a fog bubble: set `why` or `answer`, or delete the field with `-`. |
 | `hint N <text>` · `hint N -` | Set `hint`, or delete the field with `-`. A todo bubble's hint ends with `[Boundary: …]`. |

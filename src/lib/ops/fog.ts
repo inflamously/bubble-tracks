@@ -77,12 +77,17 @@ export function setAnswer(track: Track, addr: Addr, text: string): string {
   return setFogText(track, addr, 'answer', text, 'answer');
 }
 
-/** Human-planned content for a fog bubble: fog -> todo. `why` and `answer` stay, as the trail of how it was planned. */
-export function fill(track: Track, addr: Addr, title: string): string {
+/** Fill a fog bubble: fog -> todo. With a title, that is the human's own content; bare, the stored prediction is accepted
+ *  as the title. Either way the prediction is used up. `why` and `answer` stay, as the trail of how it was planned. */
+export function fill(track: Track, addr: Addr, title = ''): string {
   const b = track.bubbles[resolve(track, addr)];
   if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — use rename to change its title`);
-  if (!title) throw new Error('fill needs a title');
-  b.title = title;
+  const accepted = !title;
+  const chosen = title || b.prediction;
+  if (!chosen) throw new Error('fill needs a title, or predict N <title> first');
+  b.title = chosen;
   b.state = 'todo';
-  return `filled "${b.title}"${titleNote(b.title)}`;
+  delete b.prediction;
+  const note = titleNote(b.title);
+  return accepted ? `accepted the prediction "${b.title}"${note}` : `filled "${b.title}"${note}`;
 }
