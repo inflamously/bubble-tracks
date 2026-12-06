@@ -56,7 +56,8 @@ async function main() {
     // Ownership gate: the human does this bubble's work, so the agent's edits wait until they hand it back.
     if (lib.ownedByHuman(found.track, active)) {
         process.stderr.write(`Active bubble "${active.title}" is the human's to do — don't do its work yourself. ` +
-            `Hint at the steps, and check the work once they say it's done. Only the human hands it to you: bubble own -\n`);
+            `Hint from the project: where it stands (its exact place), the steps, what to check. ` +
+            `Check the work once they say it's done. Only the human hands it to you: bubble own -\n`);
         return 2;
     }
     return 0;

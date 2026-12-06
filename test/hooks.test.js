@@ -80,7 +80,7 @@ test('gate blocks edits while the active bubble is the human\'s to do: user trac
   for (const track of [{ title: 'P', ownership: 'user', bubbles: [A] }, { title: 'P', ownership: 'hybrid', bubbles: [mine] }]) {
     const r = edit(repo(track));
     assert.strictEqual(r.status, 2, track.ownership);
-    assert.match(r.stderr, /Active bubble "A" is the human's to do — don't do its work yourself\. Hint at the steps, and check the work once they say it's done\. Only the human hands it to you: bubble own -/);
+    assert.match(r.stderr, /Active bubble "A" is the human's to do — don't do its work yourself\. Hint from the project: where it stands \(its exact place\), the steps, what to check\. Check the work once they say it's done\. Only the human hands it to you: bubble own -/);
     assert.strictEqual(r.stdout, '');
   }
   // the plan folder stays open, as at fog; the track file itself is the CLI's
