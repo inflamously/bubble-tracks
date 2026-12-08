@@ -57,7 +57,8 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `next [N] predict` · `next [N] research` | Record what a fog waits for: your prediction or your research. It stays fog. Fog only: the CLI refuses any other bubble. |
 | `answer [N] <text>` · `answer [N] -` | Keep (or clear) the human's own words on a fog that stays fog |
 | `fill [N] <title>` | The human's content for a fog bubble: fog → todo |
-| `done` | Pop the active bubble, then ⏸ stop. The last `done` closes the track, with no ask (see **Closed tracks**). |
+| `review` | Print the review workflow and the active bubble's context, to run once when its work is finished and before `done`. Changes nothing itself. See step 5. |
+| `done` | Pop the active bubble, only after the human's yes to its review. The last `done` closes the track, with no ask (see **Closed tracks**). |
 | `research [N] [focus]` | Print the research workflow and bubble N's whole context, to run once. See **Research**. Changes nothing itself. |
 | `predict [N] [title]` | Print the predict workflow and fog N's whole context, to run once: you propose the bubble, the human decides. With a title, store it as the prediction on fog N, which stays fog. Fog only. |
 | `own [N \| N:M]` · `own [N \| N:M] -` | The human takes bubbles to do themselves, or hands them back to you. Not for done bubbles. `own` on an `agent` track and `own -` on a `user` track switch the track to `hybrid` for good: the CLI refuses them without `--force`, after the human confirms. See **Ownership**. |
@@ -177,7 +178,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
      | `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
 
      For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
-3. **Walk.** Run `show`. If the active bubble is known, implement it, then review it and stop (step 5). Don't run `done` yet: the human's yes to the review pops the bubble. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
+3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `review` and show the human the result (step 5). Don't run `done` yet: the human's yes to the review pops the bubble. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **A bubble the human does is not yours to implement.** If `show` ends with `◈ "…" is the human's to do`, hint at the steps, wait, check their work, then run `done` (see **Ownership**).
    - **A guard stands even against a direct ask from the human.** If they ask for something a guard rules out, don't do it on this track: say which guard it hits and route the work where it belongs (`add <title> --to <track>`, or offer `fork` / `diverge`).
@@ -190,9 +191,10 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **The fog waits for nothing:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.
    - Only after the human gives or approves the content, run `fill` (single task). If it's really several tasks, `fill` it with the first and `insert at` the rest right after it on the same line.
-5. **⏸ Stop before every pop.** When the bubble's work is finished, don't run `done`. **Show the human the result**, always in this shape, so they find each part in the same place:
-   - **The result, first:** a few words that say what exists now: "Created templates/welcome.md", "Moved the price column", "Decided: the office signs". Not the bubble's title or its number.
-   - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most.
+5. **⏸ Stop before every pop.** When the bubble's work is finished, don't run `done`. Run `review`: it prints this workflow and the bubble's context. Then **show the human the result**, always in this shape, so they find each part in the same place:
+   - **The result, first, as a headline:** a few words that say what exists now: "Created templates/welcome.md", "Moved the price column", "Decided: the office signs". Not the bubble's title or its number.
+   - **What it gives them:** one sentence on what the human can do or rely on now that they could not before. It ties the result to the track's goal.
+   - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Mark the few words that carry it, so the eye lands on them. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most.
    - **One question about their use case:** is this what they want? Its options, four at most:
      - first, a plain `Yes`;
      - then one or two things only they can settle: an edge case you did not cover, a part you left out, a point where you doubt what they meant;
@@ -200,13 +202,15 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **What a yes leads to, last:** one plain line on the work that comes after, taken from the next bubble's hint. If the next bubble is fog or theirs to do, say that you will need them there. After the last bubble, say that this finishes the plan. When a tool shows the question, this line goes before it.
 
    ```
-   Created templates/welcome.md
+   ## Created templates/welcome.md
+
+   A new member now gets one mail that says what to do in the first week.
 
      Subject: Welcome to the club
-     1. First steps: get your card, join the chat, book an intro
-     2. Who to ask: the office, with its mail address
-     3. Opening hours: weekdays only
-     38 lines. No signature.
+     1. **First steps:** get your card, join the chat, book an intro
+     2. **Who to ask:** the office, with its mail address
+     3. **Opening hours:** weekdays only
+     38 lines. **No signature.**
 
    Is this the file you want?
    1. Yes.

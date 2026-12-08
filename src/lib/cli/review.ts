@@ -7,17 +7,19 @@ import type { Ctx } from './args.js';
 import { currentTrack } from './bubbles.js';
 import { printContext } from './research.js';
 
-/** The workflow: show the human the result in four parts, in words about the work and not about the track. */
+/** The workflow: show the human the result in five parts, in words about the work and not about the track. */
 const WORKFLOW = [
-  '  1. The result, first: a few words that say what exists now ("Created templates/welcome.md"). Not the',
-  "     bubble's title or its number.",
-  '  2. The result, shrunk: a small version of the work itself, so they can judge it without opening it: its',
-  '     outline, the key lines, a size, what is missing. Not a retelling, not a list of what you did. Six',
-  '     lines at most. This holds for any work: a text, a sheet, a decision, code.',
-  '  3. One question about their use case: is this what they want? Four options at most: a plain Yes; one or',
+  '  1. The result, first, as a headline: a few words that say what exists now ("Created',
+  "     templates/welcome.md\"). Not the bubble's title or its number.",
+  '  2. What it gives them: one sentence on what the human can do or rely on now that they could not before.',
+  "     It ties the result to the track's goal.",
+  '  3. The result, shrunk: a small version of the work itself, so they can judge it without opening it: its',
+  '     outline, the key lines, a size, what is missing. Mark the few words that carry it. Not a retelling,',
+  '     not a list of what you did. Six lines at most. This holds for any work: a text, a sheet, a decision, code.',
+  '  4. One question about their use case: is this what they want? Four options at most: a plain Yes; one or',
   '     two things only they can settle (an edge case you did not cover, a part you left out, a doubt about',
   '     what they meant); last, "Unsure: ask me about it".',
-  '  4. What a yes leads to, last: one plain line on the work that comes after (below). When a tool shows the',
+  '  5. What a yes leads to, last: one plain line on the work that comes after (below). When a tool shows the',
   '     question, this line goes before it.',
   '  Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no',
   '  other part: no summary, no "still open" list.',
