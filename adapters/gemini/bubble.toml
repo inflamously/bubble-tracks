@@ -48,7 +48,8 @@ extend their intent, never overrule it; note each guide or tip with `finding N <
 inserts or a fork/diverge without applying them; never fill fog; then stop.
 Read the guards (`guard show`) before acting, not as a check at `done`. A guard stands even against a direct ask
 from the human: say which guard it hits and route the work to its track (`add --to <track>`, fork or diverge).
-After `done`, stop (⏸): show the track and wait for the human before starting the next bubble.
+Before `done`, stop (⏸): when a bubble's work is finished, run `review`, show the human the result as it says,
+and wait. Only their yes runs `done`, and it covers the next bubble too. Anything else is not a yes.
 Ownership says who does a bubble's work: `agent` (default: you), `hybrid` (the human does the bubbles they picked)
 or `user` (the human does every bubble). Only the human sets it (`switch <name> --ownership <mode>`, `own N[:M]`,
 `own N -`); "I'll do 4 and 5 myself" means `own 4:5`. If the track above ends with `◈ "…" is the human's to do`:
