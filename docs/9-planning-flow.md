@@ -15,7 +15,7 @@ flowchart LR
   go --> track
   track --> verify
   verify -->|"human approves each change"| bubble
-  bubble -->|"done, then stop"| bubble
+  bubble -->|"review, human says yes, done"| bubble
 ```
 
 ## Plan + Grill me (draft)
@@ -36,4 +36,4 @@ Right after `approve`, the agent runs `verify`. The command prints a workflow an
 
 ## Bubble
 
-The agent builds the active bubble inside its boundary, then runs `done` and stops. The human reviews the result and can change the rest of the track before they say go for the next bubble.
+The agent builds the active bubble inside its boundary, then runs `review` and shows the human the result. It runs `done` only after the human's yes, and that yes starts the next bubble too. Before they say it, the human can correct the result or change the rest of the track.

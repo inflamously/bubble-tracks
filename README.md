@@ -23,7 +23,7 @@ Fix generation   S ●──●──❓──○ F   Read logs ‹ ❓ needs yo
 
 - **Plan only as far as you can see.** A step nobody can describe yet stays fog until the agent reaches it.
 - **The agent never plans fog.** At a fog bubble it stops and asks. You say what the bubble is, or how the agent should find out.
-- **You steer between bubbles.** The agent pauses after every bubble, so you can move, insert, remove or fog bubbles before it goes on.
+- **You steer between bubbles.** The agent shows you each bubble's result and waits for your yes, so you can move, insert, remove or fog bubbles before it goes on.
 - **A goal and guards frame the track.** The goal is the one result every bubble serves. Guards say what not to do or touch, and the agent reads them before it acts.
 - **You choose who does the work.** The agent does every bubble by default. You can take single bubbles, or all of them, and the agent then hints and checks instead.
 - **One idea per track.** Work that goes deeper becomes a fork, and work that goes elsewhere becomes a side track.
@@ -38,7 +38,7 @@ You ask for a todo app. The agent proposes a track, and two steps are unclear, s
 Todo app   S ◐──❓──○──❓ F   ◐ Project setup › ???
 ```
 
-You say go. The agent builds the first bubble, pops it, and stops, because the next one is fog:
+You say go. The agent builds the first bubble and shows you the result. You say yes, and it stops there, because the next one is fog:
 
 ```
 Todo app   S ●──❓──○──❓ F   Project setup ‹ ❓ needs you › Item list
@@ -230,7 +230,8 @@ A leading `bubble` word is optional, and a whole phrase can be passed as one quo
 | `next [N] predict` · `next [N] research` | Say what a fog waits for: the agent's prediction or its research. It stays fog |
 | `answer [N] <text>` · `answer [N] -` | Keep (or clear) your own words on a fog that stays fog |
 | `fill [N] <title>` | Plan a fog bubble with your content: fog → todo |
-| `done` | Pop the active bubble, then ⏸ stop; the last one closes the track |
+| `review` | Print the review workflow and the active bubble's context, to run once when its work is finished: the agent shows you the result and waits |
+| `done` | Pop the active bubble, after your yes to its review; the last one closes the track |
 | `research [N] [focus]` | Print the research workflow and bubble N's context, to run once |
 | `predict [N] [title]` | Print the predict workflow and fog N's context, to run once. With a title, store it as the prediction on fog N: the agent proposes the bubble, you decide |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note (or drop) what research found for bubble N |

@@ -9,6 +9,7 @@ The CLI is what agents and humans actually run: `node skills/bubble/scripts/cli/
 | `src/lib/cli/args.ts` | `HELP` text, `parseArgs`, address helpers (`isAddr`, `isRange`, `needAddr`), the `Ctx` type |
 | `src/lib/cli/tracks.ts` | **track-level** commands: `init` `create` `switch` `tracks` `fork` `diverge` `close` `delete` |
 | `src/lib/cli/bubbles.ts` | **bubble-level** commands on the current track: `show` `add` `insert` `remove` `move` `rename` `title` `handoff` `hint` `fog` `type` `fill` `done` |
+| `src/lib/cli/review.ts` | the `review` command: prints the review workflow and the active bubble's context, to run before `done`. Changes nothing |
 | `src/lib/cli/print.ts` | `printTrack`: what `show` and every change print, and the exit 3 for fog |
 
 ## The entry: bubble.ts → main.ts
@@ -59,7 +60,7 @@ switch (cmd) { … lib.<op>(track, …) … }   → change in memory, get msg
 if (track.closed) throw     → nothing gets written
 saveTrack(file, track)
 after?.()                   → cross-track follow-up (fork syncs, parent pops)
-print msg, printTrack, ⏸ STOP (done only)
+print msg, printTrack, ▶ go on (done only)
 return 0
 ```
 
@@ -87,11 +88,11 @@ Changes ignore `printTrack`'s return value and always exit 0, so a successful `f
    1. `lib.findTrack(dir)` walks up to `.bubble-tracks/`, reads `current` (`src-tour`) and loads `src-tour.json`.
    2. `case 'done'`: gets the active bubble. `links.checkForkFinished` returns at once because it has no `fork`. If it had one, it would load the child and throw unless every bubble there is done (or the child is closed).
    3. `lib.done(track)`: throws if everything is already done or the active bubble is fog; otherwise sets `state = 'done'` → `popped "CLI entry"`.
-   4. `after` is set to `links.closeIfDone` then `links.popFinishedParents`, and `stop = true`.
+   4. `after` is set to `links.closeIfDone` then `links.popFinishedParents`, and `popped = true`.
    5. Not closed → `lib.saveTrack` writes the file (tmp file + rename, stop 3).
    6. `after()`: this track isn't finished, so it stays open and nothing pops. Had this been its last bubble, it would close (with its open forks) and print `all done — closed track …`. If this had been a fork's last bubble, its parent bubble would be set to done and saved, and so on up the chain, each adding a `fork finished — popped …` line.
    7. Prints the message, a blank line, then `printTrack`.
-   8. Something is still active → prints the `⏸ stop — show this track to the human and wait…` line. That line is how the CLI enforces SKILL.md step 4: the agent reads it as the last thing in the output.
+   8. Something is still active → prints the `▶ go on — their yes covers the next step too…` line. The stop comes before `done` now: `review` ends with the `⏸ stop — show the review to the human and wait…` line (SKILL.md step 5), and `done` runs only after the human's yes. So this last line tells the agent to go on with the next bubble, and to wait where that one is fog or the human's to do.
 4. Back in **`main.ts`**: `process.exitCode = 0`.
 
 ## Things worth knowing
