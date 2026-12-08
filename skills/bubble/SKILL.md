@@ -86,7 +86,6 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 
 - Ask at most one question per reply, and put it at the end, after the next step it decides.
 - Give it numbered options, with `other: type it` last. The human replies with a number or in their own words.
-- If you have a tool that shows selectable options (in Claude Code, `AskUserQuestion`), ask the question with it, and give the same options there. Use the tool for the question only: everything else stays in the reply's text. Without such a tool, ask in text as above.
 - A bare "ok" never answers a question with options. Ask again in one line, with the same options.
 - Keep lines short. The fog replies in step 2 keep their own `N: …` format.
 
@@ -199,7 +198,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
      - first, a plain `Yes`;
      - then one or two things only they can settle: an edge case you did not cover, a part you left out, a point where you doubt what they meant;
      - last, `Unsure: ask me about it`. Then you ask about this result only, one question at a time, each with options, until they can decide.
-   - **What a yes leads to, last:** one plain line on the work that comes after, taken from the next bubble's hint. If the next bubble is fog or theirs to do, say that you will need them there. After the last bubble, say that this finishes the plan. When a tool shows the question, this line goes before it.
+   - **What a yes leads to, last:** one plain line on the work that comes after, taken from the next bubble's hint. If the next bubble is fog or theirs to do, say that you will need them there. After the last bubble, say that this finishes the plan.
 
    ```
    ## Created templates/welcome.md

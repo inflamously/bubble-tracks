@@ -19,8 +19,7 @@ const WORKFLOW = [
   '  4. One question about their use case: is this what they want? Four options at most: a plain Yes; one or',
   '     two things only they can settle (an edge case you did not cover, a part you left out, a doubt about',
   '     what they meant); last, "Unsure: ask me about it".',
-  '  5. What a yes leads to, last: one plain line on the work that comes after (below). When a tool shows the',
-  '     question, this line goes before it.',
+  '  5. What a yes leads to, last: one plain line on the work that comes after (below).',
   '  Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no',
   '  other part: no summary, no "still open" list.',
 ];
