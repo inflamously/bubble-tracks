@@ -85,11 +85,12 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 
 - Ask at most one question per reply, and put it at the end, after the next step it decides.
 - Give it numbered options, with `other: type it` last. The human replies with a number or in their own words.
+- If you have a tool that shows selectable options (in Claude Code, `AskUserQuestion`), ask the question with it, and give the same options there. Use the tool for the question only: everything else stays in the reply's text. Without such a tool, ask in text as above.
 - A bare "ok" never answers a question with options. Ask again in one line, with the same options.
 - Keep lines short. The fog replies in step 2 keep their own `N: …` format.
 
 ```
-Next: bubble 4 "Welcome mail".
+Next: bubble 4 "Welcome mail": rewrite the text new members get.
 1. Go: start bubble 4.
 2. Other: type it.
 ```
@@ -176,7 +177,7 @@ Next: bubble 4 "Welcome mail".
      | `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
 
      For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
-3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `done`. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
+3. **Walk.** Run `show`. If the active bubble is known, implement it, then review it and stop (step 5). Don't run `done` yet: the human's yes to the review pops the bubble. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **A bubble the human does is not yours to implement.** If `show` ends with `◈ "…" is the human's to do`, hint at the steps, wait, check their work, then run `done` (see **Ownership**).
    - **A guard stands even against a direct ask from the human.** If they ask for something a guard rules out, don't do it on this track: say which guard it hits and route the work where it belongs (`add <title> --to <track>`, or offer `fork` / `diverge`).
@@ -189,7 +190,38 @@ Next: bubble 4 "Welcome mail".
    - **The fog waits for nothing:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.
    - Only after the human gives or approves the content, run `fill` (single task). If it's really several tasks, `fill` it with the first and `insert at` the rest right after it on the same line.
-5. **⏸ Stop after every bubble.** After `done`, the CLI prints a ⏸ line. After the last one it prints `all done — closed track …` instead: the track is finished, so don't ask whether to close it. Show the track, say what the bubble changed, and review it in one line: does it serve the track's goal and the human's real use case? Predict only what the next bubble needs, nothing far outside the goal. End with the go option for the next bubble, as in **How every reply asks**. Then **wait for the human**. This is their chance to move, insert, remove, rename, hint or fog bubbles. Start the next bubble only when they pick go (or give an edit, then go).
+5. **⏸ Stop before every pop.** When the bubble's work is finished, don't run `done`. **Show the human the result**, always in this shape, so they find each part in the same place:
+   - **The result, first:** a few words that say what exists now: "Created templates/welcome.md", "Moved the price column", "Decided: the office signs". Not the bubble's title or its number.
+   - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most.
+   - **One question about their use case:** is this what they want? Its options, four at most:
+     - first, a plain `Yes`;
+     - then one or two things only they can settle: an edge case you did not cover, a part you left out, a point where you doubt what they meant;
+     - last, `Unsure: ask me about it`. Then you ask about this result only, one question at a time, each with options, until they can decide.
+   - **What a yes leads to, last:** one plain line on the work that comes after, taken from the next bubble's hint. If the next bubble is fog or theirs to do, say that you will need them there. After the last bubble, say that this finishes the plan. When a tool shows the question, this line goes before it.
+
+   ```
+   Created templates/welcome.md
+
+     Subject: Welcome to the club
+     1. First steps: get your card, join the chat, book an intro
+     2. Who to ask: the office, with its mail address
+     3. Opening hours: weekdays only
+     38 lines. No signature.
+
+   Is this the file you want?
+   1. Yes.
+   2. It needs a signature. I left it out: nobody has decided who signs.
+   3. Should it cover people who join mid-year? I assumed a January start.
+   4. Unsure: ask me about it.
+
+   After a yes I send it to the two testers.
+   ```
+
+   **Talk about the work, not the track.** The review carries none of the track's words: no "bubble", "pop", "done" or "next bubble", and no bubble numbers. "Bubble 10 is finished, pop now?" gives the human nothing to judge. Use a track word only where they need it to act, such as a number to edit. Add no other part to the review: no summary and no "still open" list. Predict only what the next bubble needs, nothing far outside the goal. Then **wait for the human**. This is their chance to move, insert, remove, rename, hint or fog bubbles.
+   - **A yes is the accept and the go in one.** Run `done`, then start the next bubble without a second ask.
+   - **A yes with a track edit is not a go.** Don't run `done`. Make the edit, show the track and ask the question again: only a yes on its own pops the bubble.
+   - **Anything else is not a yes.** Don't run `done`.
+   - **After the last `done`** the CLI prints `all done — closed track …`: the track is finished, so don't ask whether to close it.
 6. **Hand off when the chat gets heavy.** At a ⏸ stop, offer a fresh chat if:
    - this chat was compacted or summarized,
    - about 3 or more bubbles were finished in this chat, or

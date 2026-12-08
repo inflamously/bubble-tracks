@@ -37,11 +37,12 @@ test('grammar: optional "bubble" word, one quoted phrase, insert at N ?', () => 
   assert.match(run('title').stderr, /needs text/);
 });
 
-test('done prints the stop line; show still exits 3 on fog', () => {
+test('done prints the next line, not a stop; show still exits 3 on fog', () => {
   const { run } = repo();
   const r = run('done');
   assert.strictEqual(r.status, 0);
-  assert.match(r.stdout, /⏸ stop/);
+  assert.match(r.stdout, /▶ go on — their yes covers the next step too/);
+  assert.doesNotMatch(r.stdout, /⏸ stop/);
   run('fog', '2');
   assert.strictEqual(run('show').status, 3);
 });
@@ -312,7 +313,7 @@ test('the last done closes the track, its open forks, and a parent whose last bu
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(r.stdout, /popped "m"\nall done — closed track "mid": read-only from now on; a follow-up is a diverge or a new track\nfork finished — popped "A" in top\.json\n/);
   assert.match(r.stdout, /🔒 closed/);
-  assert.doesNotMatch(r.stdout, /⏸ stop/);
+  assert.doesNotMatch(r.stdout, /▶ go on/);
   assert.ok(load('mid').closed);
   assert.strictEqual(load('top').closed, undefined); // B is still open
 

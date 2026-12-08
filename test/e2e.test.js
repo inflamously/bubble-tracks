@@ -206,8 +206,8 @@ describe('e2e: a development track from sketch to close', () => {
     });
   });
 
-  describe('walk: done stops for the human', () => {
-    step(['done'], [/popped "Parse input"/, /S ●──◐──○ F/, /⏸ stop/]);
+  describe('walk: done pops after the review and names the next step', () => {
+    step(['done'], [/popped "Parse input"/, /S ●──◐──○ F/, /▶ go on — their yes covers the next step too\. Do its work, then show them the result and wait for a yes before you run done\. If the next step is fog or theirs to do, wait for them there\./]);
   });
 
   describe('ownership lock: a walked track only moves into hybrid', () => {

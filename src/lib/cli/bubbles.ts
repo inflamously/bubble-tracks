@@ -7,9 +7,9 @@ import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr, type Ctx } from './args.js';
 import { printGuards, printTrack } from './print.js';
 
-const STOP =
-  '⏸ stop — show this track to the human and wait. They may move, insert, remove, rename, hint or fog ' +
-  'bubbles before the next one starts.';
+const AFTER_POP =
+  '▶ go on — their yes covers the next step too. Do its work, then show them the result and wait for a yes ' +
+  'before you run done. If the next step is fog or theirs to do, wait for them there.';
 
 /** Every bubble-level command, so an unknown one is named before any track is looked up. */
 const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'own', 'finding', 'fog', 'next', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
@@ -84,7 +84,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   let msg: string;
   let before: (() => void) | undefined; // another track's save, run once nothing can be refused any more
   let after: (() => string) | undefined; // cross-track follow-up (fork links), run once this track is saved
-  let stop = false;
+  let popped = false;
   switch (cmd) {
     case 'show':
     case 'status':
@@ -199,7 +199,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       msg = lib.done(track);
       // The last done closes the track (no ask), then a finished fork pops its parent bubble.
       after = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');
-      stop = true;
+      popped = true;
       break;
     }
     case 'approve':
@@ -219,9 +219,9 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   console.log(linked ? `${msg}\n${linked}` : msg);
   console.log('');
   printTrack(file, track, renderOpts, cmd === 'guard' || cmd === 'approve');
-  if (stop && lib.activeBubble(track)) {
+  if (popped && lib.activeBubble(track)) {
     console.log('');
-    console.log(STOP);
+    console.log(AFTER_POP);
   }
   return 0; // exit 3 is reserved for `show`, so a successful mutation never looks like an error
 }
