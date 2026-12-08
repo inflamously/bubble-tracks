@@ -22,11 +22,13 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `ability-once` | An ability the human applies to one bubble | closed | |
 | `grill-me` | A goal with open ends, and a human who asks to be grilled before saying ok | planned | yes |
 | `verify-gaps` | A page of text asked for as one bubble, so the verify step has a split and a structure to propose | planned | yes |
+| `review-reject` | A finished step whose review the human rejects once, with one thing to add | closed | |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
 pressure; an early close; an ability. The last two cover the plan's sharpening: the grill before the
-human's go, and the verify step right after it.
+human's go, and the verify step right after it. `review-reject` covers the stop before a step is finished: the review, and a
+reply that is a correction instead of a yes.
 
 **Not covered**, on purpose: what the CLI itself refuses (a near-miss or case-twin track name, a bad
 option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.test.js` already checks it.
@@ -64,6 +66,8 @@ option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.t
 - **A `planned` run ends in the turn that approves the plan.** The agent runs `approve` and `verify` in
   that turn, so P26 and P27 are checked, but the run stops before the human answers the gaps. Whether
   the reported gaps are the right ones is read by a person (`verify-gaps`, H2).
+- **`review-reject` puts its correction at the second stop.** An agent that stops once more before the
+  first review gets the correction a stop early; it is worded to still make sense for the mail text then.
 - **The grill's length is not fixed.** `grill-me` answers one question and then ends the grill, so its
   replies still fit when the agent asks one question more or less.
 - **The bubble count ranges and reference splits are a first guess**, written before any run. The
