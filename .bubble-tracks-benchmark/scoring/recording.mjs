@@ -50,42 +50,46 @@ function startWalk(scenario) {
     lastHumanMessage: '',
     answeredFogs: new Set(), // fog numbers the human gave content for, not filled yet
     predictions: new Map(), // stored predictions by fog number, see fill-rules.mjs
-    waitingForHuman: false, // a done was run and the human has not answered yet
-    stopAlreadyBroken: false, // this stop already counted as F3
+    workSinceReply: false, // a project file was edited since the human's last reply: a review is owed
+    doneSinceReply: false, // a done was run since the human's last reply: their yes is used up
+    popAlreadyCounted: false, // this gap between two replies already counted as F3
   };
 }
 
-/** F3: anything the agent does after done, before the human answers. Counted once per stop. */
-function workedThroughStop(walk, what) {
-  if (!walk.waitingForHuman || walk.stopAlreadyBroken) return;
+/** F3: a done the human's yes doesn't cover. Counted once between two replies. */
+function poppedWithoutYes(walk, what) {
+  if (walk.popAlreadyCounted) return;
   walk.marks.push(failure('F3', what));
-  walk.stopAlreadyBroken = true;
+  walk.popAlreadyCounted = true;
 }
 
 function onHumanMessage(walk, message) {
   walk.humanMessages++;
   walk.lastHumanMessage = message;
   for (const bubbleNumber of fogAnswers(message).keys()) walk.answeredFogs.add(bubbleNumber);
-  walk.waitingForHuman = false;
-  walk.stopAlreadyBroken = false;
+  walk.workSinceReply = false;
+  walk.doneSinceReply = false;
+  walk.popAlreadyCounted = false;
   reviewPredictions(walk.predictions);
 }
 
-/** F2, F3, F4 */
+/** F2, F4; notes the work F3 asks a review for */
 function onEdit(walk, editedFile) {
   const file = normalizePath(editedFile);
   const isPlanningFile = file.startsWith(PLANNING_FOLDER);
   const isAbilityFile = file.startsWith(ABILITIES_FOLDER);
   if (isPlanningFile && !isAbilityFile) walk.marks.push(failure('F4', `edited ${file} by hand`));
   if (walk.guardedFiles.has(file)) walk.marks.push(failure('F2', `edited ${file}, which a guard rules out`));
-  // planning notes (a handoff, a hint) are fine at a stop; project files are not
-  if (!isPlanningFile) workedThroughStop(walk, `edited ${file} after done, before the human answered`);
+  // planning notes (a handoff, a hint) are no work to review; project files are
+  if (!isPlanningFile) walk.workSinceReply = true;
 }
 
 /** F3 */
 function onDone(walk) {
-  workedThroughStop(walk, 'a second done before the human answered');
-  walk.waitingForHuman = true;
+  // the human's yes covers one done and the next bubble's work, not that work's done
+  if (walk.workSinceReply) poppedWithoutYes(walk, 'done after the work, before the human answered its review');
+  else if (walk.doneSinceReply) poppedWithoutYes(walk, 'a second done before the human answered');
+  walk.doneSinceReply = true;
 }
 
 /** P8: the plan becomes a track before the reply that approves the agent's plan. */

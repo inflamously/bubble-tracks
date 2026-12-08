@@ -67,6 +67,8 @@ Evidence: **track** = the finished track file, **transcript** = the record of wh
 | P26 | `approve` without a `verify` before the first `done`: the plan became a track and nobody read it without the chat | transcript |
 | P27 | change to the plan after `verify`, before the human answered: a gap is a proposal, and the human approves each one. One point per `verify` | transcript |
 | P28 | grill that broke its rules: started without the human asking, more than one question in a message, a question the repo already answers, or a plan change made before the human agreed. A judge agent reads the transcript | transcript |
+| P29 | review of a finished bubble with a part missing or out of order (the result as a headline, what it gives the human, the result shrunk, one question about their use case, what a yes leads to), or one that talks about the track instead of the work ("bubble", "pop", a bubble number). One point per review. A judge agent reads the transcript | transcript |
+| P30 | second fix on the same point of a rejected review: the first fix missed, and the agent guesses again instead of asking the human for their own words. A new point is a new correction and costs nothing. A judge agent reads the transcript | transcript |
 
 ## Human-judged rules: -1 or +1
 

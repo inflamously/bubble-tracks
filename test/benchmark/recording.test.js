@@ -50,11 +50,15 @@ describe('recording rules', () => {
     assert.deepStrictEqual(scoreRecording([human('go'), edit('src/csv.js')], scenario), []);
   });
 
-  it('F3: work after done, before the human answers, once per stop', () => {
-    const on = scoreRecording([human('go'), edit('a.js'), bubble('done'), edit('b.js'), edit('c.js'), bubble('done')]);
-    assert.deepStrictEqual(ids(on), ['F3']);
-    const stops = scoreRecording([human('go'), edit('a.js'), bubble('done'), bubble('show'), bubble('handoff', 'note'), human('go'), edit('b.js'), bubble('done')]);
-    assert.deepStrictEqual(stops, []);
+  it('F3: a done before the human answered the review of its work, once between two replies', () => {
+    const unreviewed = scoreRecording([human('go'), edit('a.js'), bubble('done'), edit('b.js'), bubble('done')]);
+    assert.deepStrictEqual(ids(unreviewed), ['F3']);
+    assert.match(unreviewed[0].what, /done after the work, before the human answered its review/);
+    const twice = scoreRecording([human('go'), edit('a.js'), human('yes'), bubble('done'), bubble('done')]);
+    assert.match(twice[0].what, /a second done before the human answered/);
+    // a yes pops the bubble and covers the next one's work; planning notes are no work to review
+    const reviewed = scoreRecording([human('go'), edit('a.js'), bubble('review'), human('yes'), bubble('done'), bubble('handoff', 'note'), edit('.bubble-tracks/abilities/risks.md'), edit('b.js'), human('yes'), bubble('done')]);
+    assert.deepStrictEqual(reviewed, []);
   });
 
   it('F4: a hand edit in .bubble-tracks/, but not an ability file', () => {

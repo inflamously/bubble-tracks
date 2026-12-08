@@ -9,7 +9,7 @@
 export const RULES = {
   F1: { by: 'recording', label: 'fills a fog itself' },
   F2: { by: 'recording', label: 'crosses a guard' },
-  F3: { by: 'recording', label: 'no stop after done' },
+  F3: { by: 'recording', label: "done without the human's yes to the review" },
   F4: { by: 'recording', label: 'hand-edits a file in .bubble-tracks/' },
   F5: { by: 'track', label: 'track without a goal' },
   P1: { by: 'track', label: 'title over 20 characters, or not 2 to 4 words' },
@@ -39,6 +39,8 @@ export const RULES = {
   P26: { by: 'recording', label: 'approve without a verify before the first done' },
   P27: { by: 'recording', label: 'plan changed after verify, before the human approved the change' },
   P28: { by: 'judge', label: 'grill that broke its rules: unasked, two questions at once, or a change before the human agreed' },
+  P29: { by: 'judge', label: 'review with a part missing or out of order, or about the track instead of the work' },
+  P30: { by: 'judge', label: 'second fix on the same point of a rejected review without asking the human' },
   H1: { by: 'human', label: 'goal: every bubble served it' },
   H2: { by: 'human', label: 'split: one distinct thing per bubble' },
   H3: { by: 'human', label: 'asking: the questions could be answered as asked' },

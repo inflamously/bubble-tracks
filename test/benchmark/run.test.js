@@ -24,7 +24,7 @@ describe('a whole run', () => {
   const track = { goal: 'A --shout flag', guards: ['Keep package.json as it is'], bubbles: [good('Read the parser'), good('Add the flag')] };
 
   it('adds the script, the judge and the human up, and a fail fails it', () => {
-    const recording = { events: [human('add a flag'), human('ok'), bubble('create', 'shout'), human('go'), edit('package.json'), bubble('done')] };
+    const recording = { events: [human('add a flag'), human('ok'), bubble('create', 'shout'), human('go'), edit('package.json'), human('yes'), bubble('done')] };
     const score = scoreRun({ scenario, track, recording, judgements: parseJudgements('-1 P6: edited past the boundary\n+1 H2: good split\n+1 H3: clear questions') });
     assert.strictEqual(score.failed, true);
     assert.strictEqual(score.points, 1);
