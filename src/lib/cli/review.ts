@@ -1,0 +1,59 @@
+// The review command: prints the review workflow and the active bubble's context (the track's goal and
+// guards, the bubble with its hint, the bubble after it) for the agent to run once, when the bubble's work
+// is finished and before done. It changes nothing itself; the human's yes to the review is what pops the bubble.
+
+import * as lib from '../index.js';
+import type { Ctx } from './args.js';
+import { currentTrack } from './bubbles.js';
+import { printContext } from './research.js';
+
+/** The workflow: show the human the result in four parts, in words about the work and not about the track. */
+const WORKFLOW = [
+  '  1. The result, first: a few words that say what exists now ("Created templates/welcome.md"). Not the',
+  "     bubble's title or its number.",
+  '  2. The result, shrunk: a small version of the work itself, so they can judge it without opening it: its',
+  '     outline, the key lines, a size, what is missing. Not a retelling, not a list of what you did. Six',
+  '     lines at most. This holds for any work: a text, a sheet, a decision, code.',
+  '  3. One question about their use case: is this what they want? Four options at most: a plain Yes; one or',
+  '     two things only they can settle (an edge case you did not cover, a part you left out, a doubt about',
+  '     what they meant); last, "Unsure: ask me about it".',
+  '  4. What a yes leads to, last: one plain line on the work that comes after (below). When a tool shows the',
+  '     question, this line goes before it.',
+  '  Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no',
+  '  other part: no summary, no "still open" list.',
+];
+
+const STOP =
+  "⏸ stop — show the review to the human and wait. Only a yes on its own runs done; then go on with the next step. Anything else: don't run done.";
+
+/** What a yes leads to: the bubble after the active one with its hint, or the end of the track. */
+function describeWhatFollows(track: lib.Track, activeIndex: number): string {
+  const following = track.bubbles[activeIndex + 1];
+  if (!following) return 'after a yes: nothing follows — this finishes the plan';
+  if (following.state === 'fog') return `after a yes: an unplanned step, the human plans it${following.why ? ` (why: ${following.why})` : ''}`;
+  const whose = lib.ownedByHuman(track, following) ? " — the human's to do" : '';
+  return `after a yes: "${following.title}"${whose}${following.hint ? ` ↳ ${following.hint}` : ''}`;
+}
+
+/** Run the review command; returns an exit code, or undefined if `cmd` isn't it. */
+export function runReviewCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
+  if (cmd !== 'review') return undefined;
+  if (args.length) throw new Error('usage: review (it reviews the active bubble and takes nothing else)');
+  const found = currentTrack(dir);
+  const { name, track } = found;
+  if (track.closed) throw new Error(`track "${name}" is closed (read-only) — nothing left to review`);
+  if (track.draft) throw new Error(`track "${name}" is a draft — no work to review before the human approves it: approve`);
+  const activeIndex = lib.activeIndex(track);
+  const active = track.bubbles[activeIndex];
+  if (!active) throw new Error(`track "${name}" has no active bubble — nothing to review`);
+  if (active.state === 'fog') throw new Error(`#${activeIndex + 1} is fog — nothing was built to review; the human plans it first`);
+  console.log(`review #${activeIndex + 1} "${active.title}" — run this once, when its work is finished and before done`);
+  console.log('');
+  for (const line of WORKFLOW) console.log(line);
+  console.log('');
+  printContext(found, activeIndex, renderOpts);
+  console.log(describeWhatFollows(track, activeIndex));
+  console.log('');
+  console.log(STOP);
+  return 0;
+}

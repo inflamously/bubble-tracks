@@ -107,6 +107,8 @@ export const HELP = `bubble-tracks — the bubble language
                                 drop finding M, or drop them all
   verify                        print the verify workflow and the whole track, to run once without the
                                 chat's context (a subagent); it reports the plan's gaps and changes nothing
+  review                        print the review workflow and the active bubble's context, to run once when
+                                its work is finished and before done; it changes nothing itself
 
   abilities                     list the abilities: name, type, project or user, description
   bubble:<ability> [text]       print an ability's workflow to run once on the active bubble or track

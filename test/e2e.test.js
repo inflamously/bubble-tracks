@@ -207,6 +207,10 @@ describe('e2e: a development track from sketch to close', () => {
   });
 
   describe('walk: done pops after the review and names the next step', () => {
+    // review prints how to show the finished work to the human; it changes nothing
+    step(['review', 'now'], /usage: review/, 1);
+    step(['review'], [/review #1 "Parse input" — run this once, when its work is finished and before done/, /1\. The result, first: a few words that say what exists now/, /2\. The result, shrunk/, /3\. One question about their use case/, /4\. What a yes leads to, last/, /Talk about the work, not the track/, /#1 "Parse input" \(todo, active\)/, /after a yes: "Check input"/, /⏸ stop — show the review to the human and wait\. Only a yes on its own runs done/]);
+    it('review left dev.json as it was: nothing popped', () => assert.strictEqual(read('dev').bubbles[0].state, 'todo'));
     step(['done'], [/popped "Parse input"/, /S ●──◐──○ F/, /▶ go on — their yes covers the next step too\. Do its work, then show them the result and wait for a yes before you run done\. If the next step is fog or theirs to do, wait for them there\./]);
   });
 

@@ -848,3 +848,32 @@ test('own: mode changes carry the owners, and move --to keeps them only in a hyb
   assert.ok(!('owner' in other('plain')));
   assert.strictEqual(other('mixed').owner, 'user');
 });
+
+test('review prints the workflow and what a yes leads to; it refuses where nothing was built', () => {
+  const { run, track } = repo();
+  run('goal', 'Ship C');
+  run('hint', '2', 'use the old parser [Boundary: src/parse.ts]');
+  let r = run('review');
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^review #1 "A" — run this once, when its work is finished and before done\n/);
+  assert.match(r.stdout, /⚑ goal: Ship C\n#1 "A" \(todo, active\)/);
+  assert.match(r.stdout, /after a yes: "B" ↳ use the old parser \[Boundary: src\/parse\.ts\]\n/);
+  assert.match(r.stdout, /⏸ stop — show the review to the human and wait/);
+  assert.strictEqual(track().bubbles[0].state, 'todo'); // it changes nothing
+  assert.strictEqual(run('review', '2').status, 1);
+  run('fog', '2');
+  assert.match(run('review').stdout, /after a yes: an unplanned step, the human plans it/);
+  run('done');
+  r = run('review');
+  assert.strictEqual(r.status, 1);
+  assert.match(r.stderr, /#2 is fog — nothing was built to review; the human plans it first/);
+  run('fill', '2', 'B');
+  run('done');
+  assert.match(run('review').stdout, /after a yes: nothing follows — this finishes the plan/);
+  run('done');
+  assert.match(run('review').stderr, /is closed \(read-only\) — nothing left to review/);
+  const draft = repo();
+  draft.run('create', 'plan', 'Plan', '--draft');
+  draft.run('add', 'X');
+  assert.match(draft.run('review').stderr, /is a draft — no work to review before the human approves it: approve/);
+});
