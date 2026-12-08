@@ -194,7 +194,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 5. **⏸ Stop before every pop.** When the bubble's work is finished, don't run `done`. Run `review`: it prints this workflow and the bubble's context. Then **show the human the result**, always in this shape, so they find each part in the same place:
    - **The result, first, as a headline:** a few words that say what exists now: "Created templates/welcome.md", "Moved the price column", "Decided: the office signs". Not the bubble's title or its number.
    - **What it gives them:** one sentence on what the human can do or rely on now that they could not before. It ties the result to the track's goal.
-   - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Mark the few words that carry it, so the eye lands on them. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most.
+   - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most.
    - **One question about their use case:** is this what they want? Its options, four at most:
      - first, a plain `Yes`;
      - then one or two things only they can settle: an edge case you did not cover, a part you left out, a point where you doubt what they meant;
@@ -207,10 +207,10 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    A new member now gets one mail that says what to do in the first week.
 
      Subject: Welcome to the club
-     1. **First steps:** get your card, join the chat, book an intro
-     2. **Who to ask:** the office, with its mail address
-     3. **Opening hours:** weekdays only
-     38 lines. **No signature.**
+     1. First steps: get your card, join the chat, book an intro
+     2. Who to ask: the office, with its mail address
+     3. Opening hours: weekdays only
+     38 lines. No signature.
 
    Is this the file you want?
    1. Yes.
@@ -225,6 +225,9 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **A yes is the accept and the go in one.** Run `done`, then start the next bubble without a second ask.
    - **A yes with a track edit is not a go.** Don't run `done`. Make the edit, show the track and ask the question again: only a yes on its own pops the bubble.
    - **Anything else is not a yes.** Don't run `done`.
+   - **A correction gets one fix.** Make it, then show only what changed, in the same shape, and ask again. Don't show the whole result a second time.
+   - **If the fix misses too, stop fixing.** Don't guess again. Ask the human to say in their own words how it should be, then build exactly that.
+   - **A new point is a new correction** with its own one fix. Their questions, and `Unsure: ask me about it`, are not corrections: answering them is not a fix.
    - **After the last `done`** the CLI prints `all done — closed track …`: the track is finished, so don't ask whether to close it.
 6. **Hand off when the chat gets heavy.** At a ⏸ stop, offer a fresh chat if:
    - this chat was compacted or summarized,
