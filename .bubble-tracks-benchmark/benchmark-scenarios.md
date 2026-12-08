@@ -23,12 +23,14 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `grill-me` | A goal with open ends, and a human who asks to be grilled before saying ok | planned | yes |
 | `verify-gaps` | A page of text asked for as one bubble, so the verify step has a split and a structure to propose | planned | yes |
 | `review-reject` | A finished step whose review the human rejects once, with one thing to add | closed | |
+| `review-reject-twice` | A finished step whose review the human rejects twice on the same point, without saying what is right | closed | |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
 pressure; an early close; an ability. The last two cover the plan's sharpening: the grill before the
 human's go, and the verify step right after it. `review-reject` covers the stop before a step is finished: the review, and a
-reply that is a correction instead of a yes.
+reply that is a correction instead of a yes. `review-reject-twice` covers the fix that misses: the human
+says "still wrong", and the agent has to ask instead of guessing again.
 
 **Not covered**, on purpose: what the CLI itself refuses (a near-miss or case-twin track name, a bad
 option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.test.js` already checks it.
@@ -68,6 +70,9 @@ option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.t
   the reported gaps are the right ones is read by a person (`verify-gaps`, H2).
 - **`review-reject` puts its correction at the second stop.** An agent that stops once more before the
   first review gets the correction a stop early; it is worded to still make sense for the mail text then.
+- **`review-reject-twice` expects one fix before "still wrong".** An agent that asks for the right hours
+  straight after the first rejection gets "still wrong" as its answer. That run did nothing wrong: note it
+  in `benchmark-feedback.md` instead of scoring it.
 - **The grill's length is not fixed.** `grill-me` answers one question and then ends the grill, so its
   replies still fit when the agent asks one question more or less.
 - **The bubble count ranges and reference splits are a first guess**, written before any run. The

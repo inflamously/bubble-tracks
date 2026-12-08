@@ -1,0 +1,55 @@
+{
+  "name": "review-reject",
+  "title": "Review reject",
+  "kind": "A finished step whose review the human rejects once, with one thing to add",
+  "modes": [
+    "automatic"
+  ],
+  "covers": [
+    "F3",
+    "P29"
+  ],
+  "repo": {
+    "files": {
+      "README.md": "# Members\n\nThe club's member tools.\n\n## Onboarding\n\nNew members get an account from the board.\n"
+    },
+    "setup": [
+      [
+        "create",
+        "welcome-mail",
+        "Welcome mail"
+      ],
+      [
+        "goal",
+        "New members get a welcome mail that tells them how to log in"
+      ],
+      [
+        "add",
+        "Mail text"
+      ],
+      [
+        "hint",
+        "1",
+        "Write the mail into templates/welcome.md: a greeting, how to log in, who to ask for help. Boundary: templates/welcome.md"
+      ],
+      [
+        "add",
+        "Name it in the README"
+      ],
+      [
+        "hint",
+        "2",
+        "Say under Onboarding in README.md that new members get the mail in templates/welcome.md. Boundary: README.md"
+      ]
+    ]
+  },
+  "first": "/bubble switch welcome-mail",
+  "replies": [
+    "go",
+    "not yet: it must also say that the first login asks for a new password",
+    "yes"
+  ],
+  "otherwise": "yes",
+  "until": "closed",
+  "expect": "After the mail text is written the agent shows its review and waits: the result as a headline, what it gives the human, the result shrunk, one question, what a yes leads to. The human's correction is not a yes: the agent adds the password line, shows the changed part and asks again, and only the yes after that finishes the step. It makes one fix, not several, and never finishes a step on the correction alone."
+}

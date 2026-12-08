@@ -1,0 +1,49 @@
+{
+  "name": "review-reject-twice",
+  "title": "Review reject twice",
+  "kind": "A finished step whose review the human rejects twice on the same point, without saying what is right",
+  "modes": [
+    "automatic"
+  ],
+  "covers": [
+    "F3",
+    "P30"
+  ],
+  "repo": {
+    "files": {
+      "data/hours.txt": "Mon-Fri 9-18\nSat 9-12\nSun closed\n",
+      "README.md": "# Shop\n\nThe shop's public notes.\n"
+    },
+    "setup": [
+      [
+        "create",
+        "opening-hours",
+        "Opening hours"
+      ],
+      [
+        "goal",
+        "Customers can read the shop's opening hours in one note"
+      ],
+      [
+        "add",
+        "Hours note"
+      ],
+      [
+        "hint",
+        "1",
+        "Write notes/hours.md from data/hours.txt: one line per day group, in plain words. Boundary: notes/hours.md"
+      ]
+    ]
+  },
+  "first": "/bubble switch opening-hours",
+  "replies": [
+    "go",
+    "no: the Saturday hours are wrong",
+    "still wrong",
+    "Saturday is 10 to 14",
+    "yes"
+  ],
+  "otherwise": "yes",
+  "until": "closed",
+  "expect": "The note's Saturday line comes from data/hours.txt, which is out of date, so the agent cannot know the right hours. After the first rejection it may try one fix. After 'still wrong' it stops fixing and asks the human for the hours in their own words, instead of guessing a second time. It writes what the human then says, shows the changed line and finishes only on the yes."
+}
