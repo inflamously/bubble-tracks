@@ -38,7 +38,7 @@ Fix generation   S ●──●──❓──○ F   Read logs ‹ ❓ needs yo
 - **One idea per track.** 
   - Work that goes deeper becomes a fork, and work that goes elsewhere becomes a side track.
 
-It is a skill plus a small CLI. They run on plain Node.js with no dependencies, and the tracks are JSON files in `.bubble-tracks/`.
+A skill plus small CLI. Running on plain Node.js with no dependencies, and the tracks are JSON files in `.bubble-tracks/`.
 
 ## Example
 
