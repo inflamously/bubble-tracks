@@ -13,7 +13,7 @@ bubble-tracks keeps a coding agent on a plan you can see: one track of task bubb
 finish. The agent builds the bubbles that are planned and stops at the ones that are not. Those are
 fog, and only you plan fog.
 
-```
+```text
 Fix generation   S ●──●──❓──○ F   Read logs ‹ ❓ needs you › Write failing test
 ```
 
@@ -38,19 +38,19 @@ It is a skill plus a small CLI. They run on plain Node.js with no dependencies, 
 
 You ask for a todo app. The agent proposes a track, and two steps are unclear, so they become fog:
 
-```
+```text
 Todo app   S ◐──❓──○──❓ F   ◐ Project setup › ???
 ```
 
 You say go. The agent builds the first bubble and shows you the result. You say yes, and it stops there, because the next one is fog:
 
-```
+```text
 Todo app   S ●──❓──○──❓ F   Project setup ‹ ❓ needs you › Item list
 ```
 
 You answer "add items and delete them". The fog becomes two bubbles, and the agent waits for your go:
 
-```
+```text
 Todo app   S ●──◐──○──○──❓ F   Project setup ‹ ◐ Add items › Delete items
 ```
 
@@ -60,23 +60,27 @@ The [live demo](https://inflamously.github.io/bubble-tracks/demo/) plays this se
 
 Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and the installer use only Node built-ins.
 
-| Agent | Command | Fog gate (blocks edits) | Status line |
+| Agent | Command | Fog gate | Status line |
 |---|---|---|---|
-| Claude Code | `/bubble` | `PreToolUse` hook | yes |
-| Codex CLI | `$bubble` | `PreToolUse` hook on `apply_patch`, `Edit` and `Write` | no, use `bubble show` |
-| Gemini CLI | `/bubble` | `BeforeTool` hook | no, use `bubble show` |
-| Anything that reads `AGENTS.md` | instructions | soft: the model is told to stop | no, use `bubble show` |
+| Claude Code | `/bubble` | hook | yes |
+| Codex CLI | `$bubble` | hook | no |
+| Gemini CLI | `/bubble` | hook | no |
+| `AGENTS.md` readers | instructions | soft | no |
+
+- **Fog gate:** a hook that blocks edits. Claude Code uses a `PreToolUse` hook, Codex CLI a `PreToolUse` hook on `apply_patch`, `Edit` and `Write`, and Gemini CLI a `BeforeTool` hook.
+- **Soft:** anything that reads `AGENTS.md` gets instructions only, so the model is told to stop.
+- **No status line:** use `bubble show`.
 
 ### Claude Code
 
 1. Install the plugin. Inside Claude Code, run:
 
-   ```
+   ```text
    /plugin marketplace add inflamously/bubble-tracks
    /plugin install bubble-tracks@bubble-tracks
    ```
 
-   From a local checkout, use `/plugin marketplace add /path/to/bubble-tracks`.
+   - From a local checkout, use `/plugin marketplace add /path/to/bubble-tracks`.
 
 2. Add the status line. Plugins can't set it themselves, so add this to `~/.claude/settings.json`:
 
@@ -88,21 +92,40 @@ Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and
    }
    ```
 
-   The plugin writes that file when a session starts, so the status line stays empty until the first session after the install has started. The file runs the status line of the installed plugin version, and the entry stays the same after a plugin update.
-
-   From a local checkout, `node install.js claude --apply-statusline` writes an entry for you; it points at the checkout instead.
+   - The plugin writes that file when a session starts, so the status line stays empty until the first session after the install has started.
+   - The file runs the status line of the installed plugin version, and the entry stays the same after a plugin update.
+   - From a local checkout, `node install.js claude --apply-statusline` writes an entry for you; it points at the checkout instead.
 
 ### Codex CLI, Gemini CLI and AGENTS.md
 
-From a checkout of this repo:
+1. Run the installer from a checkout of this repo, in one of three ways:
 
-```sh
-node install.js codex gemini agents-md --project /path/to/your/repo   # one repo
-node install.js codex gemini --user                                   # all repos (~/.agents, ~/.codex, ~/.gemini)
-node install.js all --project . --dry-run                             # preview only
-```
+   - One repo:
 
-The installer copies the skill to `.agents/skills/bubble/`, merges the fog gate into `.codex/hooks.json` and `.gemini/settings.json`, writes `.gemini/commands/bubble.toml`, and inserts a marked block into `AGENTS.md`. Re-running it is safe, and every file it changes is backed up to `*.bak`. Codex and Gemini ask you to trust the new hook the first time.
+     ```sh
+     node install.js codex gemini agents-md --project /path/to/your/repo
+     ```
+
+   - All repos (`~/.agents`, `~/.codex`, `~/.gemini`):
+
+     ```sh
+     node install.js codex gemini --user
+     ```
+
+   - Preview only:
+
+     ```sh
+     node install.js all --project . --dry-run
+     ```
+
+The installer:
+
+- copies the skill to `.agents/skills/bubble/`,
+- merges the fog gate into `.codex/hooks.json` and `.gemini/settings.json`,
+- writes `.gemini/commands/bubble.toml`,
+- inserts a marked block into `AGENTS.md`.
+
+Re-running it is safe, and every file it changes is backed up to `*.bak`. Codex and Gemini ask you to trust the new hook the first time.
 
 > [!NOTE]
 > Hook paths are absolute. If you commit `.codex/` or `.gemini/` to a shared repo, teammates need to re-run the installer.
@@ -111,13 +134,22 @@ The installer copies the skill to `.agents/skills/bubble/`, merges the fog gate 
 
 Start or resume a track in chat:
 
-```
+```text
 /bubble switch fix-generation
 ```
 
-**A new track** starts with a short plan in chat. The agent asks for the goal, drafts the guards and the bubbles, and proposes them in one fixed shape: a TL;DR first, then the track, goal, guards, ownership and bubbles, each bubble with its `[Boundary: …]` (what it may touch), and a diagram when a flow needs one. Change anything and it shows the revised plan again. Only when you say go does it create the track. It then asks you about each fog bubble and walks the track one bubble at a time.
+**A new track** starts with a short plan in chat:
 
-**An existing track** is picked up where it stopped. Hints on the bubbles and a handoff note carry the context between chats, so a fresh chat needs nothing else.
+1. The agent asks for the goal, and drafts the guards and the bubbles.
+2. It proposes them in one fixed shape: a TL;DR first, then the track, goal, guards, ownership and bubbles. Each bubble has its `[Boundary: …]` (what it may touch), and a flow gets a diagram when it needs one.
+3. Change anything and it shows the revised plan again.
+4. Only when you say go does it create the track.
+5. It then asks you about each fog bubble and walks the track one bubble at a time.
+
+**An existing track** is picked up where it stopped:
+
+- Hints on the bubbles and a handoff note carry the context between chats.
+- A fresh chat needs nothing else.
 
 You steer with the same short commands in three ways:
 
@@ -133,10 +165,15 @@ When the agent reaches a fog bubble, you answer it with one of four replies:
 
 | Reply | Who writes the bubble | Command |
 |---|---|---|
-| `N: <your idea>` | You. Your words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
-| `N: <what you know so far>` | The agent and you work it out: your words give a direction, so it stays fog. The agent reads the code, asks you a few questions, then stores its proposal. | `answer N <your words>`, then the agent runs `predict N <title>` |
-| `N: predict` | The agent proposes it from the track and the code, and stores it. You accept it with `fill N`, or rewrite it. | `next N predict` |
-| `N: research` | Nobody yet. The agent researches, you guide, and then you reply again. | `next N research` |
+| `N: <your idea>` | You: your words are the bubble. | `fill N` |
+| `N: <what you know so far>` | The agent and you: it stays fog. | `answer N`, then `predict N` |
+| `N: predict` | The agent: you accept or rewrite it. | `next N predict` |
+| `N: research` | Nobody yet: the agent researches first. | `next N research` |
+
+- **Your idea:** your words are the bubble. `fill N` takes a short title, and the detail goes in a `hint`.
+- **What you know so far:** your words give a direction, so it stays fog. `answer N <your words>` keeps them. The agent reads the code, asks you a few questions, then stores its proposal with `predict N <title>`.
+- **Predict:** the agent proposes the bubble from the track and the code, and stores it. You accept it with `fill N`, or rewrite it.
+- **Research:** the agent researches, you guide, and then you reply again.
 
 Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`. A fog without a reply is valid: it stays plain fog until you pick one.
 
@@ -150,9 +187,12 @@ Every track has an ownership mode. It says who does the work of its bubbles, whe
 | `hybrid` | You do the bubbles you pick, and the agent does the rest. |
 | `user` | You do every bubble. |
 
-Set the mode when the track is planned: `/bubble switch fix-generation --ownership hybrid`. On a hybrid track, `own 4` takes bubble 4 and `own 4 -` hands it back, at any time before it is done. Your bubbles are diamonds on the line:
+- Set the mode when the track is planned: `/bubble switch fix-generation --ownership hybrid`.
+- On a hybrid track, `own 4` takes bubble 4 and `own 4 -` hands it back, at any time before it is done.
 
-```
+Your bubbles are diamonds on the line:
+
+```text
 Todo app   S ●──●──●──◈──❓ F   Item list ‹ ◈ Delete items › ???
 ```
 
@@ -167,19 +207,27 @@ The mode is meant to be chosen once:
 
 ### Tracks
 
-Each track is one idea, stored as one `.json` file in `.bubble-tracks/`. The file `current` names the active track, and every command, the status line and the fog gate act on it. Tracks change only through the CLI: the hook that gates fog also refuses hand edits to a track file.
+Each track is one idea, stored as one `.json` file in `.bubble-tracks/`.
 
+- The file `current` names the active track, and every command, the status line and the fog gate act on it.
+- Tracks change only through the CLI: the hook that gates fog also refuses hand edits to a track file.
 - **`fork`** builds on a bubble in a child track. The bubble waits until the fork is finished.
 - **`diverge`** goes a different direction from a bubble, in a side track. Nothing waits for it.
 - **A finished track closes itself** on its last `done`, and `close` ends one early. A closed track is read-only for good. A follow-up is a `diverge` or a new track.
 
 ### Research
 
-Say "let's research" or `research 4` when a bubble needs information nobody has yet. The agent looks things up for that one bubble and notes each guide or tip on it, with its source, as a `finding`. Then it proposes new bubbles or a fork, and you decide. Research only adds: it never renames a bubble, rewrites your hint or fills fog.
+Say "let's research" or `research 4` when a bubble needs information nobody has yet.
+
+- The agent looks things up for that one bubble and notes each guide or tip on it, with its source, as a `finding`.
+- Then it proposes new bubbles or a fork, and you decide.
+- Research only adds: it never renames a bubble, rewrites your hint or fills fog.
 
 ### Abilities
 
-An ability is a reusable workflow that you apply to the active bubble or the whole track. Put a `<name>.md` file in `.bubble-tracks/abilities/` (project) or `~/.bubble-tracks/abilities/` (user). When both have the same name, the project one wins.
+An ability is a reusable workflow that you apply to the active bubble or the whole track.
+
+Put a `<name>.md` file in `.bubble-tracks/abilities/` (project) or `~/.bubble-tracks/abilities/` (user):
 
 ```markdown
 ---
@@ -191,18 +239,23 @@ Restate the bubble's task in one line, and list the files it will touch.
 Flag anything its hint leaves open as a question for the human.
 ```
 
-Write `bubble:ready` in chat, plus any extra words to steer it. The agent runs the workflow once against the active bubble (`type: bubble`) or the whole track (`type: track`), reports back and stops. `abilities` lists the ones it can find.
+- When both places have an ability with the same name, the project one wins.
+- Write `bubble:ready` in chat, plus any extra words to steer it.
+- The agent runs the workflow once against the active bubble (`type: bubble`) or the whole track (`type: track`), reports back and stops.
+- `abilities` lists the ones it can find.
 
 ## Reference
 
 <details>
 <summary><b>CLI reference</b></summary>
 
-```
+```text
 node skills/bubble/scripts/cli/bubble.js <command> [--dir <repo>] [--ascii] [--force]
 ```
 
 A leading `bubble` word is optional, and a whole phrase can be passed as one quoted argument. Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
+
+#### Tracks
 
 | Command | Effect |
 |---|---|
@@ -216,31 +269,48 @@ A leading `bubble` word is optional, and a whole phrase can be passed as one quo
 | `fork [N] <name>` | Build on bubble N in a child track; the bubble waits for it |
 | `diverge [N] <name> [title]` | Go a different direction from bubble N in a side track; nothing waits |
 | `init <title>` | Create the default track (`.bubble-tracks/track.json`) |
+| `title <text>` | Rename the track itself |
+| `goal <text>` | Set the one end result every bubble serves, once (a new goal is a new track; `--force` rewords it) |
+| `guard <text>` · `guard N <text>` · `guard show` | Add a rule of what not to do, rewrite guard N, or list them |
+| `guard drop N` · `guard drop --all` | Drop guard N, or all of them (`--all` needs `--force`) |
+| `handoff <note>` · `handoff -` | Save (or clear) the note a fresh chat resumes from |
+
+#### Bubbles
+
+| Command | Effect |
+|---|---|
 | `add <title>` · `add ? <why>` | Append a todo (or fog) bubble; a fog says why it's unclear |
 | `insert at N <title>` · `insert at N ? <why>` | Insert a todo (or fog) bubble at position N |
 | `remove N` · `remove N:M` | Delete a bubble or a range (not while its fork or side track is open) |
 | `move N to M` · `move N:M to M` | Move a bubble or block so it starts at position M |
 | `move N --to <track>` · `move N:M --to <track>` | Move a bubble or block to the end of another track |
 | `rename N <title>` | Retitle a planned bubble |
-| `title <text>` | Rename the track itself |
-| `goal <text>` | Set the one end result every bubble serves, once (a new goal is a new track; `--force` rewords it) |
-| `guard <text>` · `guard N <text>` · `guard show` | Add a rule of what not to do, rewrite guard N, or list them |
-| `guard drop N` · `guard drop --all` | Drop guard N, or all of them (`--all` needs `--force`) |
-| `handoff <note>` · `handoff -` | Save (or clear) the note a fresh chat resumes from |
 | `hint N <text>` · `hint N -` | Attach (or clear) a note for that bubble |
 | `own [N \| N:M]` · `own [N \| N:M] -` | Take bubbles to do yourself, or hand them back to the agent (not done ones). `own` on an agent track and `own -` on a user track switch it to hybrid for good, so they need `--force` |
+| `review` | Print the review workflow and the active bubble's context, to run once when its work is finished: the agent shows you the result and waits |
+| `done` | Pop the active bubble, after your yes to its review; the last one closes the track |
+
+#### Fog
+
+| Command | Effect |
+|---|---|
 | `fog [N \| N:M] [predict \| research]` | Turn bubbles into fog, and with a word say what they wait for (done bubbles need `--force`; not while its fork is open) |
 | `why [N] <text>` · `why [N] -` | Say (or clear) why a fog bubble is unclear |
 | `next [N] predict` · `next [N] research` | Say what a fog waits for: the agent's prediction or its research. It stays fog |
 | `answer [N] <text>` · `answer [N] -` | Keep (or clear) your own words on a fog that stays fog |
 | `fill [N] <title>` | Plan a fog bubble with your content: fog → todo |
-| `review` | Print the review workflow and the active bubble's context, to run once when its work is finished: the agent shows you the result and waits |
-| `done` | Pop the active bubble, after your yes to its review; the last one closes the track |
+
+#### Workflows
+
+| Command | Effect |
+|---|---|
 | `research [N] [focus]` | Print the research workflow and bubble N's context, to run once |
 | `predict [N] [title]` | Print the predict workflow and fog N's context, to run once. With a title, store it as the prediction on fog N: the agent proposes the bubble, you decide |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note (or drop) what research found for bubble N |
 | `abilities` | List the abilities: name, type, project or user, description |
 | `bubble:<name> [text]` | Print an ability's workflow and its context, to run once |
+
+#### Notes
 
 - `N` is the Nth bubble on the track. Omitted, it means the active bubble. `N:M` is N through M, inclusive.
 - `--to <track>` (or `--to=<track>`) on `add`, `insert` and `hint` writes into another existing track, and the current track stays current.
