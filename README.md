@@ -1,4 +1,4 @@
-<div align="center">
+<div>
 
 <h1>
   <picture>
@@ -25,12 +25,18 @@ Fix generation   S ●──●──❓──○ F   Read logs ‹ ❓ needs yo
 
 ## Overview
 
-- **Plan only as far as you can see.** A step nobody can describe yet stays fog until the agent reaches it.
-- **The agent never plans fog.** At a fog bubble it stops and asks. You say what the bubble is, or how the agent should find out.
-- **You steer between bubbles.** The agent shows you each bubble's result and waits for your yes, so you can move, insert, remove or fog bubbles before it goes on.
-- **A goal and guards frame the track.** The goal is the one result every bubble serves. Guards say what not to do or touch, and the agent reads them before it acts.
-- **You choose who does the work.** The agent does every bubble by default. You can take single bubbles, or all of them, and the agent then hints and checks instead.
-- **One idea per track.** Work that goes deeper becomes a fork, and work that goes elsewhere becomes a side track.
+- **Plan only as far as you can see.** 
+  - A step nobody can describe yet stays fog until the agent reaches it.
+- **The agent never plans fog.** 
+  - At a fog bubble it stops and asks. You say what the bubble is, or how the agent should find out.
+- **You steer between bubbles.** 
+  - The agent shows you each bubble's result and waits for your yes, so you can move, insert, remove or fog bubbles before it goes on.
+- **A goal and guards frame the track.** 
+  - The goal is the one result every bubble serves. Guards say what not to do or touch, and the agent reads them before it acts.
+- **You choose who does the work.** 
+  - The agent does every bubble by default. You can take single bubbles, or all of them, and the agent then hints and checks instead.
+- **One idea per track.** 
+  - Work that goes deeper becomes a fork, and work that goes elsewhere becomes a side track.
 
 It is a skill plus a small CLI. They run on plain Node.js with no dependencies, and the tracks are JSON files in `.bubble-tracks/`.
 
@@ -75,22 +81,22 @@ Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and
 
 1. Install the plugin. Inside Claude Code, run:
 
-   ```text
-   /plugin marketplace add inflamously/bubble-tracks
-   /plugin install bubble-tracks@bubble-tracks
-   ```
+```text
+/plugin marketplace add inflamously/bubble-tracks
+/plugin install bubble-tracks@bubble-tracks
+```
 
-   - From a local checkout, use `/plugin marketplace add /path/to/bubble-tracks`.
+- From a local checkout, use `/plugin marketplace add /path/to/bubble-tracks`.
 
-2. Add the status line. Plugins can't set it themselves, so add this to `~/.claude/settings.json`:
+2. Add the status line. Plugins can't set it themselves, so Ask Claude itself or add this to `~/.claude/settings.json`:
 
-   ```json
-   "statusLine": {
-     "type": "command",
-     "command": "node ~/.claude/plugins/data/bubble-tracks-bubble-tracks/statusline.js",
-     "padding": 0
-   }
-   ```
+```json
+"statusLine": {
+  "type": "command",
+  "command": "node ~/.claude/plugins/data/bubble-tracks-bubble-tracks/statusline.js",
+  "padding": 0
+}
+```
 
    - The plugin writes that file when a session starts, so the status line stays empty until the first session after the install has started.
    - The file runs the status line of the installed plugin version, and the entry stays the same after a plugin update.
@@ -98,25 +104,25 @@ Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and
 
 ### Codex CLI, Gemini CLI and AGENTS.md
 
-1. Run the installer from a checkout of this repo, in one of three ways:
+Run the installer from a checkout of this repo, in one of three ways:
 
-   - One repo:
+- One repo:
 
-     ```sh
-     node install.js codex gemini agents-md --project /path/to/your/repo
-     ```
+```sh
+node install.js codex gemini agents-md --project /path/to/your/repo
+```
 
-   - All repos (`~/.agents`, `~/.codex`, `~/.gemini`):
+- All repos (`~/.agents`, `~/.codex`, `~/.gemini`):
 
-     ```sh
-     node install.js codex gemini --user
-     ```
+```sh
+node install.js codex gemini --user
+```
 
-   - Preview only:
+- Preview only:
 
-     ```sh
-     node install.js all --project . --dry-run
-     ```
+```sh
+node install.js all --project . --dry-run
+```
 
 The installer:
 
