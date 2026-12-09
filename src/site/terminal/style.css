@@ -136,25 +136,67 @@ body::before {
   padding-block: 0.75rem;
 }
 .brand { min-width: 0; }
-.eyebrow {
+/* The logo of the landing page: the marks of the bubble language, then the name. It runs into the distance
+   like a track: each mark and each letter is a step smaller than the one before. */
+.logo {
   margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font: 700 1.15rem/1.2 var(--font-display);
+  display: flex;
+  align-items: baseline;
+  gap: 0.875em;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+/* On the legal pages the logo is the link back to the demo. */
+.logo a {
+  display: flex;
+  align-items: baseline;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.logo-marks {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4375em;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.logo-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4375em;
+  font-family: var(--font-display);
+  font-weight: 800;
   letter-spacing: -0.01em;
-  color: var(--accent);
 }
-.eyebrow::before {
-  content: "";
-  flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0.45rem 0 0 -0.1rem var(--fog);
-  margin-right: 0.25rem;
+.logo-word {
+  display: flex;
+  align-items: baseline;
 }
+.mark-ink { color: var(--ink); }
+.mark-agent { color: var(--accent); }
+.mark-todo { color: var(--muted); }
+.mark-fog { color: var(--fog); }
+.logo-marks > :nth-child(1) { font-size: 1.5em; }
+.logo-marks > :nth-child(2) { font-size: 1.375em; }
+.logo-marks > :nth-child(3) { font-size: 1.25em; }
+.logo-marks > :nth-child(4) { font-size: 1.125em; }
+.logo-marks > :nth-child(5) { font-size: 1em; }
+.logo-marks > :nth-child(6) { font-size: 0.875em; }
+.logo-word:first-child > :nth-child(1) { font-size: 1.625em; }
+.logo-word:first-child > :nth-child(2) { font-size: 1.5625em; }
+.logo-word:first-child > :nth-child(3) { font-size: 1.53125em; }
+.logo-word:first-child > :nth-child(4) { font-size: 1.5em; }
+.logo-word:first-child > :nth-child(5) { font-size: 1.46875em; }
+.logo-word:first-child > :nth-child(6) { font-size: 1.4375em; }
+.logo-word:last-child > :nth-child(1) { font-size: 1.34375em; }
+.logo-word:last-child > :nth-child(2) { font-size: 1.3125em; }
+.logo-word:last-child > :nth-child(3) { font-size: 1.28125em; }
+.logo-word:last-child > :nth-child(4) { font-size: 1.25em; }
+.logo-word:last-child > :nth-child(5) { font-size: 1.21875em; }
+.logo-word:last-child > :nth-child(6) { font-size: 1.1875em; }
 .scene-now { margin: 0.25rem 0 0; display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
 .scene-num {
   flex: none;

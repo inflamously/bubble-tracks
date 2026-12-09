@@ -34,23 +34,6 @@ export class Header {
       if (runs[si + 1]) b.append(el('span', 'count', String(runs[si + 1])));
       this.track.append(el('li', '', b));
     });
-    // The name runs from full size down to three quarters, letter by letter.
-    const name = $('brand-name');
-    const letters = [...(name.textContent ?? '')];
-    name.setAttribute('role', 'img');
-    name.setAttribute('aria-label', letters.join(''));
-    name.textContent = '';
-    name.append(
-      el(
-        'span',
-        'word',
-        ...letters.map((ch, i) => {
-          const letter = el('span', '', ch);
-          letter.style.fontSize = `${1 - (0.25 * i) / Math.max(1, letters.length - 1)}em`;
-          return letter;
-        }),
-      ),
-    );
     // The stage fills the window below the bar, whose height changes as its contents wrap.
     const bar = $('topbar');
     new ResizeObserver(() => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`)).observe(bar);
