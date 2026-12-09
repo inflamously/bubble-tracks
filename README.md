@@ -1,3 +1,5 @@
+<div align="center">
+
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
@@ -18,6 +20,8 @@ Fix generation   S ●──●──❓──○ F   Read logs ‹ ❓ needs yo
 `●` done · `◐` active · `○` todo · `❓` fog · `prev ‹ active › next` shows where you are
 
 **[Live demo](https://inflamously.github.io/bubble-tracks/demo/)**: the real CLI playing a full session in your browser ([data policy](https://inflamously.github.io/bubble-tracks/data-policy.html)).
+
+</div>
 
 ## Overview
 
