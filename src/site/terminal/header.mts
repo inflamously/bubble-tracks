@@ -16,7 +16,7 @@ export interface HeaderActions {
   jump(scene: number): void;
 }
 
-/** The top bar: which scene is on, the scenes, and the controls. */
+/** The top bar (which scene is on, and the controls) and the scene track beside the tabs. */
 export class Header {
   private readonly story: Scene[];
   private readonly track = $('scenes');

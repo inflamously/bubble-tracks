@@ -130,7 +130,7 @@ body::before {
 }
 .topbar-in {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem 1.5rem;
   padding-block: 0.75rem;
@@ -218,15 +218,15 @@ body::before {
   min-height: 30rem;
   padding-block: 1rem 1.25rem;
 }
-/* The tabs, and beside them the narrator's notice: room for two lines, so it comes and goes without moving the views */
-.stage-head { display: flex; align-items: center; gap: 0.5rem 1rem; min-height: 2.75rem; }
+/* The tabs, and beside them the scene track, which fills the rest of the row; the narrator's notice gets a row of its own under them */
+.stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: 2.75rem; }
 .notice {
-  flex: 1;
+  flex: 1 0 100%;
   min-width: 0;
   margin: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 0.5rem;
   color: var(--muted);
   font-size: 0.84rem;
@@ -376,7 +376,7 @@ body::before {
 
 /* The scenes: one bubble each, filled up to the one that is on. Each jumps to its scene;
    the small count, shifted one bubble left, is the commands the agent runs in the scene after it. */
-.scene-track { list-style: none; margin: 0; padding: 0.25rem; display: flex; align-items: center; overflow-x: auto; justify-content: safe center; }
+.scene-track { flex: 0 1 auto; min-width: 0; margin-left: auto; list-style: none; margin-block: 0; padding: 0.25rem; display: flex; align-items: center; overflow-x: auto; }
 .scene-track li { display: flex; align-items: center; }
 /* The line to the next scene, filled once this one is played. It reaches in to the dots, past the buttons' edges. */
 .scene-track li:not(:last-child)::after { content: ""; flex: none; width: 1.6rem; height: 2px; margin-inline: -0.55rem; background: var(--line-strong); pointer-events: none; }
@@ -564,12 +564,13 @@ button { font: 500 0.88rem/1 var(--font-body); color: var(--ink); }
 .legal .legal-note { margin-top: 2rem; color: var(--muted); font-size: 0.88rem; }
 
 @media (max-width: 48rem) {
-  .topbar-in { grid-template-columns: minmax(0, 1fr) auto; }
-  .scene-track { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  /* No room beside the tabs: the scene track takes a row of its own under them. */
+  .scene-track { flex-basis: 100%; margin-left: 0; }
 }
 @media (max-width: 40rem) {
-  .stage-head { flex-wrap: wrap; }
-  .notice { flex-basis: 100%; justify-content: flex-start; }
+  /* Too narrow for the logo beside the controls: the logo takes the first row, the controls the second. */
+  .topbar-in { grid-template-columns: minmax(0, 1fr); }
+  .controls { justify-content: flex-start; }
   :root { --r-lg: 1.15rem; }
   .controls button { padding: 0.5rem 0.75rem; }
   .controls button.primary { min-width: 0; }
