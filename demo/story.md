@@ -52,13 +52,21 @@ bubble add ? "What counts as finished for the MVP is unsaid"
 
 ## 5. The agent stops at fog
 
-> agent: Starting the first bubble: Project setup.
+> agent: Starting with the project setup.
+
+```
+bubble review
+```
+
+> agent: Created the project: one page, one script, one stylesheet. It opens in the browser and shows an empty app. Is this the setup you want?
+
+> human: Yes.
 
 ```
 bubble done
 ```
 
-> agent: Project setup is done, and I stop here. The next bubble is fog: nobody has said which functions the app has, and only you plan fog. What should it do?
+> agent: I stop here. What comes next is fog: nobody has said which functions the app has, and only you plan fog. What should it do?
 
 > human: Add items, delete them, and show the list.
 
@@ -73,13 +81,13 @@ bubble insert at 3 "Delete items"
 
 ## 6. The human steers
 
-> agent: Starting the next bubble: Add items.
+> agent: Starting on adding items.
 
 ```
-bubble done
+bubble review
 ```
 
-> agent: Add items is done. I stop after every bubble, so you can change the plan before the next one.
+> agent: You can add an item now: type it, press Enter, and it is kept. Empty input is ignored. Is this how adding should work?
 
 > human: Show the list before deleting.
 
@@ -87,7 +95,15 @@ bubble done
 bubble move 4 to 3
 ```
 
-> agent: Moved. Item list is next, and the last bubble is still fog.
+> agent: Moved: the item list comes before deleting now. That was a change to the plan, not a yes. Is adding items right as it is?
+
+> human: Yes.
+
+```
+bubble done
+```
+
+> agent: The item list is next, and the last bubble is still fog.
 
 > human: The list is more than one step: show the items, and say something when it is empty.
 
@@ -109,13 +125,29 @@ bubble add "Empty list"
 
 ## 8. The fork finishes
 
+> agent: Starting with showing the items.
+
+```
+bubble review
+```
+
+> agent: The list shows every item, newest first. Is this the list you want?
+
+> human: Yes.
+
 ```
 bubble done
 ```
 
-> agent: Show items is done. One more on this fork.
+> agent: Your yes covers the next step too, so I went on: what the list says when it is empty.
 
-> human: Go.
+```
+bubble review
+```
+
+> agent: An empty list now says "Nothing to do yet". Is that the right message?
+
+> human: Yes.
 
 ```
 bubble done
