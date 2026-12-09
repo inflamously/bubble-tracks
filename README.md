@@ -48,7 +48,8 @@ You ask for a todo app. The agent proposes a track, and two steps are unclear, s
 Todo app   S ◐──❓──○──❓ F   ◐ Project setup › ???
 ```
 
-You say go. The agent builds the first bubble and shows you the result. You say yes, and it stops there, because the next one is fog:
+You say go. The agent builds the first bubble and shows you the result. <br>
+You say yes, and it stops there, because the next one is fog:
 
 ```text
 Todo app   S ●──❓──○──❓ F   Project setup ‹ ❓ needs you › Item list
@@ -64,7 +65,8 @@ The [live demo](https://inflamously.github.io/bubble-tracks/demo/) plays this se
 
 ## Install
 
-Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and the installer use only Node built-ins.
+Requires Node.js 18 or newer.<br>
+Nothing to `npm install`: the skill, the hooks and the installer use only Node built-ins.
 
 | Agent | Command | Fog gate | Status line |
 |---|---|---|---|
@@ -73,7 +75,10 @@ Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and
 | Gemini CLI | `/bubble` | hook | no |
 | `AGENTS.md` readers | instructions | soft | no |
 
-- **Fog gate:** a hook that blocks edits. Claude Code uses a `PreToolUse` hook, Codex CLI a `PreToolUse` hook on `apply_patch`, `Edit` and `Write`, and Gemini CLI a `BeforeTool` hook.
+- **Fog gate:** a hook that blocks edits.
+  - Claude Code: a `PreToolUse` hook.
+  - Codex CLI: a `PreToolUse` hook on `apply_patch`, `Edit` and `Write`.
+  - Gemini CLI: a `BeforeTool` hook.
 - **Soft:** anything that reads `AGENTS.md` gets instructions only, so the model is told to stop.
 - **No status line:** use `bubble show`.
 
@@ -88,7 +93,8 @@ Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and
 
 - From a local checkout, use `/plugin marketplace add /path/to/bubble-tracks`.
 
-2. Add the status line. Plugins can't set it themselves, so Ask Claude itself or add this to `~/.claude/settings.json`:
+2. Add the status line. Plugins can't set it themselves.<br>
+   Ask Claude itself, or add this to `~/.claude/settings.json`:
 
 ```json
 "statusLine": {
@@ -98,9 +104,12 @@ Requires Node.js 18 or newer. Nothing to `npm install`: the skill, the hooks and
 }
 ```
 
-   - The plugin writes that file when a session starts, so the status line stays empty until the first session after the install has started.
-   - The file runs the status line of the installed plugin version, and the entry stays the same after a plugin update.
-   - From a local checkout, `node install.js claude --apply-statusline` writes an entry for you; it points at the checkout instead.
+   - The plugin writes that file when a session starts.<br>
+     The status line stays empty until the first session after the install.
+   - The file runs the status line of the installed plugin version.<br>
+     The entry stays the same after a plugin update.
+   - From a local checkout, `node install.js claude --apply-statusline` writes an entry for you.<br>
+     It points at the checkout instead.
 
 ### Codex CLI, Gemini CLI and AGENTS.md
 
@@ -131,10 +140,12 @@ The installer:
 - writes `.gemini/commands/bubble.toml`,
 - inserts a marked block into `AGENTS.md`.
 
-Re-running it is safe, and every file it changes is backed up to `*.bak`. Codex and Gemini ask you to trust the new hook the first time.
+Re-running it is safe, and every file it changes is backed up to `*.bak`.<br>
+Codex and Gemini ask you to trust the new hook the first time.
 
 > [!NOTE]
-> Hook paths are absolute. If you commit `.codex/` or `.gemini/` to a shared repo, teammates need to re-run the installer.
+> Hook paths are absolute.<br>
+> If you commit `.codex/` or `.gemini/` to a shared repo, teammates need to re-run the installer.
 
 ## Usage
 
@@ -147,7 +158,10 @@ Start or resume a track in chat:
 **A new track** starts with a short plan in chat:
 
 1. The agent asks for the goal, and drafts the guards and the bubbles.
-2. It proposes them in one fixed shape: a TL;DR first, then the track, goal, guards, ownership and bubbles. Each bubble has its `[Boundary: …]` (what it may touch), and a flow gets a diagram when it needs one.
+2. It proposes them in one fixed shape.
+   - A TL;DR first, then the track, goal, guards, ownership and bubbles.
+   - Each bubble has its `[Boundary: …]` (what it may touch).
+   - A flow gets a diagram when it needs one.
 3. Change anything and it shows the revised plan again.
 4. Only when you say go does it create the track.
 5. It then asks you about each fog bubble and walks the track one bubble at a time.
@@ -177,15 +191,21 @@ When the agent reaches a fog bubble, you answer it with one of four replies:
 | `N: research` | Nobody yet: the agent researches first. | `next N research` |
 
 - **Your idea:** your words are the bubble. `fill N` takes a short title, and the detail goes in a `hint`.
-- **What you know so far:** your words give a direction, so it stays fog. `answer N <your words>` keeps them. The agent reads the code, asks you a few questions, then stores its proposal with `predict N <title>`.
-- **Predict:** the agent proposes the bubble from the track and the code, and stores it. You accept it with `fill N`, or rewrite it.
+- **What you know so far:** your words give a direction, so it stays fog.
+  - `answer N <your words>` keeps them.
+  - The agent reads the code, asks you a few questions, then stores its proposal: `predict N <title>`.
+- **Predict:** the agent proposes the bubble from the track and the code, and stores it.<br>
+  You accept it with `fill N`, or rewrite it.
 - **Research:** the agent researches, you guide, and then you reply again.
 
-Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`. A fog without a reply is valid: it stays plain fog until you pick one.
+Only predict and research are stored on the fog.<br>
+The listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`.<br>
+A fog without a reply is valid: it stays plain fog until you pick one.
 
 ### Ownership
 
-Every track has an ownership mode. It says who does the work of its bubbles, whether that work is code, a spreadsheet or a text:
+Every track has an ownership mode.<br>
+It says who does the work of its bubbles, whether that work is code, a spreadsheet or a text:
 
 | Mode | Who does the work |
 |---|---|
@@ -202,7 +222,9 @@ Your bubbles are diamonds on the line:
 Todo app   S ●──●──●──◈──❓ F   Item list ‹ ◈ Delete items › ???
 ```
 
-At one of your bubbles the agent does not do the work. It hints at the steps, waits, checks your work once you say it is done, and then pops the bubble. Planning, fog and guards are the same in every mode.
+At one of your bubbles the agent does not do the work.<br>
+It hints at the steps, waits, checks your work once you say it is done, and then pops the bubble.<br>
+Planning, fog and guards are the same in every mode.
 
 The mode is meant to be chosen once:
 
@@ -215,17 +237,19 @@ The mode is meant to be chosen once:
 
 Each track is one idea, stored as one `.json` file in `.bubble-tracks/`.
 
-- The file `current` names the active track, and every command, the status line and the fog gate act on it.
+- The file `current` names the active track: every command, the status line and the fog gate act on it.
 - Tracks change only through the CLI: the hook that gates fog also refuses hand edits to a track file.
 - **`fork`** builds on a bubble in a child track. The bubble waits until the fork is finished.
 - **`diverge`** goes a different direction from a bubble, in a side track. Nothing waits for it.
-- **A finished track closes itself** on its last `done`, and `close` ends one early. A closed track is read-only for good. A follow-up is a `diverge` or a new track.
+- **A finished track closes itself** on its last `done`, and `close` ends one early.<br>
+  A closed track is read-only for good. A follow-up is a `diverge` or a new track.
 
 ### Research
 
 Say "let's research" or `research 4` when a bubble needs information nobody has yet.
 
-- The agent looks things up for that one bubble and notes each guide or tip on it, with its source, as a `finding`.
+- The agent looks things up for that one bubble.<br>
+  It notes each guide or tip on it, with its source, as a `finding`.
 - Then it proposes new bubbles or a fork, and you decide.
 - Research only adds: it never renames a bubble, rewrites your hint or fills fog.
 
@@ -247,7 +271,8 @@ Flag anything its hint leaves open as a question for the human.
 
 - When both places have an ability with the same name, the project one wins.
 - Write `bubble:ready` in chat, plus any extra words to steer it.
-- The agent runs the workflow once against the active bubble (`type: bubble`) or the whole track (`type: track`), reports back and stops.
+- The agent runs the workflow once, reports back and stops.<br>
+  It runs against the active bubble (`type: bubble`) or the whole track (`type: track`).
 - `abilities` lists the ones it can find.
 
 ## Reference
@@ -259,7 +284,8 @@ Flag anything its hint leaves open as a question for the human.
 node skills/bubble/scripts/cli/bubble.js <command> [--dir <repo>] [--ascii] [--force]
 ```
 
-A leading `bubble` word is optional, and a whole phrase can be passed as one quoted argument. Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
+A leading `bubble` word is optional, and a whole phrase can be passed as one quoted argument.<br>
+Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 
 #### Tracks
 
@@ -318,11 +344,14 @@ A leading `bubble` word is optional, and a whole phrase can be passed as one quo
 
 #### Notes
 
-- `N` is the Nth bubble on the track. Omitted, it means the active bubble. `N:M` is N through M, inclusive.
-- `--to <track>` (or `--to=<track>`) on `add`, `insert` and `hint` writes into another existing track, and the current track stays current.
+- `N` is the Nth bubble on the track. Omitted, it means the active bubble.<br>
+  `N:M` is N through M, inclusive.
+- `--to <track>` (or `--to=<track>`) on `add`, `insert` and `hint` writes into another existing track.<br>
+  The current track stays current.
 - A word that starts with `-` is an option. Put text like that after `--`: `hint 2 -- use -v for verbose`.
 - Options go before or after the text, each once. An option in the middle of the text is refused.
-- `--force` confirms the steps that can't be undone: `close`, `delete`, `guard drop --all`, a reworded `goal`, fog on a done bubble, and an `own` that turns a track hybrid.
+- `--force` confirms the steps that can't be undone: `close`, `delete`, `guard drop --all`, a reworded `goal`,<br>
+  fog on a done bubble, and an `own` that turns a track hybrid.
 
 </details>
 
@@ -343,32 +372,51 @@ A leading `bubble` word is optional, and a whole phrase can be passed as one quo
 }
 ```
 
-The active bubble is the first one that isn't done. Each bubble keeps a stable `id`, so links survive a move. A bubble can also carry `answer` (your words on a fog), `findings` (from research), `fork` and `sides` (its child and side tracks). The track can carry a `handoff` note, a `parent` or `origin` link, and `closed`. A track that isn't the agent's has `"ownership": "hybrid"` or `"user"`, and on a hybrid track your bubbles have `"owner": "user"`.
+The active bubble is the first one that isn't done.<br>
+Each bubble keeps a stable `id`, so links survive a move.<br>
+A bubble can also carry `answer` (your words on a fog), `findings` (from research),<br>
+`fork` and `sides` (its child and side tracks).<br>
+The track can carry a `handoff` note, a `parent` or `origin` link, and `closed`.<br>
+A track that isn't the agent's has `"ownership": "hybrid"` or `"user"`.<br>
+On a hybrid track your bubbles have `"owner": "user"`.
 
-Change tracks through the CLI, not by hand: the hook refuses edits to a track file. A file that no longer parses is the exception, because a hand edit is its only repair.
+Change tracks through the CLI, not by hand: the hook refuses edits to a track file.<br>
+A file that no longer parses is the exception, because a hand edit is its only repair.
 
 </details>
 
 <details>
 <summary><b>Colors and symbols</b></summary>
 
-In the status line and the terminal, the track title is green, the track is blue, and `prev ‹ active › next` is yellow. A bubble you do yourself is a diamond (`◆` done, `◈` active, `◇` todo), in red.
+In the status line and the terminal, the track title is green, the track is blue,<br>
+and `prev ‹ active › next` is yellow.<br>
+A bubble you do yourself is a diamond (`◆` done, `◈` active, `◇` todo), in red.
 
-Other marks: `⚑` the goal · `¦` the guards (the status line ends with their count, `¦ 2 guards`) · `⑂` a bubble's fork · `↗` a side track · `🔒` a closed track · `…` a label cut to 20 characters.
+Other marks: `⚑` the goal · `¦` the guards (the status line ends with their count, `¦ 2 guards`) ·<br>
+`⑂` a bubble's fork · `↗` a side track · `🔒` a closed track · `…` a label cut to 20 characters.
 
-- The CLI colors its output on a terminal and prints plain text when an agent reads it. `BUBBLES_COLOR=1` forces colors on, and `BUBBLES_COLOR=0` forces them off.
+- The CLI colors its output on a terminal and prints plain text when an agent reads it.<br>
+  `BUBBLES_COLOR=1` forces colors on, and `BUBBLES_COLOR=0` forces them off.
 - `NO_COLOR=1` (or `--no-color` on `statusline.js`) turns colors off everywhere.
-- `BUBBLES_ASCII=1` swaps the symbols for plain ASCII: `S *--@--?--o F` (your bubbles: `+` done, `H` active, `h` todo). In Claude Code, set it with `"env": { "BUBBLES_ASCII": "1" }` in settings.
+- `BUBBLES_ASCII=1` swaps the symbols for plain ASCII: `S *--@--?--o F`<br>
+  (your bubbles: `+` done, `H` active, `h` todo).<br>
+  In Claude Code, set it with `"env": { "BUBBLES_ASCII": "1" }` in settings.
 
 </details>
 
 ## Limits
 
-The hook has three gates: fog, ownership, and hand edits to track files. They block file-edit tools only. Work that is not a file edit, like a data pull, is held back by the skill's rules alone. It is a guardrail, not a security boundary: writes made through shell commands are not blocked, and no hook can stop every way an agent might write a file.
+The hook has three gates: fog, ownership, and hand edits to track files.<br>
+They block file-edit tools only.<br>
+Work that is not a file edit, like a data pull, is held back by the skill's rules alone.<br>
+It is a guardrail, not a security boundary: writes made through shell commands are not blocked,<br>
+and no hook can stop every way an agent might write a file.
 
 ## Development
 
-The source is TypeScript in `src/`. It builds into `skills/bubble/scripts/` and `skill-install/`, and that JavaScript is committed, because it is what users run without a build step.
+The source is TypeScript in `src/`.<br>
+It builds into `skills/bubble/scripts/` and `skill-install/`.<br>
+That JavaScript is committed, because it is what users run without a build step.
 
 ```sh
 npm install     # dev only
@@ -378,15 +426,21 @@ npm run check   # type-check the site's source in src/site/
 npm run site    # build the landing page and the demo; preview with: python3 -m http.server -d dist/pages
 ```
 
-Edit `src/`, never the generated JavaScript, and commit both together. [`docs/`](docs/1-big-picture-map.md) walks through the code, and [`AGENTS.md`](AGENTS.md) has the rules for contributors and coding agents.
+Edit `src/`, never the generated JavaScript, and commit both together.<br>
+[`docs/`](docs/1-big-picture-map.md) walks through the code, and [`AGENTS.md`](AGENTS.md) has the rules for contributors and coding agents.
 
 ### Release
 
-Claude Code keeps an installed plugin on its cached copy until the plugin's version changes, so a push alone reaches nobody.
+Claude Code keeps an installed plugin on its cached copy until the plugin's version changes,<br>
+so a push alone reaches nobody.
 
-1. Run `npm run bump` (or `npm run bump minor`, `npm run bump major`). It raises the version in `package.json`, `package-lock.json` and `skills/.claude-plugin/plugin.json` together; `npm test` fails when they differ.
+1. Run `npm run bump` (or `npm run bump minor`, `npm run bump major`).<br>
+   It raises the version in `package.json`, `package-lock.json`<br>
+   and `skills/.claude-plugin/plugin.json` together.<br>
+   `npm test` fails when they differ.
 2. Commit and push to `master`.
-3. Wherever the plugin is installed, run `claude plugin update bubble-tracks@bubble-tracks` and restart Claude Code.
+3. Wherever the plugin is installed, run `claude plugin update bubble-tracks@bubble-tracks`<br>
+   and restart Claude Code.
 
 ## License
 
