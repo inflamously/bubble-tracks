@@ -109,6 +109,53 @@ test('moveTo: block goes to the end of the target with new ids; linked bubbles s
   assert.strictEqual(target.bubbles.length, 3);
 });
 
+test('mentions: "bubble N" in the notes follows its bubble through insert, move and remove', () => {
+  const t = five();
+  t.bubbles[0].hint = 'feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9';
+  t.bubbles[4].why = 'bubble 4 and 2 tests decide it';
+  t.bubbles[4].findings = ['bubble 1 has the parser — src/parse.ts'];
+  t.guards = ['no edits before bubble 3 is done'];
+  t.handoff = { note: 'next: ask about bubble 2', at: 'now' };
+  assert.strictEqual(T.add(t, 'New one', { at: 2 }), 'added bubble "New one"\nupdated 9 "bubble N" mentions in the notes');
+  assert.strictEqual(t.bubbles[0].hint, 'feeds bubble 5; see Bubbles 3, 4 and 6, bubble 3:4 and bubble 9'); // 9 names no bubble
+  assert.strictEqual(t.bubbles[5].why, 'bubble 5 and 2 tests decide it'); // after the singular, "and 2" counts something else
+  assert.deepStrictEqual(t.bubbles[5].findings, ['bubble 1 has the parser — src/parse.ts']);
+  assert.deepStrictEqual(t.guards, ['no edits before bubble 4 is done']);
+  assert.strictEqual(t.handoff.note, 'next: ask about bubble 3');
+  assert.strictEqual(T.add(t, 'Last one'), 'added bubble "Last one"', 'an add at the end shifts nothing');
+  T.remove(t, '7');
+  T.remove(t, '2');
+  assert.strictEqual(t.bubbles[0].hint, 'feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9');
+
+  assert.match(T.move(t, '4', '1'), /^moved "D" to 1\nupdated 9 "bubble N" mentions in the notes$/);
+  assert.strictEqual(t.bubbles[1].hint, 'feeds bubble 1; see Bubbles 3, 4 and 5, bubble 3:4 and bubble 9');
+  assert.strictEqual(t.handoff.note, 'next: ask about bubble 3');
+  assert.throws(() => T.move(t, '1', '9'), /bad position/);
+  assert.strictEqual(t.handoff.note, 'next: ask about bubble 3', 'a refused move rewrites nothing');
+
+  assert.strictEqual(T.remove(t, '3'), 'removed "B"\nupdated 7 "bubble N" mentions in the notes');
+  assert.strictEqual(t.bubbles[1].hint, 'feeds bubble 1; see Bubbles "B" (removed), 3 and 4, bubble "B" (removed):3 and bubble 9');
+  assert.strictEqual(t.handoff.note, 'next: ask about bubble "B" (removed)');
+  assert.deepStrictEqual(t.guards, ['no edits before bubble 3 is done']);
+  T.move(t, '1', '4');
+  assert.strictEqual(t.handoff.note, 'next: ask about bubble "B" (removed)', 'a named bubble is no mention any more');
+});
+
+test('mentions: moveTo names a bubble that ends up on the other track by title and track', () => {
+  const t = five();
+  t.bubbles[0].hint = 'after bubble 2, before bubble 4';
+  t.bubbles[1].hint = 'needs bubble 1 and bubble 3';
+  t.bubbles[2].hint = 'plain';
+  const target = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1, hint: 'bubble 1 is this one' }], nextId: 2 };
+  assert.strictEqual(T.moveTo(t, '2:3', target, 'other', 'main'), 'moved "B", "C" to track "other"\nupdated 3 "bubble N" mentions in the notes');
+  assert.strictEqual(t.bubbles[0].hint, 'after bubble "B" (now on track "other"), before bubble 2');
+  assert.strictEqual(target.bubbles[1].hint, 'needs bubble "A" (on track "main") and bubble 3');
+  assert.strictEqual(target.bubbles[0].hint, 'bubble 1 is this one', 'the target\'s own notes stay');
+  t.bubbles[1].hint = 'after bubble 1';
+  T.moveTo(t, '2', target, 'other');
+  assert.strictEqual(target.bubbles[3].hint, 'after bubble "A" (on the track it came from)');
+});
+
 test('remove: single and range', () => {
   const t = five();
   T.remove(t, '2');

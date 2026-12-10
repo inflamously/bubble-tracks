@@ -261,6 +261,8 @@ Work that belongs to a track that **already exists** doesn't need a split: recor
 
 Links use the bubble's stable `id` (from the track's `nextId` counter), so `move`, `insert` and `remove` never break them.
 
+A note can point at another bubble as `bubble N` (also `bubble 2:4`, `bubbles 2, 3 and 5`): in a `hint`, `why`, `answer`, prediction, finding, guard or the handoff note. `insert`, `move` and `remove` renumber those mentions and say how many they updated. A removed bubble is then named by its title, `"Title" (removed)`; one moved with `--to` by its title and track. Only the words `bubble`/`bubbles` before the number are followed, so write it that way, not `#4`, `bubble #4` or `step 4`.
+
 A fork stays in sync with its bubble. `title` on the fork renames the bubble, and `rename` on the bubble retitles the fork. The bubble can't be popped until its fork is finished (it has at least one bubble and all are done). When the fork's last bubble is popped, the fork closes and the parent bubble pops too, and so on up the chain. A side track from `diverge` never syncs.
 
 A **closed** track is read-only: every bubble command on it refuses, and its line shows 🔒 closed. A track closes itself on its last `done` (an empty track never counts as done), with no ask; `close` ends one early. There's no reopen: a follow-up is a `diverge` or a new track. A closed fork counts as finished, so closing it pops its parent bubble; closing a track closes all its forks too. A closed parent is skipped: its child runs on, but pops and title syncs never reach it.

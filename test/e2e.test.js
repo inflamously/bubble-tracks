@@ -185,16 +185,21 @@ describe('e2e: a development track from sketch to close', () => {
       assert.doesNotMatch(help, /TYPE|known-known|\bkk\b/);
     });
     step(['why', '4', '-'], /cleared why on "Write output"/);
-    step(['move', '4', 'to', '1'], [/moved "Write output" to 1/, /⚠ "Write output" is fog/]);
+    // a note that names another bubble by number follows it when positions shift
+    step(['hint', '2', 'feeds bubble 4, after bubble 1 [Boundary: src/check.ts]'], /↳ feeds bubble 4, after bubble 1/);
+    step(['move', '4', 'to', '1'], [/moved "Write output" to 1\nupdated 2 "bubble N" mentions in the notes/, /↳ feeds bubble 1, after bubble 2/, /⚠ "Write output" is fog/]);
     step(['show'], /❓ needs you/, 3); // the fog gate
     step(['switch', 'dev'], /⚠ "Write output" is fog/); // warns, but exit 3 is show's alone
     step(['answer', 'maybe stdout'], [/answer on "Write output": maybe stdout/, /the human said what they know so far\. Read the code, ask them a few questions one at a time, then store your proposal: predict N <title>\./]);
     step(['answer', '1', '-'], /cleared answer on "Write output"/);
     step(['answer', '1', '-'], /no answer on "Write output" to clear/);
-    step(['move', '1', 'to', '4'], /S ◐──○──○──❓ F/);
-    step(['remove', '4'], [/removed "Write output"/, /S ◐──○──○ F/]);
-    step(['insert', 'at', '3', '?', 'no writer picked yet'], [/added fog "\?\?\?" — why: no writer picked yet/, /S ◐──○──❓──○ F/]);
-    step(['remove', '3'], /S ◐──○──○ F/);
+    step(['move', '1', 'to', '4'], [/S ◐──○──○──❓ F/, /↳ feeds bubble 4, after bubble 1/]);
+    // a removed bubble is named by its title from then on
+    step(['remove', '4'], [/removed "Write output"\nupdated 1 "bubble N" mention in the notes/, /↳ feeds bubble "Write output" \(removed\), after bubble 1/, /S ◐──○──○ F/]);
+    step(['hint', '2', 'before bubble 3 [Boundary: src/check.ts]'], /↳ before bubble 3/);
+    step(['insert', 'at', '3', '?', 'no writer picked yet'], [/added fog "\?\?\?" — why: no writer picked yet\nupdated 1 "bubble N" mention in the notes/, /↳ before bubble 4/, /S ◐──○──❓──○ F/]);
+    step(['remove', '3'], [/S ◐──○──○ F/, /↳ before bubble 3/]);
+    step(['hint', '2', '-'], /cleared hint on "Check input"/);
     step(['handoff', 'next: parse'], [/switch dev/, /✎ handoff \(.+\): next: parse/]);
     step(['title', 'Dev flow'], /track "Dev track" → "Dev flow"/);
     it('dev.json holds the three todo bubbles', () => {

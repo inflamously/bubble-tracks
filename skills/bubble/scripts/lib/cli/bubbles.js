@@ -118,7 +118,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
                     throw new Error(`"${target.name}" is the current track — use: move N to M`);
                 if (target.track.closed)
                     throw closedError(target.name);
-                msg = lib.moveTo(track, spec, target.track, target.name);
+                msg = lib.moveTo(track, spec, target.track, target.name, found.name);
                 msg += `\n\n${lib.render(target.track, renderOpts)}`; // its own block, like the current track's below
                 before = () => lib.saveTrack(target.file, target.track); // first: a crash in between duplicates, never loses
                 break;
