@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(__dirname, '..', 'skills', 'bubble', 'scripts', 'cli', 'bubble.js');
+const CODEX_FOOTER = path.join(path.dirname(CLI), 'codex-statusline.js');
 
 /** A temp repo and an empty home, so the user's own abilities never leak in. */
 function session() {
@@ -30,14 +31,29 @@ function session() {
       for (const p of [patterns].flat()) assert.match(out, p, cmd);
     });
   };
+  /** A test that asks the Codex footer provider for this repo's line, reports it, and checks every pattern. */
+  const codexFooterStep = (patterns) => {
+    it('the Codex footer', (t) => {
+      const request = {
+        jsonrpc: '2.0', id: 1, method: 'resources/read',
+        params: { uri: 'ui://bubble-tracks/footer', _meta: { 'com.openai/codex-statusline-state': { thread: { workspace: { cwd: dir } } } } },
+      };
+      const provider = spawnSync(process.execPath, [CODEX_FOOTER], { encoding: 'utf8', env, input: JSON.stringify(request) + '\n' });
+      assert.strictEqual(provider.status, 0, provider.stderr);
+      const footerLine = JSON.parse(JSON.parse(provider.stdout).result.contents[0].text).children[0];
+      transcript.push(`(Codex footer)\n${footerLine}`);
+      t.diagnostic(footerLine);
+      for (const p of [patterns].flat()) assert.match(footerLine, p);
+    });
+  };
   const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8'));
   const exists = (name) => fs.existsSync(path.join(dir, '.bubble-tracks', `${name}.json`));
-  return { dir, step, read, exists, transcript };
+  return { dir, step, codexFooterStep, read, exists, transcript };
 }
 
 describe('e2e: a development track from sketch to close', () => {
   // One session for the whole story: the tests below run in order, each building on the last.
-  const { dir, step, read, exists, transcript } = session();
+  const { dir, step, codexFooterStep, read, exists, transcript } = session();
   after(() => {
     if (process.env.BUBBLES_TRANSCRIPT) fs.writeFileSync(process.env.BUBBLES_TRANSCRIPT, transcript.join('\n\n') + '\n');
   });
@@ -189,6 +205,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['hint', '2', 'feeds bubble 4, after bubble 1 [Boundary: src/check.ts]'], /↳ feeds bubble 4, after bubble 1/);
     step(['move', '4', 'to', '1'], [/moved "Write output" to 1\nupdated 2 "bubble N" mentions in the notes/, /↳ feeds bubble 1, after bubble 2/, /⚠ "Write output" is fog/]);
     step(['show'], /❓ needs you/, 3); // the fog gate
+    codexFooterStep(/^Dev track {3}S ❓──○──○──○ F {3}❓ needs you$/); // only the active step, no neighbours
     step(['switch', 'dev'], /⚠ "Write output" is fog/); // warns, but exit 3 is show's alone
     step(['answer', 'maybe stdout'], [/answer on "Write output": maybe stdout/, /the human said what they know so far\. Read the code, ask them a few questions one at a time, then store your proposal: predict N <title>\./]);
     step(['answer', '1', '-'], /cleared answer on "Write output"/);
@@ -217,6 +234,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['review'], [/review #1 "Parse input" — run this once, when its work is finished and before done/, /1\. The result, first, as a headline: a few words that say what exists now/, /2\. What it gives them: one sentence/, /3\. The result, shrunk/, /4\. One question about their use case/, /5\. What a yes leads to, last/, /Talk about the work, not the track/, /#1 "Parse input" \(todo, active\)/, /after a yes: "Check input"/, /⏸ stop — show the review to the human and wait\. Only a yes on its own runs done/]);
     it('review left dev.json as it was: nothing popped', () => assert.strictEqual(read('dev').bubbles[0].state, 'todo'));
     step(['done'], [/popped "Parse input"/, /S ●──◐──○ F/, /▶ go on — their yes covers the next step too\. Do its work, then show them the result and wait for a yes before you run done\. If the next step is fog or theirs to do, wait for them there\./]);
+    codexFooterStep(/^Dev flow {3}S ●──◐──○ F {3}◐ Check input$/);
   });
 
   describe('ownership lock: a walked track only moves into hybrid', () => {

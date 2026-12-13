@@ -22,6 +22,10 @@ export function render(track, opts) {
     const active = bubbles[index];
     if (!active)
         return head + paint(color, 'context', bubbles.length ? 'all done' : 'empty');
+    if (opts?.context === 'current') {
+        const label = active.state === 'fog' ? 'needs you' : active.title;
+        return head + paint(color, 'context', `${symbol(index, 'context')} ${label}`);
+    }
     const prev = bubbles[index - 1];
     const next = bubbles[index + 1];
     const here = active.state === 'fog' ? `${sym.fog} needs you` : `${symbol(index, 'context')} ${shorten(active.title, sym)}`;

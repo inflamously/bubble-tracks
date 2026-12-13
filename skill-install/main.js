@@ -10,7 +10,7 @@ import { codex } from './agents/codex.js';
 import { gemini } from './agents/gemini.js';
 import { agentsMd } from './agents/agents-md.js';
 const ADAPTERS = { claude, codex, gemini, 'agents-md': agentsMd };
-function main() {
+async function main() {
     const opts = parseArgs(process.argv.slice(2));
     if (opts.help || !opts.agents.length)
         return log(HELP);
@@ -20,11 +20,11 @@ function main() {
     log(`bubble-tracks -> ${opts.user ? 'user' : 'project'}: ${base}${opts.dryRun ? '  (dry run)' : ''}`);
     const ctx = createCtx(opts, base);
     for (const agent of opts.agents)
-        ADAPTERS[agent](ctx);
+        await ADAPTERS[agent](ctx);
     log('\nDone. Start a track with:  node "<skill>/scripts/cli/bubble.js" init "<title>"  (or ask the agent: /bubble)');
 }
 try {
-    main();
+    await main();
 }
 catch (err) {
     console.error(`install: ${err.message}`);

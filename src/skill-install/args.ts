@@ -21,7 +21,7 @@ export const HELP = `bubble-tracks installer
   agents: claude | codex | gemini | agents-md | all
   --project <dir>     install into a repo (default: current directory)
   --user              install user-wide (~/.agents, ~/.codex, ~/.gemini)
-  --apply-statusline  (claude) write the statusLine into ~/.claude/settings.json
+  --apply-statusline  enable the footer in the Claude or Codex user settings
   --dry-run           print what would change, write nothing`;
 
 const isAgent = (a: string): a is Agent => (AGENTS as readonly string[]).includes(a);

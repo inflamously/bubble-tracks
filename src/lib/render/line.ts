@@ -4,7 +4,7 @@ import { activeIndex, ownedByHuman, type Track } from '../model.js';
 import { paint, paintHuman, shorten, symbolFor, symbolsFor, useColor, type RenderOpts } from './symbols.js';
 
 /** One-line render: `Title   S ●──●──◐──❓ F   prev ‹ ◐ active › next`, or `… F   🔒 closed` / `◌ draft` / `all done` / `empty` (nothing active). */
-export function render(track: Track, opts?: RenderOpts): string {
+export function render(track: Track, opts?: RenderOpts & { context?: 'current' }): string {
   const sym = symbolsFor(opts);
   const bubbles = track.bubbles || [];
   const index = track.closed || track.draft ? -1 : activeIndex(track);
@@ -21,6 +21,10 @@ export function render(track: Track, opts?: RenderOpts): string {
   if (track.draft) return head + paint(color, 'context', `${sym.draft} draft`);
   const active = bubbles[index];
   if (!active) return head + paint(color, 'context', bubbles.length ? 'all done' : 'empty');
+  if (opts?.context === 'current') {
+    const label = active.state === 'fog' ? 'needs you' : active.title;
+    return head + paint(color, 'context', `${symbol(index, 'context')} ${label}`);
+  }
   const prev = bubbles[index - 1];
   const next = bubbles[index + 1];
   const here = active.state === 'fog' ? `${sym.fog} needs you` : `${symbol(index, 'context')} ${shorten(active.title, sym)}`;
