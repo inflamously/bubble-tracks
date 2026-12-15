@@ -58,7 +58,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `answer [N] <text>` · `answer [N] -` | Keep (or clear) the human's own words on a fog that stays fog |
 | `fill [N] <title>` | The human's content for a fog bubble: fog → todo |
 | `review` | Print the review workflow and the active bubble's context, to run once when its work is finished and before `done`. Changes nothing itself. See step 5. |
-| `done` | Pop the active bubble, only after the human's yes to its review. The last `done` closes the track, with no ask (see **Closed tracks**). |
+| `done` | Pop the active bubble, only after the human's yes to its review. A bubble the human did needs no review: see **Ownership**. The last `done` closes the track, with no ask (see the paragraph on a **closed** track in **Fork or diverge**). |
 | `research [N] [focus]` | Print the research workflow and bubble N's whole context, to run once. See **Research**. Changes nothing itself. |
 | `predict [N] [title]` | Print the predict workflow and fog N's whole context, to run once: you propose the bubble, the human decides. With a title, store it as the prediction on fog N, which stays fog. Fog only. |
 | `own [N \| N:M]` · `own [N \| N:M] -` | The human takes bubbles to do themselves, or hands them back to you. Not for done bubbles. `own` on an `agent` track and `own -` on a `user` track switch the track to `hybrid` for good: the CLI refuses them without `--force`, after the human confirms. See **Ownership**. |
@@ -87,7 +87,8 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 - Ask at most one question per reply, and put it at the end, after the next step it decides.
 - Give it numbered options, with `other: type it` last. The human replies with a number or in their own words.
 - A bare "ok" never answers a question with options. Ask again in one line, with the same options.
-- Keep lines short. The fog replies in step 2 keep their own `N: …` format.
+- Keep lines short.
+- Two replies have a shape of their own: the fog replies in step 2 keep their `N: …` format, and the review in step 5 keeps its five parts. The review ends with what a yes leads to, and its last option is `Unsure: ask me about it`. The human can still answer it in their own words.
 
 ```
 Next: bubble 4 "Welcome mail": rewrite the text new members get.
@@ -145,7 +146,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    **Grill me, only when the human asks.** At any point before go, the human can say "grill me". Then you question the plan:
    - Ask one question at a time, and wait for the answer.
    - **Start with the open decision that settles the most.** Read the draft and the project first. A question about the result the human wants often settles several smaller ones at once.
-   - Ask only what could still change the goal, a guard or a bubble. Don't ask what the codebase already answers: read it first.
+   - Ask only what could still change the goal, a guard, the ownership or a bubble. Don't ask what the codebase already answers: read it first.
    - **Test each question before you ask it.** Picture two plausible answers and what each one changes in the plan. If the plan stays the same under both, skip the question.
    - With each question, say which part of the plan the answer decides. Give a few numbered options, say in plain words what each one costs or gains, and put `other: type it` last.
    - When an answer changes the plan, propose the change in one line. Make it on the draft only when the human agrees, as in **Refine until go**.
@@ -156,7 +157,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
    You may offer the grill once per plan, in one line under the first proposal: *"Say 'grill me' if you want me to question this plan."* Never start it on your own, and don't offer it again.
 
-   **Go runs `approve`.** Run it only when the human says go to the draft as it stands ("go", "create it", or the number of the go option). A bare "ok" is not a go: ask again with the options. If one reply approves and changes it ("ok, but add a guard …"), apply the change, run `approve` and say what you changed. If the human drops the plan, confirm, then run `delete <name> --force`.
+   **Go runs `approve`.** Run it only when the human says go to the draft as it stands ("go", "create it", or the number of the go option). A bare "ok" is not a go: ask again with the options. If one reply approves and changes it ("ok, but add a guard …"), apply the change, run `approve` and say what you changed. This differs from the review in step 5, where a yes with an edit waits: here no work has started and the change is easy to take back, but a yes there starts the next bubble's work. If the human drops the plan, confirm, then run `delete <name> --force`.
 
    **Verify once, right after `approve`.** The plan is a track now. Run `verify` and follow the printed workflow once, before any work starts:
    - Give the printed output to one subagent, and nothing from the chat. It reads the track as the builder will: with the track only.
@@ -171,7 +172,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    Then ask for a reply on every fog (step 2). Start the first bubble only when the human says go again.
 
    **Seams: one bubble per use case**, not one per file and not one bubble for the whole goal. Its boundary names the places it may touch, so the work stays scoped and easy to review. A place is whatever the work is made of: files, a domain, a section of a document, a system, a step in a process. Always write it in square brackets, `[Boundary: …]`, with the places separated by commas, so it stands out from the sentences around it. In the proposal it stands on its own line under the bubble, so the human can check all boundaries at a glance. On the track it is the end of the bubble's hint: `hint` warns when it is missing. If a bubble needs work past its boundary, stop and propose an `insert` instead of doing it.
-2. **Sketch.** For later passes on an existing track (or after `init`), make one rough pass from the active bubble to F. Steps that are clear become todo bubbles with short titles; add a `hint` when a step needs more words. Anything unclear becomes `add ? <why>`: fog, plus one line on **why** it's unclear (what's missing or undecided), never what it is. Keep it short and don't over-plan.
+2. **Sketch.** For later passes on an existing track (or after `init`), make one rough pass from the active bubble to F. Steps that are clear become todo bubbles with short titles. Each gets a `hint` that ends with its `[Boundary: …]`; add more words when the step needs them. Anything unclear becomes `add ? <why>`: fog, plus one line on **why** it's unclear (what's missing or undecided), never what it is. Keep it short and don't over-plan.
    - **Then always ask for a reply on every fog bubble in one go.** Do this after every sketch, without skipping it. List every fog bubble by number and ask the human to answer each line with one of four replies:
 
      | Reply | Who writes the bubble | Command |
@@ -200,7 +201,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **The fog waits for nothing:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.
    - Only after the human gives or approves the content, run `fill` (single task). If it's really several tasks, `fill` it with the first and `insert at` the rest right after it on the same line.
-5. **⏸ Stop before every pop.** When the bubble's work is finished, don't run `done`. Run `review`: it prints this workflow and the bubble's context. Then **show the human the result**, always in this shape, so they find each part in the same place:
+5. **⏸ Stop before every pop.** This is for the bubbles you do. At a bubble the human did, you check their work instead (see **Ownership**). When the bubble's work is finished, don't run `done`. Run `review`: it prints this workflow and the bubble's context. Then **show the human the result**, always in this shape, so they find each part in the same place:
    - **The result, first, as a headline:** a few words that say what exists now: "Created templates/welcome.md", "Moved the price column", "Decided: the office signs". Not the bubble's title or its number.
    - **What it gives them:** one sentence on what the human can do or rely on now that they could not before. It ties the result to the track's goal.
    - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Its last line says how you checked it: the command and its result, what you inspected and what you saw, or "not run" and what stays unchecked. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most, the check included.
@@ -236,9 +237,9 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - Version control is extra evidence when there is any. In a plain folder, your own look before editing is enough.
    - Name a surprise, such as a change you did not expect or a place outside the boundary. Say what you can't verify, or can't tell who changed. Put it in the shrunk result, or make it an option if the human must settle it. It never becomes a part of its own.
 
-   **Talk about the work, not the track.** The review carries none of the track's words: no "bubble", "pop", "done" or "next bubble", and no bubble numbers. "Bubble 10 is finished, pop now?" gives the human nothing to judge. Use a track word only where they need it to act, such as a number to edit. Add no other part to the review: no summary and no "still open" list. Predict only what the next bubble needs, nothing far outside the goal. Then **wait for the human**. This is their chance to move, insert, remove, rename, hint or fog bubbles.
+   **Talk about the work, not the track.** The review carries none of the track's words: no "bubble", "pop", "done" or "next bubble", and no bubble numbers. "Bubble 10 is finished, pop now?" gives the human nothing to judge. Use a track word only where they need it to act, such as a number to edit. Add no other part to the review: no summary and no "still open" list. Two things may stand outside it: the track line of a change you just made goes above it (step 7), and the offer of a fresh chat goes below it, in one line (step 6). Predict only what the next bubble needs, nothing far outside the goal. Then **wait for the human**. This is their chance to move, insert, remove, rename, hint or fog bubbles.
    - **A yes is the accept and the go in one.** Run `done`, then start the next bubble without a second ask.
-   - **A yes with a track edit is not a go.** Don't run `done`. Make the edit, show the track and ask the question again: only a yes on its own pops the bubble.
+   - **A yes with a track edit is not a go.** Don't run `done`. Make the edit, show the track and ask the question again: only a yes on its own pops the bubble. The edit can change what comes next, so the human sees the track before you start on it.
    - **Anything else is not a yes.** Don't run `done`.
    - **A correction gets one fix.** Make it, then show only what changed, in the same shape, and ask again. Don't show the whole result a second time.
    - **If the fix misses too, stop fixing.** Don't guess again. Ask the human to say in their own words how it should be, then build exactly that.
@@ -256,7 +257,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
 ## Fork or diverge: keep each track to one domain
 
-A track stays clean when every bubble on it serves one goal. If the human asks for something that doesn't serve the active bubble, such as a new feature, another domain, a side idea or a cleanup somewhere else, it's a **side task**. Don't just do it, and don't `add` it to this track on your own, because that poisons its workflow. **Always ask where it goes.** The human picks one of four:
+A track stays clean when every bubble on it serves one goal. If the human asks for something the active bubble doesn't cover, check it against the track's goal first. A small missing step of the same goal is a **follow-up**: propose an `insert` on this track, and run it when they agree. Anything else, such as a new feature, another domain, a side idea or a cleanup somewhere else, is a **side task**. Don't just do it, and don't `add` it to this track on your own, because that poisons its workflow. **Always ask where it goes.** The human picks one of four:
 
 - **`fork`**: the request **builds on** the active bubble (it goes deeper into the same idea). The bubble waits until its fork is finished.
 - **`diverge`**: the request goes **a different direction**. The side track remembers where it came from, but nothing waits for it.
@@ -265,15 +266,16 @@ A track stays clean when every bubble on it serves one goal. If the human asks f
 
 **Ask, never decide.** Name the request as a side task, suggest the answer you think fits with a one-line reason, and let the human pick. For example: *"That's a side task: it goes a different direction from 'Login'. Diverge into `auth-sso`? (fork / diverge / keep here / now)"*. Act only after they answer. A reply that doesn't pick, like "do it", is not `now`: ask once more.
 
-**A demand is a pick.** When the human demands the work outright ("write it now", "just do this now"), that is their pick of `now`: do it without asking where it goes. A plain request ("can you add X?") is not a demand, so ask. If the demanded job is big, ask first too: it is big when it needs several bubbles or a choice only the human can make. Say in one line why it is big, suggest `fork` or `diverge`, and keep `now` as an option. If they still pick `now`, do it. A demand skips only this question: the guards, the boundary, the fog gate and the ownership still hold.
+**A demand is a pick.** When the human demands the work outright ("write it now", "just do this now"), that is their pick of `now`: do it without asking where it goes. A plain request ("can you add X?") is not a demand, so ask. If the demanded job is big, ask first too: it is big when it needs several bubbles or a choice only the human can make. Say in one line why it is big, suggest `fork` or `diverge`, and keep `now` as an option. If they still pick `now`, do it. A demand skips only this question: the guards, the fog gate and the ownership still hold.
 
 **A `now` task stays off the track, but the rules still hold:**
 
-- The guards and the fog gate apply to it like to any other work, and it never fills fog.
+- The guards, the fog gate and the ownership apply to it like to any other work, and it never fills fog.
+- The active bubble's boundary doesn't limit it, because it isn't that bubble's work. Touch only what the task itself needs.
 - Keep it separate from the bubble's work. If the work is being committed, give the `now` task its own commit. Otherwise it needs no commit.
 - If it changes something a later bubble relies on, leave a `hint` on that bubble, so a fresh chat knows.
 
-After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases; the track already exists), and ask for a reply on all fog. Small, related follow-ups (a missing step of the same goal) still go on the current track with `insert`.
+After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases; the track already exists), and ask for a reply on all fog. Follow-ups (a small missing step of the same goal) still go on the current track with `insert`.
 
 Work that belongs to a track that **already exists** doesn't need a split: record it there with `add <title> --to <track>` (plus `hint N <text> --to <track>`) and keep walking. To regroup bubbles that ended up on the wrong track, `move N:M --to <track>`.
 
@@ -327,7 +329,7 @@ Ownership changes only who does the work. In every mode you draft the plan, the 
    - "Review my attempt" starts with their attempt: what holds, what doesn't, and where. They fix it.
 3. **Wait, and answer.** The human works at their own pace. Answer their questions while they do.
 4. **Check the work once they say it's done.** Check it against the bubble's title, its hint, its `[Boundary: …]` and the guards. Report what you found in a few lines. If something is wrong, the human fixes it. Don't fix it yourself.
-5. **Then run `done`.** Run it when the check passes, or when the human says the work stands as it is. Then ⏸ stop as after every bubble.
+5. **Then run `done`.** Run it when the check passes, or when the human says the work stands as it is. They did the work, so there is no review to say yes to. Then ⏸ stop: show the track line and what comes next, and wait for their go.
 
 The other rules still hold at such a bubble:
 

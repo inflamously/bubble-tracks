@@ -43,13 +43,14 @@ Only predict and research are stored on the fog: the listing shows them as `[pre
 a reply is valid: it stays plain fog, and nothing blocks until the human picks one. Every fog gets one line on why it's unclear (`add ? <why>`).
 If the request is a bubble command (move, insert, remove, rename, hint, fog, next, fill, done, ...),
 run exactly that through the CLI and show the result. Don't reinterpret it.
-If the human asks for something that doesn't belong to the active bubble, it's a side task: don't just do it and
+If the human asks for something the active bubble doesn't cover, check the goal first: for a small missing step of the
+same goal, propose an `insert`. Anything else is a side task: don't just do it and
 don't `add` it on your own. Ask the human where it goes and suggest one (fork / diverge / keep here / now):
 `fork <name>` if it builds on the bubble, `diverge <name>` if it goes a different direction, keep here to make it a
 bubble on this track, or now to do it right away with no bubble and no track. Act only after they pick; a reply that
 doesn't pick, like "do it", is not now, so ask once more. An outright demand for the work ("write it now") is their
 pick of now, unless the job is big (several bubbles, or a choice only the human can make): then ask first. A now task
-still obeys the guards, the boundary, the fog gate and the ownership, and stays separate from the bubble's work (its
+still obeys the guards, the fog gate and the ownership (the active bubble's boundary doesn't limit it), and stays separate from the bubble's work (its
 own commit only if the work is being committed). After a fork or diverge, sketch the new track fresh.
 If the human asks to research a bubble, run `research [N] [focus]` and follow the printed workflow once:
 extend their intent, never overrule it; note each guide or tip with `finding N <tip — source>`; propose
@@ -62,7 +63,7 @@ Stop before a costly guess: when the bubble leaves a choice open and a wrong gue
 dependency, a change to stored data, new behaviour on failure, a change others rely on), name the concrete thing and the
 simpler way with what it gives up, give numbered options, and wait. A settled or cheap choice needs no stop: name it at
 the review. Build only what the bubble needs now.
-Before `done`, stop (⏸): when a bubble's work is finished, run `review`, show the human the result as it says,
+Before `done`, stop (⏸): when a bubble's work that you did is finished (one the human did follows the ownership rule below), run `review`, show the human the result as it says,
 and wait. Only their yes runs `done`, and it covers the next bubble too. Anything else is not a yes.
 Ownership says who does a bubble's work: `agent` (default: you), `hybrid` (the human does the bubbles they picked)
 or `user` (the human does every bubble). Only the human sets it (`switch <name> --ownership <mode>`, `own N[:M]`,
