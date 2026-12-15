@@ -99,6 +99,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **It's a draft** (`switch` prints `resumed draft`): the human hasn't approved the plan yet. Go on at **Refine until go** in step 1.
    - **It exists:** run `switch <name>` right away, without asking why. You have no memory of this track, so the track is your context. Read every bubble, its `↳` hint, the `✎ handoff` note, the goal and the guards it prints, then say where you are as for "where are we" (step 7) and continue at the active bubble with the usual rules. It's a ⏸ stop if the human hasn't said go.
    - **It's new** (or the human says "I want X" with no track): go to step 1. Don't create the track yet.
+   - **It's a question, not work:** the human asks a question, wants a critique or a discussion, or wants a short look that only reads. Read the material, answer with what you found and where you found it, then stop. Create no draft and no track, and change no files, even when a track is open. Offer a track only when work follows from the answer. A request for a plan, or a command like `research 4` or "where are we", keeps its own workflow.
 
    If the name is short for an existing track or close to one (`flow` → `flow-analysis`), resume that track and say so in one line. If you see a better name for a new one, use it and say so instead of asking. For example, `switch single commit` becomes `switch single-commit "Single commit"`.
 1. **Plan, in chat, then on a draft.** Keep it short, not a plan-mode wall of text. The plan needs three things:
@@ -179,6 +180,11 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
      For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
 3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `review` and show the human the result (step 5). Don't run `done` yet: the human's yes to the review pops the bubble. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
+   - **Look before you edit.** Inspect what the bubble will change and note how it stands now. At the review you can then tell your changes from what was already there.
+   - **Stop before a costly guess.** When the bubble leaves a choice open and a wrong guess is costly to undo, don't guess: stop before the edit and ask. Three signs mark such a choice: a new dependency, a change to stored data, new behaviour on failure. They are signs, not the whole list: a change to what other callers or readers rely on counts too.
+     - **Name the concrete thing:** which package, which field in which file, which failure case. Then say what the simpler way looks like here and what it gives up, give numbered options, and wait. If your stop would fit any other case too, it is too vague. For example: *"I want to add `date-fns` to sort by date. Without it: one `sort()` on the `created` field, but no time zone handling. Which one?"*
+     - **No stop for a settled or cheap choice.** A choice the human already made is not open. A choice that is cheap to undo, like sorting a copy for display, goes ahead: name it at the review.
+   - **Build only what the bubble needs now.** Skip work that only serves a possible future need.
    - **A bubble the human does is not yours to implement.** If `show` ends with `◈ "…" is the human's to do`, hint at the steps, wait, check their work, then run `done` (see **Ownership**).
    - **A guard stands even against a direct ask from the human.** If they ask for something a guard rules out, don't do it on this track: say which guard it hits and route the work where it belongs (`add <title> --to <track>`, or offer `fork` / `diverge`).
 4. **Hit fog → STOP.** When the active bubble is fog (`show` exits 3, or an edit is blocked):
@@ -249,10 +255,12 @@ A track stays clean when every bubble on it serves one goal. If the human asks f
 
 **Ask, never decide.** Name the request as a side task, suggest the answer you think fits with a one-line reason, and let the human pick. For example: *"That's a side task: it goes a different direction from 'Login'. Diverge into `auth-sso`? (fork / diverge / keep here / now)"*. Act only after they answer. A reply that doesn't pick, like "do it", is not `now`: ask once more.
 
+**A demand is a pick.** When the human demands the work outright ("write it now", "just do this now"), that is their pick of `now`: do it without asking where it goes. A plain request ("can you add X?") is not a demand, so ask. If the demanded job is big, ask first too: it is big when it needs several bubbles or a choice only the human can make. Say in one line why it is big, suggest `fork` or `diverge`, and keep `now` as an option. If they still pick `now`, do it. A demand skips only this question: the guards, the boundary, the fog gate and the ownership still hold.
+
 **A `now` task stays off the track, but the rules still hold:**
 
 - The guards and the fog gate apply to it like to any other work, and it never fills fog.
-- Keep it out of the bubble's commit: it gets its own.
+- Keep it separate from the bubble's work. If the work is being committed, give the `now` task its own commit. Otherwise it needs no commit.
 - If it changes something a later bubble relies on, leave a `hint` on that bubble, so a fresh chat knows.
 
 After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases; the track already exists), and ask for a reply on all fog. Small, related follow-ups (a missing step of the same goal) still go on the current track with `insert`.
@@ -303,6 +311,10 @@ Ownership changes only who does the work. In every mode you draft the plan, the 
    - **What stays:** what must not change, and why (a guard, the boundary, code that relies on it).
 
    Give pointers, not the finished result, unless the human asks to see it. If a step fails on their side (a missing command, another platform), say why in one line and give the step that works there.
+
+   **Match the help they ask for.** The list above is for when they don't say how much they want:
+   - "One hint" gets one pointer. Then wait.
+   - "Review my attempt" starts with their attempt: what holds, what doesn't, and where. They fix it.
 3. **Wait, and answer.** The human works at their own pace. Answer their questions while they do.
 4. **Check the work once they say it's done.** Check it against the bubble's title, its hint, its `[Boundary: …]` and the guards. Report what you found in a few lines. If something is wrong, the human fixes it. Don't fix it yourself.
 5. **Then run `done`.** Run it when the check passes, or when the human says the work stands as it is. Then ⏸ stop as after every bubble.
