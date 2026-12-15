@@ -193,7 +193,14 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **Look before you edit.** Inspect what the bubble will change and note how it stands now. At the review you can then tell your changes from what was already there.
    - **Stop before a costly guess.** When the bubble leaves a choice open and a wrong guess is costly to undo, don't guess: stop before the edit and ask. Three signs mark such a choice: a new dependency, a change to stored data, new behaviour on failure. They are signs, not the whole list: a change to what other callers or readers rely on counts too.
-     - **Name the concrete thing:** which package, which field in which file, which failure case. Then say what the simpler way looks like here and what it gives up, give numbered options, and wait. If your stop would fit any other case too, it is too vague. For example: *"I want to add `date-fns` to sort by date. Without it: one `sort()` on the `created` field, but no time zone handling. Which one?"*
+     - **Name the concrete thing:** which package, which field in which file, which failure case. Then say what the simpler way looks like here and what it gives up, give numbered options, and wait. If your stop would fit any other case too, it is too vague. For example:
+
+       ```
+       Sorting by date needs a choice: a new package, or the field we have.
+       1. One sort() on the `created` field. No new package, but no time zone handling.
+       2. Add `date-fns`. It handles time zones, but it is a new dependency.
+       3. Other: type it.
+       ```
      - **No stop for a settled or cheap choice.** A choice the human already made is not open. A choice that is cheap to undo, like sorting a copy for display, goes ahead: name it at the review.
    - **Build only what the bubble needs now.** Skip work that only serves a possible future need.
    - **A bubble the human does is not yours to implement.** If `show` ends with `◈ "…" is the human's to do`, hint at the steps, wait, check their work, then run `done` (see **Ownership**).
@@ -272,7 +279,20 @@ A track stays clean when every bubble on it serves one goal. If the human asks f
 - **keep here**: it becomes a bubble on this track (`add` or `insert`).
 - **now**: do it right away, with no bubble and no new track. This is for a task too small to be worth a track.
 
-**Ask, never decide.** Name the request as a side task, suggest the answer you think fits with a one-line reason, and let the human pick. For example: *"That's a side task: it goes a different direction from 'Login'. Diverge into `auth-sso`? (fork / diverge / keep here / now)"*. Act only after they answer. A reply that doesn't pick, like "do it", is not `now`: ask once more.
+Before you ask, run `tracks`. If an open track already covers the request, offer that track as one more option, and suggest it first.
+
+**Ask, never decide.** Name the request as a side task, suggest the answer you think fits with a one-line reason, and let the human pick. Number the options, with your suggestion first:
+
+```
+That's a side task: single sign-on goes a different direction from "Login".
+1. Diverge into a new track `auth-sso` (my suggestion). Nothing waits for it.
+2. Fork: "Login" waits until it is finished.
+3. Keep here: it becomes a bubble on this track.
+4. Now: I do it right away, with no bubble.
+5. Other: type it.
+```
+
+Act only after they answer. A reply that doesn't pick, like "do it", is not `now`: ask once more.
 
 **A demand is a pick.** When the human demands the work outright ("write it now", "just do this now"), that is their pick of `now`: do it without asking where it goes. A plain request ("can you add X?") is not a demand, so ask. If the demanded job is big, ask first too: it is big when it needs several bubbles or a choice only the human can make. Say in one line why it is big, suggest `fork` or `diverge`, and keep `now` as an option. If they still pick `now`, do it. A demand skips only this question: the guards, the fog gate and the ownership still hold.
 
@@ -283,9 +303,15 @@ A track stays clean when every bubble on it serves one goal. If the human asks f
 - Keep it separate from the bubble's work. If the work is being committed, give the `now` task its own commit. Otherwise it needs no commit.
 - If it changes something a later bubble relies on, leave a `hint` on that bubble, so a fresh chat knows. Keep the hint it already has: repeat its old text, add yours, and keep the boundary last.
 
-After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases; the track already exists), and ask for a reply on all fog. Follow-ups (a small missing step of the same goal) still go on the current track with `insert`.
+After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases), and ask for a reply on all fog. The track already exists and is not a draft, so step 1 changes in three places:
 
-Work that belongs to a track that **already exists** doesn't need a split: record it there with `add <title> --to <track>` (plus `hint N <text> --to <track>`) and keep walking. To regroup bubbles that ended up on the wrong track, `move N:M --to <track>`.
+- **Refine in chat.** Show the proposal and store nothing yet. Edit no project files either: no gate blocks you on an empty track.
+- **Store it on their go.** Run `goal`, the `guard`s, the `add`s and their `hint`s in one burst, and `own N` for each bubble the human took. Skip `create` and `approve`.
+- **Then go on as in step 1:** run `verify` once, ask about the fog, and wait for another go before the first bubble.
+
+Follow-ups (a small missing step of the same goal) still go on the current track with `insert`.
+
+Work that belongs to a track that **already exists** doesn't need a split. Suggest that track when you ask, also when a guard sends the work there. Once the human agrees, record it there with `add <title> --to <track>` (plus `hint N <text> --to <track>`) and keep walking. To regroup bubbles that ended up on the wrong track, `move N:M --to <track>`.
 
 Links use the bubble's stable `id` (from the track's `nextId` counter), so `move`, `insert` and `remove` never break them.
 

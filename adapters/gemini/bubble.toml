@@ -50,7 +50,8 @@ unchecked; if it isn't, name what is missing and ask once (1. close it anyway, 2
 Once closed, go on as after any yes (after a bubble the human did, wait for their go).
 If the human asks for something the active bubble doesn't cover, check the goal first: for a small missing step of the
 same goal, propose an `insert`. Anything else is a side task: don't just do it and
-don't `add` it on your own. Ask the human where it goes and suggest one (fork / diverge / keep here / now):
+don't `add` it on your own. Ask the human where it goes, with numbered options and your suggestion first (fork / diverge / keep here / now;
+run `tracks` before, and if an open track already covers it, suggest that one and record it there with `add <title> --to <track>` once they agree):
 `fork <name>` if it builds on the bubble, `diverge <name>` if it goes a different direction, keep here to make it a
 bubble on this track, or now to do it right away with no bubble and no track. Act only after they pick; a reply that
 doesn't pick, like "do it", is not now, so ask once more. An outright demand for the work ("write it now") is their
@@ -58,6 +59,8 @@ pick of now, unless the job is big (several bubbles, or a choice only the human 
 still obeys the guards, the fog gate and the ownership (the active bubble's boundary doesn't limit it), and stays separate from the bubble's work (its
 own commit only if the work is being committed).
 `hint` replaces the whole hint: to add to one, repeat its old text word for word, add yours, and keep `[Boundary: …]` last. After a fork or diverge, sketch the new track fresh.
+It already exists and is no draft: refine the proposal in chat and edit no project files, store it only on their go (`goal`, `guard`s,
+`add`s, `hint`s, `own`), skip `create` and `approve`, then run `verify` once, ask about the fog, and wait for another go.
 If the human asks to research a bubble, run `research [N] [focus]` and follow the printed workflow once:
 extend their intent, never overrule it; note each guide or tip with `finding N <tip — source>`; propose
 inserts or a fork/diverge without applying them; never fill fog; then stop.
