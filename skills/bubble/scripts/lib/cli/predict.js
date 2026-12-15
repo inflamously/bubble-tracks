@@ -6,14 +6,13 @@ import { isAddr } from './args.js';
 import { currentTrack } from './bubbles.js';
 import { printContext } from './research.js';
 /** The workflow for fog bubble n: propose what it is, store the proposal on the fog, and leave the decision to the human. */
-const WORKFLOW = (n) => [
-    `  1. Scope: fog #${n} only, inside the goal and guards below. Its why and the human's words are where you start.`,
-    '  2. Read: the whole track (show), and the code in reach: what the bubbles before it built, and what the',
-    '     bubbles after it need.',
-    '  3. Propose: a title (2–4 words), a hint that says what the bubble does, and its [Boundary: …].',
-    `  4. Store it: predict ${n} <title>, then hint ${n} <text>. Never run fill yourself.`,
-    '  5. Show the proposal to the human and wait.',
-];
+const WORKFLOW = (n) => `\
+  1. Scope: fog #${n} only, inside the goal and guards below. Its why and the human's words are where you start.
+  2. Read: the whole track (show), and the code in reach: what the bubbles before it built, and what the
+     bubbles after it need.
+  3. Propose: a title (2–4 words), a hint that says what the bubble does, and its [Boundary: …].
+  4. Store it: predict ${n} <title>, then hint ${n} <text>. Never run fill yourself.
+  5. Show the proposal to the human and wait.`;
 const STOP = (n) => `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title> and hint ${n} <text>.`;
 /** Run the predict command; returns an exit code, or undefined if `cmd` isn't it. With a title it stores the prediction; bare, it prints the workflow. */
 export function runPredictCommand(cmd, args, { dir, renderOpts }) {
@@ -31,8 +30,7 @@ export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     }
     console.log(`predict #${index + 1} "${bubble.title}" — run this once; you propose the bubble, the human decides`);
     console.log('');
-    for (const line of WORKFLOW(index + 1))
-        console.log(line);
+    console.log(WORKFLOW(index + 1));
     if (bubble.answer)
         console.log('  Rough idea: the human said what they know so far (above). Ask them a few questions, one at a time, before step 3.');
     console.log('');

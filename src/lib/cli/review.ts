@@ -8,21 +8,23 @@ import { currentTrack } from './bubbles.js';
 import { printContext } from './research.js';
 
 /** The workflow: show the human the result in five parts, in words about the work and not about the track. */
-const WORKFLOW = [
-  '  1. The result, first, as a headline: a few words that say what exists now ("Created',
-  "     templates/welcome.md\"). Not the bubble's title or its number.",
-  '  2. What it gives them: one sentence on what the human can do or rely on now that they could not before.',
-  "     It ties the result to the track's goal.",
-  '  3. The result, shrunk: a small version of the work itself, so they can judge it without opening it: its',
-  '     outline, the key lines, a size, what is missing. Not a retelling, not a list of what you did. Six',
-  '     lines at most. This holds for any work: a text, a sheet, a decision, code.',
-  '  4. One question about their use case: is this what they want? Four options at most: a plain Yes; one or',
-  '     two things only they can settle (an edge case you did not cover, a part you left out, a doubt about',
-  '     what they meant); last, "Unsure: ask me about it".',
-  '  5. What a yes leads to, last: one plain line on the work that comes after (below).',
-  '  Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no',
-  '  other part: no summary, no "still open" list.',
-];
+const WORKFLOW = `\
+  1. The result, first, as a headline: a few words that say what exists now ("Created
+     templates/welcome.md"). Not the bubble's title or its number.
+  2. What it gives them: one sentence on what the human can do or rely on now that they could not before.
+     It ties the result to the track's goal.
+  3. The result, shrunk: a small version of the work itself, so they can judge it without opening it: its
+     outline, the key lines, a size, what is missing. Its last line says how you checked it: the command
+     and its result, what you inspected and what you saw, or "not run" and what stays unchecked. Not a
+     retelling, not a list of what you did. Six lines at most, the check included. This holds for any
+     work: a text, a sheet, a decision, code.
+  4. One question about their use case: is this what they want? Four options at most: a plain Yes; one or
+     two things only they can settle (a choice you made that they did not ask for, with the simpler way
+     next to it; an edge case you did not cover; a part you left out; a doubt about what they meant);
+     last, "Unsure: ask me about it".
+  5. What a yes leads to, last: one plain line on the work that comes after (below).
+  Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no
+  other part: no summary, no "still open" list.`;
 
 const STOP =
   "⏸ stop — show the review to the human and wait. Only a yes on its own runs done; then go on with the next step. Anything else: don't run done.";
@@ -50,7 +52,7 @@ export function runReviewCommand(cmd: string, args: string[], { dir, renderOpts 
   if (active.state === 'fog') throw new Error(`#${activeIndex + 1} is fog — nothing was built to review; the human plans it first`);
   console.log(`review #${activeIndex + 1} "${active.title}" — run this once, when its work is finished and before done`);
   console.log('');
-  for (const line of WORKFLOW) console.log(line);
+  console.log(WORKFLOW);
   console.log('');
   printContext(found, activeIndex, renderOpts);
   console.log(describeWhatFollows(track, activeIndex));

@@ -8,17 +8,16 @@ import { currentTrack } from './bubbles.js';
 import { printGuards } from './print.js';
 
 /** The workflow for bubble n: extend the human's intent, never overrule it. */
-const WORKFLOW = (n: number) => [
-  `  1. Scope: bubble #${n} only, inside the goal and guards below. Its title, hint and fog stay the human's.`,
-  '  2. Questions: name the 2–3 things this bubble leaves open, the human\'s words first. If you can start',
-  '     subagents, give each one question and the context below, not the whole chat.',
-  '  3. Look: the codebase, its docs, the web. Bring back at least 2–3 guides or tips, each saying what it',
-  '     means for this bubble and where it comes from.',
-  `  4. Note each one: finding ${n} <tip — source>. Findings stay on the bubble, for whoever builds it.`,
-  `  5. Propose, don't apply: a missing step of this bubble → insert at ${n + 1} <title>; another direction →`,
-  '     fork or diverge; a finding that goes against what the human asked → ask them. On fog, findings help',
-  '     the human classify and fill it; never fill it yourself.',
-];
+const WORKFLOW = (n: number) => `\
+  1. Scope: bubble #${n} only, inside the goal and guards below. Its title, hint and fog stay the human's.
+  2. Questions: name the 2–3 things this bubble leaves open, the human's words first. If you can start
+     subagents, give each one question and the context below, not the whole chat.
+  3. Look: the codebase, its docs, the web. Bring back at least 2–3 guides or tips, each saying what it
+     means for this bubble and where it comes from.
+  4. Note each one: finding ${n} <tip — source>. Findings stay on the bubble, for whoever builds it.
+  5. Propose, don't apply: a missing step of this bubble → insert at ${n + 1} <title>; another direction →
+     fork or diverge; a finding that goes against what the human asked → ask them. On fog, findings help
+     the human classify and fill it; never fill it yourself.`;
 
 const STOP =
   '⏸ stop — show the findings and proposals to the human and wait. Research runs again only when the human asks.';
@@ -52,7 +51,7 @@ export function runResearchCommand(cmd: string, args: string[], { dir, renderOpt
   console.log(`research #${i + 1} "${found.track.bubbles[i].title}" — run this once; extend the human's intent, never overrule it`);
   if (args.length) console.log(`the human adds: ${args.join(' ')}`);
   console.log('');
-  for (const line of WORKFLOW(i + 1)) console.log(line);
+  console.log(WORKFLOW(i + 1));
   console.log('');
   printContext(found, i, renderOpts);
   console.log('');
