@@ -199,10 +199,10 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 5. **⏸ Stop before every pop.** When the bubble's work is finished, don't run `done`. Run `review`: it prints this workflow and the bubble's context. Then **show the human the result**, always in this shape, so they find each part in the same place:
    - **The result, first, as a headline:** a few words that say what exists now: "Created templates/welcome.md", "Moved the price column", "Decided: the office signs". Not the bubble's title or its number.
    - **What it gives them:** one sentence on what the human can do or rely on now that they could not before. It ties the result to the track's goal.
-   - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most.
+   - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Its last line says how you checked it: the command and its result, what you inspected and what you saw, or "not run" and what stays unchecked. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most, the check included.
    - **One question about their use case:** is this what they want? Its options, four at most:
      - first, a plain `Yes`;
-     - then one or two things only they can settle: an edge case you did not cover, a part you left out, a point where you doubt what they meant;
+     - then one or two things only they can settle: a choice you made that they did not ask for, with the simpler way next to it; an edge case you did not cover; a part you left out; a point where you doubt what they meant;
      - last, `Unsure: ask me about it`. Then you ask about this result only, one question at a time, each with options, until they can decide.
    - **What a yes leads to, last:** one plain line on the work that comes after, taken from the next bubble's hint. If the next bubble is fog or theirs to do, say that you will need them there. After the last bubble, say that this finishes the plan.
 
@@ -216,15 +216,21 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
      2. Who to ask: the office, with its mail address
      3. Opening hours: weekdays only
      38 lines. No signature.
+     Checked: read it against the club rules, no conflict. Not sent to anyone.
 
    Is this the file you want?
    1. Yes.
    2. It needs a signature. I left it out: nobody has decided who signs.
-   3. Should it cover people who join mid-year? I assumed a January start.
+   3. Should it cover people who join mid-year? I chose a January start. Simpler: name no month.
    4. Unsure: ask me about it.
 
    After a yes I send it to the two testers.
    ```
+
+   **Compare before you write the review.** Compare the result with what you saw before editing (step 3), then with the request, the boundary and the guards:
+   - Tell your changes from what was already there. Don't present existing work as yours.
+   - Version control is extra evidence when there is any. In a plain folder, your own look before editing is enough.
+   - Name a surprise, such as a change you did not expect or a place outside the boundary. Say what you can't verify, or can't tell who changed. Put it in the shrunk result, or make it an option if the human must settle it. It never becomes a part of its own.
 
    **Talk about the work, not the track.** The review carries none of the track's words: no "bubble", "pop", "done" or "next bubble", and no bubble numbers. "Bubble 10 is finished, pop now?" gives the human nothing to judge. Use a track word only where they need it to act, such as a number to edit. Add no other part to the review: no summary and no "still open" list. Predict only what the next bubble needs, nothing far outside the goal. Then **wait for the human**. This is their chance to move, insert, remove, rename, hint or fog bubbles.
    - **A yes is the accept and the go in one.** Run `done`, then start the next bubble without a second ask.
