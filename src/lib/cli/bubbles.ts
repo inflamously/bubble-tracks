@@ -7,9 +7,15 @@ import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr, type Ctx } from './args.js';
 import { printGuards, printTrack } from './print.js';
 
+/** After the agent's bubble: the yes to its review is the go for the next one too. */
 const AFTER_POP =
   '▶ go on — their yes covers the next step too. Do its work, then show them the result and wait for a yes ' +
   'before you run done. If the next step is fog or theirs to do, wait for them there.';
+
+/** After a bubble the human did there was no review to say yes to, so nothing covers the next one yet. */
+const AFTER_HUMAN_POP =
+  '⏸ stop — that was their own work, so there is no yes that covers the next step. Show them the track line and what comes next, ' +
+  'and wait for their go.';
 
 /** Every bubble-level command, so an unknown one is named before any track is looked up. */
 const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'own', 'finding', 'fog', 'next', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
@@ -84,7 +90,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   let msg: string;
   let before: (() => void) | undefined; // another track's save, run once nothing can be refused any more
   let after: (() => string) | undefined; // cross-track follow-up (fork links), run once this track is saved
-  let popped = false;
+  let afterPop = ''; // what to do next, when a bubble was popped
   switch (cmd) {
     case 'show':
     case 'status':
@@ -196,10 +202,10 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       if (track.draft) throw new Error(`track "${found.name}" is a draft — no work starts before the human approves it: approve`);
       const active = lib.activeBubble(track);
       if (active) links.checkForkFinished(file, active, { force: opts.force });
+      afterPop = active && lib.ownedByHuman(track, active) ? AFTER_HUMAN_POP : AFTER_POP;
       msg = lib.done(track);
       // The last done closes the track (no ask), then a finished fork pops its parent bubble.
       after = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');
-      popped = true;
       break;
     }
     case 'approve':
@@ -219,9 +225,9 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   console.log(linked ? `${msg}\n${linked}` : msg);
   console.log('');
   printTrack(file, track, renderOpts, cmd === 'guard' || cmd === 'approve');
-  if (popped && lib.activeBubble(track)) {
+  if (afterPop && lib.activeBubble(track)) {
     console.log('');
-    console.log(AFTER_POP);
+    console.log(afterPop);
   }
   return 0; // exit 3 is reserved for `show`, so a successful mutation never looks like an error
 }

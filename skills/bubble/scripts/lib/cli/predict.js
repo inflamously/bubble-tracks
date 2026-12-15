@@ -32,7 +32,7 @@ export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     console.log('');
     console.log(WORKFLOW(index + 1));
     if (bubble.answer)
-        console.log('  Rough idea: the human said what they know so far (above). Ask them a few questions, one at a time, before step 3.');
+        console.log('  Rough idea: the human said what they know so far (below). Ask them a few questions, one at a time, before step 3.');
     console.log('');
     printContext(found, index, renderOpts);
     console.log('');

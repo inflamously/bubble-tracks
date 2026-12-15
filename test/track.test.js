@@ -200,6 +200,13 @@ test('prediction: predict N <title> stores the proposal on a fog, fog only, and 
   T.fog(t, '2', 'predict');
   assert.strictEqual(T.setPrediction(t, '2', 'Pick format'), 'predicted "Pick format" for "B" — the human approves it or rewrites it');
   assert.deepStrictEqual([t.bubbles[1].state, t.bubbles[1].title, t.bubbles[1].prediction], ['fog', 'B', 'Pick format']);
+  T.fog(t, '2'); // fog alone is no new reply: the prediction stays
+  assert.strictEqual(t.bubbles[1].prediction, 'Pick format');
+  T.setFogMark(t, '2', 'research'); // a new reply drops the old proposal, through next and through fog with a word
+  assert.strictEqual('prediction' in t.bubbles[1], false);
+  T.setPrediction(t, '2', 'Pick format');
+  T.fog(t, '2', 'research');
+  assert.strictEqual('prediction' in t.bubbles[1], false);
   assert.throws(() => T.setPrediction(t, '1', 'Pick format'), /"A" isn't fog — only fog is predicted; fog it first: fog N/);
   assert.strictEqual(t.bubbles[0].prediction, undefined);
 });

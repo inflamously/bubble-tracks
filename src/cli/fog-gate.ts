@@ -11,6 +11,27 @@ import { readStdinJson, resolveRoot, extractTargetPaths, isInsideBubblesDir, isT
 /** The CLI, next to this hook: what a refused hand edit is pointed to. */
 const CLI = fileURLToPath(new URL('./bubble.js', import.meta.url));
 
+/** What the agent does next at the active fog: the same stages, in the same order, as the line `show` prints. */
+function fogNextStep(fog: lib.Bubble): string {
+  switch (lib.fogStage(fog)) {
+    case 'predicted':
+      return `The agent's prediction "${fog.prediction}" waits for the human: bubble fill accepts it, or bubble fill N <title> rewrites it.`;
+    case 'predict':
+      return 'It waits for predict: run bubble predict, show the human the result, and wait for their content or approval.';
+    case 'research':
+      return 'It waits for research: run bubble research, show the human the findings, then ask for a reply again.';
+    case 'researched':
+      return (
+        'Its research is finished: show the human the findings and ask for a reply: their idea (bubble fill), what they know so far ' +
+        "(bubble answer), or bubble next N predict. Don't research again unless they ask."
+      );
+    case 'answered':
+      return 'The human said what they know so far: read the code, ask them a few questions one at a time, then store your proposal: bubble predict N <title>.';
+    case 'unplanned':
+      return `Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (${lib.MARKS.map((word) => `bubble next N ${word}`).join(', ')}).`;
+  }
+}
+
 async function main(): Promise<number> {
   const input = await readStdinJson();
   const root = resolveRoot(input);
@@ -50,17 +71,9 @@ async function main(): Promise<number> {
   if (!active) return 0;
 
   if (active.state === 'fog') {
-    const mark = lib.markOf(active);
-    const nextStep = active.prediction
-      ? `The agent's prediction "${active.prediction}" waits for the human: bubble fill accepts it, or bubble fill N <title> rewrites it.`
-      : active.answer
-      ? `The human said what they know so far: read the code, ask them a few questions one at a time, then store your proposal: bubble predict N <title>.`
-      : mark
-      ? `It waits for ${mark}: run bubble ${mark}, show the human the result, and wait for their content or approval.`
-      : `Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (${lib.MARKS.map((word) => `bubble next N ${word}`).join(', ')}).`;
     process.stderr.write(
       `Active bubble "${active.title}" is unplanned — plan it with the user first (bubble fill). ` +
-        `Do not plan fog yourself. ${nextStep}\n`
+        `Do not plan fog yourself. ${fogNextStep(active)}\n`
     );
     return 2;
   }

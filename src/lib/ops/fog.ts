@@ -1,7 +1,22 @@
 // The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
 
-import { normalizeMark, resolve, resolveRange, type Addr, type Track } from '../model.js';
+import { markOf, normalizeMark, resolve, resolveRange, type Addr, type Bubble, type Track } from '../model.js';
 import { titleNote } from './rename.js';
+
+/** Where a fog stands, which decides the agent's next step: see fogStage. */
+export type FogStage = 'predicted' | 'predict' | 'research' | 'researched' | 'answered' | 'unplanned';
+
+/**
+ * Where a fog stands. `show` and the fog gate both read it, so they name the same next step. The first that fits wins:
+ * a stored prediction, then the mark (research with findings is finished), then the human's words alone, then nothing yet.
+ */
+export function fogStage(bubble: Bubble): FogStage {
+  if (bubble.prediction) return 'predicted';
+  const mark = markOf(bubble);
+  if (mark === 'research') return (bubble.findings || []).length ? 'researched' : 'research';
+  if (mark) return 'predict';
+  return bubble.answer ? 'answered' : 'unplanned';
+}
 
 /** Turn a bubble (or N:M range) into fog, and with a word say what it waits for. Done bubbles need `force`. A fog without a reason only warns: it is still made. */
 export function fog(track: Track, spec: Addr, word?: string, { force = false }: { force?: boolean } = {}): string {
@@ -19,6 +34,7 @@ export function fog(track: Track, spec: Addr, word?: string, { force = false }: 
     bubble.state = 'fog';
     if (word === undefined) continue; // fog alone: whatever the bubble waited for stays
     delete bubble.fogtype; // the mark replaces the old fogtype
+    delete bubble.prediction; // a new reply: the old proposal is off the table
     if (mark) bubble.mark = mark;
     else delete bubble.mark; // an old word for the human's own reply: no mark
   }
@@ -38,6 +54,7 @@ export function setFogMark(track: Track, addr: Addr, word: string | undefined): 
   const bubble = track.bubbles[resolve(track, addr)];
   if (bubble.state !== 'fog') throw new Error(`"${bubble.title}" isn't fog — only fog waits for something; fog it first: fog N`);
   delete bubble.fogtype; // the mark replaces the old fogtype
+  delete bubble.prediction; // a new reply: the old proposal is off the table
   if (!mark) {
     delete bubble.mark;
     return `"${bubble.title}" waits for the human`;

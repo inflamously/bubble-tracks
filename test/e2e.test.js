@@ -208,6 +208,17 @@ describe('e2e: a development track from sketch to close', () => {
     codexFooterStep(/^Dev track {3}S ❓──○──○──○ F {3}❓ needs you$/); // only the active step, no neighbours
     step(['switch', 'dev'], /⚠ "Write output" is fog/); // warns, but exit 3 is show's alone
     step(['answer', 'maybe stdout'], [/answer on "Write output": maybe stdout/, /the human said what they know so far\. Read the code, ask them a few questions one at a time, then store your proposal: predict N <title>\./]);
+    // the active fog names the step its reply asks for: the mark first, then the human's words
+    step(['next', '1', 'research'], /⚠ "Write output" is fog — it waits for your research\. Run research 1, show the human the findings, then ask for a reply again\.$/);
+    step(['finding', '1', 'stdout is enough — README'], /⚠ "Write output" is fog — its research is finished\. Show the human the findings and ask for a reply: their idea \(fill\), what they know so far \(answer\), or next 1 predict\. Don't research again unless they ask\.$/);
+    step(['next', '1', 'predict'], /⚠ "Write output" is fog — it waits for your prediction\. Run predict 1, follow the printed workflow once, then show the human your proposal and wait\.$/);
+    step(['predict', '1'], /Rough idea: the human said what they know so far \(below\)\..*[^]*human: maybe stdout/);
+    step(['predict', '1', 'Print to stdout'], /predicted "Print to stdout" for "Write output"/);
+    step(['show'], [/Write output \[predicted\]/, /the agent's prediction "Print to stdout" waits for the human/], 3);
+    step(['next', '1', 'research'], [/Write output \[research\]\n/, /its research is finished/]); // a new reply drops the old prediction
+    it('the old prediction is gone', () => assert.ok(!('prediction' in read('dev').bubbles[0])));
+    step(['finding', '1', '-'], /it waits for your research/);
+    step(['next', '1', 'ku'], /the human said what they know so far\. Read the code/); // no mark: their words lead again
     step(['answer', '1', '-'], /cleared answer on "Write output"/);
     step(['answer', '1', '-'], /no answer on "Write output" to clear/);
     step(['move', '1', 'to', '4'], [/S ◐──○──○──❓ F/, /↳ feeds bubble 4, after bubble 1/]);
@@ -358,7 +369,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['verify'], [/verify "plan" — run this once, without the chat's context; it only proposes/, /a vague boundary/, /a missing guard/, /a bubble to split: more than a human can judge in one review/, /several jobs/, /a wide boundary: more than about five places/, /mixed kinds of work/, /no structure named: the hint doesn't say which format and ruleset/, /a hint that needs the chat/, /any kind of work, not only code/, /Propose, don't apply/, /a split: hint N … for the first part, with a narrower boundary, then insert at N\+1 <title>/, /a split adds bubbles, never nesting/, /── context: track "plan" — Plan ──\nPlan {3}S ○──❓ F {3}◌ draft\n⚑ goal: Ship the checked parser\n¦ guards \(before you act\):\n {4}1 {2}no new deps/, /↳ read stdin \[Boundary: src\/parse\.ts\]/, /⏸ stop — show the gaps to the human as proposed changes and wait/]);
     it('verify left plan.json as it was: still a draft', () => assert.strictEqual(read('plan').draft, true));
     step(['approve', 'now'], /usage: approve/, 1);
-    step(['approve'], [/approved — the draft is a track now: keep to its guards, and start at the active bubble/, /S ◐──❓ F {3}◐ Parse input › \?\?\?/, /¦ guards \(before you act\):/, /→ 1 {3}◐ todo {3}Parse input/]);
+    step(['approve'], [/approved — the draft is a track now: keep to its guards\. Run verify once, then ask the human about every fog, and wait for another go before the first bubble/, /S ◐──❓ F {3}◐ Parse input › \?\?\?/, /¦ guards \(before you act\):/, /→ 1 {3}◐ todo {3}Parse input/]);
     step(['approve'], /the current track is no draft — nothing to approve/, 1);
     it('plan.json is a normal track now, and the gate lets edits through', () => {
       assert.ok(!('draft' in read('plan')));
@@ -385,6 +396,8 @@ describe('e2e: a development track from sketch to close', () => {
     step(['own', '2', '-'], /this turns the user track hybrid for good \(a hybrid track stays hybrid\) — confirm with the human, then re-run with --force/, 1); // a permanent step: the human confirms first
     it('the refused hand-back changes nothing', () => assert.strictEqual(read('solo').ownership, 'user'));
     step(['own', '2', '-', '--force'], [/"Yours" is the agent's to do\nownership user → hybrid — /, /S ◈──○ F/, /1 {3}◈ todo {3}Mine\n {8}owner: human/]);
+    step(['done'], [/popped "Mine"/, /S ◆──◐ F/, /\n\n⏸ stop — that was their own work, so there is no yes that covers the next step\. Show them the track line and what comes next, and wait for their go\.$/]); // the human's bubble: no "go on"
+    step(['done'], [/popped "Yours"\nall done — closed track "solo"/, /🔒 closed/]); // the last one: nothing comes next, so neither line
     step(['switch', 'track'], /resumed track "track"/);
     step(['own', '1', '-'], /every bubble on an agent track is the agent's already — own N takes one for the human/, 1);
     step(['own', '1'], /this turns the agent track hybrid for good \(a hybrid track stays hybrid\) — confirm with the human, then re-run with --force/, 1);

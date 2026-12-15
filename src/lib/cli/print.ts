@@ -10,6 +10,28 @@ export function printGuards(track: lib.Track, opts?: lib.RenderOpts): void {
   track.guards.forEach((g, i) => console.log(`    ${i + 1}  ${g}`));
 }
 
+/** What the agent does next at the active fog, bubble n: the same stages, in the same order, as the fog gate's message. */
+function fogNextStep(fog: lib.Bubble, n: number): string {
+  switch (lib.fogStage(fog)) {
+    case 'predicted':
+      return `the agent's prediction "${fog.prediction}" waits for the human: accept it with fill, or rewrite it with fill N <title>.`;
+    case 'predict':
+      return `it waits for your prediction. Run predict ${n}, follow the printed workflow once, then show the human your proposal and wait.`;
+    case 'research':
+      return `it waits for your research. Run research ${n}, show the human the findings, then ask for a reply again.`;
+    case 'researched':
+      return (
+        `its research is finished. Show the human the findings and ask for a reply: their idea (fill), what they know so far (answer), ` +
+        `or next ${n} predict. Don't research again unless they ask.`
+      );
+    case 'answered':
+      // a rough idea: the human's words are the start, and the agent works them out with the human before it predicts
+      return 'the human said what they know so far. Read the code, ask them a few questions one at a time, then store your proposal: predict N <title>.';
+    case 'unplanned':
+      return `the human plans it. Ask them for their idea (fill) or what they know so far (answer), or mark what it waits for: ${lib.MARKS.map((mark) => `next N ${mark}`).join(', ')}.`;
+  }
+}
+
 /**
  * Print the track saved at `file`; returns 3 when the active bubble is fog (the human has to plan it), else 0.
  * An active bubble that is the human's to do gets a notice and still returns 0: nothing is missing, the agent just keeps off.
@@ -43,14 +65,7 @@ export function printTrack(file: string, track: lib.Track, opts?: lib.RenderOpts
   const active = lib.activeBubble(track);
   if (active && active.state === 'fog') {
     console.log('');
-    if (active.prediction) {
-      console.log(`⚠ "${active.title}" is fog — the agent's prediction "${active.prediction}" waits for the human: accept it with fill, or rewrite it with fill N <title>.`);
-    } else if (active.answer) {
-      // a rough idea: the human's words are the start, and the agent works them out with the human before it predicts
-      console.log(`⚠ "${active.title}" is fog — the human said what they know so far. Read the code, ask them a few questions one at a time, then store your proposal: predict N <title>.`);
-    } else {
-      console.log(`⚠ "${active.title}" is fog — the human plans it. Ask them for their idea (fill) or what they know so far (answer), or mark what it waits for: ${lib.MARKS.map((mark) => `next N ${mark}`).join(', ')}.`);
-    }
+    console.log(`⚠ "${active.title}" is fog — ${fogNextStep(active, lib.activeIndex(track) + 1)}`);
     return 3;
   }
   if (active && lib.ownedByHuman(track, active)) {
