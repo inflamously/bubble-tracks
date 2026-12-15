@@ -162,9 +162,12 @@ Start or resume a track in chat:
    - A TL;DR first, then the track, goal, guards, ownership and bubbles.
    - Each bubble has its `[Boundary: …]` (what it may touch).
    - A flow gets a diagram when it needs one.
-3. Change anything and it shows the revised plan again.
-4. Only when you say go does it create the track.
-5. It then asks you about each fog bubble and walks the track one bubble at a time.
+   - It saves the plan as a draft. No work starts on a draft.
+3. Change anything and it shows you only the lines that changed. A question or a change is not a go.
+4. Only when you say go does it approve the draft, which makes it a normal track.
+5. It has the plan checked once for gaps, and you decide on each change it suggests.
+6. It asks you about each fog bubble, then waits for your go to start.
+7. It walks the track one bubble at a time, and shows you each result before it moves on.
 
 **An existing track** is picked up where it stopped:
 
@@ -294,10 +297,12 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 | `show` | Render the track and list its bubbles (exit 3 = active bubble is fog). Ends with a notice when the active bubble is yours to do |
 | `switch [name] [title]` | Resume a track, or create it (no name: the current one). Refuses a new name close to an open track (`flow` for `flow-analysis`); `create` makes it. Names ignore case (`Dev` resumes `dev`) |
 | `create <name> [title]` | Create a new track (refuses if it exists) |
+| `create <name> [title] --draft` | Save a plan as a draft: you can change it, but no work starts on it until `approve` |
+| `approve` | Your go: turn the current draft into a normal track (refuses a draft with no bubbles) |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work: `agent` · `hybrid` · `user` (`create` and `init` take it too). A hybrid track stays hybrid; after the first `done`, `agent` and `user` only move into `hybrid` |
 | `tracks` · `--closed` · `--all` | List tracks, current marked `→`; closed ones are hidden unless `--closed` (only closed) or `--all` |
 | `close <name> --force` | Finish a track for good: read-only, closes its forks, pops its parent bubble |
-| `delete <name> --force` | Delete a track (not the current one) |
+| `delete <name> --force` | Delete a track (not the current one, unless it is a draft) |
 | `fork [N] <name>` | Build on bubble N in a child track; the bubble waits for it |
 | `diverge [N] <name> [title]` | Go a different direction from bubble N in a side track; nothing waits |
 | `init <title>` | Create the default track (`.bubble-tracks/track.json`) |
@@ -338,6 +343,7 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 |---|---|
 | `research [N] [focus]` | Print the research workflow and bubble N's context, to run once |
 | `predict [N] [title]` | Print the predict workflow and fog N's context, to run once. With a title, store it as the prediction on fog N: the agent proposes the bubble, you decide |
+| `verify` | Print the verify workflow and the whole track, to run once after `approve`: the agent reports the plan's gaps, you decide on each |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note (or drop) what research found for bubble N |
 | `abilities` | List the abilities: name, type, project or user, description |
 | `bubble:<name> [text]` | Print an ability's workflow and its context, to run once |
