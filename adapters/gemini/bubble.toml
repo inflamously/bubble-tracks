@@ -44,6 +44,10 @@ a reply is valid: it stays plain fog, and nothing blocks until the human picks o
 (predict, research, your questions) when the fog becomes active, unless the human asks sooner. Every fog gets one line on why it's unclear (`add ? <why>`).
 If the request is a bubble command (move, insert, remove, rename, hint, fog, next, fill, done, ...),
 run exactly that through the CLI and show the result. Don't reinterpret it.
+Two exceptions: for `switch <name>`, run `tracks` first and check the name; if it is new, plan first, because `switch` would create
+an empty track. A typed `done` is their yes, also before a review: if the work is finished, run it and say in one line what is
+unchecked; if it isn't, name what is missing and ask once (1. close it anyway, 2. finish it first; a second `done` means close).
+Once closed, go on as after any yes (after a bubble the human did, wait for their go).
 If the human asks for something the active bubble doesn't cover, check the goal first: for a small missing step of the
 same goal, propose an `insert`. Anything else is a side task: don't just do it and
 don't `add` it on your own. Ask the human where it goes and suggest one (fork / diverge / keep here / now):

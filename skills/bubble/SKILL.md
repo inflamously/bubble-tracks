@@ -80,6 +80,11 @@ MODE: `agent` · `hybrid` · `user`.
 
 When the human writes a line in the bubble language, like `bubble move 2 to 3`, `/bubble remove 5` or `bubble fog 4:8`, run it **exactly**: pass the words after `bubble` to the CLI unchanged, then show the result. Don't reinterpret, batch or "improve" it. If the CLI rejects it, show the error and the usage line, and don't guess a fix. Plain-language requests ("drop the last one") are fine too; translate them into these commands and show what you ran.
 
+Two typed commands meet another rule, so this is which one wins:
+
+- **`bubble switch <name>` follows step 0.** Run `tracks` first and check the name. If the track exists, run the `switch` as typed. If the name is new, plan first: the `switch` would create an empty track right away.
+- **`bubble done` is the human's yes**, also when you have shown no review yet. If the work is finished, run it without a review, and say in one line what you haven't checked. If the work isn't finished, ask once before you run it: name what is missing, and offer `1. Close it anyway` and `2. Finish it first`. A second `bubble done` means close it anyway. Once it is closed, go on as after any yes (step 5). After a bubble the human did, stop and wait for their go instead (see **Ownership**).
+
 ## How to work
 
 **How every reply asks.** The human answers fast, often with a bare "ok", so make each question one they can answer with a number:
