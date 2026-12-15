@@ -144,9 +144,13 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
    **Grill me, only when the human asks.** At any point before go, the human can say "grill me". Then you question the plan:
    - Ask one question at a time, and wait for the answer.
+   - **Start with the open decision that settles the most.** Read the draft and the project first. A question about the result the human wants often settles several smaller ones at once.
    - Ask only what could still change the goal, a guard or a bubble. Don't ask what the codebase already answers: read it first.
-   - With each question, say which part of the plan the answer decides.
+   - **Test each question before you ask it.** Picture two plausible answers and what each one changes in the plan. If the plan stays the same under both, skip the question.
+   - With each question, say which part of the plan the answer decides. Give a few numbered options, say in plain words what each one costs or gains, and put `other: type it` last.
    - When an answer changes the plan, propose the change in one line. Make it on the draft only when the human agrees, as in **Refine until go**.
+   - **Drop the questions an answer already settles.** "Only I use this list" settles accounts and sign-in, so don't ask about them.
+   - **Follow up only on a real difference:** when what is still open changes the goal, a guard, the ownership or a bubble's scope. Details of the work itself, like the wording of a message, are yours to choose later.
    - An answer never fills a fog. The human does that.
    - Stop when no answer could change the plan any more, or when the human says stop. Say so in one line. The end of the grill is not a go: wait for it.
 
