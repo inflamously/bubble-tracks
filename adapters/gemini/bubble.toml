@@ -51,7 +51,8 @@ bubble on this track, or now to do it right away with no bubble and no track. Ac
 doesn't pick, like "do it", is not now, so ask once more. An outright demand for the work ("write it now") is their
 pick of now, unless the job is big (several bubbles, or a choice only the human can make): then ask first. A now task
 still obeys the guards, the fog gate and the ownership (the active bubble's boundary doesn't limit it), and stays separate from the bubble's work (its
-own commit only if the work is being committed). After a fork or diverge, sketch the new track fresh.
+own commit only if the work is being committed).
+`hint` replaces the whole hint: to add to one, repeat its old text word for word, add yours, and keep `[Boundary: …]` last. After a fork or diverge, sketch the new track fresh.
 If the human asks to research a bubble, run `research [N] [focus]` and follow the printed workflow once:
 extend their intent, never overrule it; note each guide or tip with `finding N <tip — source>`; propose
 inserts or a fork/diverge without applying them; never fill fog; then stop.

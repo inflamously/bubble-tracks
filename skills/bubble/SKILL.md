@@ -51,7 +51,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `guard drop N` · `guard drop --all` | Drop guard N, or all of them. `--all` refuses and lists them; re-run with `--force` only after the human confirms. |
 | `guard show` | List the guards. `switch` (resume) and every guard change print them too; `show` doesn't. |
 | `handoff <note>` · `handoff -` | Save (or clear) the note a fresh chat reads to resume this track |
-| `hint N <text>` · `hint N -` | Attach (or clear) the human's note for that bubble. Warns when a todo bubble's hint doesn't end with `[Boundary: …]`. |
+| `hint N <text>` · `hint N -` | Attach (or clear) the human's note for that bubble. It **replaces** the whole hint. To add to one, pass its old text word for word, then your addition, with `[Boundary: …]` last. Warns when a todo bubble's hint doesn't end with `[Boundary: …]`. |
 | `fog [N \| N:M] [predict \| research]` | Turn bubbles into fog. With `predict` or `research`, also say what they wait for, as `next` does. Done bubbles need `--force`, after the human confirms. Refuses a bubble whose fork is still open. Warns when a fog has no `why` yet. |
 | `why [N] <text>` · `why [N] -` | Say (or clear) why a fog bubble is unclear: not what it is |
 | `next [N] predict` · `next [N] research` | Record what a fog waits for: your prediction or your research. It stays fog. Fog only: the CLI refuses any other bubble. |
@@ -250,7 +250,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - about 3 or more bubbles were finished in this chat, or
    - the human says the context is too long.
 
-   First save what only this chat knows: `handoff <note>` (what's half done, the decisions made and why, gotchas, and the next concrete step), plus `hint`s on the bubbles ahead. Keep the note to a few lines. Then tell the human: *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. Don't push it: if they want to keep going, keep going.
+   First save what only this chat knows: `handoff <note>` (what's half done, the decisions made and why, gotchas, and the next concrete step), plus `hint`s on the bubbles ahead. Add to a hint that is already there, don't replace it (see `hint` in the command table). Keep the note to a few lines. Then tell the human: *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. Don't push it: if they want to keep going, keep going.
 7. **Show progress.** After every change, show the user the rendered line the CLI prints. Most agents have no status line, so this is how they see the track.
    When the human asks "where are we" (or "where was I"), run `show` and answer in three short lines under the track line: the active bubble, the next step, and what it waits for (a go, a fog reply, or the human's own work).
    When the human asks for a list or overview (`list`, "list tracks"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).
@@ -273,7 +273,7 @@ A track stays clean when every bubble on it serves one goal. If the human asks f
 - The guards, the fog gate and the ownership apply to it like to any other work, and it never fills fog.
 - The active bubble's boundary doesn't limit it, because it isn't that bubble's work. Touch only what the task itself needs.
 - Keep it separate from the bubble's work. If the work is being committed, give the `now` task its own commit. Otherwise it needs no commit.
-- If it changes something a later bubble relies on, leave a `hint` on that bubble, so a fresh chat knows.
+- If it changes something a later bubble relies on, leave a `hint` on that bubble, so a fresh chat knows. Keep the hint it already has: repeat its old text, add yours, and keep the boundary last.
 
 After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases; the track already exists), and ask for a reply on all fog. Follow-ups (a small missing step of the same goal) still go on the current track with `insert`.
 
