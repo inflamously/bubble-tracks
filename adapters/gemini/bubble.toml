@@ -36,11 +36,12 @@ with one of four replies:
 |---|---|---|
 | `N: <their idea>` | The human. Their words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
 | `N: <what they know so far>` | You, with the human: their words give a direction, so it stays fog. You read the code and ask a few questions first. | `answer N <their words>`, kept **as they said them**, then `predict N <title>` |
-| `N: predict` | You propose it from the track and the code, and store it. The human accepts it or rewrites it. | `next N predict`, then `predict N <title>` |
+| `N: predict` | You propose it from the track and the code, and store it. The human accepts it or rewrites it. | `next N predict` now, then `predict N <title>` when the fog becomes active |
 | `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
 
 Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`. A fog without
-a reply is valid: it stays plain fog, and nothing blocks until the human picks one. Every fog gets one line on why it's unclear (`add ? <why>`).
+a reply is valid: it stays plain fog, and nothing blocks until the human picks one. Store each reply now, and do its work
+(predict, research, your questions) when the fog becomes active, unless the human asks sooner. Every fog gets one line on why it's unclear (`add ? <why>`).
 If the request is a bubble command (move, insert, remove, rename, hint, fog, next, fill, done, ...),
 run exactly that through the CLI and show the result. Don't reinterpret it.
 If the human asks for something the active bubble doesn't cover, check the goal first: for a small missing step of the
@@ -76,7 +77,10 @@ move into `hybrid`. `own N` on an agent track and `own N -` on a user track turn
 refuses them without `--force`, so confirm it with the human first.
 If the active bubble is fog: STOP. Never plan fog yourself. If the listing shows `[predict]` on it, run `predict N` and
 follow the printed workflow once: store your proposal with `predict N <title>` and `hint N <text>` (with its `[Boundary: …]`). If it shows `[predicted]`, the
-proposal waits for the human: show it and wait; bare `fill N` accepts it. If it shows `[research]`, run `research N`, show the findings, then ask for a reply again.
-If it shows neither, ask the human for one of the four replies above. Wait for their content or their approval before `fill`.
+proposal waits for the human: show it and wait; bare `fill N` accepts it. If it shows `[research]` and no `found` lines, run `research N`, show the findings, then ask for a reply again.
+If it shows `[research]` with `found` lines, don't research again: show them and ask for a reply; if they now say what they know so far,
+store it with `answer N <their words>` and run `next N predict`. If it shows only a `human:` line, that is their reply: read the code, ask a
+few questions one at a time, then store your proposal the same way and show it.
+If it shows none of these, ask the human for one of the four replies above. Wait for their content or their approval before `fill`.
 After every change, show the rendered track line.
 '''

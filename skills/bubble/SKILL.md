@@ -179,10 +179,11 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
      |---|---|---|
      | `N: <their idea>` | The human. Their words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
      | `N: <what they know so far>` | You, with the human: their words give a direction, so it stays fog. You read the code and ask a few questions first. | `answer N <their words>`, kept **as they said them**, then `predict N <title>` |
-     | `N: predict` | You propose it from the track and the code, and store it. The human accepts it or rewrites it. | `next N predict`, then `predict N <title>` |
+     | `N: predict` | You propose it from the track and the code, and store it. The human accepts it or rewrites it. | `next N predict` now, then `predict N <title>` when the fog becomes active |
      | `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
 
      For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
+   - **Store the reply now, do its work later.** `predict` and `research` wait until the fog becomes active, and so do your questions about what the human knows so far. The bubbles before it can still change the answer. Do it sooner only when the human asks for that.
 3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `review` and show the human the result (step 5). Don't run `done` yet: the human's yes to the review pops the bubble. Read the bubble's `↳` hint first: it's the human's steer for that bubble, and its `[Boundary: …]` is how far the bubble reaches.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **Look before you edit.** Inspect what the bubble will change and note how it stands now. At the review you can then tell your changes from what was already there.
@@ -194,11 +195,13 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **A guard stands even against a direct ask from the human.** If they ask for something a guard rules out, don't do it on this track: say which guard it hits and route the work where it belongs (`add <title> --to <track>`, or offer `fork` / `diverge`).
 4. **Hit fog → STOP.** When the active bubble is fog (`show` exits 3, or an edit is blocked):
    - **Never plan fog yourself.** Don't invent its content and don't run `fill` on your own.
-   - **The fog waits for something** (the listing shows `[predict]` or `[research]`): the human already replied, so do that work now.
+   - **The human already replied** when the listing shows `[predict]`, `[predicted]` or `[research]`, or a `human:` line. Do that work now, and don't ask for the same reply again. If more than one shows, the mark in brackets wins.
      - `[predict]`: run `predict N` and follow the printed workflow once. Store your proposal with `predict N <title>` and `hint N <text>` (with its `[Boundary: …]`), then show it to the human.
      - `[predicted]`: the proposal waits for the human. Show it and wait: bare `fill N` accepts it, `fill N <title>` rewrites it.
-     - `[research]`: run `research N` (see **Research**), show the findings, then ask the human for a reply again.
-   - **The fog waits for nothing:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
+     - `[research]` with no `found` lines: run `research N` (see **Research**), show the findings, then ask the human for a reply again.
+     - `[research]` with `found` lines: the research is finished. Show the findings and ask for a reply. Don't research again unless the human asks for it. If they now say what they know so far, store it with `answer N <their words>` and run `next N predict`, so the fog stops waiting for research.
+     - Only a `human:` line: they said what they know so far. Read the code and ask a few questions, one at a time. Then store your proposal as for `[predict]` and show it.
+   - **The fog has none of these:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.
    - Only after the human gives or approves the content, run `fill` (single task). If it's really several tasks, `fill` it with the first and `insert at` the rest right after it on the same line.
 5. **⏸ Stop before every pop.** This is for the bubbles you do. At a bubble the human did, you check their work instead (see **Ownership**). When the bubble's work is finished, don't run `done`. Run `review`: it prints this workflow and the bubble's context. Then **show the human the result**, always in this shape, so they find each part in the same place:
@@ -341,7 +344,7 @@ The other rules still hold at such a bubble:
 
 Research fills the human's knowledge gaps: a topic they don't know, or the information a bubble needs before it can be built or planned. It works on any bubble, any time, fog included.
 
-- **The human starts it**: "let's research", "research 4", or the reply `N: research` on a fog. You may *offer* it when a bubble clearly needs information nobody has yet, but run it only after they say yes.
+- **The human starts it**: "let's research", "research 4", or the reply `N: research` on a fog. That reply is stored, and you do the research when the fog becomes active, unless they ask for it sooner. You may *offer* it when a bubble clearly needs information nobody has yet, but run it only after they say yes.
 - **Run `research [N] [focus]`** (N omitted = the active bubble; any words after it are the human's focus) and follow the printed workflow once against the printed context.
 - **Extend the human's intent, never overrule it.** Research adds to what they asked for. It doesn't rename the bubble, rewrite its hint or fill its fog. A finding that goes against what they asked is a question for them, not a change.
 - **Stay on the target bubble.** Bring back at least 2–3 guides or tips, each with what it means for this bubble and its source. If you can start subagents, give each one focused question plus the printed context instead of the whole chat, so the research stays focused and this chat stays light.
