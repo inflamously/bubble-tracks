@@ -48,7 +48,6 @@ function dropAllHints(bubble) {
 }
 /**
  * Change a bubble's hints: text adds one, "M text" overwrites hint M (with force), "M -" drops it and "-" drops them all.
- * A todo bubble without a boundary only warns: the hint is still saved. Fog isn't planned yet and a done bubble's work is over, so they get no warning.
  */
 export function hint(track, addr, words, { force = false } = {}) {
     const bubble = track.bubbles[resolve(track, addr)];
@@ -60,7 +59,5 @@ export function hint(track, addr, words, { force = false } = {}) {
     if (drop)
         return dropHint(bubble, Number(drop[1]));
     const numbered = /^(\d+)(?:\s+([^]+))?$/.exec(words);
-    const message = numbered ? overwriteHint(bubble, Number(numbered[1]), numbered[2], force) : addHint(bubble, words);
-    const missing = bubble.state === 'todo' && !bubble.boundary;
-    return missing ? `${message} (⚠ no boundary — name the places this bubble may touch: boundary N <places>)` : message;
+    return numbered ? overwriteHint(bubble, Number(numbered[1]), numbered[2], force) : addHint(bubble, words);
 }

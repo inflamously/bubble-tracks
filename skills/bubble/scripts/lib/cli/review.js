@@ -58,6 +58,9 @@ export function runReviewCommand(cmd, args, { dir, renderOpts }) {
     console.log(WORKFLOW);
     console.log('');
     printContext(found, activeIndex, renderOpts);
+    const warning = lib.missingBoundaryWarning(track, [activeIndex + 1]);
+    if (warning)
+        console.log(warning);
     console.log(describeWhatFollows(track, activeIndex));
     console.log('');
     console.log(STOP);

@@ -71,8 +71,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['add', 'Write output'], /S ◐──❓──○ F/);
     // a title that isn't 2–4 words only warns: the bubble is still added
     step(['insert', 'at', '2', 'Validate'], [/added bubble "Validate" \(⚠ 1 word — a title is 2–4 words; details go in a hint\)/, /2 {3}○ todo {3}Validate/]);
-    // a todo bubble's hint without a boundary only warns: the hint is still saved
-    step(['hint', '1', 'read stdin'], [/hint 1 on "Parse input": read stdin \(⚠ no boundary — name the places this bubble may touch: boundary N <places>\)/, /↳ 1 read stdin/]);
+    step(['hint', '1', 'read stdin'], [/hint 1 on "Parse input": read stdin\n/, /↳ 1 read stdin/]);
     step(['boundary', '1', 'src/parse.ts'], [/boundary on "Parse input": src\/parse\.ts\n/, /▣ boundary \(bubble 1\): src\/parse\.ts\n/]);
     step(['hint', '1', 'one line each'], [/hint 2 on "Parse input": one line each\n/, /↳ 1 read stdin\n {8}↳ 2 one line each\n/]);
     // three hints at most: adding never wipes one, and overwriting needs force
@@ -94,6 +93,8 @@ describe('e2e: a development track from sketch to close', () => {
       const { hints, boundary } = read('dev').bubbles[0];
       assert.deepStrictEqual([hints, boundary], [['read stdin'], 'src/parse.ts, test/']);
     });
+    // more than five places only warns: the boundary is still saved
+    step(['boundary', '1', 'a.ts, b.ts, c.ts, d.ts, e.ts, f.ts'], [/f\.ts \(⚠ 6 places, about 5 at most — a wide boundary often means two bubbles\)\n/, /▣ boundary \(bubble 1\): a\.ts, b\.ts, c\.ts, d\.ts, e\.ts, f\.ts\n/]);
     step(['boundary', '1', '-'], /cleared boundary on "Parse input"/);
     step(['boundary', '1', '-'], /no boundary on "Parse input" to clear/);
     step(['hint', '2', '--', '-v prints each rule'], /↳ 1 -v prints each rule/);
@@ -185,7 +186,7 @@ describe('e2e: a development track from sketch to close', () => {
     });
     step(['show'], [/3 {3}❓ fog {4}\?\?\? \[predicted\]/, /prediction: Pick output format/]); // a stored prediction shows as predicted
     step(['help'], /\n {2}predict \[N\] \[title\] /);
-    step(['fill', '3'], [/accepted the prediction "Pick output format"/, /S ◐──○──○──○ F/, /why: no output format chosen\n {8}human: json or csv/]); // bare fill accepts the stored prediction
+    step(['fill', '3'], [/accepted the prediction "Pick output format"\n⚠ no boundary on bubble 3 — name the places it may touch: boundary 3 <places>\n/, /S ◐──○──○──○ F/, /why: no output format chosen\n {8}human: json or csv/]); // bare fill accepts the stored prediction
     it('the filled bubble keeps why and answer, as the trail of how it was planned', () => {
       const b = read('dev').bubbles[2];
       assert.strictEqual(b.why, 'no output format chosen');
@@ -264,7 +265,7 @@ describe('e2e: a development track from sketch to close', () => {
   describe('walk: done pops after the review and names the next step', () => {
     // review prints how to show the finished work to the human; it changes nothing
     step(['review', 'now'], /usage: review/, 1);
-    step(['review'], [/review #1 "Parse input" — run this once, when its work is finished and before done/, /1\. The result, first, as a headline: a few words that say what exists now/, /2\. What it gives them: one sentence/, /3\. The result, shrunk/, /Its last line says how you checked it: the command\n {5}and its result, what you inspected and what you saw, or "not run" and what stays unchecked/, /Six lines at most, the check included/, /4\. One question about their use case/, /a plain Yes; one or\n {5}two things only they can settle \(a choice you made that they did not ask for, with the simpler way\n {5}next to it;/, /last, "Unsure: ask me about it"/, /5\. What a yes leads to, last/, /Talk about the work, not the track/, /#1 "Parse input" \(todo, active\)/, /after a yes: "Check input" \[src\/check\.ts\]/, /⏸ stop — show the review to the human and wait\. Only a yes on its own runs done/]);
+    step(['review'], [/review #1 "Parse input" — run this once, when its work is finished and before done/, /1\. The result, first, as a headline: a few words that say what exists now/, /2\. What it gives them: one sentence/, /3\. The result, shrunk/, /Its last line says how you checked it: the command\n {5}and its result, what you inspected and what you saw, or "not run" and what stays unchecked/, /Six lines at most, the check included/, /4\. One question about their use case/, /a plain Yes; one or\n {5}two things only they can settle \(a choice you made that they did not ask for, with the simpler way\n {5}next to it;/, /last, "Unsure: ask me about it"/, /5\. What a yes leads to, last/, /Talk about the work, not the track/, /#1 "Parse input" \(todo, active\)/, /⚠ no boundary on bubble 1 — name the places it may touch: boundary 1 <places>\n/, /after a yes: "Check input" \[src\/check\.ts\]/, /⏸ stop — show the review to the human and wait\. Only a yes on its own runs done/]);
     it('review left dev.json as it was: nothing popped', () => assert.strictEqual(read('dev').bubbles[0].state, 'todo'));
     step(['done'], [/popped "Parse input"/, /S ●──◐──○ F/, /▶ go on — their yes covers the next step too\. Do its work, then show them the result and wait for a yes before you run done\. If the next step is fog or theirs to do, wait for them there\./]);
     codexFooterStep(/^Dev flow {3}S ●──◐──○ F {3}◐ Check input$/);
@@ -394,7 +395,8 @@ describe('e2e: a development track from sketch to close', () => {
     step(['verify'], [/verify "plan" — run this once, without the chat's context; it only proposes/, /a vague boundary/, /a missing guard/, /a bubble to split: more than a human can judge in one review/, /several jobs/, /a wide boundary: more than about five places/, /mixed kinds of work/, /no structure named: no hint says which format and ruleset/, /a hint that needs the chat/, /any kind of work, not only code/, /Propose, don't apply/, /a split: hint N M … --force and a narrower boundary N … for the first part, then insert at\n {7}N\+1 <title>/, /a boundary: boundary N <places>/, /a split adds bubbles, never nesting/, /── context: track "plan" — Plan ──\nPlan {3}S ○──❓ F {3}◌ draft\n⚑ goal: Ship the checked parser\n¦ guards \(before you act\):\n {4}1 {2}no new deps/, /Parse input \[src\/parse\.ts\]\n {8}↳ 1 read stdin\n/, /⏸ stop — show the gaps to the human as proposed changes and wait/]);
     it('verify left plan.json as it was: still a draft', () => assert.strictEqual(read('plan').draft, true));
     step(['approve', 'now'], /usage: approve/, 1);
-    step(['approve'], [/approved — the draft is a track now: keep to its guards\. Run verify once, then ask the human about every fog, and wait for another go before the first bubble/, /S ◐──❓ F {3}◐ Parse input › \?\?\?/, /¦ guards \(before you act\):/, /→ 1 {3}◐ todo {3}Parse input/]);
+    step(['boundary', '1', '-'], /cleared boundary on "Parse input"/);
+    step(['approve'], [/approved — the draft is a track now: keep to its guards\. Run verify once, then ask the human about every fog, and wait for another go before the first bubble\n⚠ no boundary on bubble 1 — name the places it may touch: boundary 1 <places>\n/, /S ◐──❓ F {3}◐ Parse input › \?\?\?/, /¦ guards \(before you act\):/, /→ 1 {3}◐ todo {3}Parse input/]);
     step(['approve'], /the current track is no draft — nothing to approve/, 1);
     it('plan.json is a normal track now, and the gate lets edits through', () => {
       assert.ok(!('draft' in read('plan')));

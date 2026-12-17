@@ -1,5 +1,6 @@
 // The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
 import { markOf, normalizeMark, resolve, resolveRange } from '../model.js';
+import { missingBoundaryWarning } from './boundary.js';
 import { titleNote } from './rename.js';
 /**
  * Where a fog stands. `show` and the fog gate both read it, so they name the same next step. The first that fits wins:
@@ -94,7 +95,8 @@ export function setAnswer(track, addr, text) {
     return setFogText(track, addr, 'answer', text, 'answer');
 }
 /** Fill a fog bubble: fog -> todo. With a title, that is the human's own content; bare, the stored prediction is accepted
- *  as the title. Either way the prediction is used up. `why` and `answer` stay, as the trail of how it was planned. */
+ *  as the title. Either way the prediction is used up. `why` and `answer` stay, as the trail of how it was planned.
+ *  A bubble without a boundary only warns: it is still filled. */
 export function fill(track, addr, title = '') {
     const b = track.bubbles[resolve(track, addr)];
     if (b.state !== 'fog')
@@ -106,6 +108,7 @@ export function fill(track, addr, title = '') {
     b.title = chosen;
     b.state = 'todo';
     delete b.prediction;
-    const note = titleNote(b.title);
+    const warning = missingBoundaryWarning(track, [track.bubbles.indexOf(b) + 1]);
+    const note = titleNote(b.title) + (warning && `\n${warning}`);
     return accepted ? `accepted the prediction "${b.title}"${note}` : `filled "${b.title}"${note}`;
 }

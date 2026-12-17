@@ -215,6 +215,7 @@ test('fill: bare fill accepts the prediction, a title replaces it, and neither i
   const t = five();
   T.fog(t, '2', 'predict');
   T.setPrediction(t, '2', 'Pick format');
+  for (const n of ['2', '3']) T.setBoundary(t, n, 'src/a.ts'); // without one, fill warns
   assert.strictEqual(T.fill(t, '2'), 'accepted the prediction "Pick format"');
   assert.deepStrictEqual([t.bubbles[1].state, t.bubbles[1].title, t.bubbles[1].prediction], ['todo', 'Pick format', undefined]);
   T.fog(t, '3');
@@ -259,6 +260,7 @@ test('a title that is not 2–4 words warns, and the command still runs', () => 
   assert.match(T.rename(t, '1', 'Parser'), note(1));
   assert.strictEqual(t.bubbles[0].title, 'Parser');
   assert.strictEqual(T.add(t, undefined, { fog: true, why: 'unsaid' }), 'added fog "???" — why: unsaid'); // fog has no title yet
+  T.setBoundary(t, '5', 'src/a.ts');
   assert.match(T.fill(t, '5', 'Pick one of the two formats'), note(6));
   assert.strictEqual(t.bubbles[4].state, 'todo');
   assert.strictEqual(T.fill(T.fog(t, '5') && t, '5', 'Pick format'), 'filled "Pick format"');
@@ -295,15 +297,30 @@ test('hint: adds up to three, overwrites one only with force, drops one or all',
   assert.ok(!('hints' in bubble));
 });
 
-test('hint: a todo bubble without a boundary warns, and the hints leave the boundary alone', () => {
-  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'done' }, { title: 'C d', state: 'todo' }, { title: '???', state: 'fog' }] };
-  assert.match(T.hint(t, '2', 'only the parser'), / \(⚠ no boundary — name the places this bubble may touch: boundary N <places>\)$/);
-  T.setBoundary(t, '2', 'src/a.ts');
-  assert.strictEqual(T.hint(t, '2', '-'), 'dropped 1 hint on "C d"');
-  assert.strictEqual(T.hint(t, '2', 'again'), 'hint 1 on "C d": again');
-  assert.strictEqual(t.bubbles[1].boundary, 'src/a.ts');
-  assert.strictEqual(T.hint(t, '1', 'a note'), 'hint 1 on "A b": a note'); // done: its work is over
-  assert.strictEqual(T.hint(t, '3', 'a note'), 'hint 1 on "???": a note'); // fog: not planned yet
+test('hint: leaves the boundary alone, and no longer asks for one', () => {
+  const t = { title: 'T', bubbles: [{ title: 'C d', state: 'todo' }] };
+  assert.strictEqual(T.hint(t, '1', 'only the parser'), 'hint 1 on "C d": only the parser');
+  T.setBoundary(t, '1', 'src/a.ts');
+  T.hint(t, '1', '-');
+  assert.strictEqual(t.bubbles[0].boundary, 'src/a.ts');
+});
+
+test('boundary: approve and fill warn when a planned bubble has none; fog and done need none', () => {
+  const t = { title: 'T', draft: true, bubbles: [{ title: 'A b', state: 'done' }, { title: 'C d', state: 'todo' }, { title: '???', state: 'fog' }, { title: 'E f', state: 'todo' }] };
+  assert.match(T.approve(t), /before the first bubble\n⚠ no boundary on bubbles 2, 4 — name the places each may touch: boundary N <places>$/);
+  assert.strictEqual(T.fill(t, '3', 'Own words'), 'filled "Own words"\n⚠ no boundary on bubble 3 — name the places it may touch: boundary 3 <places>');
+  for (const n of ['2', '3', '4']) T.setBoundary(t, n, 'src/a.ts');
+  T.fog(t, '3');
+  assert.strictEqual(T.fill(t, '3', 'Own words'), 'filled "Own words"');
+  t.draft = true;
+  assert.match(T.approve(t), /before the first bubble$/);
+});
+
+test('boundary: more than five places warn, and it is still saved', () => {
+  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo' }] };
+  assert.strictEqual(T.setBoundary(t, '1', 'a, b, c, d, e (x, y)'), 'boundary on "A b": a, b, c, d, e (x, y)'); // brackets describe a place
+  assert.strictEqual(T.setBoundary(t, '1', 'a, b, c, d, e, f'), 'boundary on "A b": a, b, c, d, e, f (⚠ 6 places, about 5 at most — a wide boundary often means two bubbles)');
+  assert.strictEqual(t.bubbles[0].boundary, 'a, b, c, d, e, f');
 });
 
 test('boundary: set and clear, apart from the hints', () => {
