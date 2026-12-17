@@ -176,7 +176,7 @@ test('closed track is read-only: every change is refused, nothing is written', (
   const before = JSON.stringify(track());
   const changes = [
     ['add', 'D'], ['add', '?'], ['insert', 'at', '1', 'Z'], ['remove', '1'], ['move', '1', 'to', '3'],
-    ['rename', '1', 'X'], ['title', 'New'], ['hint', '1', 'h'], ['hint', '2', '-'], ['fog', '2'],
+    ['rename', '1', 'X'], ['title', 'New'], ['hint', '1', 'h'], ['hint', '2', '-', '--force'], ['fog', '2'],
     ['type', '3', 'kk'], ['fill', '3', 'F'], ['done'], ['handoff', 'note'],
   ];
   for (const args of changes) {
@@ -442,7 +442,7 @@ test('options: --to=<track> works, text starting with - goes after --, a missing
   assert.strictEqual(read('main').bubbles[1].hints, undefined);
   assert.strictEqual(run('hint', '2', '--', 'use', '-v', 'flag').status, 0);
   assert.deepStrictEqual(read('main').bubbles[1].hints, ['use -v flag']);
-  assert.strictEqual(run('hint', '2', '-').status, 0); // a lone - still clears
+  assert.strictEqual(run('hint', '2', '-', '--force').status, 0); // a lone - still drops
   assert.strictEqual(read('main').bubbles[1].hints, undefined);
   assert.match(run('show', '--at').stderr, /--at needs a value/);
 });

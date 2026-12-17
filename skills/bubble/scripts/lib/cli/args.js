@@ -64,8 +64,8 @@ export const HELP = `bubble-tracks — the bubble language
   guard show                    list the guards (also printed on switch and after every guard change)
   handoff <note> | handoff -    save (or clear) the note a fresh chat reads to resume
   hint N <text>                 add a hint, a note for that bubble: three at most, shown numbered
-  hint N M <text> --force | hint N M - | hint N -
-                                overwrite hint M, drop it, or drop them all
+  hint N M <text> --force | hint N M - --force | hint N - --force
+                                overwrite hint M, drop it, or drop them all, after the human confirms
   boundary N <places> | boundary N -
                                 set (or clear) the places that bubble's work may touch, apart from its hints
   own [N | N:M] | own [N | N:M] -

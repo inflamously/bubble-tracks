@@ -74,15 +74,17 @@ describe('e2e: a development track from sketch to close', () => {
     step(['hint', '1', 'read stdin'], [/hint 1 on "Parse input": read stdin\n/, /↳ 1 read stdin/]);
     step(['boundary', '1', 'src/parse.ts'], [/boundary on "Parse input": src\/parse\.ts\n/, /▣ boundary \(bubble 1\): src\/parse\.ts\n/]);
     step(['hint', '1', 'one line each'], [/hint 2 on "Parse input": one line each\n/, /↳ 1 read stdin\n {8}↳ 2 one line each\n/]);
-    // three hints at most: adding never wipes one, and overwriting needs force
+    // three hints at most: adding never wipes one, and overwriting or dropping needs force
     step(['hint', '1', 'skip empty lines'], /hint 3 on "Parse input": skip empty lines\n/);
-    step(['hint', '1', 'trim spaces'], /"Parse input" has 3 hints, 3 at most — overwrite one with hint N M <text> --force, or drop one with hint N M -\n {4}1 {2}read stdin\n {4}2 {2}one line each\n {4}3 {2}skip empty lines/, 1);
-    step(['hint', '1', '2', 'one JSON each'], /that overwrites hint 2 on "Parse input": one line each — re-run with --force, or add a hint instead: hint N <text>/, 1);
+    step(['hint', '1', 'trim spaces'], /"Parse input" has 3 hints, 3 at most — ask the human which one goes, then overwrite it with hint N M <text> --force, or drop it with hint N M - --force\n {4}1 {2}read stdin\n {4}2 {2}one line each\n {4}3 {2}skip empty lines/, 1);
+    step(['hint', '1', '2', 'one JSON each'], /that overwrites hint 2 on "Parse input": one line each — confirm with the human, then re-run with --force, or add a hint instead: hint N <text>/, 1);
     step(['hint', '1', '2', 'one JSON each', '--force'], [/hint 2 on "Parse input": "one line each" → "one JSON each"/, /↳ 2 one JSON each\n/]);
-    step(['hint', '1', '2', '--force'], /hint 2 needs text: hint N 2 <text> --force overwrites it \(hint N 2 - drops it\)/, 1);
-    step(['hint', '1'], /hint needs text \(or M - to drop hint M, - to drop all\)/, 1);
-    step(['hint', '1', '3', '-'], /dropped hint 3 on "Parse input": skip empty lines/);
-    step(['hint', '1', '2', '-'], /dropped hint 2 on "Parse input": one JSON each/);
+    step(['hint', '1', '2', '--force'], /hint 2 needs text: hint N 2 <text> --force overwrites it \(hint N 2 - --force drops it\)/, 1);
+    step(['hint', '1'], /hint needs text \(or with --force: M - to drop hint M, - to drop all\)/, 1);
+    step(['hint', '1', '3', '-'], /that drops hint 3 on "Parse input": skip empty lines — confirm with the human, then re-run with --force/, 1);
+    step(['hint', '1', '-'], /that drops 3 hints on "Parse input" — confirm with the human, then re-run with --force\n {4}1 {2}read stdin\n/, 1);
+    step(['hint', '1', '3', '-', '--force'], /dropped hint 3 on "Parse input": skip empty lines/);
+    step(['hint', '1', '2', '-', '--force'], /dropped hint 2 on "Parse input": one JSON each/);
     step(['hint', '1', '2', 'files'], /no hint 2 on "Parse input" — hint N M <text> overwrites hint M; a new hint can't start with a number/, 1);
     step(['hint', '2', '-'], /no hints on "Validate" to drop/);
     // the boundary is a field of its own: hints leave it alone
@@ -98,7 +100,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['boundary', '1', '-'], /cleared boundary on "Parse input"/);
     step(['boundary', '1', '-'], /no boundary on "Parse input" to clear/);
     step(['hint', '2', '--', '-v prints each rule'], /↳ 1 -v prints each rule/);
-    step(['hint', '2', '-'], /dropped 1 hint on "Validate"/);
+    step(['hint', '2', '-', '--force'], /dropped 1 hint on "Validate"/);
     step(['rename', '2', 'Check the input before parsing'], /renamed "Validate" → "Check the input before parsing" \(⚠ 5 words — a title is 2–4 words; details go in a hint\)/);
     step(['rename', '2', 'Check input'], /renamed "Check the input before parsing" → "Check input"\n/);
   });
@@ -250,7 +252,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['hint', '2', '1', 'before bubble 3', '--force'], /↳ 1 before bubble 3/);
     step(['insert', 'at', '3', '?', 'no writer picked yet'], [/added fog "\?\?\?" — why: no writer picked yet\nupdated 1 "bubble N" mention in the notes/, /↳ 1 before bubble 4/, /S ◐──○──❓──○ F/]);
     step(['remove', '3'], [/S ◐──○──○ F/, /↳ 1 before bubble 3/]);
-    step(['hint', '2', '-'], /dropped 1 hint on "Check input"/);
+    step(['hint', '2', '-', '--force'], /dropped 1 hint on "Check input"/);
     step(['handoff', 'next: parse'], [/switch dev/, /✎ handoff \(.+\): next: parse/]);
     step(['title', 'Dev flow'], /track "Dev track" → "Dev flow"/);
     it('dev.json holds the three todo bubbles', () => {

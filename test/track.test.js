@@ -278,22 +278,24 @@ test('fog without a reason warns, and names the bubbles that still need one', ()
   assert.ok(t.bubbles.every((b) => b.state === 'fog'));
 });
 
-test('hint: adds up to three, overwrites one only with force, drops one or all', () => {
+test('hint: adds up to three, overwrites or drops only with force', () => {
   const t = { title: 'T', bubbles: [{ title: 'A b', state: 'done' }] };
   const [bubble] = t.bubbles;
   assert.throws(() => T.hint(t, '1', ''), /hint needs text/);
   assert.strictEqual(T.hint(t, '1', '-'), 'no hints on "A b" to drop');
   assert.strictEqual(T.hint(t, '1', 'one'), 'hint 1 on "A b": one');
-  assert.throws(() => T.hint(t, '1', '1 uno'), /^Error: that overwrites hint 1 on "A b": one — re-run with --force, or add a hint instead: hint N <text>$/);
+  assert.throws(() => T.hint(t, '1', '1 uno'), /^Error: that overwrites hint 1 on "A b": one — confirm with the human, then re-run with --force, or add a hint instead: hint N <text>$/);
   assert.strictEqual(T.hint(t, '1', '1 uno', { force: true }), 'hint 1 on "A b": "one" → "uno"'); // also with fewer than three
   assert.throws(() => T.hint(t, '1', '2 files at most', { force: true }), /no hint 2 on "A b" — .*a new hint can't start with a number/);
   assert.throws(() => T.hint(t, '1', '1', { force: true }), /hint 1 needs text/);
   T.hint(t, '1', 'two');
   assert.strictEqual(T.hint(t, '1', 'three'), 'hint 3 on "A b": three');
   assert.throws(() => T.hint(t, '1', 'four', { force: true }), /"A b" has 3 hints, 3 at most — .*\n    1  uno\n    2  two\n    3  three$/);
-  assert.strictEqual(T.hint(t, '1', '2 -'), 'dropped hint 2 on "A b": two');
+  assert.throws(() => T.hint(t, '1', '2 -'), /^Error: that drops hint 2 on "A b": two — confirm with the human, then re-run with --force$/);
+  assert.strictEqual(T.hint(t, '1', '2 -', { force: true }), 'dropped hint 2 on "A b": two');
   assert.deepStrictEqual(bubble.hints, ['uno', 'three']);
-  assert.strictEqual(T.hint(t, '1', '-'), 'dropped 2 hints on "A b"');
+  assert.throws(() => T.hint(t, '1', '-'), /that drops 2 hints on "A b" — confirm with the human, then re-run with --force\n    1  uno\n    2  three$/);
+  assert.strictEqual(T.hint(t, '1', '-', { force: true }), 'dropped 2 hints on "A b"');
   assert.ok(!('hints' in bubble));
 });
 
@@ -301,7 +303,7 @@ test('hint: leaves the boundary alone, and no longer asks for one', () => {
   const t = { title: 'T', bubbles: [{ title: 'C d', state: 'todo' }] };
   assert.strictEqual(T.hint(t, '1', 'only the parser'), 'hint 1 on "C d": only the parser');
   T.setBoundary(t, '1', 'src/a.ts');
-  T.hint(t, '1', '-');
+  T.hint(t, '1', '-', { force: true });
   assert.strictEqual(t.bubbles[0].boundary, 'src/a.ts');
 });
 
@@ -358,7 +360,7 @@ test('hint: set, list shows it, clear', () => {
   const t = five();
   T.hint(t, '2', 'keep it soft');
   assert.match(T.renderBubbleList(t, { ascii: true }), /B\n\s+↳ 1 keep it soft/);
-  T.hint(t, '2', '-');
+  T.hint(t, '2', '-', { force: true });
   assert.strictEqual(t.bubbles[1].hints, undefined);
 });
 

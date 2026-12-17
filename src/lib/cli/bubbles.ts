@@ -158,7 +158,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       after = () => links.syncTitle(file, track);
       break;
     case 'hint': {
-      const addr = needAddr(args, 'hint N <text> | hint N M <text> --force | hint N M - | hint N -');
+      const addr = needAddr(args, 'hint N <text> | hint N M <text> --force | hint N M - --force | hint N - --force');
       msg = lib.hint(track, addr, args.join(' '), { force: opts.force });
       break;
     }
