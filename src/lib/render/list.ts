@@ -1,4 +1,5 @@
 // The numbered listing that `show` prints: one head line per bubble, then its detail lines, indented.
+// After a change it can be short: a bubble whose notes are left out keeps its head line.
 
 import { activeIndex, markOf, ownedByHuman, ownershipOf, type Bubble, type Track } from '../model.js';
 import { symbolFor, symbolsFor, type RenderOpts, type Symbols } from './symbols.js';
@@ -33,8 +34,14 @@ function detailLines(bubble: Bubble, showOwner: boolean): string[] {
   return lines;
 }
 
-/** Render the bubbles of one track as a numbered listing, so each has an address. */
-export function renderBubbleList(track: Track, opts?: RenderOpts): string {
+/** Whether a bubble has notes: every detail line but the owner, which the symbol already shows. */
+export function hasNotes(bubble: Bubble): boolean {
+  return detailLines(bubble, false).length > 0;
+}
+
+/** Render the bubbles of one track as a numbered listing, so each has an address.
+ *  `showsNotes` picks the bubbles whose detail lines print; without it, all of them do. */
+export function renderBubbleList(track: Track, opts?: RenderOpts, showsNotes: (bubble: Bubble) => boolean = () => true): string {
   const symbols = symbolsFor(opts);
   const active = track.closed || track.draft ? -1 : activeIndex(track); // a draft is a proposal: nothing is active yet
   const hybrid = ownershipOf(track) === 'hybrid'; // on a user track every bubble is the human's, so no line says it
@@ -42,6 +49,7 @@ export function renderBubbleList(track: Track, opts?: RenderOpts): string {
   (track.bubbles || []).forEach((bubble, index) => {
     const human = ownedByHuman(track, bubble);
     lines.push(headLine(bubble, index + 1, index === active, human, symbols));
+    if (!showsNotes(bubble)) return;
     for (const detail of detailLines(bubble, human && hybrid)) lines.push(DETAIL_INDENT + detail);
   });
   return lines.join('\n');

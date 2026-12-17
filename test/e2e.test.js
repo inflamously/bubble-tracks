@@ -256,6 +256,10 @@ describe('e2e: a development track from sketch to close', () => {
     step(['remove', '3'], [/S ◐──○──○ F/, /↳ 1 before bubble 3/]);
     step(['hint', '2', '-', '--force'], /dropped 1 hint on "Check input"/);
     step(['handoff', 'next: parse'], [/switch dev/, /✎ handoff \(.+\): next: parse/]);
+    // a change prints only the notes it touched, and names show for the rest
+    step(['hint', '3', 'plain text first'], [/↳ 1 plain text first/, /unchanged, not printed: the notes of 1 other bubble and the handoff note — show prints everything/]);
+    step(['show'], [/Check input.*\n {8}\S/, /↳ 1 plain text first/, /✎ handoff \(.+\): next: parse/]);
+    step(['hint', '3', '-', '--force'], /dropped 1 hint/);
     step(['title', 'Dev flow'], /track "Dev track" → "Dev flow"/);
     it('dev.json holds the three todo bubbles', () => {
       assert.deepStrictEqual(read('dev').bubbles.map((b) => [b.title, b.state]), [

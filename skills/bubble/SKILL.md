@@ -69,6 +69,8 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `abilities` | List the abilities: name, type, project or user, description (or why one is broken) |
 | `bubble:<name> [text]` | Print ability `<name>`'s workflow, the human's extra text, and its context (the active bubble or the whole track), to run once. See **Abilities**. |
 
+**After a change, the list is short.** It prints the notes (hints, `why:`, `human:`, findings) only for the active bubble and the changed ones, and the handoff note only when it changed. The last line says what was left out. Run `show` when you need the rest. `switch`, `verify` and a draft always print everything.
+
 Every bubble command acts on the **current track**. Each track is its own idea or implementation, with its own fog gate.
 
 `--to <track>` on `add`, `insert`, `hint` and `boundary` writes into another existing track instead, and the current track stays current. Use it to record future work for another track while you walk this one, rather than `switch`, `add`, `switch` back.
@@ -194,6 +196,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `review` and show the human the result (step 5). Don't run `done` yet: the human's yes to the review pops the bubble. Read the bubble's `↳` hints first: they are the human's steer for that bubble. Its boundary, under the goal, is how far the bubble reaches.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **Look before you edit.** Inspect what the bubble will change and note how it stands now. At the review you can then tell your changes from what was already there.
+   - **Read parts, not whole files.** Search first, then read only the part the work needs. Never print several whole files in one command. If that part misses what you need, read the whole file instead of guessing at more parts.
    - **Stop before a costly guess.** When the bubble leaves a choice open and a wrong guess is costly to undo, don't guess: stop before the edit and ask. Three signs mark such a choice: a new dependency, a change to stored data, new behaviour on failure. They are signs, not the whole list: a change to what other callers or readers rely on counts too.
      - **Name the concrete thing:** which package, which field in which file, which failure case. Then say what the simpler way looks like here and what it gives up, give numbered options, and wait. If your stop would fit any other case too, it is too vague. For example:
 

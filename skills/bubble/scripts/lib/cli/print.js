@@ -1,4 +1,5 @@
 // What `show` and every mutation print: the track line, the goal, the active bubble's boundary, the ownership (unless it is the agent's; and guards on switch, guard or a draft), the listing, the handoff note or closed line, the draft notice, the fog warning or the human's-bubble notice.
+// After a mutation the listing is short: the notes of untouched bubbles are already in the chat, so one line names `show` instead.
 import * as lib from '../index.js';
 import * as links from '../links/index.js';
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
@@ -40,13 +41,32 @@ function fogNextStep(fog, n) {
             return `the human plans it. Ask them for their idea (fill) or what they know so far (answer), or mark what it waits for: ${lib.MARKS.map((mark) => `next N ${mark}`).join(', ')}.`;
     }
 }
+/** What a bubble says, as one string. Its state is left out (the head line shows it), and so is its id (an old track gets it late). */
+function bubbleContent(bubble) {
+    return JSON.stringify({ ...bubble, state: undefined, id: undefined });
+}
+/** Remember a track before a command changes it. */
+export function snapshotTrack(track) {
+    return { bubbles: new Set(track.bubbles.map(bubbleContent)), handoff: track.handoff?.note };
+}
+/** The line that stands for the notes a short listing left out, or nothing when it left out none. */
+function leftOutLine(bubbleCount, handoff) {
+    const parts = [];
+    if (bubbleCount)
+        parts.push(`the notes of ${bubbleCount} other bubble${bubbleCount === 1 ? '' : 's'}`);
+    if (handoff)
+        parts.push('the handoff note');
+    return parts.length ? `unchanged, not printed: ${parts.join(' and ')} — show prints everything` : undefined;
+}
 /**
  * Print the track saved at `file`; returns 3 when the active bubble is fog (the human has to plan it), else 0.
  * An active bubble that is the human's to do gets a notice and still returns 0: nothing is missing, the agent just keeps off.
  * Guards print only with `guards` (switch and the guard command); otherwise `guard show` lists them.
+ * With `before` (after a mutation) the listing is short: notes only for the active bubble and the changed ones, the
+ * handoff note only when it changed. A draft is always printed in full.
  * A draft prints as the proposal: always with its guards, nothing active, a draft notice, and 0.
  */
-export function printTrack(file, track, opts, guards = false) {
+export function printTrack(file, track, opts, guards = false, before) {
     console.log(lib.render(track, opts));
     const { fork, side } = lib.SYMBOLS.unicode;
     if (track.parent)
@@ -63,13 +83,21 @@ export function printTrack(file, track, opts, guards = false) {
     if (guards || track.draft)
         printGuards(track, opts); // a draft is the proposal: its guards are part of it
     console.log('');
-    console.log(lib.renderBubbleList(track, opts));
+    const short = track.draft ? undefined : before;
+    const showsNotes = (bubble) => !short || bubble === current || !short.bubbles.has(bubbleContent(bubble));
+    const showsHandoff = !short || track.handoff?.note !== short.handoff;
+    console.log(lib.renderBubbleList(track, opts, showsNotes));
+    const leftOut = leftOutLine(track.bubbles.filter((bubble) => !showsNotes(bubble) && lib.hasNotes(bubble)).length, !showsHandoff && !track.closed && Boolean(track.handoff?.note));
+    if (leftOut) {
+        console.log('');
+        console.log(leftOut);
+    }
     if (track.closed) {
         console.log('');
         console.log(`${lib.SYMBOLS.unicode.lock} closed ${track.closed.at} — read-only; fork, diverge or switch to keep working`);
         return 0; // archived: nothing is active, so fog here never needs the human
     }
-    if (track.handoff && track.handoff.note) {
+    if (showsHandoff && track.handoff && track.handoff.note) {
         console.log('');
         console.log(`✎ handoff (${track.handoff.at}): ${track.handoff.note}`);
     }

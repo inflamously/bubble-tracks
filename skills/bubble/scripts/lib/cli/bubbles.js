@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as lib from '../index.js';
 import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr } from './args.js';
-import { printGuards, printTrack } from './print.js';
+import { printGuards, printTrack, snapshotTrack } from './print.js';
 /** After the agent's bubble: the yes to its review is the go for the next one too. */
 const AFTER_POP = '▶ go on — their yes covers the next step too. Do its work, then show them the result and wait for a yes ' +
     'before you run done. If the next step is fog or theirs to do, wait for them there.';
@@ -83,8 +83,9 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
     const into = opts.to !== undefined && cmd !== 'move' && cmd !== 'mv';
     const found = into ? namedTrack(dir, opts.to) : currentTrack(dir);
     const { file, track } = found;
+    const before = into ? undefined : snapshotTrack(track); // a --to track's notes may not be in the chat yet: print them all
     let msg;
-    let before; // another track's save, run once nothing can be refused any more
+    let saveFirst; // another track's save, run once nothing can be refused any more
     let after; // cross-track follow-up (fork links), run once this track is saved
     let afterPop = ''; // what to do next, when a bubble was popped
     const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
@@ -125,7 +126,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
                     throw closedError(target.name);
                 msg = lib.moveTo(track, spec, target.track, target.name, found.name);
                 msg += `\n\n${lib.render(target.track, renderOpts)}`; // its own block, like the current track's below
-                before = () => lib.saveTrack(target.file, target.track); // first: a crash in between duplicates, never loses
+                saveFirst = () => lib.saveTrack(target.file, target.track); // first: a crash in between duplicates, never loses
                 break;
             }
             if (args[0] === 'to')
@@ -242,13 +243,13 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
         throw closedError(found.name);
     if (into)
         msg += ` — on track "${found.name}"; the current track stays "${lib.currentName(found.bubblesDir)}"`;
-    if (before)
-        before();
+    if (saveFirst)
+        saveFirst();
     lib.saveTrack(file, track);
     const linked = after ? after() : '';
     console.log(linked ? `${msg}\n${linked}` : msg);
     console.log('');
-    printTrack(file, track, renderOpts, cmd === 'guard' || cmd === 'approve');
+    printTrack(file, track, renderOpts, cmd === 'guard' || cmd === 'approve', before);
     if (afterPop && lib.activeBubble(track)) {
         console.log('');
         console.log(afterPop);

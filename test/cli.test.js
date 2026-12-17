@@ -525,6 +525,38 @@ test('handoff note survives switching away and is shown on resume', () => {
   assert.doesNotMatch(run('show').stdout, /handoff/);
 });
 
+test('a change prints the notes of the active and the changed bubbles only; show prints them all', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-short-'));
+  const run = (...args) => spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8' }).stdout;
+  const notes = (out) => ['note a', 'note b', 'note c', 'why: open', '✎ handoff'].filter((note) => out.includes(note));
+  run('switch', 'idea');
+  for (const title of ['A one', 'B two', 'C three']) run('add', title);
+  ['note a', 'note b', 'note c'].forEach((note, index) => run('hint', String(index + 1), note));
+  run('add', '?', 'open');
+  assert.deepStrictEqual(notes(run('handoff', 'next: parse')), ['note a', '✎ handoff']);
+
+  const changed = run('boundary', '3', 'src/c.ts');
+  assert.deepStrictEqual(notes(changed), ['note a', 'note c']);
+  assert.match(changed, /\n\nunchanged, not printed: the notes of 2 other bubbles and the handoff note — show prints everything\n/);
+  assert.match(changed, / {2}2 {3}○ todo {3}B two\n/); // the head line stays
+  assert.deepStrictEqual(notes(run('move', '3', 'to', '2')), ['note a']); // only its place changed
+  assert.deepStrictEqual(notes(run('done')), ['note c']); // the popped bubble's notes have served, the new active one's print
+  assert.deepStrictEqual(notes(run('hint', '1', 'late')), ['note a', 'note c']); // a done bubble that changes prints too
+  for (const full of [run('show'), run('switch', 'idea')]) {
+    assert.deepStrictEqual(notes(full), ['note a', 'note b', 'note c', 'why: open', '✎ handoff']);
+    assert.doesNotMatch(full, /not printed/);
+  }
+
+  run('switch', 'other');
+  assert.doesNotMatch(run('add', 'D four', '--to', 'idea'), /not printed/); // that track's notes may not be in the chat
+  run('create', 'plan', 'Plan', '--draft');
+  run('add', 'E five');
+  run('hint', '1', 'note a');
+  run('add', 'F six');
+  run('hint', '2', 'note b');
+  assert.deepStrictEqual(notes(run('add', 'G seven')), ['note a', 'note b']); // a draft is the proposal: all of it
+});
+
 test('goal and guards are stored on the track and shown on resume', () => {
   const { run, track } = repo();
   assert.match(run('goal', 'Parse', 'v2', 'files').stdout, /⚑ goal: Parse v2 files/);

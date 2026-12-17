@@ -351,6 +351,13 @@ test('boundary: the list prints it after the title, except the active one, and n
   assert.match(list({ ...t, draft: true }), /A b \[src\/a\.ts\]\n/); // nothing is active on a draft
 });
 
+test('list: a bubble whose notes are left out keeps its head line', () => {
+  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo', hints: ['one'] }, { title: 'C d', state: 'fog', why: 'open' }] };
+  const onlyFirst = (bubble) => bubble === t.bubbles[0];
+  assert.strictEqual(T.renderBubbleList(t, { ascii: false }, onlyFirst), '→ 1   ◐ todo   A b\n        ↳ 1 one\n  2   ❓ fog    C d');
+  assert.deepStrictEqual([T.hasNotes(t.bubbles[0]), T.hasNotes(t.bubbles[1]), T.hasNotes({ title: 'E', state: 'todo' })], [true, true, false]);
+});
+
 test('boundary: follows "bubble N" mentions, and moves to another track', () => {
   const t = { title: 'T', bubbles: [{ title: 'A', state: 'todo', boundary: 'the files of bubble 2' }, { title: 'B', state: 'todo' }] };
   T.add(t, 'New one', { at: 1 });
