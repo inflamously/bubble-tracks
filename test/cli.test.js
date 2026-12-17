@@ -197,7 +197,7 @@ test('show on a closed track: every title and hint, nothing active, fog never ex
   run('close', 'track', '--force');
   const r = run('show');
   assert.strictEqual(r.status, 0);
-  assert.match(r.stdout, /  1   ❓ fog    A\n  2   ○ todo   B\n        ↳ the detail\n  3   ○ todo   C/);
+  assert.match(r.stdout, /  1   ❓ fog    A\n  2   ○ todo   B\n        ↳ 1 the detail\n  3   ○ todo   C/);
   assert.doesNotMatch(r.stdout, /→|needs the human|is fog/);
   assert.match(r.stdout, /🔒 closed \d{4}-\d\d-\d\dT.* — read-only/);
 });
@@ -424,7 +424,7 @@ test('--to: add, insert and hint write into that track; the current track stays 
   run('hint', '2', 'x note', '--to', 'other');
   assert.deepStrictEqual(read('other').bubbles, [
     { title: 'First', state: 'todo', id: 4 },
-    { title: 'X', state: 'todo', id: 1, hint: 'x note' },
+    { title: 'X', state: 'todo', id: 1, hints: ['x note'] },
     { title: 'Later', state: 'todo', id: 2 },
     { title: '???', state: 'fog', id: 3 },
   ]);
@@ -439,11 +439,11 @@ test('options: --to=<track> works, text starting with - goes after --, a missing
   const r = run('hint', '2', 'use', '-v', 'flag');
   assert.strictEqual(r.status, 1);
   assert.match(r.stderr, /unknown option "-v" — try: help \(text starting with - goes after --\)/);
-  assert.strictEqual(read('main').bubbles[1].hint, undefined);
+  assert.strictEqual(read('main').bubbles[1].hints, undefined);
   assert.strictEqual(run('hint', '2', '--', 'use', '-v', 'flag').status, 0);
-  assert.strictEqual(read('main').bubbles[1].hint, 'use -v flag');
+  assert.deepStrictEqual(read('main').bubbles[1].hints, ['use -v flag']);
   assert.strictEqual(run('hint', '2', '-').status, 0); // a lone - still clears
-  assert.strictEqual(read('main').bubbles[1].hint, undefined);
+  assert.strictEqual(read('main').bubbles[1].hints, undefined);
   assert.match(run('show', '--at').stderr, /--at needs a value/);
 });
 
@@ -497,7 +497,7 @@ test('move --to: bubbles go to the end of the other track with new ids; linked o
   assert.deepStrictEqual(read('other').bubbles, [
     { title: 'X', state: 'todo', id: 1 },
     { title: 'A', state: 'done', id: 2 },
-    { title: 'B', state: 'todo', id: 3, hint: 'b note' },
+    { title: 'B', state: 'todo', id: 3, hints: ['b note'] },
   ]);
   assert.strictEqual(current(), 'main');
 
@@ -563,7 +563,7 @@ test('research prints the workflow and the bubble context; findings are noted on
   assert.match(r.stdout, /^research #2 "B" — run this once; extend the human's intent, never overrule it\nthe human adds: focus on speed/);
   assert.match(r.stdout, /finding 2 <tip — source>/);
   assert.match(r.stdout, /insert at 3 <title>/);
-  assert.match(r.stdout, /⚑ goal: Ship C\n¦ guards \(before you act\):\n {4}1 {2}no new deps\n#2 "B" \(todo\)\n↳ use the old parser/);
+  assert.match(r.stdout, /⚑ goal: Ship C\n¦ guards \(before you act\):\n {4}1 {2}no new deps\n#2 "B" \(todo\)\n↳ 1 use the old parser/);
   assert.match(r.stdout, /before: #1 "A" \(todo\)\nafter: #3 "C" \(todo\)/);
   assert.match(r.stdout, /⏸ stop/);
   assert.match(run('research').stdout, /#1 "A" \(todo, active\)/); // no N: the active bubble
@@ -575,7 +575,7 @@ test('research prints the workflow and the bubble context; findings are noted on
   assert.match(run('finding', '2', 'cache the AST — docs/parser.md').stdout, /finding 1 on "B": cache the AST — docs\/parser.md/);
   run('finding', '2', 'stream input — node:readline');
   assert.deepStrictEqual(track().bubbles[1].findings, ['cache the AST — docs/parser.md', 'stream input — node:readline']);
-  assert.match(run('show').stdout, /↳ use the old parser\n {8}found 1: cache the AST — docs\/parser.md\n {8}found 2: stream input/);
+  assert.match(run('show').stdout, /↳ 1 use the old parser\n {8}found 1: cache the AST — docs\/parser.md\n {8}found 2: stream input/);
   assert.match(run('research', '2').stdout, /found 1: cache the AST/); // findings feed the next research
   assert.match(run('finding', '2', '1', '-').stdout, /dropped finding 1 on "B": cache the AST/);
   assert.match(run('finding', '2', '5', '-').stderr, /no finding 5 on "B"/);
@@ -699,7 +699,7 @@ test('abilities: bubble:<name> prints the workflow; project beats user; broken a
   assert.match(r.stdout, /^ability "research" \(type: bubble\)/);
   assert.match(r.stdout, /Research the bubble/);
   assert.match(r.stdout, /the human adds: the auth flow/);
-  assert.match(r.stdout, /\n\nLook it up\.\n\n── context: active bubble on track "track" — P ──\n#1 "Login" \(todo\)\n↳ OAuth only\n\n↺ one-off — run the workflow above once on this bubble, /);
+  assert.match(r.stdout, /\n\nLook it up\.\n\n── context: active bubble on track "track" — P ──\n#1 "Login" \(todo\)\n↳ 1 OAuth only\n\n↺ one-off — run the workflow above once on this bubble, /);
   assert.doesNotMatch(r.stdout, /User research/);
 
   const list = run('abilities').stdout.split('\n');
@@ -852,12 +852,13 @@ test('own: mode changes carry the owners, and move --to keeps them only in a hyb
 test('review prints the workflow and what a yes leads to; it refuses where nothing was built', () => {
   const { run, track } = repo();
   run('goal', 'Ship C');
-  run('hint', '2', 'use the old parser [Boundary: src/parse.ts]');
+  run('hint', '2', 'use the old parser');
+  run('boundary', '2', 'src/parse.ts');
   let r = run('review');
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(r.stdout, /^review #1 "A" — run this once, when its work is finished and before done\n/);
   assert.match(r.stdout, /⚑ goal: Ship C\n#1 "A" \(todo, active\)/);
-  assert.match(r.stdout, /after a yes: "B" \[src\/parse\.ts\] ↳ use the old parser\n/);
+  assert.match(r.stdout, /after a yes: "B" \[src\/parse\.ts\]\n↳ 1 use the old parser\n/);
   assert.match(r.stdout, /⏸ stop — show the review to the human and wait/);
   assert.strictEqual(track().bubbles[0].state, 'todo'); // it changes nothing
   assert.strictEqual(run('review', '2').status, 1);

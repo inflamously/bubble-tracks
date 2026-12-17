@@ -5,8 +5,8 @@ import type { Bubble, Track } from '../model.js';
 /** Where a mentioned bubble is after the shift: its new position, or words for one that left the track. */
 export type PlaceOf = (bubble: Bubble) => number | string;
 
-/** The bubble's notes that can mention another bubble; its findings and the track's guards and handoff note can too. */
-const NOTE_FIELDS = ['why', 'answer', 'prediction', 'hint', 'boundary'] as const;
+/** The bubble's notes that can mention another bubble; its hints and findings, and the track's guards and handoff note can too. */
+const NOTE_FIELDS = ['why', 'answer', 'prediction', 'boundary'] as const;
 
 const NUMBER = '\\d+';
 /** A range as the CLI and people write it: "2:4", "2-4", "2–4". */
@@ -47,6 +47,7 @@ export function renumberMentions(before: Bubble[], placeOf: PlaceOf, bubbles: Bu
       const text = bubble[field];
       if (text) bubble[field] = rewrite(text);
     }
+    if (bubble.hints) bubble.hints = bubble.hints.map(rewrite);
     if (bubble.findings) bubble.findings = bubble.findings.map(rewrite);
   }
   if (track?.guards) track.guards = track.guards.map(rewrite);

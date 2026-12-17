@@ -12,10 +12,6 @@ const MARK_OF_TYPE = {
 };
 /** Who does the bubbles' work on a track: the agent, the human on the bubbles they pick, or the human on all of them. */
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'];
-/** An old hint ends with its boundary: `… [Boundary: the places the bubble may touch]`. */
-const HINT_BOUNDARY_RE = /\s*\[Boundary: ([^\]]+)\]\s*$/;
-/** A still older one ends with it as a plain last sentence: `… Boundary: the places.` With another sentence after it, it isn't the end. */
-const PLAIN_BOUNDARY_RE = /(?:^|(?<=[.!?:;)\]'"])\s+)Boundary: ((?:(?![.!?]\s+[A-Z])[^\]])+?)\.?\s*$/;
 /** Expand kk/ku/uk/uu shorthands; undefined stays undefined. */
 export function normalizeType(type) {
     return type === undefined ? undefined : TYPE_ALIASES[type] || type;
@@ -49,15 +45,6 @@ export function readOldFields(track) {
 /** What a fog waits for: its mark, or the mark an old file's fogtype stands for. */
 export function markOf(bubble) {
     return bubble.mark || (bubble.fogtype && MARK_OF_TYPE[bubble.fogtype]);
-}
-/** A hint's text and the boundary at its end, in brackets or as a plain last sentence, if it has one. */
-export function splitHint(hint) {
-    const found = HINT_BOUNDARY_RE.exec(hint) || PLAIN_BOUNDARY_RE.exec(hint);
-    return found ? { text: hint.slice(0, found.index), boundary: found[1].trim() } : { text: hint };
-}
-/** The places a bubble's work may touch: its own field, or the end of an old hint. */
-export function boundaryOf(bubble) {
-    return bubble.boundary || (bubble.hint ? splitHint(bubble.hint).boundary : undefined);
 }
 /** The track's ownership mode; a track that stores none is the agent's. */
 export function ownershipOf(track) {

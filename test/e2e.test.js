@@ -71,22 +71,33 @@ describe('e2e: a development track from sketch to close', () => {
     step(['add', 'Write output'], /S ◐──❓──○ F/);
     // a title that isn't 2–4 words only warns: the bubble is still added
     step(['insert', 'at', '2', 'Validate'], [/added bubble "Validate" \(⚠ 1 word — a title is 2–4 words; details go in a hint\)/, /2 {3}○ todo {3}Validate/]);
-    // a todo bubble's hint without a boundary at its end only warns: the hint is still saved
-    step(['hint', '1', 'read stdin'], [/hint on "Parse input": read stdin \(⚠ no \[Boundary: …\] at the end — name the places this bubble may touch\)/, /↳ read stdin/]);
-    step(['hint', '1', 'read stdin [Boundary: src/parse.ts]'], [/hint on "Parse input": read stdin \[Boundary: src\/parse\.ts\]\n/, /▣ boundary \(bubble 1\): src\/parse\.ts\n/, /↳ read stdin\n/]);
-    step(['hint', '1', 'read stdin'], [/hint on "Parse input": read stdin — its boundary stays: src\/parse\.ts\n/, /↳ read stdin\n/]);
-    // the boundary is a field of its own: a new hint leaves it alone
+    // a todo bubble's hint without a boundary only warns: the hint is still saved
+    step(['hint', '1', 'read stdin'], [/hint 1 on "Parse input": read stdin \(⚠ no boundary — name the places this bubble may touch: boundary N <places>\)/, /↳ 1 read stdin/]);
+    step(['boundary', '1', 'src/parse.ts'], [/boundary on "Parse input": src\/parse\.ts\n/, /▣ boundary \(bubble 1\): src\/parse\.ts\n/]);
+    step(['hint', '1', 'one line each'], [/hint 2 on "Parse input": one line each\n/, /↳ 1 read stdin\n {8}↳ 2 one line each\n/]);
+    // three hints at most: adding never wipes one, and overwriting needs force
+    step(['hint', '1', 'skip empty lines'], /hint 3 on "Parse input": skip empty lines\n/);
+    step(['hint', '1', 'trim spaces'], /"Parse input" has 3 hints, 3 at most — overwrite one with hint N M <text> --force, or drop one with hint N M -\n {4}1 {2}read stdin\n {4}2 {2}one line each\n {4}3 {2}skip empty lines/, 1);
+    step(['hint', '1', '2', 'one JSON each'], /that overwrites hint 2 on "Parse input": one line each — re-run with --force, or add a hint instead: hint N <text>/, 1);
+    step(['hint', '1', '2', 'one JSON each', '--force'], [/hint 2 on "Parse input": "one line each" → "one JSON each"/, /↳ 2 one JSON each\n/]);
+    step(['hint', '1', '2', '--force'], /hint 2 needs text: hint N 2 <text> --force overwrites it \(hint N 2 - drops it\)/, 1);
+    step(['hint', '1'], /hint needs text \(or M - to drop hint M, - to drop all\)/, 1);
+    step(['hint', '1', '3', '-'], /dropped hint 3 on "Parse input": skip empty lines/);
+    step(['hint', '1', '2', '-'], /dropped hint 2 on "Parse input": one JSON each/);
+    step(['hint', '1', '2', 'files'], /no hint 2 on "Parse input" — hint N M <text> overwrites hint M; a new hint can't start with a number/, 1);
+    step(['hint', '2', '-'], /no hints on "Validate" to drop/);
+    // the boundary is a field of its own: hints leave it alone
     step(['boundary', '1'], /usage: boundary N <places> \| boundary N -/, 1);
     step(['boundary', '1', 'src/parse.ts, test/'], [/boundary on "Parse input": src\/parse\.ts, test\/\n/, /▣ boundary \(bubble 1\): src\/parse\.ts, test\/\n/]);
     step(['show', '--ascii'], /% boundary \(bubble 1\): src\/parse\.ts, test\/\n/);
     it('dev.json keeps the hint and the boundary apart', () => {
-      const { hint, boundary } = read('dev').bubbles[0];
-      assert.deepStrictEqual([hint, boundary], ['read stdin', 'src/parse.ts, test/']);
+      const { hints, boundary } = read('dev').bubbles[0];
+      assert.deepStrictEqual([hints, boundary], [['read stdin'], 'src/parse.ts, test/']);
     });
     step(['boundary', '1', '-'], /cleared boundary on "Parse input"/);
     step(['boundary', '1', '-'], /no boundary on "Parse input" to clear/);
-    step(['hint', '2', '--', '-v prints each rule'], /↳ -v prints each rule/);
-    step(['hint', '2', '-'], /cleared hint on "Validate"/);
+    step(['hint', '2', '--', '-v prints each rule'], /↳ 1 -v prints each rule/);
+    step(['hint', '2', '-'], /dropped 1 hint on "Validate"/);
     step(['rename', '2', 'Check the input before parsing'], /renamed "Validate" → "Check the input before parsing" \(⚠ 5 words — a title is 2–4 words; details go in a hint\)/);
     step(['rename', '2', 'Check input'], /renamed "Check the input before parsing" → "Check input"\n/);
   });
@@ -160,7 +171,7 @@ describe('e2e: a development track from sketch to close', () => {
     });
     step(['answer', '3', 'json or csv, whatever the team reads'], [/answer on "\?\?\?": json or csv/, /\n {8}human: json or csv, whatever the team reads/]);
     // predict with no title prints the workflow for a fog and changes nothing; the fog stays the human's to fill
-    step(['predict', '3'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /3\. Propose: a title \(2–4 words\), a hint that says what the bubble does, and its boundary/, /then hint 3 <text> and boundary 3 <places>/, /Rough idea: the human said what they know so far/, /── context: bubble #3 on track "dev"/, /#3 "\?\?\?" \(fog, research\)/, /human: json or csv, whatever the team reads/, /⏸ stop — the proposal waits on the fog\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title>, and hint 3 <text> or boundary 3 <places> if they changed\./]);
+    step(['predict', '3'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /3\. Propose: a title \(2–4 words\), a hint that says what the bubble does, and its boundary/, /then hint 3 <text> and boundary 3 <places>/, /Rough idea: the human said what they know so far/, /── context: bubble #3 on track "dev"/, /#3 "\?\?\?" \(fog, research\)/, /human: json or csv, whatever the team reads/, /⏸ stop — the proposal waits on the fog\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title>, and if they changed, hint 3 M <text> --force or boundary 3 <places>\./]);
     step(['predict', '2'], /"Check input" isn't fog — only fog is predicted; fog it first: fog N/, 1);
     it('predict with no title left the fog as it was', () => {
       const bubble = read('dev').bubbles[2];
@@ -213,8 +224,8 @@ describe('e2e: a development track from sketch to close', () => {
     });
     step(['why', '4', '-'], /cleared why on "Write output"/);
     // a note that names another bubble by number follows it when positions shift
-    step(['hint', '2', 'feeds bubble 4, after bubble 1 [Boundary: src/check.ts]'], /↳ feeds bubble 4, after bubble 1/);
-    step(['move', '4', 'to', '1'], [/moved "Write output" to 1\nupdated 2 "bubble N" mentions in the notes/, /↳ feeds bubble 1, after bubble 2/, /⚠ "Write output" is fog/]);
+    step(['hint', '2', 'feeds bubble 4, after bubble 1'], /↳ 1 feeds bubble 4, after bubble 1/);
+    step(['move', '4', 'to', '1'], [/moved "Write output" to 1\nupdated 2 "bubble N" mentions in the notes/, /↳ 1 feeds bubble 1, after bubble 2/, /⚠ "Write output" is fog/]);
     step(['show'], /❓ needs you/, 3); // the fog gate
     codexFooterStep(/^Dev track {3}S ❓──○──○──○ F {3}❓ needs you$/); // only the active step, no neighbours
     step(['switch', 'dev'], /⚠ "Write output" is fog/); // warns, but exit 3 is show's alone
@@ -232,13 +243,13 @@ describe('e2e: a development track from sketch to close', () => {
     step(['next', '1', 'ku'], /the human said what they know so far\. Read the code/); // no mark: their words lead again
     step(['answer', '1', '-'], /cleared answer on "Write output"/);
     step(['answer', '1', '-'], /no answer on "Write output" to clear/);
-    step(['move', '1', 'to', '4'], [/S ◐──○──○──❓ F/, /↳ feeds bubble 4, after bubble 1/]);
+    step(['move', '1', 'to', '4'], [/S ◐──○──○──❓ F/, /↳ 1 feeds bubble 4, after bubble 1/]);
     // a removed bubble is named by its title from then on
-    step(['remove', '4'], [/removed "Write output"\nupdated 1 "bubble N" mention in the notes/, /↳ feeds bubble "Write output" \(removed\), after bubble 1/, /S ◐──○──○ F/]);
-    step(['hint', '2', 'before bubble 3 [Boundary: src/check.ts]'], /↳ before bubble 3/);
-    step(['insert', 'at', '3', '?', 'no writer picked yet'], [/added fog "\?\?\?" — why: no writer picked yet\nupdated 1 "bubble N" mention in the notes/, /↳ before bubble 4/, /S ◐──○──❓──○ F/]);
-    step(['remove', '3'], [/S ◐──○──○ F/, /↳ before bubble 3/]);
-    step(['hint', '2', '-'], /cleared hint on "Check input"/);
+    step(['remove', '4'], [/removed "Write output"\nupdated 1 "bubble N" mention in the notes/, /↳ 1 feeds bubble "Write output" \(removed\), after bubble 1/, /S ◐──○──○ F/]);
+    step(['hint', '2', '1', 'before bubble 3', '--force'], /↳ 1 before bubble 3/);
+    step(['insert', 'at', '3', '?', 'no writer picked yet'], [/added fog "\?\?\?" — why: no writer picked yet\nupdated 1 "bubble N" mention in the notes/, /↳ 1 before bubble 4/, /S ◐──○──❓──○ F/]);
+    step(['remove', '3'], [/S ◐──○──○ F/, /↳ 1 before bubble 3/]);
+    step(['hint', '2', '-'], /dropped 1 hint on "Check input"/);
     step(['handoff', 'next: parse'], [/switch dev/, /✎ handoff \(.+\): next: parse/]);
     step(['title', 'Dev flow'], /track "Dev track" → "Dev flow"/);
     it('dev.json holds the three todo bubbles', () => {
@@ -307,7 +318,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['add', 'Extra', '--to', 'spacing', '--to', 'dev-alt'], /--to given twice — give it once \(text starting with - goes after --\)/, 1);
     step(['add', 'Extra', '--to', 'dev-alt', 'spacing'], /--to splits the text — put options after it \(text starting with - goes after --\)/, 1);
     step(['add', 'Extra', '--to', 'dev-alt'], /added bubble "Extra" \(⚠ 1 word — a title is 2–4 words; details go in a hint\) — on track "dev-alt"; the current track stays "dev"/);
-    step(['hint', '2', 'from dev', '--to', 'dev-alt'], /↳ from dev/);
+    step(['hint', '2', 'from dev', '--to', 'dev-alt'], /↳ 1 from dev/);
     step(['boundary', '2', 'src/alt.ts', '--to', 'dev-alt'], /boundary on ".+": src\/alt\.ts — on track "dev-alt"; the current track stays "/);
     step(['move', '3', '--to', 'dev-alt'], [/moved "Pick output format" to track "dev-alt"\n\nAlt idea {3}S /, /Dev flow {3}S ●──● F {3}all done/]);
     it('the moved bubble keeps its fog mark', () => {
@@ -362,10 +373,11 @@ describe('e2e: a development track from sketch to close', () => {
     step(['goal', 'Ship the checked parser'], /goal "Ship the parser" → "Ship the checked parser"/); // a draft's goal is still open
     step(['guard', 'no new deps'], /guard 1: no new deps/);
     step(['add', 'Parse input'], /S ○ F {3}◌ draft/); // nothing is active on a draft
-    step(['hint', '1', 'read stdin [Boundary: src/parse.ts]'], /Parse input \[src\/parse\.ts\]\n {8}↳ read stdin\n/);
+    step(['hint', '1', 'read stdin'], /↳ 1 read stdin\n/);
+    step(['boundary', '1', 'src/parse.ts'], /Parse input \[src\/parse\.ts\]\n {8}↳ 1 read stdin\n/);
     step(['add', '?', 'no output format chosen'], /S ○──❓ F {3}◌ draft/);
     // show is the proposal: goal, guards, every hint and boundary, no active mark; fog doesn't exit 3 yet
-    step(['show'], [/⚑ goal: Ship the checked parser\n¦ guards \(before you act\):\n {4}1 {2}no new deps\n\n {2}1 {3}○ todo {3}Parse input \[src\/parse\.ts\]\n {8}↳ read stdin\n {2}2 {3}❓ fog {4}\?\?\?\n {8}why: no output format chosen\n\n◌ draft — /]);
+    step(['show'], [/⚑ goal: Ship the checked parser\n¦ guards \(before you act\):\n {4}1 {2}no new deps\n\n {2}1 {3}○ todo {3}Parse input \[src\/parse\.ts\]\n {8}↳ 1 read stdin\n {2}2 {3}❓ fog {4}\?\?\?\n {8}why: no output format chosen\n\n◌ draft — /]);
     step(['done'], /track "plan" is a draft — no work starts before the human approves it: approve/, 1);
     step(['fork', '1', 'plan-deep'], /track "plan" is a draft — fork from it once the human approved it: approve/, 1);
     step(['close', 'plan', '--force'], /track "plan" is a draft — approve makes it a track, delete plan --force removes it/, 1);
@@ -379,7 +391,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['switch', 'plan'], [/resumed draft "plan"/, /◌ draft — /]);
     // verify hands the whole draft to a reader without the chat; it changes nothing
     step(['verify', 'now'], /usage: verify/, 1);
-    step(['verify'], [/verify "plan" — run this once, without the chat's context; it only proposes/, /a vague boundary/, /a missing guard/, /a bubble to split: more than a human can judge in one review/, /several jobs/, /a wide boundary: more than about five places/, /mixed kinds of work/, /no structure named: the hint doesn't say which format and ruleset/, /a hint that needs the chat/, /any kind of work, not only code/, /Propose, don't apply/, /a split: hint N … and a narrower boundary N … for the first part, then insert at N\+1 <title>/, /a boundary: boundary N <places>/, /a split adds bubbles, never nesting/, /── context: track "plan" — Plan ──\nPlan {3}S ○──❓ F {3}◌ draft\n⚑ goal: Ship the checked parser\n¦ guards \(before you act\):\n {4}1 {2}no new deps/, /Parse input \[src\/parse\.ts\]\n {8}↳ read stdin\n/, /⏸ stop — show the gaps to the human as proposed changes and wait/]);
+    step(['verify'], [/verify "plan" — run this once, without the chat's context; it only proposes/, /a vague boundary/, /a missing guard/, /a bubble to split: more than a human can judge in one review/, /several jobs/, /a wide boundary: more than about five places/, /mixed kinds of work/, /no structure named: no hint says which format and ruleset/, /a hint that needs the chat/, /any kind of work, not only code/, /Propose, don't apply/, /a split: hint N M … --force and a narrower boundary N … for the first part, then insert at\n {7}N\+1 <title>/, /a boundary: boundary N <places>/, /a split adds bubbles, never nesting/, /── context: track "plan" — Plan ──\nPlan {3}S ○──❓ F {3}◌ draft\n⚑ goal: Ship the checked parser\n¦ guards \(before you act\):\n {4}1 {2}no new deps/, /Parse input \[src\/parse\.ts\]\n {8}↳ 1 read stdin\n/, /⏸ stop — show the gaps to the human as proposed changes and wait/]);
     it('verify left plan.json as it was: still a draft', () => assert.strictEqual(read('plan').draft, true));
     step(['approve', 'now'], /usage: approve/, 1);
     step(['approve'], [/approved — the draft is a track now: keep to its guards\. Run verify once, then ask the human about every fog, and wait for another go before the first bubble/, /S ◐──❓ F {3}◐ Parse input › \?\?\?/, /¦ guards \(before you act\):/, /→ 1 {3}◐ todo {3}Parse input/]);

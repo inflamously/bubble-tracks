@@ -19,7 +19,7 @@ const WORKFLOW = (n: number) => `\
   5. Show the proposal to the human and wait.`;
 
 const STOP = (n: number) =>
-  `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title>, and hint ${n} <text> or boundary ${n} <places> if they changed.`;
+  `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title>, and if they changed, hint ${n} M <text> --force or boundary ${n} <places>.`;
 
 /** Run the predict command; returns an exit code, or undefined if `cmd` isn't it. With a title it stores the prediction; bare, it prints the workflow. */
 export function runPredictCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {

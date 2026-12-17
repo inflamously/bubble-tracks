@@ -4,17 +4,14 @@ import * as links from '../links/index.js';
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
 /** A bubble's boundary on a line of its own, or nothing when it has none. With a position it says whose it is. */
 export function printBoundary(bubble, opts, position) {
-    const places = lib.boundaryOf(bubble);
-    if (!places)
+    if (!bubble.boundary)
         return;
     const symbol = lib.symbolsFor(opts) === lib.SYMBOLS.ascii ? BOUNDARY_SYMBOL.ascii : BOUNDARY_SYMBOL.unicode;
-    console.log(`${symbol} boundary${position ? ` (bubble ${position})` : ''}: ${places}`);
+    console.log(`${symbol} boundary${position ? ` (bubble ${position})` : ''}: ${bubble.boundary}`);
 }
-/** A bubble's hint and its boundary, as the workflows print them with the bubble's context. */
-export function printHint(bubble, opts) {
-    const hint = lib.splitHint(bubble.hint || '').text;
-    if (hint)
-        console.log(`↳ ${hint}`);
+/** A bubble's hints, numbered, and its boundary, as the workflows print them with the bubble's context. */
+export function printHints(bubble, opts) {
+    (bubble.hints || []).forEach((hint, index) => console.log(`↳ ${index + 1} ${hint}`));
     printBoundary(bubble, opts);
 }
 /** The track's guards, numbered; nothing when it has none. */

@@ -63,9 +63,11 @@ export const HELP = `bubble-tracks — the bubble language
                                 drop guard N, or all of them (--all needs --force, after the human confirms)
   guard show                    list the guards (also printed on switch and after every guard change)
   handoff <note> | handoff -    save (or clear) the note a fresh chat reads to resume
-  hint N <text> | hint N -      attach (or clear) a note for that bubble
+  hint N <text>                 add a hint, a note for that bubble: three at most, shown numbered
+  hint N M <text> --force | hint N M - | hint N -
+                                overwrite hint M, drop it, or drop them all
   boundary N <places> | boundary N -
-                                set (or clear) the places that bubble's work may touch, apart from its hint
+                                set (or clear) the places that bubble's work may touch, apart from its hints
   own [N | N:M] | own [N | N:M] -
                                 the human takes bubbles to do themselves (◆ ◈ ◇ on the line), or hands them
                                 back to the agent; not done ones. Any time: own on an agent track and

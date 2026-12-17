@@ -1,5 +1,5 @@
 // The verify command: prints the verify workflow and the whole current track (line, goal, guards, every
-// bubble with its hint) for a subagent with no chat context to read once and report the plan's gaps.
+// bubble with its hints) for a subagent with no chat context to read once and report the plan's gaps.
 // It changes nothing itself; each gap comes back as a proposed command for the human to approve.
 
 import type { Ctx } from './args.js';
@@ -10,22 +10,22 @@ import { printTrack } from './print.js';
 const WORKFLOW = `\
   1. Hand over: start one subagent and give it this whole output, and nothing from the chat. If you
      can't start one, read the track below as if you had never seen the chat.
-  2. Read: the goal, the guards and every bubble with its hint and its boundary. The boundary stands in
+  2. Read: the goal, the guards and every bubble with its hints and its boundary. The boundary stands in
      brackets after the title, the active bubble's under the goal. This is all the builder will have.
   3. Report gaps, one line each, with the bubble number and the reason:
      - a vague boundary: a todo bubble with no boundary, or one that names no place to point at
      - a missing guard: something the goal or a hint rules out that no guard says
      - a bubble to split: more than a human can judge in one review. One sign is enough:
-         · several jobs: the hint asks for more than one result
+         · several jobs: the hints ask for more than one result
          · a wide boundary: more than about five places, or one place that holds many (a whole folder)
          · mixed kinds of work: such as building a thing and writing about it
-     - no structure named: the hint doesn't say which format and ruleset the result follows (a file
+     - no structure named: no hint says which format and ruleset the result follows (a file
        shape, a template, a page's sections), so nothing keeps the result easy to read
      - a hint that needs the chat: a word, a name or a decision the track doesn't explain
      These hold for any kind of work, not only code: a text, a page or a process splits the same way.
   4. Propose, don't apply: with each gap, the commands that close it. Change nothing.
-     - a split: hint N … and a narrower boundary N … for the first part, then insert at N+1 <title>,
-       hint N+1 … and boundary N+1 … for the next part. The track stays linear: a split adds bubbles, never nesting.
+     - a split: hint N M … --force and a narrower boundary N … for the first part, then insert at
+       N+1 <title>, hint N+1 … and boundary N+1 … for the next part. The track stays linear: a split adds bubbles, never nesting.
      - a structure: hint N … that names the format and the ruleset
      - a boundary: boundary N <places>
      - the rest: hint N … or guard …

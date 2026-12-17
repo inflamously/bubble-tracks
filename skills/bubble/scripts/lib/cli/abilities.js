@@ -3,7 +3,7 @@
 import * as path from 'node:path';
 import * as lib from '../index.js';
 import { currentTrack } from './bubbles.js';
-import { printHint, printTrack } from './print.js';
+import { printHints, printTrack } from './print.js';
 const INVOKE_RE = /^\/?bubble:(.*)$/;
 /** The footer: what "run once" means, for whichever agent reads the output. */
 const ONE_OFF = (type) => `↺ one-off — run the workflow above once on this ${type}, then report back to the human. ` +
@@ -51,7 +51,7 @@ function printContext(ability, { found, index }, { renderOpts }) {
     console.log(`── context: active bubble on track "${name}"${title} ──`);
     const mark = lib.markOf(b);
     console.log(`#${index + 1} "${b.title}" (${b.state}${mark ? `, ${mark}` : ''})`);
-    printHint(b, renderOpts);
+    printHints(b, renderOpts);
     (b.findings || []).forEach((f, n) => console.log(`found ${n + 1}: ${f}`));
 }
 /** Run an ability command; returns an exit code, or undefined if `cmd` isn't one. */

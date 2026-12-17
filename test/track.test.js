@@ -93,13 +93,13 @@ test('move: single bubble and block, position in the resulting track', () => {
 
 test('moveTo: block goes to the end of the target with new ids; linked bubbles stay', () => {
   const t = five();
-  t.bubbles[1].hint = 'b note';
+  t.bubbles[1].hints = ['b note'];
   t.bubbles[2].state = 'done';
   const target = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1 }], nextId: 2 };
   assert.strictEqual(T.moveTo(t, '2:3', target, 'other'), 'moved "B", "C" to track "other"');
   assert.strictEqual(titles(t), 'ADE');
   assert.deepStrictEqual(target.bubbles.slice(1), [
-    { title: 'B', state: 'todo', id: 2, hint: 'b note' },
+    { title: 'B', state: 'todo', id: 2, hints: ['b note'] },
     { title: 'C', state: 'done', id: 3 },
   ]);
   assert.strictEqual(target.nextId, 4);
@@ -111,13 +111,13 @@ test('moveTo: block goes to the end of the target with new ids; linked bubbles s
 
 test('mentions: "bubble N" in the notes follows its bubble through insert, move and remove', () => {
   const t = five();
-  t.bubbles[0].hint = 'feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9';
+  t.bubbles[0].hints = ['feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9'];
   t.bubbles[4].why = 'bubble 4 and 2 tests decide it';
   t.bubbles[4].findings = ['bubble 1 has the parser — src/parse.ts'];
   t.guards = ['no edits before bubble 3 is done'];
   t.handoff = { note: 'next: ask about bubble 2', at: 'now' };
   assert.strictEqual(T.add(t, 'New one', { at: 2 }), 'added bubble "New one"\nupdated 9 "bubble N" mentions in the notes');
-  assert.strictEqual(t.bubbles[0].hint, 'feeds bubble 5; see Bubbles 3, 4 and 6, bubble 3:4 and bubble 9'); // 9 names no bubble
+  assert.deepStrictEqual(t.bubbles[0].hints, ['feeds bubble 5; see Bubbles 3, 4 and 6, bubble 3:4 and bubble 9']); // 9 names no bubble
   assert.strictEqual(t.bubbles[5].why, 'bubble 5 and 2 tests decide it'); // after the singular, "and 2" counts something else
   assert.deepStrictEqual(t.bubbles[5].findings, ['bubble 1 has the parser — src/parse.ts']);
   assert.deepStrictEqual(t.guards, ['no edits before bubble 4 is done']);
@@ -125,16 +125,16 @@ test('mentions: "bubble N" in the notes follows its bubble through insert, move 
   assert.strictEqual(T.add(t, 'Last one'), 'added bubble "Last one"', 'an add at the end shifts nothing');
   T.remove(t, '7');
   T.remove(t, '2');
-  assert.strictEqual(t.bubbles[0].hint, 'feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9');
+  assert.deepStrictEqual(t.bubbles[0].hints, ['feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9']);
 
   assert.match(T.move(t, '4', '1'), /^moved "D" to 1\nupdated 9 "bubble N" mentions in the notes$/);
-  assert.strictEqual(t.bubbles[1].hint, 'feeds bubble 1; see Bubbles 3, 4 and 5, bubble 3:4 and bubble 9');
+  assert.deepStrictEqual(t.bubbles[1].hints, ['feeds bubble 1; see Bubbles 3, 4 and 5, bubble 3:4 and bubble 9']);
   assert.strictEqual(t.handoff.note, 'next: ask about bubble 3');
   assert.throws(() => T.move(t, '1', '9'), /bad position/);
   assert.strictEqual(t.handoff.note, 'next: ask about bubble 3', 'a refused move rewrites nothing');
 
   assert.strictEqual(T.remove(t, '3'), 'removed "B"\nupdated 7 "bubble N" mentions in the notes');
-  assert.strictEqual(t.bubbles[1].hint, 'feeds bubble 1; see Bubbles "B" (removed), 3 and 4, bubble "B" (removed):3 and bubble 9');
+  assert.deepStrictEqual(t.bubbles[1].hints, ['feeds bubble 1; see Bubbles "B" (removed), 3 and 4, bubble "B" (removed):3 and bubble 9']);
   assert.strictEqual(t.handoff.note, 'next: ask about bubble "B" (removed)');
   assert.deepStrictEqual(t.guards, ['no edits before bubble 3 is done']);
   T.move(t, '1', '4');
@@ -143,17 +143,17 @@ test('mentions: "bubble N" in the notes follows its bubble through insert, move 
 
 test('mentions: moveTo names a bubble that ends up on the other track by title and track', () => {
   const t = five();
-  t.bubbles[0].hint = 'after bubble 2, before bubble 4';
-  t.bubbles[1].hint = 'needs bubble 1 and bubble 3';
-  t.bubbles[2].hint = 'plain';
-  const target = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1, hint: 'bubble 1 is this one' }], nextId: 2 };
+  t.bubbles[0].hints = ['after bubble 2, before bubble 4'];
+  t.bubbles[1].hints = ['needs bubble 1 and bubble 3'];
+  t.bubbles[2].hints = ['plain'];
+  const target = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1, hints: ['bubble 1 is this one'] }], nextId: 2 };
   assert.strictEqual(T.moveTo(t, '2:3', target, 'other', 'main'), 'moved "B", "C" to track "other"\nupdated 3 "bubble N" mentions in the notes');
-  assert.strictEqual(t.bubbles[0].hint, 'after bubble "B" (now on track "other"), before bubble 2');
-  assert.strictEqual(target.bubbles[1].hint, 'needs bubble "A" (on track "main") and bubble 3');
-  assert.strictEqual(target.bubbles[0].hint, 'bubble 1 is this one', 'the target\'s own notes stay');
-  t.bubbles[1].hint = 'after bubble 1';
+  assert.deepStrictEqual(t.bubbles[0].hints, ['after bubble "B" (now on track "other"), before bubble 2']);
+  assert.deepStrictEqual(target.bubbles[1].hints, ['needs bubble "A" (on track "main") and bubble 3']);
+  assert.deepStrictEqual(target.bubbles[0].hints, ['bubble 1 is this one'], 'the target\'s own notes stay');
+  t.bubbles[1].hints = ['after bubble 1'];
   T.moveTo(t, '2', target, 'other');
-  assert.strictEqual(target.bubbles[3].hint, 'after bubble "A" (on the track it came from)');
+  assert.deepStrictEqual(target.bubbles[3].hints, ['after bubble "A" (on the track it came from)']);
 });
 
 test('remove: single and range', () => {
@@ -276,71 +276,55 @@ test('fog without a reason warns, and names the bubbles that still need one', ()
   assert.ok(t.bubbles.every((b) => b.state === 'fog'));
 });
 
-test('a todo bubble\'s hint without a boundary at its end warns, and is still saved', () => {
-  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'done' }, { title: 'C d', state: 'todo' }, { title: '???', state: 'fog' }] };
-  const note = / \(⚠ no \[Boundary: …\] at the end — name the places this bubble may touch\)$/;
-  assert.match(T.hint(t, '2', 'only the parser'), note);
-  assert.strictEqual(t.bubbles[1].hint, 'only the parser');
-  assert.match(T.hint(t, '2', '[Boundary: src/a.ts] only the parser'), note); // the boundary ends the hint
-  assert.match(T.hint(t, '2', 'only the parser [Boundary: ]'), note);
-  assert.strictEqual(T.hint(t, '2', 'only the parser [Boundary: src/a.ts, test/]'), 'hint on "C d": only the parser [Boundary: src/a.ts, test/]');
-  assert.strictEqual(T.hint(t, '1', 'a note'), 'hint on "A b": a note'); // done: its work is over
-  assert.strictEqual(T.hint(t, '3', 'a note'), 'hint on "???": a note'); // fog: not planned yet
-  assert.strictEqual(T.hint(t, '2', '-'), 'cleared hint on "C d" — its boundary stays: src/a.ts, test/');
-  assert.strictEqual(T.hint(t, '2', 'the lexer too'), 'hint on "C d": the lexer too'); // the boundary is kept, so no warning
+test('hint: adds up to three, overwrites one only with force, drops one or all', () => {
+  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'done' }] };
+  const [bubble] = t.bubbles;
+  assert.throws(() => T.hint(t, '1', ''), /hint needs text/);
+  assert.strictEqual(T.hint(t, '1', '-'), 'no hints on "A b" to drop');
+  assert.strictEqual(T.hint(t, '1', 'one'), 'hint 1 on "A b": one');
+  assert.throws(() => T.hint(t, '1', '1 uno'), /^Error: that overwrites hint 1 on "A b": one — re-run with --force, or add a hint instead: hint N <text>$/);
+  assert.strictEqual(T.hint(t, '1', '1 uno', { force: true }), 'hint 1 on "A b": "one" → "uno"'); // also with fewer than three
+  assert.throws(() => T.hint(t, '1', '2 files at most', { force: true }), /no hint 2 on "A b" — .*a new hint can't start with a number/);
+  assert.throws(() => T.hint(t, '1', '1', { force: true }), /hint 1 needs text/);
+  T.hint(t, '1', 'two');
+  assert.strictEqual(T.hint(t, '1', 'three'), 'hint 3 on "A b": three');
+  assert.throws(() => T.hint(t, '1', 'four', { force: true }), /"A b" has 3 hints, 3 at most — .*\n    1  uno\n    2  two\n    3  three$/);
+  assert.strictEqual(T.hint(t, '1', '2 -'), 'dropped hint 2 on "A b": two');
+  assert.deepStrictEqual(bubble.hints, ['uno', 'three']);
+  assert.strictEqual(T.hint(t, '1', '-'), 'dropped 2 hints on "A b"');
+  assert.ok(!('hints' in bubble));
 });
 
-test('boundary: set and clear, apart from the hint', () => {
-  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo', hint: 'a note' }] };
+test('hint: a todo bubble without a boundary warns, and the hints leave the boundary alone', () => {
+  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'done' }, { title: 'C d', state: 'todo' }, { title: '???', state: 'fog' }] };
+  assert.match(T.hint(t, '2', 'only the parser'), / \(⚠ no boundary — name the places this bubble may touch: boundary N <places>\)$/);
+  T.setBoundary(t, '2', 'src/a.ts');
+  assert.strictEqual(T.hint(t, '2', '-'), 'dropped 1 hint on "C d"');
+  assert.strictEqual(T.hint(t, '2', 'again'), 'hint 1 on "C d": again');
+  assert.strictEqual(t.bubbles[1].boundary, 'src/a.ts');
+  assert.strictEqual(T.hint(t, '1', 'a note'), 'hint 1 on "A b": a note'); // done: its work is over
+  assert.strictEqual(T.hint(t, '3', 'a note'), 'hint 1 on "???": a note'); // fog: not planned yet
+});
+
+test('boundary: set and clear, apart from the hints', () => {
+  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo', hints: ['a note'] }] };
   const [bubble] = t.bubbles;
   assert.strictEqual(T.setBoundary(t, '1', '-'), 'no boundary on "A b" to clear');
   assert.strictEqual(T.setBoundary(t, '1', 'src/a.ts, test/'), 'boundary on "A b": src/a.ts, test/');
-  assert.deepStrictEqual([bubble.hint, bubble.boundary], ['a note', 'src/a.ts, test/']);
-  T.hint(t, '1', 'another note');
-  assert.strictEqual(bubble.boundary, 'src/a.ts, test/');
-  T.setBoundary(t, '1', '[Boundary: src/b.ts]'); // typed the old way
-  assert.strictEqual(bubble.boundary, 'src/b.ts');
+  T.setBoundary(t, '1', 'src/b.ts');
+  assert.deepStrictEqual([bubble.hints, bubble.boundary], [['a note'], 'src/b.ts']);
   assert.strictEqual(T.setBoundary(t, '1', '-'), 'cleared boundary on "A b"');
-  assert.deepStrictEqual([bubble.hint, 'boundary' in bubble], ['another note', false]);
-});
-
-test('boundary: the brackets at the end of an old hint are read as it, and a bubble never has two', () => {
-  const old = (hint) => ({ title: 'T', bubbles: [{ title: 'A b', state: 'todo', hint }] });
-  let t = old('a note [Boundary: src/a.ts]');
-  assert.strictEqual(T.boundaryOf(t.bubbles[0]), 'src/a.ts');
-  assert.strictEqual(T.boundaryOf(old('a [Boundary: x] in the middle').bubbles[0]), undefined);
-  T.setBoundary(t, '1', 'src/b.ts');
-  assert.deepStrictEqual([t.bubbles[0].hint, t.bubbles[0].boundary], ['a note', 'src/b.ts']);
-  T.hint(t, '1', 'new [Boundary: src/c.ts]'); // the newest one counts
-  assert.deepStrictEqual([T.boundaryOf(t.bubbles[0]), 'boundary' in t.bubbles[0]], ['src/c.ts', false]);
-  assert.strictEqual(T.hint(t, '1', 'newer'), 'hint on "A b": newer — its boundary stays: src/c.ts');
-  assert.strictEqual(t.bubbles[0].boundary, 'src/c.ts');
-  t = old('[Boundary: src/a.ts]');
-  T.setBoundary(t, '1', '-');
-  assert.deepStrictEqual(t.bubbles[0], { title: 'A b', state: 'todo' }); // the hint was only its boundary
-});
-
-test('boundary: a plain last sentence of an old hint is read as it', () => {
-  const read = (hint) => T.boundaryOf({ title: 'A b', state: 'todo', hint });
-  assert.strictEqual(read('A note. Boundary: src/a.ts, .github/x.yml.'), 'src/a.ts, .github/x.yml');
-  assert.strictEqual(read('Boundary: src/a.ts'), 'src/a.ts');
-  assert.strictEqual(read('Boundary: src/a.ts. Then more work.'), undefined); // not at the end
-  assert.strictEqual(read('Explain what Boundary: means'), undefined); // not a sentence of its own
-  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo', hint: 'A note. Boundary: src/a.ts.' }] };
-  assert.strictEqual(T.hint(t, '1', 'newer'), 'hint on "A b": newer — its boundary stays: src/a.ts');
-  t.bubbles[0] = { title: 'A b', state: 'todo', hint: 'A note. Boundary: src/a.ts.' };
-  T.setBoundary(t, '1', 'src/b.ts');
-  assert.deepStrictEqual([t.bubbles[0].hint, t.bubbles[0].boundary], ['A note.', 'src/b.ts']);
+  assert.deepStrictEqual(bubble, { title: 'A b', state: 'todo', hints: ['a note'] });
 });
 
 test('boundary: the list prints it after the title, except the active one, and never twice', () => {
   const t = { title: 'T', bubbles: [
-    { title: 'A b', state: 'todo', hint: 'first [Boundary: src/a.ts]' },
-    { title: 'C d', state: 'todo', hint: 'old [Boundary: src/c.ts]', fork: 'c.json' },
+    { title: 'A b', state: 'todo', hints: ['first', 'second'], boundary: 'src/a.ts' },
+    { title: 'C d', state: 'todo', hints: ['old'], boundary: 'src/c.ts', fork: 'c.json' },
     { title: 'E f', state: 'todo', boundary: 'src/e.ts' },
   ] };
   const list = (track) => T.renderBubbleList(track, { ascii: false });
-  assert.strictEqual(list(t), '→ 1   ◐ todo   A b\n        ↳ first\n  2   ○ todo   C d ⑂ c.json [src/c.ts]\n        ↳ old\n  3   ○ todo   E f [src/e.ts]');
+  assert.strictEqual(list(t), '→ 1   ◐ todo   A b\n        ↳ 1 first\n        ↳ 2 second\n  2   ○ todo   C d ⑂ c.json [src/c.ts]\n        ↳ 1 old\n  3   ○ todo   E f [src/e.ts]');
   assert.match(list({ ...t, draft: true }), /A b \[src\/a\.ts\]\n/); // nothing is active on a draft
 });
 
@@ -356,9 +340,9 @@ test('boundary: follows "bubble N" mentions, and moves to another track', () => 
 test('hint: set, list shows it, clear', () => {
   const t = five();
   T.hint(t, '2', 'keep it soft');
-  assert.match(T.renderBubbleList(t, { ascii: true }), /B\n\s+↳ keep it soft/);
+  assert.match(T.renderBubbleList(t, { ascii: true }), /B\n\s+↳ 1 keep it soft/);
   T.hint(t, '2', '-');
-  assert.strictEqual(t.bubbles[1].hint, undefined);
+  assert.strictEqual(t.bubbles[1].hints, undefined);
 });
 
 test('render: prev ‹ active › next with labels shortened at word boundaries', () => {

@@ -1,15 +1,15 @@
 // The research command: prints the research workflow and one bubble's whole context (the track's goal and
-// guards, the bubble's hint, boundary, fog trail and findings, its neighbours) for the agent, or its subagents, to run
+// guards, the bubble's hints, boundary, fog trail and findings, its neighbours) for the agent, or its subagents, to run
 // once. It changes nothing itself; what the research finds goes on the bubble with finding N <text>.
 
 import * as lib from '../index.js';
 import { isAddr, type Ctx } from './args.js';
 import { currentTrack } from './bubbles.js';
-import { printGuards, printHint } from './print.js';
+import { printGuards, printHints } from './print.js';
 
 /** The workflow for bubble n: extend the human's intent, never overrule it. */
 const WORKFLOW = (n: number) => `\
-  1. Scope: bubble #${n} only, inside the goal and guards below. Its title, hint and fog stay the human's.
+  1. Scope: bubble #${n} only, inside the goal and guards below. Its title, hints and fog stay the human's.
   2. Questions: name the 2–3 things this bubble leaves open, the human's words first. If you can start
      subagents, give each one question and the context below, not the whole chat.
   3. Look: the codebase, its docs, the web. Bring back at least 2–3 guides or tips, each saying what it
@@ -34,7 +34,7 @@ export function printContext({ name, track }: lib.Found & { track: lib.Track }, 
   console.log(`#${i + 1} "${b.title}" (${b.state}${active}${mark ? `, ${mark}` : ''})`);
   if (b.why) console.log(`why: ${b.why}`);
   if (b.answer) console.log(`human: ${b.answer}`);
-  printHint(b, opts);
+  printHints(b, opts);
   (b.findings || []).forEach((f, n) => console.log(`found ${n + 1}: ${f}`));
   const prev = track.bubbles[i - 1];
   const next = track.bubbles[i + 1];

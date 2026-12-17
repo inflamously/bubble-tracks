@@ -1,5 +1,5 @@
 // The review command: prints the review workflow and the active bubble's context (the track's goal and
-// guards, the bubble with its hint, the bubble after it) for the agent to run once, when the bubble's work
+// guards, the bubble with its hints, the bubble after it) for the agent to run once, when the bubble's work
 // is finished and before done. It changes nothing itself; the human's yes to the review is what pops the bubble.
 import * as lib from '../index.js';
 import { currentTrack } from './bubbles.js';
@@ -23,7 +23,7 @@ const WORKFLOW = `\
   Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no
   other part: no summary, no "still open" list.`;
 const STOP = "⏸ stop — show the review to the human and wait. Only a yes on its own runs done; then go on with the next step. Anything else: don't run done.";
-/** What a yes leads to: the bubble after the active one with its boundary and hint, or the end of the track. */
+/** What a yes leads to: the bubble after the active one with its boundary and hints, or the end of the track. */
 function describeWhatFollows(track, activeIndex) {
     const following = track.bubbles[activeIndex + 1];
     if (!following)
@@ -31,9 +31,9 @@ function describeWhatFollows(track, activeIndex) {
     if (following.state === 'fog')
         return `after a yes: an unplanned step, the human plans it${following.why ? ` (why: ${following.why})` : ''}`;
     const whose = lib.ownedByHuman(track, following) ? " — the human's to do" : '';
-    const places = lib.boundaryOf(following);
-    const hint = lib.splitHint(following.hint || '').text;
-    return `after a yes: "${following.title}"${places ? ` [${places}]` : ''}${whose}${hint ? ` ↳ ${hint}` : ''}`;
+    const places = following.boundary ? ` [${following.boundary}]` : '';
+    const hints = (following.hints || []).map((hint, index) => `\n↳ ${index + 1} ${hint}`).join('');
+    return `after a yes: "${following.title}"${places}${whose}${hints}`;
 }
 /** Run the review command; returns an exit code, or undefined if `cmd` isn't it. */
 export function runReviewCommand(cmd, args, { dir, renderOpts }) {
