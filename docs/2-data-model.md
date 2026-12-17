@@ -24,7 +24,8 @@ interface Bubble {
   id?: number;        // stable id, survives move/insert/remove
   mark?: FogMark;     // what a fog waits for: predict or research
   fogtype?: FogType;  // only in old files: known-known … unknown-unknown; older files call it type, and it loads as fogtype
-  hint?: string;      // the human's note: the ↳ line
+  hints?: string[];   // the human's notes, three at most: the ↳ lines
+  boundary?: string;  // the places its work may touch, separated by commas
   owner?: 'user';     // the human does this bubble's work (hybrid tracks only)
   fork?: string;      // path to the child track this bubble waits for
   sides?: string[];   // paths to side tracks that diverged from it
@@ -40,7 +41,7 @@ A real one, trimmed:
   "title": "Src changes",
   "origin": { "track": "src-tour.json", "bubble": 1, "title": "Big picture map" },
   "bubbles": [
-    { "title": "Move entry points", "state": "todo", "id": 1, "hint": "Move src/bubble.ts, …" }
+    { "title": "Move entry points", "state": "todo", "id": 1, "hints": ["Move src/bubble.ts, …"] }
   ],
   "nextId": 4
 }

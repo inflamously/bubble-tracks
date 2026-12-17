@@ -11,7 +11,7 @@ If the request is empty, summarize where we are and what is next.
 If the request is a question, a critique, a discussion or a short read-only look, it is not work: read, answer with
 what you found and where, then stop. Create no draft and no track, and change no files.
 If the request is `switch <name>`: run `tracks` first, on its own (`switch` on an unknown name creates it). If the
-track exists, switch right away and don't ask why; read every bubble, hint, the goal and guards, and continue at
+track exists, switch right away and don't ask why; read every bubble, its hints and boundary, the goal and guards, and continue at
 the active bubble. If the name is short for an existing track (e.g. `flow` -> `flow-analysis`), resume that one; if
 you see a better name for a new one (e.g. `single commit` -> `single-commit`), use it. Say so in one line. If the
 track is new (or the request is "I want X"), plan in chat first: ask for the goal, then draft the guards
@@ -22,19 +22,19 @@ to do work themselves), bubbles (fog with its reason; `(yours)` on the human's).
 after the TL;DR only when a flow or structure is hard to follow in sentences (ASCII with every step in its own box
 in a terminal, Mermaid in a markdown file). Right after you show the first proposal, store it as a
 draft in one burst (`create <name> <title> --draft`, with `--ownership <mode>` unless `agent`; `goal`, `guard` per rule,
-`add`s, `hint`s, `own N` per bubble the human took). A change or a question from the human is not approval: make each
+`add`s, `hint`s, `boundary`s, `own N` per bubble the human took). A change or a question from the human is not approval: make each
 change on the draft with one command, show only the changed lines and the track line, and wait. Don't edit project
 files while `show` ends with the `◌ draft` line. Only on their explicit go, run `approve`. Then run `verify` once,
 follow the printed workflow, and apply only the changes the human agrees to. Then ask about the fog as below, and wait
 for another go before you start the first bubble. The goal is set once: a new goal is a new
-track (`diverge`); `goal <text> --force` rewords it only after the human confirms. One bubble per use case, its hint ending with its
-boundary in square brackets (`[Boundary: …]`: the files, domain or document sections it may touch), shown on a line of
-its own in the proposal; work past it: stop and propose an `insert`. After `approve` and `verify`, list every fog bubble by number and ask the human to answer each one
+track (`diverge`); `goal <text> --force` rewords it only after the human confirms. One bubble per use case. Its
+boundary names the files, domain or document sections it may touch: the proposal shows it as `[Boundary: …]` on a line of
+its own, and `boundary N <places>` stores it, never a hint; work past it: stop and propose an `insert`. After `approve` and `verify`, list every fog bubble by number and ask the human to answer each one
 with one of four replies:
 
 | Reply | Who writes the bubble | Command |
 |---|---|---|
-| `N: <their idea>` | The human. Their words are the bubble. | `fill N` with a short title, and the detail in a `hint` |
+| `N: <their idea>` | The human. Their words are the bubble. | `fill N` with a short title, the detail in a `hint`, and its `boundary` |
 | `N: <what they know so far>` | You, with the human: their words give a direction, so it stays fog. You read the code and ask a few questions first. | `answer N <their words>`, kept **as they said them**, then `predict N <title>` |
 | `N: predict` | You propose it from the track and the code, and store it. The human accepts it or rewrites it. | `next N predict` now, then `predict N <title>` when the fog becomes active |
 | `N: research` | Nobody yet. You research, the human guides, and then they reply again. | `next N research` |
@@ -42,7 +42,7 @@ with one of four replies:
 Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`. A fog without
 a reply is valid: it stays plain fog, and nothing blocks until the human picks one. Store each reply now, and do its work
 (predict, research, your questions) when the fog becomes active, unless the human asks sooner. Every fog gets one line on why it's unclear (`add ? <why>`).
-If the request is a bubble command (move, insert, remove, rename, hint, fog, next, fill, done, ...),
+If the request is a bubble command (move, insert, remove, rename, hint, boundary, fog, next, fill, done, ...),
 run exactly that through the CLI and show the result. Don't reinterpret it.
 Two exceptions: for `switch <name>`, run `tracks` first and check the name; if it is new, plan first, because `switch` would create
 an empty track. A typed `done` is their yes, also before a review: if the work is finished, run it and say in one line what is
@@ -58,9 +58,10 @@ doesn't pick, like "do it", is not now, so ask once more. An outright demand for
 pick of now, unless the job is big (several bubbles, or a choice only the human can make): then ask first. A now task
 still obeys the guards, the fog gate and the ownership (the active bubble's boundary doesn't limit it), and stays separate from the bubble's work (its
 own commit only if the work is being committed).
-`hint` replaces the whole hint: to add to one, repeat its old text word for word, add yours, and keep `[Boundary: …]` last. After a fork or diverge, sketch the new track fresh.
+`hint N <text>` adds a hint and leaves the others alone, three at most. Never overwrite
+(`hint N M <text> --force`) or drop (`hint N M - --force`) a hint on your own, not even an outdated one: show the human its text and ask first. After a fork or diverge, sketch the new track fresh.
 It already exists and is no draft: refine the proposal in chat and edit no project files, store it only on their go (`goal`, `guard`s,
-`add`s, `hint`s, `own`), skip `create` and `approve`, then run `verify` once, ask about the fog, and wait for another go.
+`add`s, `hint`s, `boundary`s, `own`), skip `create` and `approve`, then run `verify` once, ask about the fog, and wait for another go.
 If the human asks to research a bubble, run `research [N] [focus]` and follow the printed workflow once:
 extend their intent, never overrule it; note each guide or tip with `finding N <tip — source>`; propose
 inserts or a fork/diverge without applying them; never fill fog; then stop.
@@ -83,7 +84,7 @@ attempt" starts with their attempt. A hybrid track stays hybrid; after the first
 move into `hybrid`. `own N` on an agent track and `own N -` on a user track turn it hybrid for good: the CLI
 refuses them without `--force`, so confirm it with the human first.
 If the active bubble is fog: STOP. Never plan fog yourself. If the listing shows `[predict]` on it, run `predict N` and
-follow the printed workflow once: store your proposal with `predict N <title>` and `hint N <text>` (with its `[Boundary: …]`). If it shows `[predicted]`, the
+follow the printed workflow once: store your proposal with `predict N <title>`, `hint N <text>` and `boundary N <places>`. If it shows `[predicted]`, the
 proposal waits for the human: show it and wait; bare `fill N` accepts it. If it shows `[research]` and no `found` lines, run `research N`, show the findings, then ask for a reply again.
 If it shows `[research]` with `found` lines, don't research again: show them and ask for a reply; if they now say what they know so far,
 store it with `answer N <their words>` and run `next N predict`. If it shows only a `human:` line, that is their reply: read the code, ask a

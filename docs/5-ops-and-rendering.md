@@ -35,7 +35,8 @@ Addresses come from `model.ts`: `resolve(track, addr)` turns `"3"` into index `2
 | `setType` | `type [N] TYPE` | records the knowledge level | unknown type; bubble isn't fog |
 | `fill` | `fill [N] <title>` | fog → todo with the human's title | bubble isn't fog (use `rename`) |
 | `rename` | `rename N <title>` | changes a planned bubble's title | bubble is fog (use `fill`) |
-| `hint` | `hint N <text\|->` | sets or clears the note | — |
+| `hint` | `hint N <text>`, `hint N M <text> --force`, `hint N [M] - --force` | adds a note, overwrites note M, drops one or all | a fourth note; an overwrite or drop without `--force`; no note M |
+| `setBoundary` | `boundary N <places\|->` | sets or clears the places the work may touch; warns on more than five | — |
 | `remove` | `remove N[:M]` | splices the bubbles out | bad range |
 | `move` | `move N[:M] to M` | moves a block so it **starts at M in the resulting track** | bad position (the block is put back first) |
 | `setHandoff` | `handoff <note\|->` | stores `{ note, at: "YYYY-MM-DD HH:MM UTC" }` | empty note |
@@ -59,7 +60,7 @@ The ops know nothing about other tracks. The CLI wraps them:
 ### Things worth knowing
 
 - **`remove` doesn't check links.** Removing a bubble that has a `fork` or `sides` leaves the child's `parent`/`origin` pointing at an id that no longer exists.
-- **`fog` keeps the old title and hint.** The listing still shows the title; the one-line render hides it behind `❓ needs you` when the bubble is active.
+- **`fog` keeps the old title, hints and boundary.** The listing still shows the title; the one-line render hides it behind `❓ needs you` when the bubble is active.
 - **`move` positions count after the block is lifted out.** `move 2 to 3` on `A B C D` gives `A C B D`.
 - **`markFork`/`markDiverge` return the same bubble object** with `id` typed as present (`Object.assign(b, { id })`), so the caller can write the link without a non-null check.
 
@@ -87,7 +88,7 @@ That 20-character cut is why SKILL.md asks for 2–4 word titles: a longer title
 
 ### The listing: `renderBubbleList(track, opts)`
 
-What `show` prints under the line: `→` on the active row, a 1-based number (the address the commands use), symbol, state, title, then `[type]`, `⑂ fork`, `↗ side` links, and the hint on its own `↳` line. The handoff note is added by `cli/print.ts`, not here.
+What `show` prints under the line: `→` on the active row, a 1-based number (the address the commands use), symbol, state, title, then `[type]`, `⑂ fork`, `↗ side` links, the boundary in brackets, and each hint on its own numbered `↳` line. The active bubble's boundary stands under the goal instead. That line and the handoff note are added by `cli/print.ts`, not here.
 
 ### Options and environment
 

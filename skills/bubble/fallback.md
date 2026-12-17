@@ -18,8 +18,8 @@ With Node, the CLI checks these rules on every command. Without it, check each o
 
 - **A title has 2–4 words.** This holds for `add`, `insert`, `fill` and `rename`. The track line cuts each label at 20 characters, so a longer title is cut off. Details and scope go in the `hints`, the places in the `boundary`. The CLI only warns here: if the human wants another length, keep their title.
 - **Every fog has a `why`.** It says in one line why the bubble is unclear: what is missing or undecided, never what the bubble is. When you make a fog with `add ?` or `fog` and have no reason yet, ask the human for it or write it, then set `why`.
-- **A todo bubble has a boundary.** Its `boundary` names the places the bubble may touch, separated by commas. A fog bubble and a done bubble need none.
-- **A bubble has three hints at most.** Before you would add a fourth, show the human the three and ask which one to overwrite or drop. Never overwrite a hint just to add something.
+- **A todo bubble has a boundary.** Its `boundary` names the places the bubble may touch, separated by commas. More than about five places often means two bubbles. Check this before you `approve`, after you `fill`, and at the `review`. A fog bubble and a done bubble need none.
+- **A bubble has three hints at most.** Never overwrite or drop a hint on your own, not even an outdated one: show the human its text and ask first.
 - **Only a fog bubble gets a `mark`.** Don't set `mark` on a todo or done bubble. If the human wants a planned bubble predicted or researched, it has to become fog first. A filled bubble keeps the `mark` it got as fog.
 - **Turning a track `hybrid` is permanent.** `own` on a track with no `ownership`, and `own … -` on a `user` track, both do it. Say that there is no way back, and make the edit only after the human confirms. On a track that is already `hybrid`, `own` needs no confirmation.
 
@@ -92,7 +92,7 @@ N is a 1-based position on the track. When N is left out, it means the active bu
 | `fill [N] [title]` | Only for a fog bubble: set `title`, and set `state` to `todo`. Bare, the title is the stored `prediction`, which is then removed. Without a `title` and without a `prediction`, refuse. Never fill fog yourself. |
 | `next [N] predict` · `next [N] research` | Only for a fog bubble: set `mark`, and delete `fogtype`. It stays fog. |
 | `why [N] <text>` · `answer [N] <text>` | Only for a fog bubble: set `why` or `answer`, or delete the field with `-`. |
-| `hint N <text>` · `hint N M <text> --force` · `hint N M -` · `hint N -` | Append to `hints` (three at most), overwrite hint M, drop hint M, or delete `hints`. Delete the field when it ends up empty. The `boundary` stays. `show` lists them as `↳ 1`, `↳ 2`… |
+| `hint N <text>` · `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Append to `hints` (three at most), overwrite hint M, drop hint M, or delete `hints`. All but the first only after the human confirms. Delete the field when it ends up empty. The `boundary` stays. `show` lists them as `↳ 1`, `↳ 2`… |
 | `boundary N <places>` · `boundary N -` | Set `boundary`, or delete the field with `-`. The `hints` stay. |
 | `own [N \| N:M]` · `own [N \| N:M] -` | Only when the human asks, and only for bubbles that aren't `done`: set `owner` to `user`, or delete the field with `-`. On a track with no `ownership`, `own` first sets `ownership` to `hybrid`; `own … -` has nothing to hand back there. On a `user` track, `own` changes nothing; `own … -` first makes the track `hybrid` as the `switch` row says, then deletes `owner` on those bubbles. Both steps into `hybrid` are permanent: make them only after the human confirms (with Node, `--force`). |
 | `handoff <note>` · `handoff -` | Set `handoff` to `{ "note", "at" }`, or delete it with `-`. |

@@ -8,7 +8,7 @@ The CLI is what agents and humans actually run: `node skills/bubble/scripts/cli/
 | `src/lib/cli/main.ts` | `run()`: parse, build the context, dispatch, turn errors into exit 1. Shared with the demo site, which bundles it |
 | `src/lib/cli/args.ts` | `HELP` text, `parseArgs`, address helpers (`isAddr`, `isRange`, `needAddr`), the `Ctx` type |
 | `src/lib/cli/tracks.ts` | **track-level** commands: `init` `create` `switch` `tracks` `fork` `diverge` `close` `delete` |
-| `src/lib/cli/bubbles.ts` | **bubble-level** commands on the current track: `show` `add` `insert` `remove` `move` `rename` `title` `handoff` `hint` `fog` `type` `fill` `done` |
+| `src/lib/cli/bubbles.ts` | **bubble-level** commands on the current track: `show` `add` `insert` `remove` `move` `rename` `title` `handoff` `hint` `boundary` `fog` `type` `fill` `done` |
 | `src/lib/cli/review.ts` | the `review` command: prints the review workflow and the active bubble's context, to run before `done`. Changes nothing |
 | `src/lib/cli/print.ts` | `printTrack`: what `show` and every change print, and the exit 3 for fog |
 

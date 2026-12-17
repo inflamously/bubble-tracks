@@ -193,7 +193,7 @@ When the agent reaches a fog bubble, you answer it with one of four replies:
 | `N: predict` | The agent: you accept or rewrite it. | `next N predict` |
 | `N: research` | Nobody yet: the agent researches first. | `next N research` |
 
-- **Your idea:** your words are the bubble. `fill N` takes a short title, and the detail goes in a `hint`.
+- **Your idea:** your words are the bubble. `fill N` takes a short title, the detail goes in a `hint`, and `boundary N` names what it may touch.
 - **What you know so far:** your words give a direction, so it stays fog.
   - `answer N <your words>` keeps them.
   - The agent reads the code, asks you a few questions, then stores its proposal: `predict N <title>`.
@@ -254,7 +254,7 @@ Say "let's research" or `research 4` when a bubble needs information nobody has 
 - The agent looks things up for that one bubble.<br>
   It notes each guide or tip on it, with its source, as a `finding`.
 - Then it proposes new bubbles or a fork, and you decide.
-- Research only adds: it never renames a bubble, rewrites your hint or fills fog.
+- Research only adds: it never renames a bubble, rewrites your hints or fills fog.
 
 ### Abilities
 
@@ -269,7 +269,7 @@ description: Check the active bubble is ready to build
 type: bubble
 ---
 Restate the bubble's task in one line, and list the files it will touch.
-Flag anything its hint leaves open as a question for the human.
+Flag anything its hints leave open as a question for the human.
 ```
 
 - When both places have an ability with the same name, the project one wins.
@@ -322,7 +322,9 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 | `move N to M` · `move N:M to M` | Move a bubble or block so it starts at position M |
 | `move N --to <track>` · `move N:M --to <track>` | Move a bubble or block to the end of another track |
 | `rename N <title>` | Retitle a planned bubble |
-| `hint N <text>` · `hint N -` | Attach (or clear) a note for that bubble |
+| `hint N <text>` | Add a note for that bubble, three at most |
+| `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Overwrite note M, drop it, or drop them all |
+| `boundary N <places>` · `boundary N -` | Set (or clear) the places that bubble's work may touch |
 | `own [N \| N:M]` · `own [N \| N:M] -` | Take bubbles to do yourself, or hand them back to the agent (not done ones). `own` on an agent track and `own -` on a user track switch it to hybrid for good, so they need `--force` |
 | `review` | Print the review workflow and the active bubble's context, to run once when its work is finished: the agent shows you the result and waits |
 | `done` | Pop the active bubble, after your yes to its review; the last one closes the track |
@@ -352,12 +354,12 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 
 - `N` is the Nth bubble on the track. Omitted, it means the active bubble.<br>
   `N:M` is N through M, inclusive.
-- `--to <track>` (or `--to=<track>`) on `add`, `insert` and `hint` writes into another existing track.<br>
+- `--to <track>` (or `--to=<track>`) on `add`, `insert`, `hint` and `boundary` writes into another existing track.<br>
   The current track stays current.
 - A word that starts with `-` is an option. Put text like that after `--`: `hint 2 -- use -v for verbose`.
 - Options go before or after the text, each once. An option in the middle of the text is refused.
 - `--force` confirms the steps that can't be undone: `close`, `delete`, `guard drop --all`, a reworded `goal`,<br>
-  fog on a done bubble, and an `own` that turns a track hybrid.
+  fog on a done bubble, an overwritten or dropped hint, and an `own` that turns a track hybrid.
 
 </details>
 
@@ -372,7 +374,7 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
   "bubbles": [
     { "title": "Repro", "state": "done", "id": 1 },
     { "title": "???", "state": "fog", "mark": "research", "why": "the cause is unknown", "id": 2 },
-    { "title": "Patch", "state": "todo", "hint": "Fix the cause. [Boundary: src/generate/]", "id": 3 }
+    { "title": "Patch", "state": "todo", "hints": ["Fix the cause, not the symptom"], "boundary": "src/generate/", "id": 3 }
   ],
   "nextId": 4
 }
