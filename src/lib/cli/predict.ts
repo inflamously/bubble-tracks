@@ -12,12 +12,14 @@ const WORKFLOW = (n: number) => `\
   1. Scope: fog #${n} only, inside the goal and guards below. Its why and the human's words are where you start.
   2. Read: the whole track (show), and the code in reach: what the bubbles before it built, and what the
      bubbles after it need.
-  3. Propose: a title (2–4 words), a hint that says what the bubble does, and its [Boundary: …].
-  4. Store it: predict ${n} <title>, then hint ${n} <text>. Never run fill yourself.
+  3. Propose: a title (2–4 words), a hint that says what the bubble does, and its boundary: the
+     places its work may touch.
+  4. Store it: predict ${n} <title>, then hint ${n} <text> and boundary ${n} <places>. Never run fill
+     yourself.
   5. Show the proposal to the human and wait.`;
 
 const STOP = (n: number) =>
-  `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title> and hint ${n} <text>.`;
+  `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title>, and hint ${n} <text> or boundary ${n} <places> if they changed.`;
 
 /** Run the predict command; returns an exit code, or undefined if `cmd` isn't it. With a title it stores the prediction; bare, it prints the workflow. */
 export function runPredictCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {

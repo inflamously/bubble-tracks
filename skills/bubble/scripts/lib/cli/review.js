@@ -23,7 +23,7 @@ const WORKFLOW = `\
   Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no
   other part: no summary, no "still open" list.`;
 const STOP = "⏸ stop — show the review to the human and wait. Only a yes on its own runs done; then go on with the next step. Anything else: don't run done.";
-/** What a yes leads to: the bubble after the active one with its hint, or the end of the track. */
+/** What a yes leads to: the bubble after the active one with its boundary and hint, or the end of the track. */
 function describeWhatFollows(track, activeIndex) {
     const following = track.bubbles[activeIndex + 1];
     if (!following)
@@ -31,7 +31,9 @@ function describeWhatFollows(track, activeIndex) {
     if (following.state === 'fog')
         return `after a yes: an unplanned step, the human plans it${following.why ? ` (why: ${following.why})` : ''}`;
     const whose = lib.ownedByHuman(track, following) ? " — the human's to do" : '';
-    return `after a yes: "${following.title}"${whose}${following.hint ? ` ↳ ${following.hint}` : ''}`;
+    const places = lib.boundaryOf(following);
+    const hint = lib.splitHint(following.hint || '').text;
+    return `after a yes: "${following.title}"${places ? ` [${places}]` : ''}${whose}${hint ? ` ↳ ${hint}` : ''}`;
 }
 /** Run the review command; returns an exit code, or undefined if `cmd` isn't it. */
 export function runReviewCommand(cmd, args, { dir, renderOpts }) {

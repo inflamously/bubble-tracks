@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import * as lib from '../index.js';
 import type { Ctx } from './args.js';
 import { currentTrack } from './bubbles.js';
-import { printTrack } from './print.js';
+import { printHint, printTrack } from './print.js';
 
 const INVOKE_RE = /^\/?bubble:(.*)$/;
 
@@ -59,7 +59,7 @@ function printContext(ability: lib.Ability, { found, index }: ReturnType<typeof 
   console.log(`── context: active bubble on track "${name}"${title} ──`);
   const mark = lib.markOf(b);
   console.log(`#${index + 1} "${b.title}" (${b.state}${mark ? `, ${mark}` : ''})`);
-  if (b.hint) console.log(`↳ ${b.hint}`);
+  printHint(b, renderOpts);
   (b.findings || []).forEach((f, n) => console.log(`found ${n + 1}: ${f}`));
 }
 

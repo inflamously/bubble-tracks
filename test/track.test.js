@@ -333,6 +333,17 @@ test('boundary: a plain last sentence of an old hint is read as it', () => {
   assert.deepStrictEqual([t.bubbles[0].hint, t.bubbles[0].boundary], ['A note.', 'src/b.ts']);
 });
 
+test('boundary: the list prints it after the title, except the active one, and never twice', () => {
+  const t = { title: 'T', bubbles: [
+    { title: 'A b', state: 'todo', hint: 'first [Boundary: src/a.ts]' },
+    { title: 'C d', state: 'todo', hint: 'old [Boundary: src/c.ts]', fork: 'c.json' },
+    { title: 'E f', state: 'todo', boundary: 'src/e.ts' },
+  ] };
+  const list = (track) => T.renderBubbleList(track, { ascii: false });
+  assert.strictEqual(list(t), '→ 1   ◐ todo   A b\n        ↳ first\n  2   ○ todo   C d ⑂ c.json [src/c.ts]\n        ↳ old\n  3   ○ todo   E f [src/e.ts]');
+  assert.match(list({ ...t, draft: true }), /A b \[src\/a\.ts\]\n/); // nothing is active on a draft
+});
+
 test('boundary: follows "bubble N" mentions, and moves to another track', () => {
   const t = { title: 'T', bubbles: [{ title: 'A', state: 'todo', boundary: 'the files of bubble 2' }, { title: 'B', state: 'todo' }] };
   T.add(t, 'New one', { at: 1 });

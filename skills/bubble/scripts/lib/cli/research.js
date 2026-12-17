@@ -1,10 +1,10 @@
 // The research command: prints the research workflow and one bubble's whole context (the track's goal and
-// guards, the bubble's hint, fog trail and findings, its neighbours) for the agent, or its subagents, to run
+// guards, the bubble's hint, boundary, fog trail and findings, its neighbours) for the agent, or its subagents, to run
 // once. It changes nothing itself; what the research finds goes on the bubble with finding N <text>.
 import * as lib from '../index.js';
 import { isAddr } from './args.js';
 import { currentTrack } from './bubbles.js';
-import { printGuards } from './print.js';
+import { printGuards, printHint } from './print.js';
 /** The workflow for bubble n: extend the human's intent, never overrule it. */
 const WORKFLOW = (n) => `\
   1. Scope: bubble #${n} only, inside the goal and guards below. Its title, hint and fog stay the human's.
@@ -32,8 +32,7 @@ export function printContext({ name, track }, i, opts) {
         console.log(`why: ${b.why}`);
     if (b.answer)
         console.log(`human: ${b.answer}`);
-    if (b.hint)
-        console.log(`↳ ${b.hint}`);
+    printHint(b, opts);
     (b.findings || []).forEach((f, n) => console.log(`found ${n + 1}: ${f}`));
     const prev = track.bubbles[i - 1];
     const next = track.bubbles[i + 1];

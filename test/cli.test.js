@@ -857,7 +857,7 @@ test('review prints the workflow and what a yes leads to; it refuses where nothi
   assert.strictEqual(r.status, 0, r.stderr);
   assert.match(r.stdout, /^review #1 "A" — run this once, when its work is finished and before done\n/);
   assert.match(r.stdout, /⚑ goal: Ship C\n#1 "A" \(todo, active\)/);
-  assert.match(r.stdout, /after a yes: "B" ↳ use the old parser \[Boundary: src\/parse\.ts\]\n/);
+  assert.match(r.stdout, /after a yes: "B" \[src\/parse\.ts\] ↳ use the old parser\n/);
   assert.match(r.stdout, /⏸ stop — show the review to the human and wait/);
   assert.strictEqual(track().bubbles[0].state, 'todo'); // it changes nothing
   assert.strictEqual(run('review', '2').status, 1);

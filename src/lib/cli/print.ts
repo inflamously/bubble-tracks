@@ -1,7 +1,24 @@
-// What `show` and every mutation print: the track line, the goal, the ownership (unless it is the agent's; and guards on switch, guard or a draft), the listing, the handoff note or closed line, the draft notice, the fog warning or the human's-bubble notice.
+// What `show` and every mutation print: the track line, the goal, the active bubble's boundary, the ownership (unless it is the agent's; and guards on switch, guard or a draft), the listing, the handoff note or closed line, the draft notice, the fog warning or the human's-bubble notice.
 
 import * as lib from '../index.js';
 import * as links from '../links/index.js';
+
+const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
+
+/** A bubble's boundary on a line of its own, or nothing when it has none. With a position it says whose it is. */
+export function printBoundary(bubble: lib.Bubble, opts?: lib.RenderOpts, position?: number): void {
+  const places = lib.boundaryOf(bubble);
+  if (!places) return;
+  const symbol = lib.symbolsFor(opts) === lib.SYMBOLS.ascii ? BOUNDARY_SYMBOL.ascii : BOUNDARY_SYMBOL.unicode;
+  console.log(`${symbol} boundary${position ? ` (bubble ${position})` : ''}: ${places}`);
+}
+
+/** A bubble's hint and its boundary, as the workflows print them with the bubble's context. */
+export function printHint(bubble: lib.Bubble, opts?: lib.RenderOpts): void {
+  const hint = lib.splitHint(bubble.hint || '').text;
+  if (hint) console.log(`↳ ${hint}`);
+  printBoundary(bubble, opts);
+}
 
 /** The track's guards, numbered; nothing when it has none. */
 export function printGuards(track: lib.Track, opts?: lib.RenderOpts): void {
@@ -44,6 +61,8 @@ export function printTrack(file: string, track: lib.Track, opts?: lib.RenderOpts
   if (track.parent) console.log(`${fork} fork of ${links.linkLabel(file, track.parent)} in ${track.parent.track}`);
   if (track.origin) console.log(`${side} diverged from ${links.linkLabel(file, track.origin)} in ${track.origin.track}`);
   if (track.goal) console.log(`${lib.symbolsFor(opts).goal} goal: ${track.goal}`);
+  const current = track.closed || track.draft ? null : lib.activeBubble(track); // the list prints the others' boundaries
+  if (current) printBoundary(current, opts, lib.activeIndex(track) + 1);
   if (track.ownership) console.log(`${lib.symbolsFor(opts).owner} ${lib.describeOwnership(track)}`);
   if (guards || track.draft) printGuards(track, opts); // a draft is the proposal: its guards are part of it
   console.log('');
