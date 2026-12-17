@@ -20,11 +20,15 @@ export function missingBoundaryWarning(track: Track, positions: number[]): strin
   return `⚠ no boundary on bubbles ${missing.join(', ')} — name the places each may touch: boundary N <places>`;
 }
 
-/** Set a bubble's boundary; "-" or empty clears it. More than five places only warn: the boundary is still saved. */
-export function setBoundary(track: Track, addr: Addr, places: string): string {
+/** Set a bubble's boundary; "-" or empty clears it. Replacing or clearing one needs force, after the human confirms. More than five places only warn: the boundary is still saved. */
+export function setBoundary(track: Track, addr: Addr, places: string, { force = false }: { force?: boolean } = {}): string {
   const bubble = track.bubbles[resolve(track, addr)];
-  if (!places || places === '-') {
-    if (!bubble.boundary) return `no boundary on "${bubble.title}" to clear`;
+  const clear = !places || places === '-';
+  if (clear && !bubble.boundary) return `no boundary on "${bubble.title}" to clear`;
+  if (bubble.boundary && bubble.boundary !== places && !force) {
+    throw new Error(`that ${clear ? 'clears' : 'replaces'} the boundary on "${bubble.title}": ${bubble.boundary} — confirm with the human, then re-run with --force`);
+  }
+  if (clear) {
     delete bubble.boundary;
     return `cleared boundary on "${bubble.title}"`;
   }

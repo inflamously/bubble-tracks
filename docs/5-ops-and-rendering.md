@@ -36,7 +36,7 @@ Addresses come from `model.ts`: `resolve(track, addr)` turns `"3"` into index `2
 | `fill` | `fill [N] <title>` | fog → todo with the human's title | bubble isn't fog (use `rename`) |
 | `rename` | `rename N <title>` | changes a planned bubble's title | bubble is fog (use `fill`) |
 | `hint` | `hint N <text>`, `hint N M <text> --force`, `hint N [M] - --force` | adds a note, overwrites note M, drops one or all | a fourth note; an overwrite or drop without `--force`; no note M |
-| `setBoundary` | `boundary N <places\|->` | sets or clears the places the work may touch; warns on more than five | — |
+| `setBoundary` | `boundary N <places\|->` | sets or clears the places the work may touch; warns on more than five | replacing or clearing one without `--force` |
 | `remove` | `remove N[:M]` | splices the bubbles out | bad range |
 | `move` | `move N[:M] to M` | moves a block so it **starts at M in the resulting track** | bad position (the block is put back first) |
 | `setHandoff` | `handoff <note\|->` | stores `{ note, at: "YYYY-MM-DD HH:MM UTC" }` | empty note |
@@ -59,6 +59,7 @@ The ops know nothing about other tracks. The CLI wraps them:
 
 ### Things worth knowing
 
+- **A draft needs no `--force` for its goal, hints and boundaries.** The ops don't know that: `cli/bubbles.ts` passes `force` for a draft.
 - **`remove` doesn't check links.** Removing a bubble that has a `fork` or `sides` leaves the child's `parent`/`origin` pointing at an id that no longer exists.
 - **`fog` keeps the old title, hints and boundary.** The listing still shows the title; the one-line render hides it behind `❓ needs you` when the bubble is active.
 - **`move` positions count after the block is lifted out.** `move 2 to 3` on `A B C D` gives `A C B D`.

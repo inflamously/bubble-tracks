@@ -324,7 +324,7 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 | `rename N <title>` | Retitle a planned bubble |
 | `hint N <text>` | Add a note for that bubble, three at most |
 | `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Overwrite note M, drop it, or drop them all |
-| `boundary N <places>` · `boundary N -` | Set (or clear) the places that bubble's work may touch |
+| `boundary N <places>` · `boundary N - --force` | Set (or clear) the places that bubble's work may touch. Replacing them needs `--force` too |
 | `own [N \| N:M]` · `own [N \| N:M] -` | Take bubbles to do yourself, or hand them back to the agent (not done ones). `own` on an agent track and `own -` on a user track switch it to hybrid for good, so they need `--force` |
 | `review` | Print the review workflow and the active bubble's context, to run once when its work is finished: the agent shows you the result and waits |
 | `done` | Pop the active bubble, after your yes to its review; the last one closes the track |
@@ -359,7 +359,8 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 - A word that starts with `-` is an option. Put text like that after `--`: `hint 2 -- use -v for verbose`.
 - Options go before or after the text, each once. An option in the middle of the text is refused.
 - `--force` confirms the steps that can't be undone: `close`, `delete`, `guard drop --all`, a reworded `goal`,<br>
-  fog on a done bubble, an overwritten or dropped hint, and an `own` that turns a track hybrid.
+  fog on a done bubble, an overwritten or dropped hint, a replaced or cleared boundary,<br>
+  and an `own` that turns a track hybrid. On a draft, the goal, hints and boundaries change without it.
 
 </details>
 

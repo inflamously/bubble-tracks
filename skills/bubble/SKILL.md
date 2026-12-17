@@ -30,7 +30,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `show` | Render the track and list its bubbles with addresses. Exits **3** if the active bubble is fog. |
 | `switch [name] [title]` | Resume track `<name>`, or create it if it doesn't exist. It becomes current. No name: resume the current track (else the default `track`). A new name that starts an open track's name or is a typo or two from it (`flow` → `flow-analysis`) is refused, naming the match; `create` makes it. Names ignore case: `switch Flow-Analysis` resumes `flow-analysis`, and `create` refuses a case-only twin. |
 | `create <name> [title]` | Create a new track (refuses if it exists) and make it current |
-| `create <name> [title] --draft` | Create it as a **draft**: the proposal, stored. Every plan command works on it. Nothing on it is active: the gate blocks project edits, and `done`, `fork`, `diverge` and `close` refuse. `show` prints it with its guards. Its goal can be reworded without `--force`. |
+| `create <name> [title] --draft` | Create it as a **draft**: the proposal, stored. Every plan command works on it. Nothing on it is active: the gate blocks project edits, and `done`, `fork`, `diverge` and `close` refuse. `show` prints it with its guards. Its goal, hints and boundaries can be changed without `--force`. |
 | `approve` | The human's go: turn the current draft into a normal track. Refuses a draft with no bubbles. |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work on that track; `create` and `init` take it too. A hybrid track stays hybrid. After the first `done`, `agent` and `user` only move into `hybrid`. See **Ownership**. |
 | `tracks` · `tracks --closed` · `tracks --all` | List the tracks, current marked `→`. Closed tracks are hidden (except the current one) and counted in a footer; `--closed` lists only closed tracks, `--all` lists everything. |
@@ -52,8 +52,8 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `guard show` | List the guards. `switch` (resume) and every guard change print them too; `show` doesn't. |
 | `handoff <note>` · `handoff -` | Save (or clear) the note a fresh chat reads to resume this track |
 | `hint N <text>` | Add a hint: the human's note for that bubble. The hints already there stay. A bubble holds three at most, shown numbered: a fourth is refused, and the three are listed. Never overwrite or drop a hint on your own, not even an outdated one: show the human its text and ask first. A new hint can't start with a number. |
-| `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Overwrite hint M, drop it, or drop them all. Without `--force` each refuses and names what would be lost; add it only after the human confirms. The boundary stays. |
-| `boundary N <places>` · `boundary N -` | Set (or clear) the places that bubble's work may touch, separated by commas. `show` prints the active bubble's boundary under the goal, and the others in brackets after the title. Warns on more than five places. `approve`, `fill` and `review` warn when a planned bubble has none. |
+| `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Overwrite hint M, drop it, or drop them all. Without `--force` each refuses and names what would be lost; add it only after the human confirms. A draft needs no `--force`. The boundary stays. |
+| `boundary N <places>` · `boundary N - --force` | Set (or clear) the places that bubble's work may touch, separated by commas. `show` prints the active bubble's boundary under the goal, and the others in brackets after the title. Replacing a boundary needs `--force` too. Without it, both refuse and name the old places; add it only after the human confirms. A draft needs no `--force`. Warns on more than five places. `approve`, `fill` and `review` warn when a planned bubble has none. |
 | `fog [N \| N:M] [predict \| research]` | Turn bubbles into fog. With `predict` or `research`, also say what they wait for, as `next` does. Done bubbles need `--force`, after the human confirms. Refuses a bubble whose fork is still open. Warns when a fog has no `why` yet. |
 | `why [N] <text>` · `why [N] -` | Say (or clear) why a fog bubble is unclear: not what it is |
 | `next [N] predict` · `next [N] research` | Record what a fog waits for: your prediction or your research. It stays fog. Fog only: the CLI refuses any other bubble. |
@@ -145,7 +145,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    **Store the proposal as a draft.** Right after you show the first proposal, create it in one burst: `create <name> <title> --draft` (with `--ownership <mode>` unless it is `agent`), `goal`, one `guard` per rule, the `add`s with their `hint`s and `boundary`s, and `own N` for each bubble the human took. A draft is not a track yet: the gate blocks project edits on it, and `done` refuses.
 
    **Refine until go.** If the human changes something (add a guard, move a bubble, reword the goal) or asks a question, that is not approval:
-   - Make each change with one CLI command on the draft.
+   - Make each change with one CLI command on the draft. Hints and boundaries need no `--force` there, so overwrite or drop only what the human's change is about.
    - Then show only the lines that changed, plus the track line. Don't print the whole proposal again.
    - When the human asks for the whole plan, run `show` and paste its output.
    - Wait. Repeat this as often as they want.
@@ -171,7 +171,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - It reports gaps: a vague boundary, a missing guard, a bubble to split, no structure named, a hint that needs the chat to make sense.
    - A bubble to split shows one of three signs: several jobs in its hints, a wide boundary (more than about five places, or one place that holds many), or mixed kinds of work.
    - No structure named means no hint says which format and ruleset the result follows. Both hold for any kind of work, not only code: a page of text needs a structure as much as a source file does.
-   - A split is proposed as commands: `hint N M <text> --force` and a narrower `boundary N` for the first part, then `insert at N+1` with its `hint` and `boundary`. The track stays linear.
+   - A split is proposed as commands: `hint N M <text> --force` and a narrower `boundary N <places> --force` for the first part, then `insert at N+1` with its `hint` and `boundary`. The track stays linear.
    - Show each gap as a proposed change: the bubble, the reason in one line, and the command that closes it. If it found none, say so in one line.
    - Apply nothing on your own. The human approves each change, and can add changes of their own here. Make each one with one CLI command. A gap never fills a fog.
    - Don't run `verify` again unless the human asks.

@@ -321,7 +321,7 @@ test('boundary: approve and fill warn when a planned bubble has none; fog and do
 test('boundary: more than five places warn, and it is still saved', () => {
   const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo' }] };
   assert.strictEqual(T.setBoundary(t, '1', 'a, b, c, d, e (x, y)'), 'boundary on "A b": a, b, c, d, e (x, y)'); // brackets describe a place
-  assert.strictEqual(T.setBoundary(t, '1', 'a, b, c, d, e, f'), 'boundary on "A b": a, b, c, d, e, f (⚠ 6 places, about 5 at most — a wide boundary often means two bubbles)');
+  assert.strictEqual(T.setBoundary(t, '1', 'a, b, c, d, e, f', { force: true }), 'boundary on "A b": a, b, c, d, e, f (⚠ 6 places, about 5 at most — a wide boundary often means two bubbles)');
   assert.strictEqual(t.bubbles[0].boundary, 'a, b, c, d, e, f');
 });
 
@@ -330,9 +330,13 @@ test('boundary: set and clear, apart from the hints', () => {
   const [bubble] = t.bubbles;
   assert.strictEqual(T.setBoundary(t, '1', '-'), 'no boundary on "A b" to clear');
   assert.strictEqual(T.setBoundary(t, '1', 'src/a.ts, test/'), 'boundary on "A b": src/a.ts, test/');
-  T.setBoundary(t, '1', 'src/b.ts');
+  const refusal = (verb) => new RegExp(`^Error: that ${verb} the boundary on "A b": src/a\\.ts, test/ — confirm with the human, then re-run with --force$`);
+  assert.throws(() => T.setBoundary(t, '1', 'src/b.ts'), refusal('replaces'));
+  assert.throws(() => T.setBoundary(t, '1', '-'), refusal('clears'));
+  T.setBoundary(t, '1', 'src/a.ts, test/'); // the same places: nothing is lost
+  T.setBoundary(t, '1', 'src/b.ts', { force: true });
   assert.deepStrictEqual([bubble.hints, bubble.boundary], [['a note'], 'src/b.ts']);
-  assert.strictEqual(T.setBoundary(t, '1', '-'), 'cleared boundary on "A b"');
+  assert.strictEqual(T.setBoundary(t, '1', '-', { force: true }), 'cleared boundary on "A b"');
   assert.deepStrictEqual(bubble, { title: 'A b', state: 'todo', hints: ['a note'] });
 });
 

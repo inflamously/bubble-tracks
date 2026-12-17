@@ -24,10 +24,10 @@ const WORKFLOW = `\
      - a hint that needs the chat: a word, a name or a decision the track doesn't explain
      These hold for any kind of work, not only code: a text, a page or a process splits the same way.
   4. Propose, don't apply: with each gap, the commands that close it. Change nothing.
-     - a split: hint N M … --force and a narrower boundary N … for the first part, then insert at
+     - a split: hint N M … --force and a narrower boundary N … --force for the first part, then insert at
        N+1 <title>, hint N+1 … and boundary N+1 … for the next part. The track stays linear: a split adds bubbles, never nesting.
      - a structure: hint N … that names the format and the ruleset
-     - a boundary: boundary N <places>
+     - a boundary: boundary N <places>, with --force when it replaces one
      - the rest: hint N … or guard …
      Fog is no gap: it is unclear on purpose, and the human fills it.
   5. No gaps is an answer too: say so in one line.`;

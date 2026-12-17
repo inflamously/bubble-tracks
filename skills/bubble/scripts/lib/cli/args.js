@@ -29,7 +29,8 @@ export const HELP = `bubble-tracks — the bubble language
   create <name> [title]         create a new track (refuses if it exists) and make it current
   create <name> [title] --draft create it as a draft: the proposal, stored. Every plan command works on it and
                                 show prints it with its guards, but nothing is active: project edits are
-                                blocked and done refuses. The goal can still be reworded
+                                blocked and done refuses. The goal, hints and boundaries can
+                                still be changed without --force
   approve                       the human's go: turn the current draft into a normal track
   switch <name> --ownership <MODE>
                                 set who does the bubbles' work on that track (create and init take it too):
@@ -66,8 +67,11 @@ export const HELP = `bubble-tracks — the bubble language
   hint N <text>                 add a hint, a note for that bubble: three at most, shown numbered
   hint N M <text> --force | hint N M - --force | hint N - --force
                                 overwrite hint M, drop it, or drop them all, after the human confirms
-  boundary N <places> | boundary N -
-                                set (or clear) the places that bubble's work may touch, apart from its hints
+                                (a draft needs no --force)
+  boundary N <places> [--force] | boundary N - --force
+                                set the places that bubble's work may touch, apart from its hints, or clear
+                                them; replacing or clearing needs --force, after the human confirms
+                                (not on a draft)
   own [N | N:M] | own [N | N:M] -
                                 the human takes bubbles to do themselves (◆ ◈ ◇ on the line), or hands them
                                 back to the agent; not done ones. Any time: own on an agent track and

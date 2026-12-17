@@ -15,7 +15,7 @@ const WORKFLOW = (n) => `\
   4. Store it: predict ${n} <title>, then hint ${n} <text> and boundary ${n} <places>. Never run fill
      yourself.
   5. Show the proposal to the human and wait.`;
-const STOP = (n) => `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title>, and if they changed, hint ${n} M <text> --force or boundary ${n} <places>.`;
+const STOP = (n) => `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title>, and if they changed, hint ${n} M <text> --force or boundary ${n} <places> --force.`;
 /** Run the predict command; returns an exit code, or undefined if `cmd` isn't it. With a title it stores the prediction; bare, it prints the workflow. */
 export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'predict')

@@ -59,7 +59,8 @@ pick of now, unless the job is big (several bubbles, or a choice only the human 
 still obeys the guards, the fog gate and the ownership (the active bubble's boundary doesn't limit it), and stays separate from the bubble's work (its
 own commit only if the work is being committed).
 `hint N <text>` adds a hint and leaves the others alone, three at most. Never overwrite
-(`hint N M <text> --force`) or drop (`hint N M - --force`) a hint on your own, not even an outdated one: show the human its text and ask first. After a fork or diverge, sketch the new track fresh.
+(`hint N M <text> --force`) or drop (`hint N M - --force`) a hint on your own, not even an outdated one: show the human its text and ask first. The same holds for replacing or clearing a `boundary` (`--force`).
+On a draft neither needs `--force`: change what the human asked for. After a fork or diverge, sketch the new track fresh.
 It already exists and is no draft: refine the proposal in chat and edit no project files, store it only on their go (`goal`, `guard`s,
 `add`s, `hint`s, `boundary`s, `own`), skip `create` and `approve`, then run `verify` once, ask about the fog, and wait for another go.
 If the human asks to research a bubble, run `research [N] [focus]` and follow the printed workflow once:

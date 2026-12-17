@@ -91,6 +91,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   let before: (() => void) | undefined; // another track's save, run once nothing can be refused any more
   let after: (() => string) | undefined; // cross-track follow-up (fork links), run once this track is saved
   let afterPop = ''; // what to do next, when a bubble was popped
+  const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
   switch (cmd) {
     case 'show':
     case 'status':
@@ -141,8 +142,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       if (track.handoff) msg += ` — in a fresh chat run: /bubble switch ${found.name}`;
       break;
     case 'goal':
-      // a draft is still being refined, so its goal can be reworded; once approved it is set
-      msg = lib.setGoal(track, args.join(' '), { force: opts.force || track.draft });
+      msg = lib.setGoal(track, args.join(' '), { force });
       break;
     case 'guard':
       if (args[0] === 'show') {
@@ -159,14 +159,14 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       break;
     case 'hint': {
       const addr = needAddr(args, 'hint N <text> | hint N M <text> --force | hint N M - --force | hint N - --force');
-      msg = lib.hint(track, addr, args.join(' '), { force: opts.force });
+      msg = lib.hint(track, addr, args.join(' '), { force });
       break;
     }
     case 'boundary': {
-      const usage = 'boundary N <places> | boundary N -';
+      const usage = 'boundary N <places> [--force] | boundary N - --force';
       const addr = needAddr(args, usage);
       if (!args.length) throw new Error(`usage: ${usage}`); // bare, it would clear the boundary unasked
-      msg = lib.setBoundary(track, addr, args.join(' '));
+      msg = lib.setBoundary(track, addr, args.join(' '), { force });
       break;
     }
     case 'own': {
