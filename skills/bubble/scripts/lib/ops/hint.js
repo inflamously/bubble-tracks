@@ -1,16 +1,30 @@
 // The human's note on a bubble.
-import { resolve } from '../model.js';
-/** A hint that ends with its boundary: `… [Boundary: the places the bubble may touch]`. */
-const BOUNDARY_RE = /\[Boundary: [^\]]+\]\s*$/;
-/** Attach a note to a bubble; "-" or empty clears it. A todo bubble's hint without a boundary at its end only
- *  warns: the hint is still saved. Fog isn't planned yet and a done bubble's work is over, so they get no warning. */
+import { boundaryOf, resolve, splitHint } from '../model.js';
+import { detachBoundary } from './boundary.js';
+/** Clear the note. A boundary the hint carried stays on the bubble. */
+function clearHint(bubble) {
+    const kept = detachBoundary(bubble);
+    delete bubble.hint;
+    return `cleared hint on "${bubble.title}"${kept}`;
+}
+/** Save a text that ends with its own boundary: that one replaces the bubble's. */
+function setHintWithBoundary(bubble, text) {
+    delete bubble.boundary;
+    bubble.hint = text;
+    return `hint on "${bubble.title}": ${text}`;
+}
+/** Save a text alone: the bubble's boundary stays. A todo bubble without one only warns: fog isn't planned yet, and a done bubble's work is over. */
+function setHintText(bubble, text) {
+    const kept = detachBoundary(bubble);
+    bubble.hint = text;
+    const missing = bubble.state === 'todo' && !boundaryOf(bubble);
+    const note = missing ? ' (⚠ no [Boundary: …] at the end — name the places this bubble may touch)' : '';
+    return `hint on "${bubble.title}": ${text}${kept}${note}`;
+}
+/** Attach a note to a bubble; "-" or empty clears it. */
 export function hint(track, addr, text) {
-    const b = track.bubbles[resolve(track, addr)];
-    if (!text || text === '-') {
-        delete b.hint;
-        return `cleared hint on "${b.title}"`;
-    }
-    b.hint = text;
-    const note = b.state === 'todo' && !BOUNDARY_RE.test(text) ? ' (⚠ no [Boundary: …] at the end — name the places this bubble may touch)' : '';
-    return `hint on "${b.title}": ${text}${note}`;
+    const bubble = track.bubbles[resolve(track, addr)];
+    if (!text || text === '-')
+        return clearHint(bubble);
+    return splitHint(text).boundary ? setHintWithBoundary(bubble, text) : setHintText(bubble, text);
 }

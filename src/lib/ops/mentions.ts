@@ -6,7 +6,7 @@ import type { Bubble, Track } from '../model.js';
 export type PlaceOf = (bubble: Bubble) => number | string;
 
 /** The bubble's notes that can mention another bubble; its findings and the track's guards and handoff note can too. */
-const NOTE_FIELDS = ['why', 'answer', 'prediction', 'hint'] as const;
+const NOTE_FIELDS = ['why', 'answer', 'prediction', 'hint', 'boundary'] as const;
 
 const NUMBER = '\\d+';
 /** A range as the CLI and people write it: "2:4", "2-4", "2–4". */

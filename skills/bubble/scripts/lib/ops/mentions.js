@@ -1,6 +1,6 @@
 // Mentions of other bubbles in the notes ("bubble 4", "bubbles 2 and 3"): kept in step when insert, move or remove shift positions.
 /** The bubble's notes that can mention another bubble; its findings and the track's guards and handoff note can too. */
-const NOTE_FIELDS = ['why', 'answer', 'prediction', 'hint'];
+const NOTE_FIELDS = ['why', 'answer', 'prediction', 'hint', 'boundary'];
 const NUMBER = '\\d+';
 /** A range as the CLI and people write it: "2:4", "2-4", "2–4". */
 const RANGE_SEPARATOR = '\\s*[:–-]\\s*';

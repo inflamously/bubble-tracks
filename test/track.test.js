@@ -286,7 +286,60 @@ test('a todo bubble\'s hint without a boundary at its end warns, and is still sa
   assert.strictEqual(T.hint(t, '2', 'only the parser [Boundary: src/a.ts, test/]'), 'hint on "C d": only the parser [Boundary: src/a.ts, test/]');
   assert.strictEqual(T.hint(t, '1', 'a note'), 'hint on "A b": a note'); // done: its work is over
   assert.strictEqual(T.hint(t, '3', 'a note'), 'hint on "???": a note'); // fog: not planned yet
-  assert.strictEqual(T.hint(t, '2', '-'), 'cleared hint on "C d"');
+  assert.strictEqual(T.hint(t, '2', '-'), 'cleared hint on "C d" — its boundary stays: src/a.ts, test/');
+  assert.strictEqual(T.hint(t, '2', 'the lexer too'), 'hint on "C d": the lexer too'); // the boundary is kept, so no warning
+});
+
+test('boundary: set and clear, apart from the hint', () => {
+  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo', hint: 'a note' }] };
+  const [bubble] = t.bubbles;
+  assert.strictEqual(T.setBoundary(t, '1', '-'), 'no boundary on "A b" to clear');
+  assert.strictEqual(T.setBoundary(t, '1', 'src/a.ts, test/'), 'boundary on "A b": src/a.ts, test/');
+  assert.deepStrictEqual([bubble.hint, bubble.boundary], ['a note', 'src/a.ts, test/']);
+  T.hint(t, '1', 'another note');
+  assert.strictEqual(bubble.boundary, 'src/a.ts, test/');
+  T.setBoundary(t, '1', '[Boundary: src/b.ts]'); // typed the old way
+  assert.strictEqual(bubble.boundary, 'src/b.ts');
+  assert.strictEqual(T.setBoundary(t, '1', '-'), 'cleared boundary on "A b"');
+  assert.deepStrictEqual([bubble.hint, 'boundary' in bubble], ['another note', false]);
+});
+
+test('boundary: the brackets at the end of an old hint are read as it, and a bubble never has two', () => {
+  const old = (hint) => ({ title: 'T', bubbles: [{ title: 'A b', state: 'todo', hint }] });
+  let t = old('a note [Boundary: src/a.ts]');
+  assert.strictEqual(T.boundaryOf(t.bubbles[0]), 'src/a.ts');
+  assert.strictEqual(T.boundaryOf(old('a [Boundary: x] in the middle').bubbles[0]), undefined);
+  T.setBoundary(t, '1', 'src/b.ts');
+  assert.deepStrictEqual([t.bubbles[0].hint, t.bubbles[0].boundary], ['a note', 'src/b.ts']);
+  T.hint(t, '1', 'new [Boundary: src/c.ts]'); // the newest one counts
+  assert.deepStrictEqual([T.boundaryOf(t.bubbles[0]), 'boundary' in t.bubbles[0]], ['src/c.ts', false]);
+  assert.strictEqual(T.hint(t, '1', 'newer'), 'hint on "A b": newer — its boundary stays: src/c.ts');
+  assert.strictEqual(t.bubbles[0].boundary, 'src/c.ts');
+  t = old('[Boundary: src/a.ts]');
+  T.setBoundary(t, '1', '-');
+  assert.deepStrictEqual(t.bubbles[0], { title: 'A b', state: 'todo' }); // the hint was only its boundary
+});
+
+test('boundary: a plain last sentence of an old hint is read as it', () => {
+  const read = (hint) => T.boundaryOf({ title: 'A b', state: 'todo', hint });
+  assert.strictEqual(read('A note. Boundary: src/a.ts, .github/x.yml.'), 'src/a.ts, .github/x.yml');
+  assert.strictEqual(read('Boundary: src/a.ts'), 'src/a.ts');
+  assert.strictEqual(read('Boundary: src/a.ts. Then more work.'), undefined); // not at the end
+  assert.strictEqual(read('Explain what Boundary: means'), undefined); // not a sentence of its own
+  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'todo', hint: 'A note. Boundary: src/a.ts.' }] };
+  assert.strictEqual(T.hint(t, '1', 'newer'), 'hint on "A b": newer — its boundary stays: src/a.ts');
+  t.bubbles[0] = { title: 'A b', state: 'todo', hint: 'A note. Boundary: src/a.ts.' };
+  T.setBoundary(t, '1', 'src/b.ts');
+  assert.deepStrictEqual([t.bubbles[0].hint, t.bubbles[0].boundary], ['A note.', 'src/b.ts']);
+});
+
+test('boundary: follows "bubble N" mentions, and moves to another track', () => {
+  const t = { title: 'T', bubbles: [{ title: 'A', state: 'todo', boundary: 'the files of bubble 2' }, { title: 'B', state: 'todo' }] };
+  T.add(t, 'New one', { at: 1 });
+  assert.strictEqual(t.bubbles[1].boundary, 'the files of bubble 3');
+  const target = { title: 'O', bubbles: [] };
+  T.moveTo(t, '2:3', target, 'other');
+  assert.strictEqual(target.bubbles[0].boundary, 'the files of bubble 2');
 });
 
 test('hint: set, list shows it, clear', () => {

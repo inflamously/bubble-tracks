@@ -473,7 +473,7 @@ test('--to refuses: missing or closed target, commands that do not take it; noth
   assert.match(run('add', 'Z', '--to').stderr, /--to needs a track name/);
   assert.match(run('add', 'Z', '--to', '--force').stderr, /--to needs a track name/);
   for (const args of [['done'], ['fog', '1'], ['remove', '1'], ['rename', '1', 'Y'], ['show']]) {
-    assert.match(run(...args, '--to', 'other').stderr, /--to works only with add, insert, hint and move/, args.join(' '));
+    assert.match(run(...args, '--to', 'other').stderr, /--to works only with add, insert, hint, boundary and move/, args.join(' '));
   }
   assert.strictEqual(before(), saved);
   run('switch', 'other');

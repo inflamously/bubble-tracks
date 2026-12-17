@@ -79,6 +79,8 @@ export const HELP = `bubble-tracks — the bubble language
   guard show                    list the guards (also printed on switch and after every guard change)
   handoff <note> | handoff -    save (or clear) the note a fresh chat reads to resume
   hint N <text> | hint N -      attach (or clear) a note for that bubble
+  boundary N <places> | boundary N -
+                                set (or clear) the places that bubble's work may touch, apart from its hint
   own [N | N:M] | own [N | N:M] -
                                 the human takes bubbles to do themselves (◆ ◈ ◇ on the line), or hands them
                                 back to the agent; not done ones. Any time: own on an agent track and
@@ -117,7 +119,7 @@ export const HELP = `bubble-tracks — the bubble language
   N: position on the track (omitted = the active bubble). N:M: N through M, inclusive.
   MODE: ${OWNERSHIPS.join(' | ')}
   Options: --dir <repo> (default: cwd)   --ascii (or BUBBLES_ASCII=1)   --force
-           --to <track> (or --to=<track>): add, insert and hint write into that track; the current track stays current
+           --to <track> (or --to=<track>): add, insert, hint and boundary write into that track; the current track stays current
            a word that starts with - is an option; put text like that after --:  hint 2 -- -v means verbose
            options go before or after the text, each once: an option inside the text is refused
            color on a terminal; BUBBLES_COLOR=1/0 forces it, NO_COLOR disables it

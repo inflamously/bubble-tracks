@@ -19,6 +19,11 @@ const MARK_OF_TYPE: Record<FogType, FogMark | undefined> = {
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'] as const;
 export type Ownership = (typeof OWNERSHIPS)[number];
 
+/** An old hint ends with its boundary: `… [Boundary: the places the bubble may touch]`. */
+const HINT_BOUNDARY_RE = /\s*\[Boundary: ([^\]]+)\]\s*$/;
+/** A still older one ends with it as a plain last sentence: `… Boundary: the places.` With another sentence after it, it isn't the end. */
+const PLAIN_BOUNDARY_RE = /(?:^|(?<=[.!?:;)\]'"])\s+)Boundary: ((?:(?![.!?]\s+[A-Z])[^\]])+?)\.?\s*$/;
+
 /** A bubble address as the CLI passes it: "3", "2:4", or undefined for the active bubble. */
 export type Addr = string | number | undefined;
 
@@ -32,6 +37,7 @@ export interface Bubble {
   mark?: FogMark; // what the fog waits for: predict or research
   prediction?: string; // the agent's proposed title for this fog, stored by predict N <title> until the human fills or rewrites it
   hint?: string;
+  boundary?: string; // the places its work may touch; an old hint carries them at its end instead (see boundaryOf)
   owner?: 'user'; // the human does this bubble's work; set only on a hybrid track
   why?: string; // why it is fog: what is unclear (not what it is); set while fog, kept after fill
   answer?: string; // the human's own words on it while it stays fog; kept after fill
@@ -94,6 +100,17 @@ export function readOldFields(track: Track): Track {
 /** What a fog waits for: its mark, or the mark an old file's fogtype stands for. */
 export function markOf(bubble: Bubble): FogMark | undefined {
   return bubble.mark || (bubble.fogtype && MARK_OF_TYPE[bubble.fogtype]);
+}
+
+/** A hint's text and the boundary at its end, in brackets or as a plain last sentence, if it has one. */
+export function splitHint(hint: string): { text: string; boundary?: string } {
+  const found = HINT_BOUNDARY_RE.exec(hint) || PLAIN_BOUNDARY_RE.exec(hint);
+  return found ? { text: hint.slice(0, found.index), boundary: found[1].trim() } : { text: hint };
+}
+
+/** The places a bubble's work may touch: its own field, or the end of an old hint. */
+export function boundaryOf(bubble: Bubble): string | undefined {
+  return bubble.boundary || (bubble.hint ? splitHint(bubble.hint).boundary : undefined);
 }
 
 /** The track's ownership mode; a track that stores none is the agent's. */

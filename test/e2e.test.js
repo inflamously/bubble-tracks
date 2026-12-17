@@ -74,7 +74,16 @@ describe('e2e: a development track from sketch to close', () => {
     // a todo bubble's hint without a boundary at its end only warns: the hint is still saved
     step(['hint', '1', 'read stdin'], [/hint on "Parse input": read stdin \(⚠ no \[Boundary: …\] at the end — name the places this bubble may touch\)/, /↳ read stdin/]);
     step(['hint', '1', 'read stdin [Boundary: src/parse.ts]'], [/hint on "Parse input": read stdin \[Boundary: src\/parse\.ts\]\n/, /↳ read stdin \[Boundary: src\/parse\.ts\]/]);
-    step(['hint', '1', 'read stdin'], /↳ read stdin\n/);
+    step(['hint', '1', 'read stdin'], [/hint on "Parse input": read stdin — its boundary stays: src\/parse\.ts\n/, /↳ read stdin\n/]);
+    // the boundary is a field of its own: a new hint leaves it alone
+    step(['boundary', '1'], /usage: boundary N <places> \| boundary N -/, 1);
+    step(['boundary', '1', 'src/parse.ts, test/'], /boundary on "Parse input": src\/parse\.ts, test\/\n/);
+    it('dev.json keeps the hint and the boundary apart', () => {
+      const { hint, boundary } = read('dev').bubbles[0];
+      assert.deepStrictEqual([hint, boundary], ['read stdin', 'src/parse.ts, test/']);
+    });
+    step(['boundary', '1', '-'], /cleared boundary on "Parse input"/);
+    step(['boundary', '1', '-'], /no boundary on "Parse input" to clear/);
     step(['hint', '2', '--', '-v prints each rule'], /↳ -v prints each rule/);
     step(['hint', '2', '-'], /cleared hint on "Validate"/);
     step(['rename', '2', 'Check the input before parsing'], /renamed "Validate" → "Check the input before parsing" \(⚠ 5 words — a title is 2–4 words; details go in a hint\)/);
@@ -297,6 +306,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['add', 'Extra', '--to', 'dev-alt', 'spacing'], /--to splits the text — put options after it \(text starting with - goes after --\)/, 1);
     step(['add', 'Extra', '--to', 'dev-alt'], /added bubble "Extra" \(⚠ 1 word — a title is 2–4 words; details go in a hint\) — on track "dev-alt"; the current track stays "dev"/);
     step(['hint', '2', 'from dev', '--to', 'dev-alt'], /↳ from dev/);
+    step(['boundary', '2', 'src/alt.ts', '--to', 'dev-alt'], /boundary on ".+": src\/alt\.ts — on track "dev-alt"; the current track stays "/);
     step(['move', '3', '--to', 'dev-alt'], [/moved "Pick output format" to track "dev-alt"\n\nAlt idea {3}S /, /Dev flow {3}S ●──● F {3}all done/]);
     it('the moved bubble keeps its fog mark', () => {
       assert.deepStrictEqual(read('dev-alt').bubbles.map((b) => b.title), ['Spike', 'Extra', 'Pick output format']);

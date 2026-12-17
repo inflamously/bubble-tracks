@@ -1,5 +1,5 @@
 // Bubble-level commands: act on the current track (show, add, insert, remove, move, own, fog, fill, done, approve, ...),
-// or with --to on another one (add, insert, hint write into it; move sends bubbles to it).
+// or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
 
 import * as fs from 'node:fs';
 import * as lib from '../index.js';
@@ -18,10 +18,10 @@ const AFTER_HUMAN_POP =
   'and wait for their go.';
 
 /** Every bubble-level command, so an unknown one is named before any track is looked up. */
-const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'own', 'finding', 'fog', 'next', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
+const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'boundary', 'own', 'finding', 'fog', 'next', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
 
-/** Commands that take --to <track>: add, insert and hint write into it; move sends bubbles to it. */
-const TO_COMMANDS = ['add', 'insert', 'hint', 'move', 'mv'];
+/** Commands that take --to <track>: add, insert, hint and boundary write into it; move sends bubbles to it. */
+const TO_COMMANDS = ['add', 'insert', 'hint', 'boundary', 'move', 'mv'];
 
 /** The current track, loaded; throws when there is none or it can't be read. */
 export function currentTrack(dir: string): lib.Found & { track: lib.Track } {
@@ -81,8 +81,8 @@ function guardWords(track: lib.Track, args: string[], { all, force }: Ctx['opts'
 /** Run a bubble-level command on the current track (or the --to track); returns an exit code. */
 export function runBubbleCommand(cmd: string, args: string[], { dir, opts, renderOpts }: Ctx): number {
   if (!COMMANDS.includes(cmd)) throw new Error(`unknown command "${cmd}" — try: help`);
-  if (opts.to !== undefined && !TO_COMMANDS.includes(cmd)) throw new Error(`--to works only with add, insert, hint and move`);
-  // add, insert and hint --to change the --to track; move --to takes from the current one.
+  if (opts.to !== undefined && !TO_COMMANDS.includes(cmd)) throw new Error(`--to works only with add, insert, hint, boundary and move`);
+  // add, insert, hint and boundary --to change the --to track; move --to takes from the current one.
   const into = opts.to !== undefined && cmd !== 'move' && cmd !== 'mv';
   const found = into ? namedTrack(dir, opts.to!) : currentTrack(dir);
   const { file, track } = found;
@@ -160,6 +160,13 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
     case 'hint': {
       const addr = needAddr(args, 'hint N <text> | hint N -');
       msg = lib.hint(track, addr, args.join(' '));
+      break;
+    }
+    case 'boundary': {
+      const usage = 'boundary N <places> | boundary N -';
+      const addr = needAddr(args, usage);
+      if (!args.length) throw new Error(`usage: ${usage}`); // bare, it would clear the boundary unasked
+      msg = lib.setBoundary(track, addr, args.join(' '));
       break;
     }
     case 'own': {
