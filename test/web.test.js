@@ -44,7 +44,7 @@ test('the browser CLI prints what the real CLI prints, for every line of the dem
     const real = spawnSync(process.execPath, [path.join(CLI_DIR, 'cli', 'bubble.js'), ...argv], {
       cwd: dir,
       encoding: 'utf8',
-      env: { ...process.env, BUBBLES_COLOR: '0', BUBBLES_ASCII: '', NO_COLOR: '', FORCE_COLOR: undefined },
+      env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_COLOR: '0', BUBBLES_ASCII: '', NO_COLOR: '', FORCE_COLOR: undefined },
     });
     const got = web.bubble(argv, { color: false });
     const text = (stream) => got.out.filter((o) => o.stream === stream).map((o) => o.text).join('');

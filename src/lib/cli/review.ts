@@ -5,6 +5,7 @@
 import * as lib from '../index.js';
 import type { Ctx } from './args.js';
 import { currentTrack } from './bubbles.js';
+import { bubbleUsageWarning } from './bubble-usage/index.js';
 import { printContext } from './research.js';
 
 /** The workflow: show the human the result in five parts, in words about the work and not about the track. */
@@ -24,7 +25,7 @@ const WORKFLOW = `\
      last, "Unsure: ask me about it".
   5. What a yes leads to, last: one plain line on the work that comes after (below).
   Talk about the work, not the track: no "bubble", "pop", "done" or bubble numbers in the review. Add no
-  other part: no summary, no "still open" list.`;
+  other part: no summary, no "still open" list. Only the offer of a fresh chat may follow, in one line.`;
 
 const STOP =
   "⏸ stop — show the review to the human and wait. Only a yes on its own runs done; then go on with the next step. Anything else: don't run done.";
@@ -61,6 +62,8 @@ export function runReviewCommand(cmd: string, args: string[], { dir, renderOpts 
   if (warning) console.log(warning);
   console.log(describeWhatFollows(track, activeIndex));
   console.log('');
+  const usageWarning = bubbleUsageWarning(name, 'review');
+  if (usageWarning) console.log(usageWarning);
   console.log(STOP);
   return 0;
 }

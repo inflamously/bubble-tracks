@@ -267,10 +267,11 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **After the last `done`** the CLI prints `all done — closed track …`: the track is finished, so don't ask whether to close it.
 6. **Hand off when the chat gets heavy.** At a ⏸ stop, offer a fresh chat if:
    - this chat was compacted or summarized,
+   - `review` or `done` printed a `⚠ heavy chat` line (past 120k tokens, when the program can read your chat's size),
    - about 3 or more bubbles were finished in this chat, or
    - the human says the context is too long.
 
-   First save what only this chat knows: `handoff <note>` (what's half done, the decisions made and why, gotchas, and the next concrete step), plus `hint`s on the bubbles ahead. Add a hint, don't overwrite one. Keep the note to a few lines. Then tell the human: *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. Don't push it: if they want to keep going, keep going.
+   First save what only this chat knows: `handoff <note>` (what's half done, the decisions made and why, gotchas, and the next concrete step), plus `hint`s on the bubbles ahead. Add a hint, don't overwrite one. Keep the note to a few lines. Then tell the human: *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. If a `⚠ heavy chat` line was printed, pass on its text instead: it names the size. Don't push it: if they want to keep going, keep going.
 7. **Show progress.** After every change, show the user the rendered line the CLI prints. Most agents have no status line, so this is how they see the track.
    When the human asks "where are we" (or "where was I"), run `show` and answer in three short lines under the track line: the active bubble, the next step, and what it waits for (a go, a fog reply, or the human's own work).
    When the human asks for a list or overview (`list`, "list tracks"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).

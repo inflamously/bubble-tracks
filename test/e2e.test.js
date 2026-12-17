@@ -17,7 +17,7 @@ const CODEX_FOOTER = path.join(path.dirname(CLI), 'codex-statusline.js');
 function session() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-e2e-'));
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-e2e-home-'));
-  const env = { ...process.env, HOME: home, USERPROFILE: home, BUBBLES_ASCII: '' };
+  const env = { ...process.env, HOME: home, USERPROFILE: home, BUBBLES_ASCII: '', CLAUDE_CODE_SESSION_ID: 'e2e-chat', CODEX_THREAD_ID: '', CLAUDE_CONFIG_DIR: '' };
   const transcript = [];
   /** A test that runs one command, reports its output, and checks the exit code and every pattern. */
   const step = (args, patterns = [], status = 0) => {
@@ -46,14 +46,23 @@ function session() {
       for (const p of [patterns].flat()) assert.match(footerLine, p);
     });
   };
+  /** A test that writes a made-up Claude Code log, so the commands after it run in a chat of that size. */
+  const setBubbleUsage = (tokens) => {
+    it(`(the chat holds ${tokens} tokens)`, () => {
+      const project = path.join(home, '.claude', 'projects', 'made-up');
+      fs.mkdirSync(project, { recursive: true });
+      const answer = { type: 'assistant', message: { usage: { input_tokens: tokens } } };
+      fs.writeFileSync(path.join(project, 'e2e-chat.jsonl'), JSON.stringify(answer) + '\n');
+    });
+  };
   const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8'));
   const exists = (name) => fs.existsSync(path.join(dir, '.bubble-tracks', `${name}.json`));
-  return { dir, step, codexFooterStep, read, exists, transcript };
+  return { dir, step, codexFooterStep, setBubbleUsage, read, exists, transcript };
 }
 
 describe('e2e: a development track from sketch to close', () => {
   // One session for the whole story: the tests below run in order, each building on the last.
-  const { dir, step, codexFooterStep, read, exists, transcript } = session();
+  const { dir, step, codexFooterStep, setBubbleUsage, read, exists, transcript } = session();
   after(() => {
     if (process.env.BUBBLES_TRANSCRIPT) fs.writeFileSync(process.env.BUBBLES_TRANSCRIPT, transcript.join('\n\n') + '\n');
   });
@@ -275,7 +284,11 @@ describe('e2e: a development track from sketch to close', () => {
     step(['review', 'now'], /usage: review/, 1);
     step(['review'], [/review #1 "Parse input" — run this once, when its work is finished and before done/, /1\. The result, first, as a headline: a few words that say what exists now/, /2\. What it gives them: one sentence/, /3\. The result, shrunk/, /Its last line says how you checked it: the command\n {5}and its result, what you inspected and what you saw, or "not run" and what stays unchecked/, /Six lines at most, the check included/, /4\. One question about their use case/, /a plain Yes; one or\n {5}two things only they can settle \(a choice you made that they did not ask for, with the simpler way\n {5}next to it;/, /last, "Unsure: ask me about it"/, /5\. What a yes leads to, last/, /Talk about the work, not the track/, /#1 "Parse input" \(todo, active\)/, /⚠ no boundary on bubble 1 — name the places it may touch: boundary 1 <places>\n/, /after a yes: "Check input" \[src\/check\.ts\]/, /⏸ stop — show the review to the human and wait\. Only a yes on its own runs done/]);
     it('review left dev.json as it was: nothing popped', () => assert.strictEqual(read('dev').bubbles[0].state, 'todo'));
-    step(['done'], [/popped "Parse input"/, /S ●──◐──○ F/, /▶ go on — their yes covers the next step too\. Do its work, then show them the result and wait for a yes before you run done\. If the next step is fog or theirs to do, wait for them there\./]);
+    // a heavy chat: review and done say so, and where the human reads it
+    setBubbleUsage(151_008);
+    step(['review'], /⚠ heavy chat — save what only this chat knows \(handoff <note>\), then tell the human in one line, below the review: "This chat holds 151k tokens\. Run `\/clear`, then `\/bubble switch dev`\. If this step needs more work first, `\/compact` fits better\."\n⏸ stop/);
+    step(['done'], [/popped "Parse input"/, /S ●──◐──○ F/, /▶ go on — their yes covers the next step too\. Do its work, then show them the result and wait for a yes before you run done\. If the next step is fog or theirs to do, wait for them there\./, /⚠ heavy chat — .*, with the track line: "This chat holds 151k tokens\. Run `\/clear`, then `\/bubble switch dev`\."\n▶ go on/]);
+    setBubbleUsage(40_000);
     codexFooterStep(/^Dev flow {3}S ●──◐──○ F {3}◐ Check input$/);
   });
 

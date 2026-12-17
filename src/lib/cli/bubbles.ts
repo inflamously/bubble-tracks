@@ -5,6 +5,7 @@ import * as fs from 'node:fs';
 import * as lib from '../index.js';
 import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr, type Ctx } from './args.js';
+import { bubbleUsageWarning } from './bubble-usage/index.js';
 import { printGuards, printTrack, snapshotTrack } from './print.js';
 
 /** After the agent's bubble: the yes to its review is the go for the next one too. */
@@ -235,6 +236,8 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   printTrack(file, track, renderOpts, cmd === 'guard' || cmd === 'approve', before);
   if (afterPop && lib.activeBubble(track)) {
     console.log('');
+    const usageWarning = bubbleUsageWarning(found.name, 'done');
+    if (usageWarning) console.log(usageWarning);
     console.log(afterPop);
   }
   return 0; // exit 3 is reserved for `show`, so a successful mutation never looks like an error

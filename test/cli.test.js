@@ -12,7 +12,7 @@ const CLI = path.join(__dirname, '..', 'skills', 'bubble', 'scripts', 'cli', 'bu
 function repo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-cli-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const track = () => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', 'track.json'), 'utf8'));
   run('init', 'P');
   for (const t of ['A', 'B', 'C']) run('add', t);
@@ -61,7 +61,7 @@ test('errors: usage, unknown options, --force for done bubbles', () => {
 test('multiple tracks: switch creates then resumes, refuses a near miss, tracks lists, delete guards', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-multi-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8'));
   const current = () => fs.readFileSync(path.join(dir, '.bubble-tracks', 'current'), 'utf8').trim();
 
@@ -205,7 +205,7 @@ test('show on a closed track: every title and hint, nothing active, fog never ex
 test('fork and diverge from a closed track: the child links back, the closed track is never written', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-closed-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const raw = (name) => fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8');
   const current = () => fs.readFileSync(path.join(dir, '.bubble-tracks', 'current'), 'utf8').trim();
   run('switch', 'old');
@@ -230,7 +230,7 @@ test('fork and diverge from a closed track: the child links back, the closed tra
 test('links skip closed tracks: no title sync either way, no pop into a closed parent', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-links-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const raw = (name) => fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8');
 
   // closed parent: a child forked off it runs on, nothing flows back
@@ -266,7 +266,7 @@ test('links skip closed tracks: no title sync either way, no pop into a closed p
 test('closing a fork counts as finished: the parent bubble pops, on up the chain; done stops waiting', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-closepop-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const load = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8'));
 
   // a closed fork pops its parent bubble, and the now finished parent pops its own parent
@@ -297,7 +297,7 @@ test('closing a fork counts as finished: the parent bubble pops, on up the chain
 test('the last done closes the track, its open forks, and a parent whose last bubble it pops; an empty track stays open', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-autoclose-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const load = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8'));
   const save = (name, t) => fs.writeFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), JSON.stringify(t));
 
@@ -344,7 +344,7 @@ test('the last done closes the track, its open forks, and a parent whose last bu
 test('close cascades top down to every fork, whatever its state; side tracks stay open; only the top pops', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-cascade-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const load = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8'));
 
   // root #1 -> top; top #1 -> mid -> leaf, top #2 -> done-kid (finished), top #3 -> gone (deleted), top #3 -> side (diverged)
@@ -401,7 +401,7 @@ test('close cascades top down to every fork, whatever its state; side tracks sta
 function twoTracks() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-to-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, BUBBLES_ASCII: '' } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_ASCII: '' } });
   const file = (name) => path.join(dir, '.bubble-tracks', name);
   const read = (name) => JSON.parse(fs.readFileSync(file(`${name}.json`), 'utf8'));
   const current = () => fs.readFileSync(file('current'), 'utf8').trim();
@@ -710,7 +710,7 @@ test('abilities: bubble:<name> prints the workflow; project beats user; broken a
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-abilities-'));
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-home-'));
   const run = (...args) =>
-    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home } });
+    spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', HOME: home, USERPROFILE: home } });
   const write = (base, name, text) => {
     fs.mkdirSync(path.join(base, '.bubble-tracks', 'abilities'), { recursive: true });
     fs.writeFileSync(path.join(base, '.bubble-tracks', 'abilities', `${name}.md`), text);
@@ -845,7 +845,7 @@ test('own: the owner field, the line shapes and colors, and how it follows the m
   // color: the human's symbols are red inside the blue track and the yellow context
   const color = spawnSync(process.execPath, [CLI, '--dir', dir, 'show'], {
     encoding: 'utf8',
-    env: { ...process.env, BUBBLES_COLOR: '1', NO_COLOR: '', BUBBLES_ASCII: '' },
+    env: { ...process.env, CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '', BUBBLES_COLOR: '1', NO_COLOR: '', BUBBLES_ASCII: '' },
   });
   assert.match(color.stdout, /\x1b\[34mS ●──\x1b\[31m◈\x1b\[34m──\x1b\[31m◇\x1b\[34m F\x1b\[0m {3}\x1b\[33mA ‹ \x1b\[31m◈\x1b\[33m B › C\x1b\[0m/);
   run('done'); // the human's bubble, popped: a filled diamond, and it keeps its owner
@@ -909,4 +909,77 @@ test('review prints the workflow and what a yes leads to; it refuses where nothi
   draft.run('create', 'plan', 'Plan', '--draft');
   draft.run('add', 'X');
   assert.match(draft.run('review').stderr, /is a draft — no work to review before the human approves it: approve/);
+});
+
+test('the heavy chat line: past 120k tokens only, and silent whenever the size is unknown', () => {
+  const { dir } = repo();
+  const configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-claude-'));
+  const project = path.join(configDir, 'projects', 'made-up');
+  fs.mkdirSync(project, { recursive: true });
+  const review = (env = {}) => {
+    const r = spawnSync(process.execPath, [CLI, '--dir', dir, 'review'], {
+      encoding: 'utf8',
+      env: { ...process.env, BUBBLES_ASCII: '', CLAUDE_CONFIG_DIR: configDir, CLAUDE_CODE_SESSION_ID: 'chat-1', CODEX_THREAD_ID: '', ...env },
+    });
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.match(r.stdout, /⏸ stop — show the review/);
+    return /This chat holds (\d+k) tokens/.exec(r.stdout)?.[1];
+  };
+  const answer = (usage, rest = {}) => JSON.stringify({ type: 'assistant', message: { usage }, ...rest });
+  const log = (...lines) => fs.writeFileSync(path.join(project, 'chat-1.jsonl'), lines.join('\n') + '\n');
+  const heavy = answer({ input_tokens: 1_000, cache_read_input_tokens: 140_000, cache_creation_input_tokens: 10_000 });
+
+  assert.strictEqual(review(), undefined, 'no log');
+  log(heavy);
+  assert.strictEqual(review(), '151k', 'all three input counts add up');
+  assert.strictEqual(review({ CLAUDE_CODE_SESSION_ID: '' }), undefined, 'another tool');
+  assert.strictEqual(review({ CLAUDE_CODE_SESSION_ID: '../made-up/chat-1' }), undefined, 'an id that is a path');
+  assert.strictEqual(review({ CLAUDE_CONFIG_DIR: path.join(configDir, 'missing') }), undefined, 'no log folder');
+  log(answer({ input_tokens: 120_000 }));
+  assert.strictEqual(review(), undefined, 'at the limit');
+  log(heavy, answer({ input_tokens: 30_000 }));
+  assert.strictEqual(review(), undefined, 'the last answer counts');
+  log(heavy, answer({ input_tokens: 30_000 }, { isSidechain: true }), answer({ input_tokens: 0 }), '{"type":"assis');
+  assert.strictEqual(review(), '151k', 'a subagent, a failed answer and a half-written line are skipped');
+  log(heavy, JSON.stringify({ type: 'system', subtype: 'compact_boundary' }));
+  assert.strictEqual(review(), undefined, 'compacted since the last answer');
+  log(JSON.stringify({ type: 'user', text: 'é'.repeat(1_000_000) }), heavy);
+  assert.strictEqual(review(), '151k', 'a log longer than the part that is read');
+  log('null', 'not json', JSON.stringify({ type: 'assistant', message: { tokens: 151_008 } }));
+  assert.strictEqual(review(), undefined, 'a changed format');
+});
+
+test('the heavy chat line in Codex: the size from its own log, and $bubble in the advice', () => {
+  const { dir } = repo();
+  const codexHome = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-codex-'));
+  const review = (env = {}) => {
+    const r = spawnSync(process.execPath, [CLI, '--dir', dir, 'review'], {
+      encoding: 'utf8',
+      env: { ...process.env, BUBBLES_ASCII: '', CLAUDE_CODE_SESSION_ID: '', CODEX_HOME: codexHome, CODEX_THREAD_ID: 'thread-1', ...env },
+    });
+    assert.strictEqual(r.status, 0, r.stderr);
+    return /This chat holds .* switch track`/.exec(r.stdout)?.[0];
+  };
+  const entry = (type, payload) => JSON.stringify({ timestamp: '2026-01-02T03:04:05.000Z', type, payload });
+  const count = (tokens) => entry('event_msg', { type: 'token_count', info: { total_token_usage: { total_tokens: 900_000 }, last_token_usage: { total_tokens: tokens } } });
+  const limitsOnly = entry('event_msg', { type: 'token_count', info: null });
+  const log = (day, name, ...lines) => {
+    const folder = path.join(codexHome, 'sessions', ...day.split('-'));
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, name), lines.join('\n') + '\n');
+  };
+  const heavy = 'This chat holds 151k tokens. Run `/clear`, then `$bubble switch track`';
+
+  assert.strictEqual(review(), undefined, 'no log');
+  log('2026-01-02', 'rollout-2026-01-02T03-04-05-thread-1.jsonl', count(151_008), limitsOnly);
+  log('2026-01-03', 'rollout-2026-01-03T03-04-05-thread-2.jsonl', count(200_000));
+  assert.strictEqual(review(), heavy, 'the last count, not the running total, and not another chat');
+  assert.strictEqual(review({ CLAUDE_CODE_SESSION_ID: 'chat-1' }), heavy, 'started from a Claude Code chat');
+  assert.strictEqual(review({ CODEX_THREAD_ID: '' }), undefined, 'another tool');
+  log('2026-01-02', 'rollout-2026-01-02T03-04-05-thread-1.jsonl', count(151_008), entry('compacted', {}));
+  assert.strictEqual(review(), undefined, 'compacted, not counted again yet');
+  log('2026-01-02', 'rollout-2026-01-02T03-04-05-thread-1.jsonl', count(151_008), entry('compacted', {}), count(20_000));
+  assert.strictEqual(review(), undefined, 'compacted and counted again');
+  log('2026-01-02', 'rollout-2026-01-02T04-04-05-thread-1_rollout-2.jsonl', count(151_008));
+  assert.strictEqual(review(), heavy, 'a rolled back chat goes on in its newer file');
 });
