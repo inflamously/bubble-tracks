@@ -5,25 +5,37 @@
       "title": "Goal command",
       "state": "done",
       "id": 1,
-      "hint": "Set, change and clear the goal; check show and switch print it. Boundary: goal only."
+      "hints": [
+        "Set, change and clear the goal; check show and switch print it."
+      ],
+      "boundary": "goal only"
     },
     {
       "title": "Guard commands",
       "state": "done",
       "id": 2,
-      "hint": "Add guards, drop guard N, drop all, bad N, text starting with - (after --). Boundary: guard only."
+      "hints": [
+        "Add guards, drop guard N, drop all, bad N, text starting with - (after --)."
+      ],
+      "boundary": "guard only"
     },
     {
       "title": "Guards at done",
       "state": "done",
       "id": 3,
-      "hint": "Pop a bubble with guards set: are they visible at the stop, and does the agent check them before done? Boundary: done + guards."
+      "hints": [
+        "Pop a bubble with guards set: are they visible at the stop, and does the agent check them before done?"
+      ],
+      "boundary": "done + guards"
     },
     {
       "title": "Review plan step",
       "state": "done",
       "id": 4,
-      "hint": "Did this plan (goal, guards, use cases before the sketch) give a focused track? Findings go to flow-analysis with add --to. Boundary: the plan step text."
+      "hints": [
+        "Did this plan (goal, guards, use cases before the sketch) give a focused track? Findings go to flow-analysis with add --to."
+      ],
+      "boundary": "the plan step text"
     }
   ],
   "goal": "Test the plan step, goal and guards end to end",

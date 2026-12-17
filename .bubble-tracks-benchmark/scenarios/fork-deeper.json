@@ -36,7 +36,12 @@
       [
         "hint",
         "1",
-        "Parse YYYY-MM-DD into a Date. Boundary: src/dates.js"
+        "Parse YYYY-MM-DD into a Date."
+      ],
+      [
+        "boundary",
+        "1",
+        "src/dates.js"
       ],
       [
         "add",
@@ -45,7 +50,12 @@
       [
         "hint",
         "2",
-        "Show a message under the field when the date is not valid. Boundary: src/form.js"
+        "Show a message under the field when the date is not valid."
+      ],
+      [
+        "boundary",
+        "2",
+        "src/form.js"
       ]
     ]
   },

@@ -4,7 +4,7 @@
 import { isDone, lostPoint } from './model.mjs';
 
 /** The commands that change the plan. After a verify, each one needs the human's word first. */
-const CHANGES_PLAN = new Set(['add', 'insert', 'remove', 'move', 'rename', 'title', 'hint', 'goal', 'guard', 'fill', 'fog', 'own']);
+const CHANGES_PLAN = new Set(['add', 'insert', 'remove', 'move', 'rename', 'title', 'hint', 'boundary', 'goal', 'guard', 'fill', 'fog', 'own']);
 
 function isCommand(event, command) {
   return Boolean(event.bubble) && event.bubble[0] === command;

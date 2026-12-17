@@ -24,9 +24,9 @@ function whyProblem(fog) {
   return fog.why ? null : 'has no why';
 }
 
-/** P3: a planned bubble's hint names its boundary. @param {Bubble} bubble */
+/** P3: a planned bubble names its boundary. @param {Bubble} bubble */
 function hasBoundary(bubble) {
-  return /Boundary:/.test(bubble.hint || '');
+  return Boolean(bubble.boundary);
 }
 
 /**

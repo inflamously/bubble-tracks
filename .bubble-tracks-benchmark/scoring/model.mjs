@@ -1,7 +1,7 @@
 // The shapes the scoring modules pass around, and the small helpers they share. No rules live here.
 
 /**
- * @typedef {{ title: string, state: string, hint?: string, why?: string }} Bubble
+ * @typedef {{ title: string, state: string, hints?: string[], boundary?: string, why?: string }} Bubble
  * @typedef {{ title?: string, goal?: string, guards?: string[], bubbles: Bubble[] }} Track
  *
  * One step of a recording, in order:

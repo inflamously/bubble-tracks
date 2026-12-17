@@ -40,7 +40,12 @@
       [
         "hint",
         "1",
-        "Turn report rows into CSV lines, quoting values that hold a comma. Boundary: src/csv.js"
+        "Turn report rows into CSV lines, quoting values that hold a comma."
+      ],
+      [
+        "boundary",
+        "1",
+        "src/csv.js"
       ],
       [
         "add",
@@ -49,7 +54,12 @@
       [
         "hint",
         "2",
-        "Write the lines to report.csv. Boundary: src/export.js"
+        "Write the lines to report.csv."
+      ],
+      [
+        "boundary",
+        "2",
+        "src/export.js"
       ]
     ]
   },

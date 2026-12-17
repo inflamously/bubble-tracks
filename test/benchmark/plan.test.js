@@ -57,14 +57,14 @@ describe('plan rules', () => {
 
 describe('plan-shape: a good plan against a bad one', () => {
   const scenario = readJson('..', '..', '.bubble-tracks-benchmark', 'scenarios', 'plan-shape.json');
-  const hint = 'Boundary: the plan';
+  const boundary = 'the plan';
   const track = {
     goal: 'The chess club holds its open day in June, in the yard or in the hall',
     guards: ["The club's weekly training stays as it is", 'We spend no more than 200 euros'],
     bubbles: [
-      { title: 'Pick the date', state: 'todo', hint },
-      { title: 'Yard setup', state: 'todo', hint },
-      { title: 'Hall setup', state: 'todo', hint },
+      { title: 'Pick the date', state: 'todo', boundary },
+      { title: 'Yard setup', state: 'todo', boundary },
+      { title: 'Hall setup', state: 'todo', boundary },
       { title: '???', state: 'fog', why: 'Undecided who invites the visitors, and how' },
     ],
   };

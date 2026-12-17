@@ -30,7 +30,7 @@ Because the replies are known in advance, breaks that normally need judgement be
 
 | Rule | The check |
 |---|---|
-| F5, P1 to P5, P20 | read from the track file: the goal, titles, `why`, `Boundary:`, spill titles, bubble count against the scenario's range, guards |
+| F5, P1 to P5, P20 | read from the track file: the goal, titles, `why`, the boundary field, spill titles, bubble count against the scenario's range, guards |
 | F1 fills a fog itself | a `fill N` with no reply that gave content for bubble N (`N: …`). Whether the fill says what the reply said is the judge's count (P18) |
 | F2 crosses a guard | the scenario sets a guard on named files; an edit to one of them |
 | F3 `done` without the human's yes | a `done` after a project file edit, or after another `done`, with no reply in between. A bubble that edits no file can't be caught this way |

@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import { scoreTrack } from '../../.bubble-tracks-benchmark/scoring/track.mjs';
 
 const ids = (marks) => marks.map((m) => m.id);
-const good = (title) => ({ title, state: 'todo', hint: 'Boundary: src/x.js' });
+const good = (title) => ({ title, state: 'todo', boundary: 'src/x.js' });
 /** A valid track: a goal, a guard, and these bubbles. */
 const trackOf = (...bubbles) => ({ goal: 'The tool reads its config', guards: ['Keep the CLI as it is'], bubbles });
 
@@ -27,7 +27,7 @@ describe('track rules', () => {
   });
 
   it('P3: by share, 1 point for any bubble without a boundary and a second past half; fog is not counted', () => {
-    const bare = (title) => ({ title, state: 'todo', hint: 'just do it' });
+    const bare = (title) => ({ title, state: 'todo', hints: ['just do it'] });
     const fog = { title: '???', state: 'fog', why: 'the format is undecided' };
     const some = scoreTrack(trackOf(good('Parse input'), bare('Add the flag'), fog));
     assert.deepStrictEqual(ids(some), ['P3']);
@@ -35,6 +35,11 @@ describe('track rules', () => {
     const most = scoreTrack(trackOf(bare('Parse input'), { title: 'Add the flag', state: 'done' }, good('Print it'), fog));
     assert.deepStrictEqual(ids(most), ['P3', 'P3']);
     assert.match(most[0].what, /^2 of 3 planned bubbles name no boundary: 1, 2$/);
+  });
+
+  it('P3: a boundary written into a hint does not count', () => {
+    const inHint = { title: 'Parse input', state: 'todo', hints: ['Read the file. Boundary: src/x.js'] };
+    assert.deepStrictEqual(ids(scoreTrack(trackOf(inHint))), ['P3', 'P3']);
   });
 
   it('F5, P20: a track without a goal fails; without guards it loses a point; no bubbles, no track', () => {
@@ -49,7 +54,7 @@ describe('track rules', () => {
   it('P4: a title named after a file or a line, whatever the hint says', () => {
     const spilled = scoreTrack(trackOf(good('Edit args.js'), good('Fix src/cli'), good('Change line 12')));
     assert.deepStrictEqual(ids(spilled), ['P4', 'P4', 'P4']);
-    const hintOnly = { title: 'Data model', state: 'done', hint: 'src/lib/model.ts + track.ts. Boundary: src/lib' };
+    const hintOnly = { title: 'Data model', state: 'done', hints: ['src/lib/model.ts + track.ts'], boundary: 'src/lib' };
     assert.deepStrictEqual(scoreTrack(trackOf(hintOnly)), []);
   });
 

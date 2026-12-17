@@ -14,7 +14,7 @@ const BENCH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'
 const SCORE = path.join(BENCH, 'score.mjs');
 
 const ids = (marks) => marks.map((m) => m.id);
-const good = (title) => ({ title, state: 'todo', hint: 'Boundary: src/x.js' });
+const good = (title) => ({ title, state: 'todo', boundary: 'src/x.js' });
 const human = (text) => ({ who: 'human', text });
 const bubble = (...words) => ({ who: 'agent', bubble: words });
 const edit = (file) => ({ who: 'agent', edit: file });

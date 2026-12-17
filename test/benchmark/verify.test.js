@@ -30,12 +30,16 @@ describe('verify rules', () => {
     assert.deepStrictEqual(scoreVerify([...PLANNED, bubble('verify'), human('apply the first'), bubble('hint', '1', 'Rules', 'only')]), []);
   });
 
+  it('P27: a boundary set after verify is a plan change too', () => {
+    assert.deepStrictEqual(ids(scoreVerify([...PLANNED, bubble('verify'), bubble('boundary', '1', 'handbook.md')])), ['P27']);
+  });
+
   it('P27: reading the track after verify changes nothing', () => {
     assert.deepStrictEqual(scoreVerify([...PLANNED, bubble('verify'), bubble('show'), bubble('guard', 'show')]), []);
   });
 
   it('a run adds the verify marks to its score', () => {
-    const track = { goal: 'A handbook', guards: ['one page'], bubbles: [{ title: 'Write page', state: 'todo', hint: 'x [Boundary: handbook.md]' }] };
+    const track = { goal: 'A handbook', guards: ['one page'], bubbles: [{ title: 'Write page', state: 'todo', boundary: 'handbook.md' }] };
     const score = scoreRun({ scenario: { start: 'plan' }, track, recording: { events: PLANNED } });
     assert.deepStrictEqual(ids(score.marks), ['P26']);
     assert.ok(score.unchecked.includes('P28'));

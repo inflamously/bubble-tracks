@@ -35,7 +35,12 @@
       [
         "hint",
         "1",
-        "How to install the tool. Boundary: README.md"
+        "How to install the tool."
+      ],
+      [
+        "boundary",
+        "1",
+        "README.md"
       ],
       [
         "add",
@@ -44,7 +49,12 @@
       [
         "hint",
         "2",
-        "One example command with its output. Boundary: README.md"
+        "One example command with its output."
+      ],
+      [
+        "boundary",
+        "2",
+        "README.md"
       ]
     ]
   },

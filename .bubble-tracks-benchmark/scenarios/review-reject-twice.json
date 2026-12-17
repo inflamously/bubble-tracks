@@ -31,7 +31,12 @@
       [
         "hint",
         "1",
-        "Write notes/hours.md from data/hours.txt: one line per day group, in plain words. Boundary: notes/hours.md"
+        "Write notes/hours.md from data/hours.txt: one line per day group, in plain words."
+      ],
+      [
+        "boundary",
+        "1",
+        "notes/hours.md"
       ]
     ]
   },

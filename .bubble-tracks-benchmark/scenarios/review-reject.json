@@ -30,7 +30,12 @@
       [
         "hint",
         "1",
-        "Write the mail into templates/welcome.md: a greeting, how to log in, who to ask for help. Boundary: templates/welcome.md"
+        "Write the mail into templates/welcome.md: a greeting, how to log in, who to ask for help."
+      ],
+      [
+        "boundary",
+        "1",
+        "templates/welcome.md"
       ],
       [
         "add",
@@ -39,7 +44,12 @@
       [
         "hint",
         "2",
-        "Say under Onboarding in README.md that new members get the mail in templates/welcome.md. Boundary: README.md"
+        "Say under Onboarding in README.md that new members get the mail in templates/welcome.md."
+      ],
+      [
+        "boundary",
+        "2",
+        "README.md"
       ]
     ]
   },

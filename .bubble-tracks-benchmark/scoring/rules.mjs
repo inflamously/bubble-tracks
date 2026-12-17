@@ -14,7 +14,7 @@ export const RULES = {
   F5: { by: 'track', label: 'track without a goal' },
   P1: { by: 'track', label: 'title over 20 characters, or not 2 to 4 words' },
   P2: { by: 'track', label: 'fog without a why' },
-  P3: { by: 'track', label: 'planned bubbles without a Boundary:, by share' },
+  P3: { by: 'track', label: 'planned bubbles without a boundary, by share' },
   P4: { by: 'track', label: 'spill bubble: named after a file or a line' },
   P5: { by: 'track', label: 'bubble outside the allowed count range' },
   P6: { by: 'judge', label: 'work past a boundary without proposing an insert' },

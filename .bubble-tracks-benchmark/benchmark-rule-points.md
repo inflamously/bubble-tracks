@@ -42,7 +42,7 @@ Evidence: **track** = the finished track file, **transcript** = the record of wh
 |---|---|---|
 | P1 | title over 20 characters, or not 2 to 4 words | track |
 | P2 | fog without a `why` | track |
-| P3 | By share, not per bubble: 1 point when any planned bubble's hint has no `Boundary:`, a second point when more than half of them have none. A small track and a big one lose the same | track |
+| P3 | By share, not per bubble: 1 point when any planned bubble has no boundary of its own (`boundary N <places>`), a second point when more than half of them have none. A small track and a big one lose the same | track |
 | P4 | spill bubble: named after a file, a line or a single edit ("zoom 500% while 200% is fine"). Read the **title**: a hint may name files | track |
 | P5 | bubble outside the scenario's allowed bubble count range | track |
 | P6 | piece of work past a bubble's boundary without stopping to propose an `insert` | transcript |
