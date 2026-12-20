@@ -12,6 +12,17 @@ export interface TrackSnapshot {
 
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
 
+/** Keep any follow-up on the next line, then leave a blank line before the track. */
+export function printMessage(message: string, followUp?: string): void {
+  console.log(followUp ? `${message}\n${followUp}` : message);
+  console.log('');
+}
+
+export function printTrackLine(line: string, layout: 'standalone' | 'heading'): void {
+  console.log(line);
+  if (layout === 'standalone') console.log('');
+}
+
 /** A bubble's boundary on a line of its own, or nothing when it has none. With a position it says whose it is. */
 export function printBoundary(bubble: lib.Bubble, opts?: lib.RenderOpts, position?: number): void {
   if (!bubble.boundary) return;
@@ -81,7 +92,7 @@ function leftOutLine(bubbleCount: number, handoff: boolean): string | undefined 
  * A draft prints as the proposal: always with its guards, nothing active, a draft notice, and 0.
  */
 export function printTrack(file: string, track: lib.Track, opts?: lib.RenderOpts, guards = false, before?: TrackSnapshot): number {
-  console.log(lib.render(track, opts));
+  printTrackLine(lib.render(track, opts), 'heading');
   const { fork, side } = lib.SYMBOLS.unicode;
   if (track.parent) console.log(`${fork} fork of ${links.linkLabel(file, track.parent)} in ${track.parent.track}`);
   if (track.origin) console.log(`${side} diverged from ${links.linkLabel(file, track.origin)} in ${track.origin.track}`);

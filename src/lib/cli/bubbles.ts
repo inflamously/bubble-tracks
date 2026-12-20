@@ -1,12 +1,15 @@
 // Bubble-level commands: act on the current track (show, add, insert, remove, move, own, fog, fill, done, approve, ...),
 // or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
 
-import * as fs from 'node:fs';
 import * as lib from '../index.js';
 import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr, type Ctx } from './args.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
-import { printGuards, printTrack, snapshotTrack } from './print.js';
+import { closedError, currentTrack, namedTrack } from './current-track.js';
+import { moveBetweenTracks } from './move/between-tracks.js';
+import { printGuards, printMessage, printTrack, snapshotTrack } from './print.js';
+
+export { currentTrack };
 
 /** After the agent's bubble: the yes to its review is the go for the next one too. */
 const AFTER_POP =
@@ -24,32 +27,6 @@ const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv
 /** Commands that take --to <track>: add, insert, hint and boundary write into it; move sends bubbles to it. */
 const TO_COMMANDS = ['add', 'insert', 'hint', 'boundary', 'move', 'mv'];
 
-/** The current track, loaded; throws when there is none or it can't be read. */
-export function currentTrack(dir: string): lib.Found & { track: lib.Track } {
-  const found = lib.findTrack(dir);
-  if (!found) {
-    const bubblesDir = lib.findBubblesDir(dir);
-    const names = bubblesDir ? lib.listTracks(bubblesDir) : [];
-    if (!bubblesDir || !names.length) throw new Error(`no bubble track found from ${dir} — start one with: switch <name>`);
-    throw new Error(`current track "${lib.currentName(bubblesDir)}" not found — use: switch <name> (tracks: ${names.join(', ')})`);
-  }
-  if (!found.track) throw new Error(`invalid ${found.file}: ${found.error}`);
-  return found as lib.Found & { track: lib.Track };
-}
-
-/** The --to track, loaded; it must already exist. Whether it is current doesn't change. */
-function namedTrack(dir: string, name: string): lib.Found & { track: lib.Track } {
-  lib.checkName(name);
-  const bubblesDir = lib.findBubblesDir(dir);
-  const file = bubblesDir && lib.trackPath(bubblesDir, name);
-  if (!bubblesDir || !file || !fs.existsSync(file)) throw new Error(`no track "${name}" — create it first: create ${name}`);
-  try {
-    return { file, name, bubblesDir, track: lib.loadTrack(file) };
-  } catch (err) {
-    throw new Error(`invalid ${file}: ${(err as Error).message}`);
-  }
-}
-
 /** add/insert words: `? [why]` is fog with its reason; `--fog [title]` still names the fog; anything else is a todo. */
 function addBubble(track: lib.Track, args: string[], fog: boolean | undefined, at: lib.Addr): string {
   if (args[0] === '?') return lib.add(track, undefined, { fog: true, at, why: args.slice(1).join(' ') || undefined });
@@ -61,8 +38,6 @@ function picked(track: lib.Track, spec: lib.Addr): lib.Bubble[] {
   const [from, to] = spec === undefined ? [lib.resolve(track), lib.resolve(track)] : lib.resolveRange(track, spec);
   return track.bubbles.slice(from, to + 1);
 }
-
-const closedError = (name: string) => new Error(`track "${name}" is closed (read-only) — fork, diverge or switch to keep working`);
 
 /** guard words: `drop N` · `drop --all` drop, `N <text>` rewrites guard N, anything else is a new guard. */
 function guardWords(track: lib.Track, args: string[], { all, force }: Ctx['opts']): string {
@@ -90,7 +65,6 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   const before = into ? undefined : snapshotTrack(track); // a --to track's notes may not be in the chat yet: print them all
 
   let msg: string;
-  let saveFirst: (() => void) | undefined; // another track's save, run once nothing can be refused any more
   let after: (() => string) | undefined; // cross-track follow-up (fork links), run once this track is saved
   let afterPop = ''; // what to do next, when a bubble was popped
   const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
@@ -116,17 +90,12 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
     case 'move':
     case 'mv': {
       const usage = 'usage: move N to M | move N:M to M | move N:M --to <track>';
-      if (!isRange(args[0])) throw new Error(usage);
-      const spec = args.shift();
+      const spec = args[0];
+      if (!isRange(spec)) throw new Error(usage);
+      args.shift();
       if (opts.to !== undefined) {
         if (args.length) throw new Error(usage);
-        const target = namedTrack(dir, opts.to);
-        if (target.file === file) throw new Error(`"${target.name}" is the current track — use: move N to M`);
-        if (target.track.closed) throw closedError(target.name);
-        msg = lib.moveTo(track, spec, target.track, target.name, found.name);
-        msg += `\n\n${lib.render(target.track, renderOpts)}`; // its own block, like the current track's below
-        saveFirst = () => lib.saveTrack(target.file, target.track); // first: a crash in between duplicates, never loses
-        break;
+        return moveBetweenTracks({ dir, source: found, before, spec, targetName: opts.to, renderOpts });
       }
       if (args[0] === 'to') args.shift();
       if (!isAddr(args[0])) throw new Error(usage);
@@ -228,11 +197,9 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   // A closed track is archived: every change above is refused before anything is written.
   if (track.closed) throw closedError(found.name);
   if (into) msg += ` — on track "${found.name}"; the current track stays "${lib.currentName(found.bubblesDir)}"`;
-  if (saveFirst) saveFirst();
   lib.saveTrack(file, track);
   const linked = after ? after() : '';
-  console.log(linked ? `${msg}\n${linked}` : msg);
-  console.log('');
+  printMessage(msg, linked);
   printTrack(file, track, renderOpts, cmd === 'guard' || cmd === 'approve', before);
   if (afterPop && lib.activeBubble(track)) {
     console.log('');

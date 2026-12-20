@@ -3,6 +3,16 @@
 import * as lib from '../index.js';
 import * as links from '../links/index.js';
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
+/** Keep any follow-up on the next line, then leave a blank line before the track. */
+export function printMessage(message, followUp) {
+    console.log(followUp ? `${message}\n${followUp}` : message);
+    console.log('');
+}
+export function printTrackLine(line, layout) {
+    console.log(line);
+    if (layout === 'standalone')
+        console.log('');
+}
 /** A bubble's boundary on a line of its own, or nothing when it has none. With a position it says whose it is. */
 export function printBoundary(bubble, opts, position) {
     if (!bubble.boundary)
@@ -67,7 +77,7 @@ function leftOutLine(bubbleCount, handoff) {
  * A draft prints as the proposal: always with its guards, nothing active, a draft notice, and 0.
  */
 export function printTrack(file, track, opts, guards = false, before) {
-    console.log(lib.render(track, opts));
+    printTrackLine(lib.render(track, opts), 'heading');
     const { fork, side } = lib.SYMBOLS.unicode;
     if (track.parent)
         console.log(`${fork} fork of ${links.linkLabel(file, track.parent)} in ${track.parent.track}`);
