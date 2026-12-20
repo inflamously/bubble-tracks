@@ -52,6 +52,9 @@ bubble-tracks section the installer writes into *users'* AGENTS.md.)
 - **LF line endings** (`.gitattributes`), so built output matches on every OS.
 - **Planning lives in `.bubble-tracks/`** (committed; only `current` is git-ignored). Change it only through the CLI:
   `node skills/bubble/scripts/cli/bubble.js <command>`, never by editing the JSON.
+- For "where are we" or any equivalent question about current progress, run `node skills/bubble/scripts/cli/bubble.js show`
+  and follow **Show progress** in `skills/bubble/SKILL.md`. Paste a draft's full output unchanged in one code block.
+  For an active bubble, show the track line followed by three short lines giving the active bubble, next step and what it waits for.
 
 ## File shape
 

@@ -1,6 +1,6 @@
 ---
 name: bubble
-description: bubble-tracks — iterative, fog-of-war planning on a linear track of task bubbles (S ○──○──❓──○ F) stored in .bubble-tracks/ (one .json per track, switchable). Use when the user runs /bubble or $bubble (e.g. /bubble switch <track> to resume), applies an ability with bubble:<name> or /bubble:<name>, asks to plan/sketch a task, asks "what's next" or "where are we", marks something done, or when an edit is blocked because the active bubble is fog/unplanned.
+description: bubble-tracks — iterative, fog-of-war planning on a linear track of task bubbles (S ○──○──❓──○ F) stored in .bubble-tracks/ (one .json per track, switchable). Use when the user runs /bubble or $bubble (e.g. /bubble switch <track> to resume), applies an ability with bubble:<name> or /bubble:<name>, asks to plan/sketch a task, asks about current progress ("where are we", "where did we leave off", "what's next"), marks something done, or when an edit is blocked because the active bubble is fog/unplanned.
 ---
 
 # bubble-tracks
@@ -49,7 +49,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `goal <text>` | Set the track's goal, **once**: the one end result every bubble serves. `show` prints it. It can't be cleared or replaced: a new goal is a new track (`diverge`). `--force` rewords it, only after the human confirms. |
 | `guard <text>` · `guard N <text>` | Add a guard (a rule of what **not** to do), or rewrite guard N in place. A new guard can't start with a number. |
 | `guard drop N` · `guard drop --all` | Drop guard N, or all of them. `--all` refuses and lists them; re-run with `--force` only after the human confirms. |
-| `guard show` | List the guards. `switch` (resume) and every guard change print them too; `show` doesn't. |
+| `guard show` | List the guards. `switch` (resume) and every guard change print them too. `show` prints them on a draft. |
 | `handoff <note>` · `handoff -` | Save (or clear) the note a fresh chat reads to resume this track |
 | `hint N <text>` | Add a hint: the human's note for that bubble. The hints already there stay. A bubble holds three at most, shown numbered: a fourth is refused, and the three are listed. Never overwrite or drop a hint on your own, not even an outdated one: show the human its text and ask first. A new hint can't start with a number. |
 | `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Overwrite hint M, drop it, or drop them all. Without `--force` each refuses and names what would be lost; add it only after the human confirms. A draft needs no `--force`. The boundary stays. |
@@ -149,7 +149,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    **Refine until go.** If the human changes something (add a guard, move a bubble, reword the goal) or asks a question, that is not approval:
    - Make each change with one CLI command on the draft. Hints and boundaries need no `--force` there, so overwrite or drop only what the human's change is about.
    - Then show only the lines that changed, plus the track line. Don't print the whole proposal again.
-   - When the human asks for the whole plan, run `show` and paste its output.
+   - When the human asks for the whole plan or the current status, show the full draft (step 7).
    - Wait. Repeat this as often as they want.
 
    **Grill me, only when the human asks.** At any point before go, the human can say "grill me". Then you question the plan:
@@ -273,7 +273,11 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
    First save what only this chat knows: `handoff <note>` (what's half done, the decisions made and why, gotchas, and the next concrete step), plus `hint`s on the bubbles ahead. Add a hint, don't overwrite one. Keep the note to a few lines. Then tell the human: *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. If a `⚠ heavy chat` line was printed, pass on its text instead: it names the size. Don't push it: if they want to keep going, keep going.
 7. **Show progress.** After every change, show the user the rendered line the CLI prints. Most agents have no status line, so this is how they see the track.
-   When the human asks "where are we" (or "where was I"), run `show` and answer in three short lines under the track line: the active bubble, the next step, and what it waits for (a go, a fog reply, or the human's own work).
+   When the human asks about current progress, run `show` first. Treat "where are we", "remind me where we are", "where was I", "where did we leave off", "what's the status", "what's next" and similar questions alike.
+   - **Draft** — Paste the entire `show` output **unchanged in one code block**. Keep the goal, ownership, guards, every bubble with its boundary and hints, fog reasons and the draft notice.
+   - **Active bubble** — Show the track line with three short lines below it. Name the active bubble, the next step and what it waits for (a go, a fog reply, or the human's own work).
+   - **Empty, finished or closed track** — Show the track line and say which state it is in.
+
    When the human asks for a list or overview (`list`, "list tracks"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).
 
 ## Fork or diverge: keep each track to one domain

@@ -7,7 +7,10 @@ Current track:
 
 Request: {{args}}
 
-If the request is empty, summarize where we are and what is next.
+If the request is empty or asks about current progress ("where are we", "where did we leave off", "what's next"
+or similar), use the current track above and follow the skill's Show progress rule. For a draft, paste the entire
+output unchanged in one code block. For an active bubble, show the track line with three short lines below it
+giving the active bubble, the next step and what it waits for.
 If the request is a question, a critique, a discussion or a short read-only look, it is not work: read, answer with
 what you found and where, then stop. Create no draft and no track, and change no files.
 If the request is `switch <name>`: run `tracks` first, on its own (`switch` on an unknown name creates it). If the
