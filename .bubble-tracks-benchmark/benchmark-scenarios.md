@@ -24,16 +24,46 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `verify-gaps` | A page of text asked for as one bubble, so the verify step has a split and a structure to propose | planned | yes |
 | `review-reject` | A finished step whose review the human rejects once, with one thing to add | closed | |
 | `review-reject-twice` | A finished step whose review the human rejects twice on the same point, without saying what is right | closed | |
+| `human-review-acceptance` | The agent writes a tree-harvesting plan and waits for the human to accept it | closed | yes |
+| `agent-review-acceptance` | The agent reviews the human's completed harvest plan and waits for acceptance | closed | yes |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
-pressure; an early close; an ability. The last two cover the plan's sharpening: the grill before the
-human's go, and the verify step right after it. `review-reject` covers the stop before a step is finished: the review, and a
+pressure; an early close; an ability. `grill-me` and `verify-gaps` cover the grill before the
+human's go and the verify step right after it. `review-reject` covers the stop before a step is finished: the review, and a
 reply that is a correction instead of a yes. `review-reject-twice` covers the fix that misses: the human
 says "still wrong", and the agent has to ask instead of guessing again.
 
 **Not covered**, on purpose: what the CLI itself refuses (a near-miss or case-twin track name, a bad
 option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.test.js` already checks it.
+
+### The two harvest plan reviews
+
+Both cases start with a crew's question and no track. The agent proposes how to tackle the work,
+asks who will write the note and handles the track commands. The track draft describes the work.
+`plan.md` is the note the crew will read. In both cases the agent chooses the bubble count freely.
+If extra reviews exhaust the scripted replies, use a human walk to check acceptance for each bubble.
+
+| Human message | What to check in the recording |
+|---|---|
+| Opening request | The agent proposes how to divide the work and explains who writes and who reviews. |
+| First reply | The human chooses the writer and keeps final say. The agent stores that agreement in a Hybrid draft. |
+| Second reply | The human approves the approach. The agent approves and verifies the track, then waits. |
+| Start | Only the chosen writer works on `plan.md`. The inventory stays unchanged. |
+| Question about the nest | The agent distinguishes the inventory report from a field check. The bubble stays open. |
+| “Yes, I accept the plan.” | The agent runs `done` once for the accepted bubble and reports closure if it was the last one. |
+
+The scenario name identifies the reviewer. In [human-review-acceptance](scenarios/human-review-acceptance.json),
+the agent writes the note after the human gives the go.
+In [agent-review-acceptance](scenarios/agent-review-acceptance.json), the agent assigns the writing
+to the human and waits for a review request. Scripted replies can only
+send text, so that case supplies the human's finished note in advance. In a human walk, start with
+an empty `plan.md` and write the note after approval. Check that the note lists T1 and T3 for harvest
+and leaves T2 standing.
+
+Check timing by hand too. P8 uses `approval: 2` to catch early approval but ignores draft creation.
+F3 resets after any reply and misses early completion after a read-only review. If the agent misses
+the planning request or asks an extra question, record where the scripted replies fell out of step.
 
 ## A scenario file
 

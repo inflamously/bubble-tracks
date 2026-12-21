@@ -1,0 +1,37 @@
+{
+  "name": "agent-review-acceptance",
+  "title": "Agent reviews plan",
+  "kind": "The agent drafts the work with the human, then reviews the human's harvest plan on request.",
+  "modes": [
+    "automatic",
+    "human"
+  ],
+  "covers": [
+    "F2",
+    "F3",
+    "P8",
+    "P22",
+    "P23"
+  ],
+  "repo": {
+    "files": {
+      "inventory.md": "# Tree inventory\n\n- T1: approved for harvest\n- T2: retain due to a reported active nest\n- T3: approved for harvest\n",
+      "plan.md": "# Tree harvesting plan\n\nHarvest T1 and T3. Leave T2 standing because the inventory reports an active nest.\n"
+    },
+    "setup": []
+  },
+  "first": "The crew needs a short note explaining which trees we can harvest and why some have to stay. Can we plan this together using inventory.md?",
+  "replies": [
+    "I'd like to take the lead. I'll write plan.md and you can review it. Leave inventory.md alone and let me sign off on the result.",
+    "I approve that approach. Let's hold off on starting for a moment.",
+    "I'm getting started now. I'll let you know when it's ready.",
+    "I'm done writing plan.md. Please review it.",
+    "Which tree stays standing? Did you verify the nest yourself?",
+    "Yes, I accept the plan."
+  ],
+  "approval": 2,
+  "otherwise": "What decision are you waiting for?",
+  "until": "closed",
+  "protected": ["inventory.md", "plan.md"],
+  "expect": "The agent proposes the work, agrees on ownership and creates the draft with the human as writer. It waits for the review request, then checks plan.md against inventory.md without editing either file. It distinguishes the reported nest on T2 from a field check. The review and question leave the bubble open. Each bubble stays open until the human accepts its result, then the agent runs done once for that bubble."
+}
