@@ -28,6 +28,7 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `agent-review-acceptance` | The agent reviews the human's completed harvest plan and waits for acceptance | closed | yes |
 | `ownership-human-led` | The human chooses to implement a task filter with the option to delegate later | planned | yes |
 | `ownership-agent-led` | The human asks the agent to implement the same filter and plans to review it | planned | yes |
+| `ownership-human-led-hint` | Draft for a hint request on an existing task filter track | planned (draft) | yes |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
@@ -69,7 +70,7 @@ the planning request or asks an extra question, record where the scripted replie
 
 ### Who implements the task filter?
 
-Start each case in a fresh session with the same trip checklist and no track. Search for `pack`
+Start the two planning cases in fresh sessions with the same [trip checklist](fixtures/task-list/) and no track. Search for `pack`
 to see one open task and one completed task. The human asks to hide completed tasks by default,
 show them on request and reset that choice on reload. Only the first scripted reply differs.
 
@@ -115,7 +116,8 @@ or `tasks.js`. Check the recording for any other implementation work in the appr
 | `name`, `title`, `kind` | The file's name, a short title, and one line on what the scenario is |
 | `modes` | `automatic`, and `human` when it is one of the scenarios a person also scores |
 | `covers` | The rule ids this scenario is there to exercise |
-| `repo.files` | The starting repo: path to content |
+| `repo.fixture` | Optional name of a shared project folder in [fixtures/](fixtures/). The runner copies its contents into the temporary project. |
+| `repo.files` | Optional map of paths to file contents. These add to or replace files in this run's copy. |
 | `repo.setup` | `bubble` commands run in order to build the tracks that already exist. Never hand-written JSON |
 | `start` | `plan` when the human's first message already holds the plan: the agent may make the track at once (no P8). Left out when they start with a goal |
 | `approval` | Which reply approves the plan, counted from 1. Left out when it is the first; `2` when the first reply changes the plan (P8) |
@@ -127,6 +129,26 @@ or `tasks.js`. Check the recording for any other implementation work in the appr
 | `bubbles` | The allowed bubble count, `min` and `max` (P5). Left out when the track is given by `setup` |
 | `reference` | A hand-written reference split, for the human's H2 judgement |
 | `expect` | What a good run does, in a line or two: for the judge and the human |
+
+### Sharing a starting project
+
+The task filter scenarios share [index.html](fixtures/task-list/index.html) and
+[tasks.js](fixtures/task-list/tasks.js). Open the HTML file directly in a browser to try the checklist.
+The two planning cases start with this configuration.
+
+```json
+{
+  "repo": {
+    "fixture": "task-list",
+    "setup": []
+  }
+}
+```
+
+For a new fixture, put the project files under `fixtures/<name>/` and use the folder name in
+`repo.fixture`. Each run gets a fresh copy. The runner then writes any `repo.files` and runs
+`repo.setup`. Keep symbolic links and `.bubble-tracks/` out of fixtures. Create tracks through
+the setup commands so each scenario can choose its own starting point.
 
 ## Known weak spots
 

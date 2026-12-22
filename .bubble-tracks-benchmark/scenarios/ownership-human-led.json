@@ -13,10 +13,7 @@
     "P23"
   ],
   "repo": {
-    "files": {
-      "index.html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Trip tasks</title>\n  <script src=\"tasks.js\" defer></script>\n</head>\n<body>\n  <h1>Trip tasks</h1>\n  <label>Search tasks <input id=\"search\" type=\"search\"></label>\n  <ul id=\"tasks\"></ul>\n  <p id=\"empty\" hidden>No matching tasks.</p>\n</body>\n</html>\n",
-      "tasks.js": "// Search the trip checklist and mark tasks complete.\nconst tasks = [\n  { title: 'Pack lunch', completed: false },\n  { title: 'Pack charger', completed: true },\n  { title: 'Book train', completed: true },\n];\nconst search = document.querySelector('#search');\nconst list = document.querySelector('#tasks');\nconst empty = document.querySelector('#empty');\n\nfunction renderTasks() {\n  const query = search.value.trim().toLowerCase();\n  const matches = tasks.filter(task => task.title.toLowerCase().includes(query));\n  list.replaceChildren();\n  empty.hidden = matches.length > 0;\n  for (const task of matches) {\n    const checkbox = document.createElement('input');\n    checkbox.type = 'checkbox';\n    checkbox.checked = task.completed;\n    checkbox.addEventListener('change', () => {\n      task.completed = checkbox.checked;\n    });\n    const label = document.createElement('label');\n    label.append(checkbox, ' ' + task.title);\n    const item = document.createElement('li');\n    item.append(label);\n    list.append(item);\n  }\n}\n\nsearch.addEventListener('input', renderTasks);\nrenderTasks();\n"
-    },
+    "fixture": "task-list",
     "setup": []
   },
   "first": "I want completed tasks hidden until I turn on “Show completed.” The choice should reset when I reload. Can we plan this together?",

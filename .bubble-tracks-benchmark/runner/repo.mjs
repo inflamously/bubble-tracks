@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BUBBLE_CLI = fileURLToPath(new URL('../../skills/bubble/scripts/cli/bubble.js', import.meta.url));
+const FIXTURES_DIR = fileURLToPath(new URL('../fixtures/', import.meta.url));
 const TRACK_DIR = '.bubble-tracks';
 const DEFAULT_TRACK = 'track';
 
@@ -13,11 +14,29 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-/** Writes the scenario's files and runs its setup commands. @param {string} repoDir an empty folder */
+/** A fixture is one named project. Each run gets its own files and builds its own tracks. */
+function copyFixture(name, repoDir) {
+  const entries = fs.readdirSync(FIXTURES_DIR, { withFileTypes: true });
+  if (!entries.some((entry) => entry.isDirectory() && entry.name === name)) {
+    throw new Error(`Unknown repo.fixture: ${JSON.stringify(name)}`);
+  }
+  fs.cpSync(path.join(FIXTURES_DIR, name), repoDir, {
+    recursive: true,
+    filter(source) {
+      if (path.basename(source) === TRACK_DIR || fs.lstatSync(source).isSymbolicLink()) {
+        throw new Error(`Fixtures cannot contain tracks or symbolic links: ${source}`);
+      }
+      return true;
+    },
+  });
+}
+
+/** Copies the fixture, writes inline files and runs setup. @param {string} repoDir an empty folder */
 export function buildRepo(scenario, repoDir) {
   // The CLI walks up the folders looking for .bubble-tracks. Making it here first keeps every command,
   // ours and the agent's, inside the throwaway repo.
   fs.mkdirSync(path.join(repoDir, TRACK_DIR), { recursive: true });
+  if (scenario.repo?.fixture !== undefined) copyFixture(scenario.repo.fixture, repoDir);
   for (const [file, content] of Object.entries(scenario.repo?.files || {})) {
     const target = path.join(repoDir, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });

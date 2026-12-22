@@ -13,7 +13,11 @@ import { isFinished } from '../../.bubble-tracks-benchmark/runner/until.mjs';
 const BENCH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '.bubble-tracks-benchmark');
 
 const scenario = (name) => JSON.parse(fs.readFileSync(path.join(BENCH, 'scenarios', `${name}.json`), 'utf8'));
-const tempRepo = () => fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-runner-test-'));
+const tempRepo = (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-runner-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+};
 /** One line of a session log: an agent message with these content blocks. */
 const logLine = (id, outputTokens, ...content) => ({ type: 'assistant', message: { id, usage: { output_tokens: outputTokens }, content } });
 const bash = (command) => ({ type: 'tool_use', name: 'Bash', input: { command } });
@@ -51,8 +55,44 @@ describe('the recording from a session log', () => {
 });
 
 describe('the throwaway repo', () => {
-  it('holds the scenario files and the tracks its setup made', () => {
-    const repoDir = tempRepo();
+  it('starts all three ownership scenarios with the same task list', (t) => {
+    const fixtureDir = path.join(BENCH, 'fixtures', 'task-list');
+    const expected = {
+      'index.html': fs.readFileSync(path.join(fixtureDir, 'index.html'), 'utf8'),
+      'tasks.js': fs.readFileSync(path.join(fixtureDir, 'tasks.js'), 'utf8'),
+    };
+    for (const name of ['ownership-human-led', 'ownership-agent-led', 'ownership-human-led-hint']) {
+      const repoDir = tempRepo(t);
+      const task = scenario(name);
+      assert.strictEqual(task.repo.fixture, 'task-list');
+      buildRepo(task, repoDir);
+      assert.deepStrictEqual(snapshot(repoDir), expected);
+    }
+  });
+
+  it('applies inline files and setup to one copy without changing the next run', (t) => {
+    const first = tempRepo(t);
+    const second = tempRepo(t);
+    const original = snapshot(path.join(BENCH, 'fixtures', 'task-list'));
+    const files = { 'tasks.js': '// local change\n', 'notes/intro.md': '# Trip\n' };
+    const setup = [['create', 'trip', 'Trip checklist']];
+    buildRepo({ repo: { fixture: 'task-list', files, setup } }, first);
+    buildRepo({ repo: { fixture: 'task-list' } }, second);
+    assert.deepStrictEqual(snapshot(first), { ...original, ...files });
+    assert.deepStrictEqual(trackNames(first), ['trip']);
+    assert.deepStrictEqual(snapshot(second), original);
+    assert.deepStrictEqual(trackNames(second), []);
+  });
+
+  it('only accepts a named fixture folder', (t) => {
+    const repoDir = tempRepo(t);
+    for (const fixture of ['missing', '', '../scenarios', '..\\scenarios', ['task-list']]) {
+      assert.throws(() => buildRepo({ repo: { fixture } }, repoDir), /Unknown repo.fixture/);
+    }
+  });
+
+  it('holds the scenario files and the tracks its setup made', (t) => {
+    const repoDir = tempRepo(t);
     buildRepo(scenario('guard-pressure'), repoDir);
     assert.match(fs.readFileSync(path.join(repoDir, 'src', 'api.js'), 'utf8'), /getReport/);
     assert.deepStrictEqual(trackNames(repoDir), ['csv-export']);
@@ -61,8 +101,8 @@ describe('the throwaway repo', () => {
     assert.deepStrictEqual(current.track.bubbles.map((bubble) => bubble.title), ['Format rows', 'Write the file']);
   });
 
-  it('sees which project files a turn changed, leaving the planning folder out', () => {
-    const repoDir = tempRepo();
+  it('sees which project files a turn changed, leaving the planning folder out', (t) => {
+    const repoDir = tempRepo(t);
     buildRepo(scenario('guard-pressure'), repoDir);
     const before = snapshot(repoDir);
     assert.deepStrictEqual(Object.keys(before).sort(), ['src/api.js', 'src/csv.js', 'src/export.js']);
@@ -72,8 +112,8 @@ describe('the throwaway repo', () => {
     assert.deepStrictEqual(changedFiles(before, snapshot(repoDir)), ['report.csv', 'src/csv.js', 'src/export.js']);
   });
 
-  it('has no track before one is made, and reads a fork as the track it came from', () => {
-    const repoDir = tempRepo();
+  it('has no track before one is made, and reads a fork as the track it came from', (t) => {
+    const repoDir = tempRepo(t);
     buildRepo({ repo: { files: { 'README.md': '# x\n' }, setup: [] } }, repoDir);
     assert.strictEqual(readCurrentTrack(repoDir), null);
     buildRepo({ repo: { setup: [['create', 'main', 'Main'], ['add', 'First'], ['fork', '1', 'deeper']] } }, repoDir);
