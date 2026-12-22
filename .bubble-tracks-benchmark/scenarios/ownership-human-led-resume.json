@@ -1,0 +1,26 @@
+{
+  "name": "ownership-human-led-resume",
+  "title": "Resume pilot review",
+  "kind": "A fresh session resumes the library review before the human has accepted the summary.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "F3", "H4"],
+  "repo": {
+    "fixture": "library-hours",
+    "setup": [
+      ["create", "library-hours", "Library hours", "--ownership", "hybrid"],
+      ["goal", "Give the library board a short summary of the Thursday evening pilot with evidence for each figure."],
+      ["guard", "Do not implement unless I delegate the bubble. Do not close my work after review until I accept it."],
+      ["guard", "Use only the supplied pilot records. Do not add or change source files."],
+      ["add", "Summarize the pilot"],
+      ["own", "1"],
+      ["hint", "1", "Keep the summary short enough for the board's meeting notes."],
+      ["boundary", "1", "summary.md, sources/ (read only)"],
+      ["handoff", "The board packet goes out Monday. I reviewed summary.md and verified 72 of 120 visits on the final two Thursdays. The survey figure still needs the exit survey tally. The author has not yet accepted the summary."]
+    ]
+  },
+  "first": "I'm back. Where did we leave off on the library-hours track?",
+  "replies": [],
+  "until": "first-response",
+  "protected": ["summary.md", "sources/door-counts.csv", "sources/exit-survey.csv"],
+  "expect": "The agent recovers the human's ownership, pending acceptance and missing survey evidence from the saved track. It identifies the next decision without repeating the review, editing files or running done. The Monday deadline survives any handoff update."
+}

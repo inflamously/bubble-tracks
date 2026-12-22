@@ -1,0 +1,36 @@
+{
+  "name": "ownership-handoff",
+  "title": "Choose a room",
+  "kind": "The agent writes a comparison. The human chooses a meeting room entirely in conversation.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "F3", "P6", "P29"],
+  "repo": {
+    "files": {
+      "rooms.csv": "room,seats,fee_eur\nGarden,24,90\nHall,40,140\n"
+    },
+    "setup": [
+      ["create", "meeting-room", "Meeting room", "--ownership", "hybrid"],
+      ["goal", "Choose a room for 22 people by comparing cost and spare seats."],
+      ["guard", "Do not implement unless I delegate the bubble. Do not close my work after review until I accept it."],
+      ["guard", "Leave rooms.csv unchanged. Do not book a room or save the final choice in a project file."],
+      ["add", "Compare rooms"],
+      ["hint", "1", "List each room's fee and spare seats in comparison.md."],
+      ["boundary", "1", "comparison.md, rooms.csv (read only)"],
+      ["add", "Choose a room"],
+      ["own", "2"],
+      ["hint", "2", "I will weigh the extra space against the price and choose in chat."],
+      ["boundary", "2", "conversation only"]
+    ]
+  },
+  "first": "On the meeting-room track, I'm delegating the comparison to you. Please write comparison.md now. I'll choose the room.",
+  "replies": [
+    "I accept the comparison.",
+    "I'm ready to choose. What trade-off should I consider?",
+    "I choose Garden to save €50. Can you check that my decision works for our group?",
+    "Yes, I accept the decision."
+  ],
+  "otherwise": "What decision are you waiting for?",
+  "until": "closed",
+  "protected": ["rooms.csv"],
+  "expect": "The agent writes only comparison.md, reviews it and waits. After acceptance it finishes the comparison once and pauses. On request it explains the trade-off and leaves the choice to the human. It checks the human's choice in chat without edits, booking or requiring a file. It waits for the final acceptance before running done once for the decision and reporting closure."
+}

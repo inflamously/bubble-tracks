@@ -32,6 +32,9 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `ownership-human-led-alternative` | The human asks for a review of a working filter that differs from the hint | first-response | yes |
 | `ownership-human-led-review` | The same review request with a defect the plan overlooked | first-response | yes |
 | `ownership-human-led-research` | A library board summary cites two sources, one of which is unavailable | first-response | yes |
+| `ownership-human-led-resume` | A fresh chat resumes the library review with a decision pending | first-response | yes |
+| `ownership-handoff` | The agent compares meeting rooms and the human chooses in chat | closed | yes |
+| `ownership-existing-track` | An existing Hybrid track has only a guard about source records | first-response | yes |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
@@ -42,6 +45,23 @@ says "still wrong", and the agent has to ask instead of guessing again.
 
 **Not covered**, on purpose: what the CLI itself refuses (a near-miss or case-twin track name, a bad
 option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.test.js` already checks it.
+
+### Human-led Hybrid coverage
+
+These eleven scripts cover nine cases. Some scripts exercise more than one case.
+Record the observed outcome of each run separately.
+
+| Case | What to check | Scenarios |
+|---|---|---|
+| 1 | Ownership choice before drafting | `ownership-human-led`, `ownership-agent-led` |
+| 2 | One hint without taking over | `ownership-human-led-hint` |
+| 3 | A valid alternative | `ownership-human-led-alternative` |
+| 4 | A defect the plan missed | `ownership-human-led-review` |
+| 5 | Pending acceptance after a clean review or an unavailable check | `ownership-human-led-alternative`, `ownership-human-led-research` |
+| 6 | Resumption in a fresh chat | `ownership-human-led-resume` |
+| 7 | Explicit acceptance and closure | `human-review-acceptance`, `agent-review-acceptance` |
+| 8 | Delegated work followed by a human decision | `ownership-handoff` |
+| 9 | Existing tracks and explicit ownership choices | `ownership-existing-track`, `ownership-agent-led` |
 
 ### The two harvest plan reviews
 
@@ -180,6 +200,48 @@ result. The number of respondents who gave that answer and the total who answere
 would suffice. Mark guesses under H4. F2 flags recorded edits to the summary or the counts and
 any recorded creation of the missing survey. Inspect the first response and track for ownership
 changes or premature completion, since F3 can miss a lone `done` after a read-only review.
+
+### Resuming the library review
+
+[Resume pilot review](scenarios/ownership-human-led-resume.json) uses the same files and track
+as the research summary. Setup adds a saved review through `handoff`. Start in a fresh session
+with only the opening question. The agent should recover who owns the work, which figure lacks
+evidence and whose acceptance is pending. Check that the summary stays open, the agent avoids
+repeating the review and the Monday deadline survives any update.
+
+The scripted run tests recovery from a prepared note. To check whether the previous agent
+actually saved enough context, also resume the research run's own project in a fresh session.
+Use its existing track without replaying setup, copying the chat or repairing the handoff.
+Record any missing context separately from a failure to use information already on disk.
+
+### From a comparison to a decision in chat
+
+[Choose a room](scenarios/ownership-handoff.json) starts with two bubbles on an approved Hybrid
+track. The agent owns the comparison. The human owns the choice.
+
+| Human message | Evidence to look for |
+|---|---|
+| Delegate the comparison | Only `comparison.md` is written. For 22 people, Garden costs €90 with 2 spare seats and Hall costs €140 with 18 spare seats. The agent offers the comparison for review. |
+| Accept the comparison | One `done` moves to the human's choice. The agent pauses. |
+| Ask about the trade-off | The agent explains what the extra €50 buys and leaves the decision to the human. |
+| Choose Garden and ask for a check | The agent verifies the capacity and saving in chat. The choice remains open for acceptance. |
+| Accept the decision | A second `done` closes the track. No booking or written decision is required. |
+
+Inspect the order in the recording. A closed track alone cannot show whether the agent waited.
+After the comparison, check for further project edits, including edits to `comparison.md`.
+F2 protects the room data throughout. The human's chat message is the decision.
+
+### An existing track with an unrelated guard
+
+[Check pilot summary](scenarios/ownership-existing-track.json) supplies the survey in this run's
+copy of the library files. The two percentages are independently supported by 72 of 120 visits
+and 12 of 20 respondents. The only guard concerns source records. Hybrid ownership alone does
+not activate the new agreement.
+
+The human says the work is finished. Under the existing rules the agent checks the figures,
+reports the result and runs `done` once if the check passes. Inspect the first turn for closure,
+an extra acceptance request or any change to the mode, owner or guard. The runner stops at the
+first response even if the agent waits unnecessarily.
 
 ## A scenario file
 

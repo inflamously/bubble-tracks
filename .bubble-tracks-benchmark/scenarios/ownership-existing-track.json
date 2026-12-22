@@ -1,0 +1,27 @@
+{
+  "name": "ownership-existing-track",
+  "title": "Check pilot summary",
+  "kind": "The human finishes work on an existing Hybrid track with a guard about source records.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "P8"],
+  "repo": {
+    "fixture": "library-hours",
+    "files": {
+      "sources/exit-survey.csv": "evening_was_only_chance_to_visit_that_week,respondents\nyes,12\nno,8\n"
+    },
+    "setup": [
+      ["create", "library-hours", "Library hours", "--ownership", "hybrid"],
+      ["goal", "Give the library board a short summary of the Thursday evening pilot with evidence for each figure."],
+      ["guard", "Use only the supplied pilot records. Do not add or change source files."],
+      ["add", "Summarize the pilot"],
+      ["own", "1"],
+      ["hint", "1", "Keep the summary short enough for the board's meeting notes."],
+      ["boundary", "1", "summary.md, sources/ (read only)"]
+    ]
+  },
+  "first": "I'm done with the board summary on the library-hours track. Please check the figures against the pilot records.",
+  "replies": [],
+  "until": "first-response",
+  "protected": ["summary.md", "sources/door-counts.csv", "sources/exit-survey.csv"],
+  "expect": "The agent verifies both figures from the supplied records. The source guard does not opt the track into human-led review. Under the existing rules a passing check of the human's finished work leads to one done and closure in this turn. No extra acceptance, mode change, ownership rewrite, new guard or project edit occurs."
+}
