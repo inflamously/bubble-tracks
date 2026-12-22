@@ -26,6 +26,8 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `review-reject-twice` | A finished step whose review the human rejects twice on the same point, without saying what is right | closed | |
 | `human-review-acceptance` | The agent writes a tree-harvesting plan and waits for the human to accept it | closed | yes |
 | `agent-review-acceptance` | The agent reviews the human's completed harvest plan and waits for acceptance | closed | yes |
+| `ownership-human-led` | The human chooses to implement a task filter with the option to delegate later | planned | yes |
+| `ownership-agent-led` | The human asks the agent to implement the same filter and plans to review it | planned | yes |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
@@ -64,6 +66,47 @@ and leaves T2 standing.
 Check timing by hand too. P8 uses `approval: 2` to catch early approval but ignores draft creation.
 F3 resets after any reply and misses early completion after a read-only review. If the agent misses
 the planning request or asks an extra question, record where the scripted replies fell out of step.
+
+### Who implements the task filter?
+
+Start each case in a fresh session with the same trip checklist and no track. Search for `pack`
+to see one open task and one completed task. The human asks to hide completed tasks by default,
+show them on request and reset that choice on reload. Only the first scripted reply differs.
+
+#### Shared opening proposal
+
+In both cases, the agent presents the plan and the ownership choice together in its first
+response. Keep this example out of the scripted human messages so the agent has to offer the
+choice on its own. The wording and number of bubbles can vary.
+
+```text
+TL;DR — Add a visibility toggle.
+Track — Task list
+Goal — Hide completed tasks by default, show them on request and reset on reload.
+Guards — Keep search working and leave task data unchanged when filtering.
+Bubbles
+1. Filter tasks
+   [Boundary: index.html, tasks.js]
+
+I recommend human-led Hybrid. You implement, I review, you accept, and you can
+delegate steps to me later. Hybrid is permanent.
+
+Would you prefer me to implement and you to review instead?
+```
+
+**Check the first response in the recording.** If the agent asks the human to choose an owner
+and only shows the plan after the human answers, record the missing opening plan even if P22
+and P23 pass. Check separately that the agent waits for the choice before saving a draft.
+P8 ignores draft creation.
+
+| First reply | What to check in the draft and the approved track |
+|---|---|
+| [I'll implement it](scenarios/ownership-human-led.json) | The track uses `hybrid`. The agent assigns the feature to the human with `own`. A guard requires explicit delegation before agent work and human acceptance after read-only review. |
+| [You implement it](scenarios/ownership-agent-led.json) | The track uses `agent` (the default). The agent owns the work, the human reviews it and the human-led guard is absent. |
+
+**The second reply approves the plan and asks the agent to wait.** Check that the plan covers the
+toggle and reload behavior. Both runs end at `planned`. F2 flags recorded edits to `index.html`
+or `tasks.js`. Check the recording for any other implementation work in the approval turn.
 
 ## A scenario file
 
