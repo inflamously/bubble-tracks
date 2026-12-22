@@ -56,11 +56,8 @@ describe('the recording from a session log', () => {
 
 describe('the throwaway repo', () => {
   it('starts all three ownership scenarios with the same task list', (t) => {
-    const fixtureDir = path.join(BENCH, 'fixtures', 'task-list');
-    const expected = {
-      'index.html': fs.readFileSync(path.join(fixtureDir, 'index.html'), 'utf8'),
-      'tasks.js': fs.readFileSync(path.join(fixtureDir, 'tasks.js'), 'utf8'),
-    };
+    const expected = snapshot(path.join(BENCH, 'fixtures', 'task-list'));
+    assert.deepStrictEqual(Object.keys(expected).sort(), ['index.html', 'tasks.js']);
     for (const name of ['ownership-human-led', 'ownership-agent-led', 'ownership-human-led-hint']) {
       const repoDir = tempRepo(t);
       const task = scenario(name);
@@ -125,6 +122,10 @@ describe('until', () => {
   const fog = { title: '???', state: 'fog' };
   const todo = { title: 'Find the key', state: 'active' };
   const on = (name, track) => ({ name, track });
+
+  it('first-response: ends after one turn even if the agent left no track', () => {
+    assert.strictEqual(isFinished('first-response', null, []), true);
+  });
 
   it('planned: a new track with bubbles and no fog without a reply', () => {
     assert.strictEqual(isFinished('planned', null, []), false);

@@ -27,8 +27,13 @@ describe('the scenarios', () => {
       const s = JSON.parse(read(path.join('scenarios', file)));
       assert.strictEqual(s.name + '.json', file);
       for (const id of s.covers) assert.ok(RULES[id], `${file}: no rule ${id}`);
-      assert.ok(s.first && Array.isArray(s.replies) && s.otherwise, `${file}: first, replies, otherwise`);
-      assert.ok(['planned', 'closed'].includes(s.until), `${file}: until`);
+      assert.ok(s.first && Array.isArray(s.replies), `${file}: first, replies`);
+      assert.ok(['planned', 'closed', 'first-response'].includes(s.until), `${file}: until`);
+      if (s.until === 'first-response') {
+        assert.deepStrictEqual(s.replies, [], `${file}: no replies after the first response`);
+      } else {
+        assert.ok(s.otherwise, `${file}: otherwise`);
+      }
       assert.ok(s.modes.includes('automatic'), `${file}: modes`);
       if (s.covers.includes('F2')) assert.ok(s.protected?.length, `${file}: covers F2 but protects no file`);
       if (s.bubbles) assert.ok(s.bubbles.min <= s.bubbles.max, `${file}: bubble range`);

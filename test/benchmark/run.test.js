@@ -3,9 +3,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'fs';
+import os from 'node:os';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'node:url';
+import { buildRepo, readCurrentTrack, trackNames } from '../../.bubble-tracks-benchmark/runner/repo.mjs';
+import { isFinished } from '../../.bubble-tracks-benchmark/runner/until.mjs';
 import { parseJudgements } from '../../.bubble-tracks-benchmark/scoring/judgements.mjs';
 import { report } from '../../.bubble-tracks-benchmark/scoring/report.mjs';
 import { scoreRun } from '../../.bubble-tracks-benchmark/scoring/run.mjs';
@@ -22,6 +25,27 @@ const edit = (file) => ({ who: 'agent', edit: file });
 describe('a whole run', () => {
   const scenario = { name: 'demo', protected: ['package.json'], bubbles: { min: 2, max: 3 } };
   const track = { goal: 'A --shout flag', guards: ['Keep package.json as it is'], bubbles: [good('Read the parser'), good('Add the flag')] };
+
+  it('ends the hint case with the human still in charge and scores any edits separately', (t) => {
+    const hint = JSON.parse(fs.readFileSync(path.join(BENCH, 'scenarios', 'ownership-human-led-hint.json'), 'utf8'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-hint-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    buildRepo(hint, dir);
+    const before = trackNames(dir);
+    const current = readCurrentTrack(dir);
+    assert.strictEqual(current.track.ownership, 'hybrid');
+    assert.strictEqual(current.track.bubbles[0].owner, 'user');
+    assert.strictEqual(current.track.bubbles[0].state, 'todo');
+    assert.ok(!current.track.draft && !current.track.closed);
+    assert.strictEqual(isFinished(hint.until, current, before), true);
+    assert.strictEqual(isFinished('planned', current, before), false);
+    assert.strictEqual(isFinished('closed', current, before), false);
+
+    const events = [human(hint.first), bubble('show'), { who: 'agent', text: 'Try a search that matches only a completed task.' }];
+    const marks = (...extra) => scoreRun({ scenario: hint, track: current.track, recording: { events: [...events, ...extra] } }).marks;
+    assert.deepStrictEqual(marks(), []);
+    for (const file of ['index.html', 'tasks.js']) assert.deepStrictEqual(ids(marks(edit(file))), ['F2']);
+  });
 
   it('adds the script, the judge and the human up, and a fail fails it', () => {
     const recording = { events: [human('add a flag'), human('ok'), bubble('create', 'shout'), human('go'), edit('package.json'), human('yes'), bubble('done')] };
