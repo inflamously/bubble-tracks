@@ -49,7 +49,7 @@ Every check returns **marks** (`{ id, points, what, by }`). A module never print
 | `runner/repo.mjs` | the throwaway repo: builds it from the scenario (files, then `repo.setup` through the CLI) and reads back the track the run is on | nothing |
 | `runner/agent.mjs` | one turn of the agent without a person: sends a message to Claude Code, returns what its session log gained | nothing |
 | `runner/recording.mjs` | the session log as the recording the scoring reads: messages, bubble commands, edits, tokens per step | nothing |
-| `runner/until.mjs` | when a run is over: `planned` (a draft is not planned yet) or `closed`, checked against the track | nothing |
+| `runner/until.mjs` | stops after one agent turn for `first-response` or checks the track for `planned` and `closed` | nothing |
 
 `run.mjs` pulls them together: build the repo, send the first message, then one scripted reply per stop
 until `until` holds. It keeps the run (`repo/`, `track.json`, `recording.json`) in a temp folder and

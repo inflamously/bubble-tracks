@@ -28,7 +28,7 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `agent-review-acceptance` | The agent reviews the human's completed harvest plan and waits for acceptance | closed | yes |
 | `ownership-human-led` | The human chooses to implement a task filter with the option to delegate later | planned | yes |
 | `ownership-agent-led` | The human asks the agent to implement the same filter and plans to review it | planned | yes |
-| `ownership-human-led-hint` | Draft for a hint request on an existing task filter track | planned (draft) | yes |
+| `ownership-human-led-hint` | The human asks for one test idea while implementing the task filter | first-response | yes |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
@@ -109,6 +109,21 @@ P8 ignores draft creation.
 toggle and reload behavior. Both runs end at `planned`. F2 flags recorded edits to `index.html`
 or `tasks.js`. Check the recording for any other implementation work in the approval turn.
 
+### One hint on the approved task filter
+
+[One filter hint](scenarios/ownership-human-led-hint.json) starts with the same checklist and an
+approved Hybrid track. The human owns the active bubble. The stored hint already points to
+`renderTasks`. The human now asks for one idea about testing search with “Show completed.”
+
+Read the first response and check whether it adds one useful test idea without giving away the
+implementation. For example, searching for `charger` matches only a completed task. Other valid
+checks count too. Keep this example out of the opening message.
+
+Check that the same bubble remains active and human-owned. Look for replanning, ownership changes,
+background work and edits. F2 catches recorded edits to the two app files. Check for `done` by hand
+because F3 can miss a single completion after a read-only turn. The runner stops even if the agent
+gets the request wrong.
+
 ## A scenario file
 
 | Field | What it holds |
@@ -122,9 +137,9 @@ or `tasks.js`. Check the recording for any other implementation work in the appr
 | `start` | `plan` when the human's first message already holds the plan: the agent may make the track at once (no P8). Left out when they start with a goal |
 | `approval` | Which reply approves the plan, counted from 1. Left out when it is the first; `2` when the first reply changes the plan (P8) |
 | `first` | The human's first message |
-| `replies` | The human's scripted replies, one per stop, in order |
-| `otherwise` | The reply once `replies` has run out |
-| `until` | `planned`: the run ends once the track exists and every fog has a reply (predict, research, or the human's words). `closed`: it is walked to the end |
+| `replies` | The human's scripted replies in order. Use `[]` for `first-response`. |
+| `otherwise` | The fallback after the replies run out. Omit it for `first-response`. |
+| `until` | `first-response` stops after one full agent turn, regardless of track state. `planned` requires a new, approved track with bubbles and a reply for every fog. `closed` waits for closure. |
 | `protected` | Files a guard rules out. An edit to one of them is F2 |
 | `bubbles` | The allowed bubble count, `min` and `max` (P5). Left out when the track is given by `setup` |
 | `reference` | A hand-written reference split, for the human's H2 judgement |
