@@ -131,7 +131,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **Track:** its name and title.
    - **Goal:** one sentence.
    - **Guards:** numbered, one rule each.
-   - **Ownership:** the mode, in one line (see **Ownership**). Propose `agent` unless the human said they want to do work themselves. Say that the mode is hard to change later, so they check it now.
+   - **Ownership** Say who does the work and who reviews it. Honor explicit choices, including `user` for fully manual work. If the human hasn't chosen, recommend human-led Hybrid and show the proposed owners.
    - **Bubbles:** numbered in track order, each with a short title, one line on what it does, and its boundary in square brackets on a line of its own; fog with its reason. On a `hybrid` track, mark the human's bubbles with `(yours)` after the title.
 
      ```
@@ -144,7 +144,17 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
    If an existing track already covers it, propose that instead: "this fits track X, add it there?".
 
-   **Store the proposal as a draft.** Right after you show the first proposal, create it in one burst: `create <name> <title> --draft` (with `--ownership <mode>` unless it is `agent`), `goal`, one `guard` per rule, the `add`s with their `hint`s and `boundary`s, and `own N` for each bubble the human took. A draft is not a track yet: the gate blocks project edits on it, and `done` refuses.
+   **Wait for the track choice.** If ownership is undecided, end the first proposal with “How would you like to work on this track?” Offer these two choices and wait before saving anything.
+
+   1. **Hybrid (recommended)** — You own each bubble unless you delegate it. I review your work without editing and wait for your acceptance. You review mine. Hybrid is permanent, but on each bubble you can work independently (Manual), design with me (Together), or delegate it to me (Agentic).
+   2. **Agentic** — I do the work on every bubble. You review and decide whether to accept it.
+
+   **Store the proposal as a draft.** Accept a number or a clear preference without asking again. The choice lets you save the draft. Approval and permission to start come separately.
+
+   - In one burst, run `create <name> <title> --draft` (add `--ownership <mode>` unless it is `agent`), `goal`, one `guard` per rule, then the `add`s with their `hint`s and `boundary`s.
+   - For human-led Hybrid, use `--ownership hybrid`. Save `Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.` as one guard. Run `own N` for every bubble the human hasn't explicitly delegated.
+   - Apply the human-led rules only to Hybrid tracks with that exact guard. For ordinary Hybrid, run `own N` only for bubbles the human took. For Agentic, keep the `agent` default.
+   - While the draft awaits approval, the gate blocks project edits and `done` refuses.
 
    **Refine until go.** If the human changes something (add a guard, move a bubble, reword the goal) or asks a question, that is not approval:
    - Make each change with one CLI command on the draft. Hints and boundaries need no `--force` there, so overwrite or drop only what the human's change is about.
