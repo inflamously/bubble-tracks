@@ -1,16 +1,33 @@
 # bubble-tracks without Node
 
-Read this only when the CLI can't run because `node` is missing. Then the shell says so: exit 127 with `command not found`; in cmd.exe, exit 9009 with `is not recognized as an internal or external command`; in PowerShell, `The term 'node' is not recognized`. Everything in SKILL.md still applies: sketch, ask about fog, walk, ⏸ stop after every bubble, hand off. The only change is that you edit the track files yourself. This is the one case where hand-editing `.bubble-tracks/` is allowed.
+Read this only when the CLI can't run because `node` is missing (exit 127, 9009 in cmd.exe, or a command-not-found error in PowerShell). Follow SKILL.md, including the review stop and the human's choice of what follows. Only in this case may you edit the track files by hand.
 
 Tell the human once: *"Node isn't available here, so I'm editing the track by hand. Fork, diverge, close, delete and move --to need Node."*
 
 ## The fog gate is on you
 
-Without Node, no hook blocks your edits. Before editing any project file, read the current track. If its active bubble is fog, **don't edit**. Go to SKILL.md step 4 and ask the human. Edits under `.bubble-tracks/` are always allowed.
+Without Node, no hook blocks your edits. Before editing a project file, read the current track, guards and handoff. A draft blocks edits until approval. Active fog blocks edits until the human supplies or approves the outcome (SKILL.md step 4). Track bookkeeping still follows the command rules below.
 
 The track files are the one exception to the hook's other rule. With Node, the hook refuses every hand edit to `.bubble-tracks/<name>.json` and `.bubble-tracks/current`, because the CLI writes them. Here nothing writes them but you.
 
-The ownership gate is on you too. The active bubble is the human's to do when the track's `ownership` is `user`, or when it is `hybrid` and the bubble has `owner`. Then **don't edit** either: follow SKILL.md's **Ownership** section (hint, wait, check, then `done`).
+The ownership gate is on you too. While `ownership` is `user`, or `hybrid` with `owner` set on the active bubble, make no project edits. Use the standard human workflow in SKILL.md unless the human-led agreement below applies.
+
+## Human-led Hybrid by hand
+
+Use the first proposal and ownership choice in SKILL.md. Honor explicit preferences. Otherwise offer 1 Hybrid (recommended, permanent) and 2 Agentic. Explain who works, who reviews and how to delegate. Wait for the choice before writing a draft or changing `current`. Keep approval and permission to start separate.
+
+For the recommended choice set `ownership` to `hybrid`, store the following exact agreement as one string in `guards`, and set `owner` to `user` on every bubble except those explicitly delegated in full.
+
+> Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.
+
+Only a Hybrid track with that exact guard uses the following rules. Leave existing tracks and unrelated guards alone. Agentic tracks keep the default with no `ownership` field.
+
+- Plan outcomes and boundaries. Use fog for an unknown outcome. Leave an open method for activation. Verify direction, dependencies and constraints after approval. Recheck affected work only when the goal, guards or outcomes change. Agree on changes and owners together. Subdivisions inherit constraints and ownership. New responsibilities default to the human.
+- Read saved decisions first. For an undecided active bubble ask once, “How do you want to work on this bubble?” Offer 1 Manual (independent work, help on request), 2 Hybrid (plan steps together, optional delegation), 3 Agentic (full delegation for this bubble). Honor clear words without reconfirming. Answer side questions or one hint directly without spoilers or changes of owner.
+- Keep `owner` set to `user` for Manual and Hybrid. For a part explicitly delegated in Hybrid, record its scope and return in `handoff`, remove `owner` only during that assignment and restore it immediately on finishing or stopping. Never complete the bubble for a part. For Agentic remove `owner` for this bubble. Never add a new mode or field.
+- Merge choices, scoped assignments, pending decisions and evidence gaps into `handoff.note` using `bubble N` references. Preserve unrelated notes and update `at`. On resume respect the saved scope and pending decision. Never infer acceptance or repeat a review on resume. Recheck changed work.
+- Stop for read-only review before completion for either owner. Check the actual outcome against the goal, boundaries and guards. Allow valid alternatives. Report missed cases, evidence and gaps. Readiness or a clean check leaves the bubble open. On rejection fix within delegation, insert a bubble or revise the plan with the human. Keep the result open in all three cases.
+- Wait for explicit acceptance. Apply the typed `bubble done` exception and unfinished-work check in SKILL.md. Only then mark the accepted bubble `done` once and retire its pending decision. Honor a pause or continue as agreed without another go. Ask only for a missing next choice. Respect fog, forks and the no-Node closure limits below.
 
 ## The checks are on you
 
@@ -99,11 +116,11 @@ N is a 1-based position on the track. When N is left out, it means the active bu
 | `finding N <text>` · `finding N M -` · `finding N -` | Append to `findings`, drop finding M, or delete `findings` with `-`. Delete the field when it ends up empty. `show` lists them as `found 1:`, `found 2:`… |
 | `research [N] [focus]` | Changes nothing. Follow SKILL.md's **Research** section on bubble N, with its context: the track's `goal` and `guards`, the bubble's `title`, `state`, `mark`, `why`, `answer`, `hints`, `boundary` and `findings`, and the bubbles before and after it. Not on a closed track. |
 | `predict [N] [title]` | Bare: changes nothing; print the workflow for a fog `N`. If the fog has an `answer` (a rough idea), ask the human a few questions, one at a time, first. Read the track and the code in reach, propose a `title`, a hint and a `boundary`. With a `title`: set `prediction` to it on fog `N`, and keep it fog. The human approves or rewrites the proposal; then fill it. |
-| `verify` | Changes nothing. Follow **Verify once** in SKILL.md's step 1 on the current track: its `title`, `goal` and `guards`, and every bubble's `title`, `state`, `why`, `answer`, `hints` and `boundary`. A reader with no chat context looks for a vague boundary, a missing guard, a bubble to split (several jobs, a wide boundary, or mixed kinds of work), no structure named (no format and ruleset for the result), and a hint that needs the chat. Each gap is a proposed change for the human to approve. Not on a closed track or one with no bubbles. |
+| `verify` | Changes nothing. Follow **Verify once** in SKILL.md with the track, goal, guards, outcomes, hints and boundaries. For human-led Hybrid use the scope above. On other tracks also check for missing structure, splits and hints that depend on the chat. Propose changes for approval. Skip closed or empty tracks. |
 | `goal <text>` | Set `goal` if the track has none. It's set once: never delete it, and change its wording only after the human confirms (`--force`). A new goal is a new track. |
 | `guard <text>` · `guard N <text>` · `guard drop N` · `guard drop --all` · `guard show` | Append to `guards`, or replace guard N in place. `drop` removes guard N; `drop --all` deletes `guards`, only after the human confirms. Delete the field when it ends up empty. `guard show` and `switch` list the guards. `show` lists them on a draft. |
-| `review` | Changes nothing. Follow SKILL.md's step 5 on the active bubble once its work is finished: read the track's `goal` and `guards`, the bubble's `title`, `hints` and `boundary`, and the `title`, `hints` and `boundary` of the bubble after it, then show the human the result in that step's shape and wait for their yes. Not for a fog bubble, a draft or a closed track. |
-| `done` | Only after the human said yes to the bubble's review (SKILL.md step 5): set the active bubble's `state` to `done` (never a fog bubble), then go on to the next bubble. If it has a `fork`, don't pop it: that bubble waits for its fork track. If that was the last bubble, the track is finished: with Node it closes now. By hand, leave `closed` unset (close needs Node), tell the human, and treat it as closed: a follow-up is a diverge or a new track. |
+| `review` | Read the goal, guards, active outcome, hints, boundary, owner and what comes next. Follow SKILL.md step 5 for this track. A draft, fog or closed track cannot be reviewed. Review leaves the active state unchanged. |
+| `done` | Follow the acceptance and ownership rules for this track first. Never finish a draft, fog or a bubble waiting on a fork. Set the active bubble's `state` to `done` once, then follow the agreed handover. On the last bubble leave `closed` unset (closure needs Node), report completion and treat the track as closed. Never update a fork's parent by hand. |
 | `rename N` · `title` · `remove` · `move N to M` · `fog` | Edit `title`, delete bubbles, reorder the array, or set `state` to `fog`. `fog N predict` and `fog N research` also set `mark`, as `next` does. Done bubbles turn into fog only after the human confirms. Don't remove a bubble whose `fork` or `sides` track is still open (exists and isn't `closed`), or fog one whose `fork` is. After `insert at N`, `move` or `remove`, positions have shifted: renumber every `bubble N` mention in the other bubbles' `hints`, `boundary`, `why`, `answer`, `prediction` and `findings`, in `guards` and in the `handoff` note; a removed bubble becomes `"Title" (removed)`. |
 | `tracks` · `--closed` · `--all` | List the `*.json` files and mark the current one with `→`. Skip tracks that have `closed` (unless current) and say how many you skipped; `--closed` lists only those, `--all` lists everything. |
 

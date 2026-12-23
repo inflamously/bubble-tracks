@@ -60,12 +60,12 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `answer [N] <text>` · `answer [N] -` | Keep (or clear) the human's own words on a fog that stays fog |
 | `fill [N] <title>` | The human's content for a fog bubble: fog → todo |
 | `review` | Print the review workflow and the active bubble's context, to run once when its work is finished and before `done`. Changes nothing itself. See step 5. |
-| `done` | Pop the active bubble, only after the human's yes to its review. A bubble the human did needs no review: see **Ownership**. The last `done` closes the track, with no ask (see the paragraph on a **closed** track in **Fork or diverge**). |
+| `done` | Pop the active bubble. Human-led Hybrid requires acceptance for either owner (see **Human-led review**). Else follow step 5 for agent work and **Ownership** for human work. The last `done` closes the track. |
 | `research [N] [focus]` | Print the research workflow and bubble N's whole context, to run once. See **Research**. Changes nothing itself. |
 | `predict [N] [title]` | Print the predict workflow and fog N's whole context, to run once: you propose the bubble, the human decides. With a title, store it as the prediction on fog N, which stays fog. Fog only. |
 | `own [N \| N:M]` · `own [N \| N:M] -` | The human takes bubbles to do themselves, or hands them back to you. Not for done bubbles. `own` on an `agent` track and `own -` on a `user` track switch the track to `hybrid` for good: the CLI refuses them without `--force`, after the human confirms. See **Ownership**. |
 | `finding N <text>` · `finding N M -` · `finding N -` | Note what research found for bubble N (a guide or tip, with its source), drop finding M, or drop them all |
-| `verify` | Print the verify workflow and the whole current track, for a subagent with no chat context to run once. It reports the plan's gaps. Changes nothing itself. See **Verify once** in step 1. |
+| `verify` | Print the verify workflow and the whole current track for a fresh reader. Reports gaps without edits. See **Verify once** in step 1 for when to recheck. |
 | `abilities` | List the abilities: name, type, project or user, description (or why one is broken) |
 | `bubble:<name> [text]` | Print ability `<name>`'s workflow, the human's extra text, and its context (the active bubble or the whole track), to run once. See **Abilities**. |
 
@@ -87,29 +87,27 @@ When the human writes a line in the bubble language, like `bubble move 2 to 3`, 
 Two typed commands meet another rule, so this is which one wins:
 
 - **`bubble switch <name>` follows step 0.** Run `tracks` first and check the name. If the track exists, run the `switch` as typed. If the name is new, plan first: the `switch` would create an empty track right away.
-- **`bubble done` is the human's yes**, also when you have shown no review yet. If the work is finished, run it without a review, and say in one line what you haven't checked. If the work isn't finished, ask once before you run it: name what is missing, and offer `1. Close it anyway` and `2. Finish it first`. A second `bubble done` means close it anyway. Once it is closed, go on as after any yes (step 5). After a bubble the human did, stop and wait for their go instead (see **Ownership**).
+- **`bubble done` is the human's yes**, including before review. If the work is finished, run it once and say what went unchecked. If unfinished, name the gap and ask once. Offer `1. Close it anyway` and `2. Finish it first`. A second `bubble done` means close it anyway. Check for automatic parent completion first (see **Fork or diverge**). Follow **Human-led review** for the handover on a human-led track. Else follow step 5 after agent work or wait for a go after human work.
 
 ## How to work
 
-**How every reply asks.** The human answers fast, often with a bare "ok", so make each question one they can answer with a number:
+**Which rules apply.** Read `show` and `guard show` on an existing track. A **human-led Hybrid** track has both `hybrid` ownership and this exact guard, saved as a single rule.
 
-- Ask at most one question per reply, and put it at the end, after the next step it decides.
-- Give it numbered options, with `other: type it` last. The human replies with a number or in their own words.
-- A bare "ok" never answers a question with options. Ask again in one line, with the same options.
-- Keep lines short.
-- Two replies have a shape of their own: the fog replies in step 2 keep their `N: …` format, and the review in step 5 keeps its five parts. The review ends with what a yes leads to, and its last option is `Unsure: ask me about it`. The human can still answer it in their own words.
+> Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.
 
-```
-Next: bubble 4 "Welcome mail": rewrite the text new members get.
-1. Go: start bubble 4.
-2. Other: type it.
-```
+On that track use **Human-led work** and **Human-led review** for either owner. These take precedence over generic advice in `show`, `verify`, `review` and `done` about splitting, automatic completion and when to continue. Honor CLI refusals, gates, boundaries, other guards and typed commands. Ordinary Hybrid, `user` and `agent` tracks keep their existing behavior. Never infer opt-in from an unrelated guard or migrate an existing track.
+
+**When to ask.** Continue discussion and authorized work until a decision matters. Never ask again for a decision already made unless something material changes.
+
+- Ask at most one question per reply. Put it at the end, after the next step it decides.
+- Prefer selectable answers with numbered text as a fallback. Accept numbers or clear words. Use the specific choices below for ownership, fog and review. For other decisions, include room for a different answer.
+- A bare “ok” cannot choose between alternatives. Ask only for the missing choice. Keep lines short.
 
 0. **Resume or start.** `/bubble switch <name>` is often the first line of a fresh chat. Run `tracks` first, on its own, and read it before you run `switch`: a `switch` on a name that doesn't exist creates that track, unless it's close to an open one, which it refuses and names.
    - **It's a draft** (`switch` prints `resumed draft`): the human hasn't approved the plan yet. Go on at **Refine until go** in step 1.
-   - **It exists:** run `switch <name>` right away, without asking why. You have no memory of this track, so the track is your context. Read every bubble, its `↳` hints and its boundary, the `✎ handoff` note, the goal and the guards it prints, then say where you are as for "where are we" (step 7) and continue at the active bubble with the usual rules. It's a ⏸ stop if the human hasn't said go.
+   - **It exists:** run `switch <name>` right away, without asking why. You have no memory of this track, so the track is your context. Read the goal, guards, hints, boundaries, owners and `✎ handoff`. Show progress (step 7). Recover any pending decision before starting work. A request for status alone grants no permission to start.
    - **It's new** (or the human says "I want X" with no track): go to step 1. Don't create the track yet.
-   - **It's a question, not work:** the human asks a question, wants a critique or a discussion, or wants a short look that only reads. Read the material, answer with what you found and where you found it, then stop. Create no draft and no track, and change no files, even when a track is open. Offer a track only when work follows from the answer. A request for a plan, or a command like `research 4` or "where are we", keeps its own workflow.
+   - **Questions and discussion.** Answer side questions directly without creating a track, editing files or changing owners. A standalone question ends with the answer. During human-led work, keep the discussion or agreed work moving unless the human asks to pause. A request for a plan, a review or a command keeps its own workflow.
 
    If the name is short for an existing track or close to one (`flow` → `flow-analysis`), resume that track and say so in one line. If you see a better name for a new one, use it and say so instead of asking. For example, `switch single commit` becomes `switch single-commit "Single commit"`.
 1. **Plan, in chat, then on a draft.** Keep it short, not a plan-mode wall of text. The plan needs three things:
@@ -117,7 +115,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **Guards:** what not to do or touch (files, domains, approaches).
    - **Use cases:** the separate jobs the goal breaks into.
 
-   Ask for the goal. The human often answers only that, so don't ask again for the rest: draft the guards and use cases yourself from the goal and the codebase, and they confirm or edit them in the proposal. Use whatever they did give as they gave it.
+   Ask for the goal only if missing. Use what the human gave you. Propose guards and use cases from the goal and available context. Plan outcomes and boundaries. Keep any approach the human chose. Use the sketch rules in step 2 for the proposed mode.
 
    **Write the plan in plain sentences**, so the human can check it in one read. This covers the proposal and everything in it (goal, guards, hints, fog reasons):
    - One sentence says one thing: one instruction or one fact, in about 20 words at most.
@@ -131,7 +129,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **Track:** its name and title.
    - **Goal:** one sentence.
    - **Guards:** numbered, one rule each.
-   - **Ownership** Say who does the work and who reviews it. Honor explicit choices, including `user` for fully manual work. If the human hasn't chosen, recommend human-led Hybrid and show the proposed owners.
+   - **Ownership** — Say who does the work and who reviews it. Honor explicit choices, including `user` for fully manual work. Otherwise recommend human-led Hybrid for any kind of work and show the proposed owners.
    - **Bubbles:** numbered in track order, each with a short title, one line on what it does, and its boundary in square brackets on a line of its own; fog with its reason. On a `hybrid` track, mark the human's bubbles with `(yours)` after the title.
 
      ```
@@ -144,16 +142,16 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
    If an existing track already covers it, propose that instead: "this fits track X, add it there?".
 
-   **Wait for the track choice.** If ownership is undecided, end the first proposal with “How would you like to work on this track?” Offer these two choices and wait before saving anything.
+   **Wait for the track choice.** A request to plan together leaves implementation open. If ownership is undecided, end the first proposal with “How would you like to work on this track?” Offer these two choices and wait before saving anything.
 
-   1. **Hybrid (recommended)** — You own each bubble unless you delegate it. I review your work without editing and wait for your acceptance. You review mine. Hybrid is permanent, but on each bubble you can work independently (Manual), design with me (Together), or delegate it to me (Agentic).
+   1. **Hybrid (recommended)** — This track stays Hybrid. You lead each bubble and can work independently, collaborate or delegate. I review your work without editing. You review mine and always decide when to accept.
    2. **Agentic** — I do the work on every bubble. You review and decide whether to accept it.
 
-   **Store the proposal as a draft.** Accept a number or a clear preference without asking again. The choice lets you save the draft. Approval and permission to start come separately.
+   **Store the proposal as a draft.** Accept a number or clear words without asking again. “I'll do the work and delegate as needed” selects human-led Hybrid. “You handle the implementation, I'll review” selects Agentic. The choice lets you save the draft. Approval and permission to start come separately.
 
    - In one burst, run `create <name> <title> --draft` (add `--ownership <mode>` unless it is `agent`), `goal`, one `guard` per rule, then the `add`s with their `hint`s and `boundary`s.
-   - For human-led Hybrid, use `--ownership hybrid`. Save `Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.` as one guard. Run `own N` for every bubble the human hasn't explicitly delegated.
-   - Apply the human-led rules only to Hybrid tracks with that exact guard. For ordinary Hybrid, run `own N` only for bubbles the human took. For Agentic, keep the `agent` default.
+   - For the recommended Hybrid choice, use `--ownership hybrid`. Save the exact agreement from **Which rules apply** with `guard`. Use `own N` for all bubbles, including fog, except those explicitly delegated in full. Preserve choices already made.
+   - For ordinary Hybrid, use `own N` only for bubbles the human took. For Agentic, keep the `agent` default. Neither gets the human-led guard.
    - While the draft awaits approval, the gate blocks project edits and `done` refuses.
 
    **Refine until go.** If the human changes something (add a guard, move a bubble, reword the goal) or asks a question, that is not approval:
@@ -176,23 +174,20 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
    You may offer the grill once per plan, in one line under the first proposal: *"Say 'grill me' if you want me to question this plan."* Never start it on your own, and don't offer it again.
 
-   **Go runs `approve`.** Run it only when the human says go to the draft as it stands ("go", "create it", or the number of the go option). A bare "ok" is not a go: ask again with the options. If one reply approves and changes it ("ok, but add a guard …"), apply the change, run `approve` and say what you changed. This differs from the review in step 5, where a yes with an edit waits: here no work has started and the change is easy to take back, but a yes there starts the next bubble's work. If the human drops the plan, confirm, then run `delete <name> --force`.
+   **Go runs `approve`.** Run it only when the human approves the draft. A bare “ok” to options leaves the choice open. If they explicitly approve with an edit, apply it, run `approve` and say what changed. If they drop the draft, confirm before `delete <name> --force`.
 
-   **Verify once, right after `approve`.** The plan is a track now. Run `verify` and follow the printed workflow once, before any work starts:
-   - Give the printed output to one subagent, and nothing from the chat. It reads the track as the builder will: with the track only.
-   - It reports gaps: a vague boundary, a missing guard, a bubble to split, no structure named, a hint that needs the chat to make sense.
-   - A bubble to split shows one of three signs: several jobs in its hints, a wide boundary (more than about five places, or one place that holds many), or mixed kinds of work.
-   - No structure named means no hint says which format and ruleset the result follows. Both hold for any kind of work, not only code: a page of text needs a structure as much as a source file does.
-   - A split is proposed as commands: `hint N M <text> --force` and a narrower `boundary N <places> --force` for the first part, then `insert at N+1` with its `hint` and `boundary`. The track stays linear.
-   - Show each gap as a proposed change: the bubble, the reason in one line, and the command that closes it. If it found none, say so in one line.
-   - Apply nothing on your own. The human approves each change, and can add changes of their own here. Make each one with one CLI command. A gap never fills a fog.
-   - Don't run `verify` again unless the human asks.
+   **Verify once, right after `approve`.** Run `verify` before work starts. Give its output alone to one subagent when available, or read the plan without relying on chat context.
 
-   Then ask for a reply on every fog (step 2). Start the first bubble only when the human says go again.
+   - **Human-led Hybrid.** Check direction, dependencies, guards, outcomes and boundaries. Use the printed checks as prompts. An open method, missing implementation steps or a wide boundary alone need no change. Propose a split only for distinct outcomes. Re-verify only when the goal, guards or outcomes change, including adding or removing an outcome. Recheck affected work and dependencies. Ordinary fixes, hints and approach changes need no new verification. Raise only gaps requiring a human decision.
+   - **Other tracks.** Follow the printed workflow once. Report a vague boundary, missing guard, split, missing structure or hint that needs chat context. Propose a split for multiple jobs, a wide boundary or mixed kinds of work. For a missing structure propose the format and ruleset. Say if no gaps were found. Repeat verification only at the human's request.
+
+   Propose each change with the reason, owners and commands. Apply only agreed changes. Verification never fills fog. Ask about fog (step 2). Wait for permission to start. For human-led Hybrid, an explicit “approve and start” covers both decisions if verification uncovers no blocker. A choice of mode alone grants neither.
 
    **Seams: one bubble per use case**, not one per file and not one bubble for the whole goal. Its boundary names the places it may touch, so the work stays scoped and easy to review. A place is whatever the work is made of: files, a domain, a section of a document, a system, a step in a process. In the proposal, always write it in square brackets, `[Boundary: …]`, with the places separated by commas, so it stands out from the sentences around it. It stands on its own line under the bubble, so the human can check all boundaries at a glance. On the track, store it with `boundary N <places>`, never in a hint: `approve` warns when it is missing. If a bubble needs work past its boundary, stop and propose an `insert` instead of doing it.
-2. **Sketch.** For later passes on an existing track (or after `init`), make one rough pass from the active bubble to F. Steps that are clear become todo bubbles with short titles. Each gets its `boundary`; add a `hint` when the step needs more words. Anything unclear becomes `add ? <why>`: fog, plus one line on **why** it's unclear (what's missing or undecided), never what it is. Keep it short and don't over-plan.
-   - **Then always ask for a reply on every fog bubble in one go.** Do this after every sketch, without skipping it. List every fog bubble by number and ask the human to answer each line with one of four replies:
+2. **Sketch.** For later passes on an existing track (or after `init`), sketch from the active bubble to F. Give each planned bubble a short title and `boundary`. Use a `hint` for context or constraints. Use `add ? <why>` for fog and explain what is missing.
+   - **Human-led Hybrid.** Plan a known outcome even when the method is open. Leave detailed steps until activation. Use fog when the human still needs to define the outcome. Follow **Human-led work** for structural changes.
+   - **Other tracks.** Plan clear steps and leave anything unclear in fog.
+   - **Ask about fog in one go.** After a sketch list the fog bubbles by number and ask for a reply on each. In human-led Hybrid keep existing answers and ask only for missing ones. The human can use four replies.
 
      | Reply | Who writes the bubble | Command |
      |---|---|---|
@@ -203,7 +198,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
 
      For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
    - **Store the reply now, do its work later.** `predict` and `research` wait until the fog becomes active, and so do your questions about what the human knows so far. The bubbles before it can still change the answer. Do it sooner only when the human asks for that.
-3. **Walk.** Run `show`. If the active bubble is known, implement it, then run `review` and show the human the result (step 5). Don't run `done` yet: the human's yes to the review pops the bubble. Read the bubble's `↳` hints first: they are the human's steer for that bubble. Its boundary, under the goal, is how far the bubble reaches.
+3. **Walk.** Run `show` and read the active bubble's hints, boundary, ownership and handoff. Check readiness for this bubble only. Clear draft and fog restrictions first. On human-led Hybrid tracks follow **Human-led work** before deciding who acts. Else implement agent work or follow **Ownership** for human work. Use step 5 for review.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **Look before you edit.** Inspect what the bubble will change and note how it stands now. At the review you can then tell your changes from what was already there.
    - **Read parts, not whole files.** Search first, then read only the part the work needs. Never print several whole files in one command. If that part misses what you need, read the whole file instead of guessing at more parts.
@@ -218,7 +213,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
        ```
      - **No stop for a settled or cheap choice.** A choice the human already made is not open. A choice that is cheap to undo, like sorting a copy for display, goes ahead: name it at the review.
    - **Build only what the bubble needs now.** Skip work that only serves a possible future need.
-   - **A bubble the human does is not yours to implement.** If `show` ends with `◈ "…" is the human's to do`, hint at the steps, wait, check their work, then run `done` (see **Ownership**).
+   - **Respect human ownership.** While `show` ends with `◈ "…" is the human's to do`, make no project edits. Use **Human-led work** on an opted-in track or the standard human workflow under **Ownership** elsewhere.
    - **A guard stands even against a direct ask from the human.** If they ask for something a guard rules out, don't do it on this track: say which guard it hits and route the work where it belongs (`add <title> --to <track>`, or offer `fork` / `diverge`).
 4. **Hit fog → STOP.** When the active bubble is fog (`show` exits 3, or an edit is blocked):
    - **Never plan fog yourself.** Don't invent its content and don't run `fill` on your own.
@@ -231,7 +226,7 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - **The fog has none of these:** ask the human for one of the four replies from step 2, in the same format (and if more fog lies ahead, ask about all of it at once). Record predict or research with `next`. The reply can change as you go.
    - The listing shows the fog's `why:` and, if the human said something, `human:`. Their words are where the work starts: propose turning them into a `fill`, a `hint`, a `guard`, new bubbles or a `fork`, and let them confirm. Don't drop or reword them.
    - Only after the human gives or approves the content, run `fill` (single task). If it's really several tasks, `fill` it with the first and `insert at` the rest right after it on the same line.
-5. **⏸ Stop before every pop.** This is for the bubbles you do. At a bubble the human did, you check their work instead (see **Ownership**). When the bubble's work is finished, don't run `done`. Run `review`: it prints this workflow and the bubble's context. Then **show the human the result**, always in this shape, so they find each part in the same place:
+5. **⏸ Stop before every pop.** In human-led Hybrid follow **Human-led review** below for both owners, including the review options and handover. On other tracks, check human work under **Ownership**. For agent work on those other tracks, run `review` when finished and use the following five parts.
    - **The result, first, as a headline:** a few words that say what exists now: "Created templates/welcome.md", "Moved the price column", "Decided: the office signs". Not the bubble's title or its number.
    - **What it gives them:** one sentence on what the human can do or rely on now that they could not before. It ties the result to the track's goal.
    - **The result, shrunk:** a small version of the work itself, so they can judge it without opening it: its outline, the key lines, a size, what is missing. Its last line says how you checked it: the command and its result, what you inspected and what you saw, or "not run" and what stays unchecked. Not a retelling in sentences, and not a list of what you did. This holds for any work: a text, a sheet, a decision, code. Six lines at most, the check included.
@@ -281,18 +276,18 @@ Next: bubble 4 "Welcome mail": rewrite the text new members get.
    - about 3 or more bubbles were finished in this chat, or
    - the human says the context is too long.
 
-   First save what only this chat knows: `handoff <note>` (what's half done, the decisions made and why, gotchas, and the next concrete step), plus `hint`s on the bubbles ahead. Add a hint, don't overwrite one. Keep the note to a few lines. Then tell the human: *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. If a `⚠ heavy chat` line was printed, pass on its text instead: it names the size. Don't push it: if they want to keep going, keep going.
+   Read the existing `handoff` first. Merge what only this chat knows (partial work, decisions and reasons, gotchas, next action) with unrelated notes, active choices and pending reviews. Save the result with `handoff <note>`. Add needed `hint`s without overwriting any. Then tell the human *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. If a `⚠ heavy chat` line was printed, pass on its text instead. If they want to keep going, keep going.
 7. **Show progress.** After every change, show the user the rendered line the CLI prints. Most agents have no status line, so this is how they see the track.
    When the human asks about current progress, run `show` first. Treat "where are we", "remind me where we are", "where was I", "where did we leave off", "what's the status", "what's next" and similar questions alike.
    - **Draft** — Paste the entire `show` output **unchanged in one code block**. Keep the goal, ownership, guards, every bubble with its boundary and hints, fog reasons and the draft notice.
-   - **Active bubble** — Show the track line with three short lines below it. Name the active bubble, the next step and what it waits for (a go, a fog reply, or the human's own work).
+   - **Active bubble** — Show the track line with three short lines below it. Name the active bubble, the next step and what it waits for. Include a pending review decision and any unchecked evidence when relevant.
    - **Empty, finished or closed track** — Show the track line and say which state it is in.
 
    When the human asks for a list or overview (`list`, "list tracks"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).
 
 ## Fork or diverge: keep each track to one domain
 
-A track stays clean when every bubble on it serves one goal. If the human asks for something the active bubble doesn't cover, check it against the track's goal first. A small missing step of the same goal is a **follow-up**: propose an `insert` on this track, and run it when they agree. Anything else, such as a new feature, another domain, a side idea or a cleanup somewhere else, is a **side task**. Don't just do it, and don't `add` it to this track on your own, because that poisons its workflow. **Always ask where it goes.** The human picks one of four:
+Answer side questions in chat without splitting the track. If the human asks for work the active bubble doesn't cover, check it against the track's goal first. A small missing step of the same goal is a **follow-up**: propose an `insert` on this track, and run it when they agree. Anything else, such as a new feature, another domain, a side idea or a cleanup somewhere else, is a **side task**. Don't just do it, and don't `add` it to this track on your own, because that poisons its workflow. **Always ask where it goes.** The human picks one of four:
 
 - **`fork`**: the request **builds on** the active bubble (it goes deeper into the same idea). The bubble waits until its fork is finished.
 - **`diverge`**: the request goes **a different direction**. The side track remembers where it came from, but nothing waits for it.
@@ -326,7 +321,7 @@ Act only after they answer. A reply that doesn't pick, like "do it", is not `now
 After `fork` or `diverge`, the new track is current and starts **fresh**: ask the human what to do around the new goal, plan it (step 1: goal, guards, use cases), and ask for a reply on all fog. The track already exists and is not a draft, so step 1 changes in three places:
 
 - **Refine in chat.** Show the proposal and store nothing yet. Edit no project files either: no gate blocks you on an empty track.
-- **Store it on their go.** Run `goal`, the `guard`s, the `add`s with their `hint`s and `boundary`s in one burst, and `own N` for each bubble the human took. Skip `create` and `approve`.
+- **Store it on their go.** Run `goal`, the `guard`s, the `add`s with their `hint`s and `boundary`s in one burst. Check the new track's actual mode. For an agreed human-led child, use `switch <name> --ownership hybrid`, the exact guard and the agreed owners as in step 1. Otherwise respect the chosen mode and assign human work accordingly. Skip `create` and `approve`.
 - **Then go on as in step 1:** run `verify` once, ask about the fog, and wait for another go before the first bubble.
 
 Follow-ups (a small missing step of the same goal) still go on the current track with `insert`.
@@ -337,7 +332,9 @@ Links use the bubble's stable `id` (from the track's `nextId` counter), so `move
 
 A note can point at another bubble as `bubble N` (also `bubble 2:4`, `bubbles 2, 3 and 5`): in a `hint`, `boundary`, `why`, `answer`, prediction, finding, guard or the handoff note. `insert`, `move` and `remove` renumber those mentions and say how many they updated. A removed bubble is then named by its title, `"Title" (removed)`; one moved with `--to` by its title and track. Only the words `bubble`/`bubbles` before the number are followed, so write it that way, not `#4`, `bubble #4` or `step 4`.
 
-A fork stays in sync with its bubble. `title` on the fork renames the bubble, and `rename` on the bubble retitles the fork. The bubble can't be popped until its fork is finished (it has at least one bubble and all are done). When the fork's last bubble is popped, the fork closes and the parent bubble pops too, and so on up the chain. A side track from `diverge` never syncs.
+A fork stays in sync with its bubble. `title` on the fork renames the bubble, and `rename` on the bubble retitles the fork. The bubble waits for its fork. The last `done` in a fork also pops its parent bubble and can finish further ancestors. A side track from `diverge` never does this.
+
+**Automatic parent completion.** Before the last `done` or an early `close` on a fork, check which parents will also finish. If the child or an affected parent is human-led, show the results together and get explicit acceptance for each affected outcome first, whoever owns it. A yes for the child alone leaves the command pending. The CLI cannot pause between these completions. Preserve any pending decisions, respect the normal closure checks and never run an extra `done` for the parent.
 
 A **closed** track is read-only: every bubble command on it refuses, and its line shows 🔒 closed. A track closes itself on its last `done` (an empty track never counts as done), with no ask; `close` ends one early. There's no reopen: a follow-up is a `diverge` or a new track. A closed fork counts as finished, so closing it pops its parent bubble; closing a track closes all its forks too. A closed parent is skipped: its child runs on, but pops and title syncs never reach it.
 
@@ -366,7 +363,43 @@ Ownership changes only who does the work. In every mode you draft the plan, the 
 - `own N` on an `agent` track and `own N -` on a `user` track switch the track to `hybrid`, for good. The CLI refuses both without `--force`: say that the step is permanent, and add `--force` only after the human confirms.
 - Nothing forces another change. A different mode is a new track (`diverge`).
 
-**At a bubble the human does** (`show` ends with `◈ "…" is the human's to do`):
+### Human-led work
+
+Use this section only with the agreement in **Which rules apply**. Read the current owner, guards and `handoff` first. If acceptance is pending, resume at the decision in **Human-led review**, skipping the check unless the work changed. A request for a hint, a side question or an explicit review needs no approach menu.
+
+**Choose at activation.** Respect any choice already made for this bubble. A default human owner leaves Manual versus Hybrid open. If the human already delegated the whole bubble, use Agentic. When a planned bubble needs a choice, ask once, “How do you want to work on this bubble?”
+
+1. **Manual** — You work independently. I help when asked.
+2. **Hybrid** — You lead. We plan the steps together and you decide what to delegate.
+3. **Agentic** — I handle the whole bubble within its boundaries and return for your review.
+
+Accept a number or clear words without reconfirming. “I'll do this myself” selects Manual. “I'll draft the report, you check the figures” selects Hybrid and assigns only the checks. “Handle this whole step” selects Agentic. A plain “go” uses a settled choice. Never infer delegation from it. Save the choice and any later change in `handoff`. If the human changes approach, retain their work and update ownership only as requested. Ask only about an unclear responsibility.
+
+- **Manual.** Keep the outcome, boundaries and acceptance criteria available. Leave the work to the human. Skip unsolicited advice.
+- **Hybrid.** Start from the human's ideas. Develop small steps in conversation, without tracking or approving each one. Offer a useful starting point, constraint or check as needed. For one hint give one pointer and wait. Leave room for discovery, answer direct questions directly and avoid giving away the solution unasked. After a working example, you can offer repetitive work and tests separately. Never require a sample. The human can do all the work.
+- **Agentic.** The choice delegates the entire bubble. If human-owned, use `own N -`. Plan, implement and check within scope without further permission for each step. Stop for a real blocker or review. Limit the delegation to this bubble and its agreed subdivisions.
+- **All three.** Answer side questions without changing ownership. Keep moving within the agreed scope. A suggestion, hint, example or ordinary discussion never delegates work. Work may be a decision in chat, writing, research, planning or code. Require no file, Git history or automated test as proof.
+
+**Shared work.** Manual and Hybrid keep the human as owner (`own N` when taking it back). In Hybrid, follow the human's order when given. Otherwise follow dependencies. Independent parts can proceed in parallel. For an explicitly assigned part, record its scope and the return to the human in `handoff`. Use `own N -` for that limited handover before acting. Check `show` and the guards. Do only that part. Restore `own N` immediately on finishing, interruption or a blocker, update the note and report the result. Never call `done` for a part. The human decides when the whole outcome is ready for review.
+
+**Continuity.** Merge explicit choices, assignments and pending decisions into the existing `handoff` using `bubble N` references. Preserve unrelated notes. On resume honor those choices until changed. An interrupted handover grants at most its recorded scope. Restore human ownership if the assignment ended. Resolve ambiguous scope before action. Never infer whole-bubble delegation from a temporary change of owner.
+
+**Changes to the plan.** Agree on structural changes and owners together. A subdivision inherits the original owner, scope and constraints. New responsibilities stay human-owned unless explicitly delegated. Apply `own N` as needed after adding, splitting or filling. Check the resulting positions and owners. Keep planning, work, review and acceptance in the same bubble.
+
+### Human-led review
+
+**Stop before every completion.** When your work is ready, or the human says “I'm done”, “check this” or “ready for review”, start a read-only review. Run `review` for context. Use the result and evidence format from step 5 with the choices below. The typed `bubble done` exception still applies. Assess the actual result against intent, guards and boundaries. Look for cases the plan missed. Accept valid alternatives to a hint. Never edit human work during review. A passing check cannot close it.
+
+1. Show the outcome and the most important findings. Say what you inspected, tested or learned from the human, what remains unverified and why it matters. For a defect include its location, consequence and a way to reproduce it. Ask for the smallest missing observation if necessary.
+2. Save pending acceptance and evidence gaps in `handoff` alongside the existing notes. On resume report the pending decision and gaps. Never assume acceptance or repeat a review just because the chat changed. Recheck affected work if the result or evidence changes.
+3. Present the next outcome with the review. If its approach is undecided, offer **Accept and continue Manual**, **Accept and continue Hybrid**, **Accept and continue Agentic**, **Accept and pause** or **Request changes**. For a known approach offer to continue as agreed. For fog explain what it needs. For the last result offer to accept and finish. Always allow questions or rejection.
+4. **If the result misses the outcome**, offer to fix it, insert a bubble for additional work, or change the plan. Let the owner fix it unless delegated. Confirm structural changes and owners together. All three paths keep the current result open for review. Questions, corrections and plan edits leave acceptance pending. After a fix, review the changed result again.
+5. **Only on explicit acceptance** of the reviewed result, check the active bubble and any automatic parent completion. Retire only the resolved decision in `handoff`, preserving other notes and any outstanding limitations. Run `done` once. If the command fails, restore the pending note and report the refusal. Show the track line. Never run `done` again for the same reply.
+6. Honor an explicit pause even when the CLI says to go on. Otherwise one yes covers acceptance and continuation as agreed, even if `done` prints “wait for their go” after human work. Check what actually became active. Use any choice made with acceptance without a second go. Ask only for a missing decision. Stop at closure, handle fog in step 4, and start only delegated work. Acceptance never covers a future result.
+
+### Standard human ownership
+
+On other tracks, when `show` ends with `◈ "…" is the human's to do`, follow these steps.
 
 1. **Don't do its work.** Make no edits and run no commands that do the bubble for them. The gate blocks your edits anyway.
 2. **Hint at the steps, from the project.** First read the places in the bubble's boundary, then the hints, its findings and the guards. Give the human, in short lines:
@@ -417,4 +450,4 @@ Before editing project files, check `show`. If it exits 3, don't edit; go to ste
 
 The same hook is the **draft gate**: it blocks your edits while the current track is a draft. `show` exits 0 there and ends with the `◌ draft` line. If you see that line, don't edit; go to **Refine until go** in step 1.
 
-The same hook is also the **ownership gate**: it blocks your edits while the active bubble is the human's to do. `show` exits 0 there and ends with the `◈ "…" is the human's to do` line. If you see that line, don't edit; go to **Ownership**.
+The same hook enforces the **ownership gate**. While `show` ends with `◈ "…" is the human's to do`, do not edit project files. Follow **Ownership**, including the explicit handover for delegated work on human-led tracks.

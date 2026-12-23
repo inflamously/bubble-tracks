@@ -10,30 +10,37 @@ Request: {{args}}
 If the request is empty or asks about current progress ("where are we", "where did we leave off", "what's next"
 or similar), use the current track above and follow the skill's Show progress rule. For a draft, paste the entire
 output unchanged in one code block. For an active bubble, show the track line with three short lines below it
-giving the active bubble, the next step and what it waits for.
-If the request is a question, a critique, a discussion or a short read-only look, it is not work: read, answer with
-what you found and where, then stop. Create no draft and no track, and change no files.
+giving the active bubble, the next step and what it waits for. Include pending acceptance and evidence gaps.
+Answer side questions and discussion without creating tracks or editing files. Stop after the answer unless
+continuing agreed work on a human-led Hybrid track.
+If Node is missing, use the skill's `fallback.md`, including the draft, fog and ownership gates.
 If the request is `switch <name>`: run `tracks` first, on its own (`switch` on an unknown name creates it). If the
 track exists, switch right away and don't ask why; read every bubble, its hints and boundary, the goal and guards, and continue at
 the active bubble. If the name is short for an existing track (e.g. `flow` -> `flow-analysis`), resume that one; if
-you see a better name for a new one (e.g. `single commit` -> `single-commit`), use it. Say so in one line. If the
-track is new (or the request is "I want X"), plan in chat first: ask for the goal, then draft the guards
-(what not to do or touch) and the use cases yourself unless the human gave them. Write the plan in plain sentences:
-one thing per sentence, active voice, one word for one thing, and keep what is complex instead of leaving it out.
-Propose it in this order: TL;DR, track name + title, goal, guards, ownership (`agent` unless the human wants
-to do work themselves), bubbles (fog with its reason; `(yours)` on the human's). Add one diagram
-after the TL;DR only when a flow or structure is hard to follow in sentences (ASCII with every step in its own box
-in a terminal, Mermaid in a markdown file). Right after you show the first proposal, store it as a
-draft in one burst (`create <name> <title> --draft`, with `--ownership <mode>` unless `agent`; `goal`, `guard` per rule,
-`add`s, `hint`s, `boundary`s, `own N` per bubble the human took). A change or a question from the human is not approval: make each
-change on the draft with one command, show only the changed lines and the track line, and wait. Don't edit project
-files while `show` ends with the `◌ draft` line. Only on their explicit go, run `approve`. Then run `verify` once,
-follow the printed workflow, and apply only the changes the human agrees to. Then ask about the fog as below, and wait
-for another go before you start the first bubble. The goal is set once: a new goal is a new
-track (`diverge`); `goal <text> --force` rewords it only after the human confirms. One bubble per use case. Its
-boundary names the files, domain or document sections it may touch: the proposal shows it as `[Boundary: …]` on a line of
-its own, and `boundary N <places>` stores it, never a hint; work past it: stop and propose an `insert`. After `approve` and `verify`, list every fog bubble by number and ask the human to answer each one
-with one of four replies:
+you see a better name for a new one (e.g. `single commit` -> `single-commit`), use it. Say so in one line.
+For a new track, ask for the goal only if missing. In chat propose a short summary, name and title, goal,
+numbered guards, ownership and numbered bubbles. Show proposed human work with `(yours)`. Add a diagram after
+the summary only when it clarifies a dependency or flow.
+Plan outcomes and boundaries for any kind of work. Respect a solution the human already chose. Follow the
+skill’s sketch rules for the proposed mode.
+Honor explicit ownership, including `user`. Otherwise offer **1 Hybrid (recommended)** and **2 Agentic** with
+the first proposal. Hybrid is permanent. The human leads and can delegate. You review human work. The human
+reviews yours and decides when to accept. In Agentic you implement everything. Wait for the choice before
+creating a draft.
+Accept a number or clear words. Use `create <name> <title> --draft` with `--ownership <mode>` unless `agent`,
+then `goal`, guards, bubbles, hints and boundaries. For human-led Hybrid use `--ownership hybrid`, save the
+exact guard below and run `own N` for each bubble unless explicitly delegated in full. Ordinary Hybrid assigns
+only claimed bubbles. Agentic keeps the CLI default.
+Choosing ownership, approving the draft and granting permission to start are separate decisions. Apply
+requested draft edits without treating them as approval. Show the changes and track line. Run `approve` only on
+approval, then `verify` once. Apply only agreed changes. Ask about fog and wait for permission to start.
+In human-led Hybrid, honor “approve and start” if verification finds no blocker.
+The goal is set once. A new goal needs a new track (`diverge`). Use `goal <text> --force` only for confirmed
+rewording.
+Never edit project files on a draft. Use one bubble per use case. Show its boundary as `[Boundary: …]` on a
+line of its own. Use `boundary N <places>` to store it. Work past it needs a proposed `insert`.
+After sketching a track, list the fog bubbles by number and ask for a reply on each using the table below.
+In human-led Hybrid keep existing answers and ask only for missing ones.
 
 | Reply | Who writes the bubble | Command |
 |---|---|---|
@@ -50,8 +57,8 @@ run exactly that through the CLI and show the result. Don't reinterpret it.
 Two exceptions: for `switch <name>`, run `tracks` first and check the name; if it is new, plan first, because `switch` would create
 an empty track. A typed `done` is their yes, also before a review: if the work is finished, run it and say in one line what is
 unchecked; if it isn't, name what is missing and ask once (1. close it anyway, 2. finish it first; a second `done` means close).
-Once closed, go on as after any yes (after a bubble the human did, wait for their go).
-If the human asks for something the active bubble doesn't cover, check the goal first: for a small missing step of the
+Check automatic fork completion first. After human work outside human-led Hybrid, wait for their go.
+If the human asks for work outside the active bubble, check the goal first: for a small missing step of the
 same goal, propose an `insert`. Anything else is a side task: don't just do it and
 don't `add` it on your own. Ask the human where it goes, with numbered options and your suggestion first (fork / diverge / keep here / now;
 run `tracks` before, and if an open track already covers it, suggest that one and record it there with `add <title> --to <track>` once they agree):
@@ -77,16 +84,45 @@ Stop before a costly guess: when the bubble leaves a choice open and a wrong gue
 dependency, a change to stored data, new behaviour on failure, a change others rely on), name the concrete thing and the
 simpler way with what it gives up, give numbered options, and wait. A settled or cheap choice needs no stop: name it at
 the review. Build only what the bubble needs now.
-Before `done`, stop (⏸): when a bubble's work that you did is finished (one the human did follows the ownership rule below), run `review`, show the human the result as it says,
-and wait. Only their yes runs `done`, and it covers the next bubble too. Anything else is not a yes.
-Ownership says who does a bubble's work: `agent` (default: you), `hybrid` (the human does the bubbles they picked)
-or `user` (the human does every bubble). Only the human sets it (`switch <name> --ownership <mode>`, `own N[:M]`,
-`own N -`); "I'll do 4 and 5 myself" means `own 4:5`. If the track above ends with `◈ "…" is the human's to do`:
-don't edit and don't do its work. Hint at the steps, wait, check their work once they say it's done (they fix
-what is wrong), then run `done`. Match the help they ask for: "one hint" gets one pointer and a wait, "review my
-attempt" starts with their attempt. A hybrid track stays hybrid; after the first `done`, `agent` and `user` only
-move into `hybrid`. `own N` on an agent track and `own N -` on a user track turn it hybrid for good: the CLI
-refuses them without `--force`, so confirm it with the human first.
+Ownership modes are `agent` (default), `hybrid` (the human owns selected bubbles) and `user` (the human owns
+all). Only the human assigns work. Use `switch <name> --ownership <mode>`, `own N[:M]` to take work and
+`own N[:M] -` to hand it back. “I'll do 4 and 5” means `own 4:5`. Hybrid is permanent. After the first `done`,
+other modes can only become Hybrid. Confirm before `--force` when `own` on `agent` or `own … -` on `user` would
+do that.
+While `show` says `◈ "…" is the human's to do`, make no project edits. Read the guards and handoff before
+acting.
+**Standard tracks only.** Follow the existing skill rules. For human work, hint, wait, check on request and run
+`done` when the check passes or the human accepts as is. They make corrections. For agent work, run `review`,
+show the result and wait for acceptance before `done` and continuation.
+
+**Human-led Hybrid** applies only with `hybrid` ownership and this exact guard from `guard show` (one rule).
+`Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.`
+In this case use **Human-led work** and **Human-led review** in the skill, even when CLI advice assumes
+automatic completion or another go. Honor gates and refusals. Never migrate other tracks or infer opt-in from
+unrelated guards.
+Use fog for unknown outcomes. A known outcome can have an open method.
+Verify direction, dependencies and constraints. Recheck affected work only when the goal, guards or outcomes
+change, including additions or removals. Check readiness and develop detailed steps only for the active bubble.
+Confirm structural changes and owners together. Subdivisions inherit scope, constraints and owner. New
+responsibilities default to the human.
+Honor saved choices and clear words. For an undecided active bubble ask once,
+“How do you want to work on this bubble?” Offer 1 Manual (independent work, help on request), 2 Hybrid (human
+leads, plan steps together, optional delegation), 3 Agentic (delegate this whole bubble). Prefer selectable
+answers or numbered text. Never reconfirm a clear choice.
+Side questions, hints and reviews never change ownership or require a menu. For one hint give one pointer and
+wait. In Hybrid build on the human’s ideas and offer help progressively without spoilers. For an explicitly
+delegated part, save its scope in `handoff`, use `own N -` for that part alone and restore `own N` immediately
+on finishing or stopping. Keep the bubble open. Agentic delegates the whole scope. Use `own N -` if needed.
+Merge choices, assignments, pending acceptance and evidence gaps into `handoff`. Preserve unrelated notes.
+Resume at the pending decision without repeating a review or inferring acceptance. Recheck changed work.
+Stop for read-only review before completion for either owner. “I’m done” requests review. Check the actual
+outcome, boundaries, guards and missed cases. Allow valid alternatives. Report evidence and gaps. Passing
+checks never authorize `done`. Questions, fixes, inserting a bubble or revising the plan keep the result open.
+Offer acceptance and continuation together, or acceptance and pause. Ask only for a missing next choice. On
+explicit acceptance retire the resolved decision, run `done` once, then honor the pause or continue as agreed
+without another go. Respect fog, closure and typed commands. Before the last `done` or `close` on a fork, apply
+the skill's fork rule. Get explicit acceptance for each affected parent outcome before it automatically closes.
+
 If the active bubble is fog: STOP. Never plan fog yourself. If the listing shows `[predict]` on it, run `predict N` and
 follow the printed workflow once: store your proposal with `predict N <title>`, `hint N <text>` and `boundary N <places>`. If it shows `[predicted]`, the
 proposal waits for the human: show it and wait; bare `fill N` accepts it. If it shows `[research]` and no `found` lines, run `research N`, show the findings, then ask for a reply again.
