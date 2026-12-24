@@ -122,6 +122,8 @@ Offer acceptance and continuation together, or acceptance and pause. Ask only fo
 explicit acceptance retire the resolved decision, run `done` once, then honor the pause or continue as agreed
 without another go. Respect fog, closure and typed commands. Before the last `done` or `close` on a fork, apply
 the skill's fork rule. Get explicit acceptance for each affected parent outcome before it automatically closes.
+Once a bubble completes, never reuse its acceptance, even after a question or a new chat. The next result
+needs fresh explicit acceptance, even if you reviewed both together.
 
 If the active bubble is fog: STOP. Never plan fog yourself. If the listing shows `[predict]` on it, run `predict N` and
 follow the printed workflow once: store your proposal with `predict N <title>`, `hint N <text>` and `boundary N <places>`. If it shows `[predicted]`, the

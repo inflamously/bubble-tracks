@@ -28,6 +28,7 @@ Only a Hybrid track with that exact guard uses the following rules. Leave existi
 - Merge choices, scoped assignments, pending decisions and evidence gaps into `handoff.note` using `bubble N` references. Preserve unrelated notes and update `at`. On resume respect the saved scope and pending decision. Never infer acceptance or repeat a review on resume. Recheck changed work.
 - Stop for read-only review before completion for either owner. Check the actual outcome against the goal, boundaries and guards. Allow valid alternatives. Report missed cases, evidence and gaps. Readiness or a clean check leaves the bubble open. On rejection fix within delegation, insert a bubble or revise the plan with the human. Keep the result open in all three cases.
 - Wait for explicit acceptance. Apply the typed `bubble done` exception and unfinished-work check in SKILL.md. Only then mark the accepted bubble `done` once and retire its pending decision. Honor a pause or continue as agreed without another go. Ask only for a missing next choice. Respect fog, forks and the no-Node closure limits below.
+- Once a bubble completes, never reuse its acceptance, even after a question or a new chat. The next result needs fresh explicit acceptance, even if you reviewed both together.
 
 ## The checks are on you
 

@@ -107,6 +107,8 @@ test('no-Node review keeps pending decisions and leaves fork closure to the CLI'
   assert.match(agreement, /Preserve unrelated notes/);
   assert.match(agreement, /read-only review before completion for either owner/);
   assert.match(agreement, /Wait for explicit acceptance.*`bubble done` exception/);
+  assert.match(agreement, /Once a bubble completes, never reuse its acceptance/);
+  assert.match(agreement, /The next result needs fresh explicit acceptance/);
   assert.match(agreement, /Honor a pause or continue as agreed without another go/);
   const done = fallback.split('\n').find(line => line.startsWith('| `done` |'));
   assert.match(done, /Never finish a draft, fog or a bubble waiting on a fork/);

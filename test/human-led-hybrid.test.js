@@ -56,6 +56,11 @@ for (const file of INSTRUCTIONS) {
     assert.match(rules, /insert(?:ing)? a bubble.*?(?:revise|revising|change) the plan/i);
     assert.match(rules, /explicit acceptance for each affected (?:parent )?outcome/i);
   });
+
+  test(`${file} requires fresh acceptance after a bubble completes`, () => {
+    assert.match(rules, /once a bubble completes, never reuse its acceptance/i);
+    assert.match(rules, /the next result needs fresh explicit acceptance/i);
+  });
 }
 
 test('agent to human to agent: each done advances once, and the gate follows the active owner', (t) => {
