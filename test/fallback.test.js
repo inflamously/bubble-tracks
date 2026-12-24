@@ -75,9 +75,43 @@ test('fallback.md example is a valid track', () => {
   assert.strictEqual(T.render(track, { ascii: false }), 'Fix generation   S ●──❓──○ F   Reproduce the bug ‹ ❓ needs you › Patch the generator');
 });
 
-test('SKILL.md and the AGENTS.md adapter point to fallback.md', () => {
+test('the skill and both adapters point to fallback.md', () => {
   assert.match(read('skills/bubble/SKILL.md'), /exit 127.*`fallback\.md`/);
   assert.match(read('adapters/agents-md.md'), /exit 127.*`fallback\.md`/);
+  assert.match(read('adapters/gemini/bubble.toml'), /Node is missing.*`fallback\.md`/);
+});
+
+test('the no-Node agreement uses the same guard and owner fields as the skill and store', () => {
+  const guard = /^> (Do not implement .*?)$/m.exec(read('skills/bubble/SKILL.md'))[1];
+  assert.ok(fallback.includes('> ' + guard + '\n'));
+  assert.match(fallback, /Only a Hybrid track with that exact guard/);
+  assert.match(fallback, /Keep `owner` set to `user` for Manual and Hybrid/);
+  assert.match(fallback, /remove `owner` only during that assignment and restore it immediately/);
+  assert.match(fallback, /For Agentic remove `owner` for this bubble/);
+
+  const track = { ownership: 'hybrid', guards: [guard], bubbles: [] };
+  T.add(track, 'Check counts');
+  const bubble = T.activeBubble(track);
+  bubble.owner = 'user';
+  assert.ok(T.ownedByHuman(track, bubble));
+  delete bubble.owner;
+  assert.ok(!T.ownedByHuman(track, bubble));
+  bubble.owner = 'user';
+  assert.ok(T.ownedByHuman(track, bubble));
+  assert.equal(bubble.state, 'todo');
+});
+
+test('no-Node review keeps pending decisions and leaves fork closure to the CLI', () => {
+  const agreement = fallback.split('## Human-led Hybrid by hand')[1].split('\n## ')[0];
+  assert.match(agreement, /pending decisions and evidence gaps into `handoff.note`/);
+  assert.match(agreement, /Preserve unrelated notes/);
+  assert.match(agreement, /read-only review before completion for either owner/);
+  assert.match(agreement, /Wait for explicit acceptance.*`bubble done` exception/);
+  assert.match(agreement, /Honor a pause or continue as agreed without another go/);
+  const done = fallback.split('\n').find(line => line.startsWith('| `done` |'));
+  assert.match(done, /Never finish a draft, fog or a bubble waiting on a fork/);
+  assert.match(done, /leave `closed` unset.*treat the track as closed/);
+  assert.match(done, /Never update a fork's parent by hand/);
 });
 
 test('SKILL.md, README and the AGENTS.md adapter teach abilities; the README example parses', () => {

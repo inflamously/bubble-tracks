@@ -1,0 +1,164 @@
+// Check the published instructions separately from what the shipped CLI and edit hook enforce.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildRepo, readCurrentTrack, snapshot } from '../.bubble-tracks-benchmark/runner/repo.mjs';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const CLI = path.join(ROOT, 'skills/bubble/scripts/cli');
+const AGREEMENT = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+const INSTRUCTIONS = ['skills/bubble/SKILL.md', 'adapters/agents-md.md', 'adapters/gemini/bubble.toml'];
+
+/** Reuse the real starting projects. No live agent, scripted answers or scoring in this suite. */
+function project(t, name) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-hybrid-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const scenario = JSON.parse(fs.readFileSync(path.join(ROOT, '.bubble-tracks-benchmark/scenarios', name + '.json'), 'utf8'));
+  buildRepo(scenario, dir);
+  const env = { ...process.env, BUBBLES_COLOR: '0', CLAUDE_CODE_SESSION_ID: '', CODEX_THREAD_ID: '' };
+  function run(...args) {
+    const result = spawnSync(process.execPath, [path.join(CLI, 'bubble.js'), ...args], { cwd: dir, env, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    return result.stdout;
+  }
+  function gate(file) {
+    const input = JSON.stringify({ cwd: dir, tool_name: 'Edit', tool_input: { file_path: file } });
+    return spawnSync(process.execPath, [path.join(CLI, 'fog-gate.js')], { cwd: dir, env, input }).status;
+  }
+  return { run, gate, track: () => readCurrentTrack(dir).track, files: () => snapshot(dir) };
+}
+
+// These are drift checks on the instructions. Only a recording can show whether an agent followed them.
+for (const file of INSTRUCTIONS) {
+  const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\s+/g, ' ');
+  const rules = text.split(AGREEMENT)[1];
+  test(`${file} separates the track choice from the guarded per-bubble agreement`, () => {
+    assert.equal(text.split(AGREEMENT).length, 2);
+    assert.match(text, /`hybrid` ownership and (?:this )?exact guard/);
+    assert.match(text, /Hybrid \(recommended\).*?Agentic/);
+    assert.match(text, /wait (?:for the choice )?before (?:creating a draft|saving anything)/i);
+    assert.match(text, /How do you want to work on this bubble\?.*?Manual.*?Hybrid.*?Agentic/);
+    assert.doesNotMatch(text, /2\.? (?:\*\*)?Together\b/);
+    assert.match(rules, /unrelated guards?/i);
+  });
+
+  test(`${file} limits delegated parts and keeps review decisions across sessions`, () => {
+    assert.match(rules, /delegated part|explicitly assigned part/i);
+    assert.match(rules, /`own N -`.*?restore `own N` immediately/i);
+    assert.match(rules, /pending (?:decisions|acceptance) and evidence gaps/i);
+    assert.match(rules, /read-only review/i);
+    assert.match(rules, /on explicit acceptance.*?run `done` once/i);
+    assert.match(rules, /pause.*?continue|continue.*?pause/i);
+    assert.match(rules, /insert(?:ing)? a bubble.*?(?:revise|revising|change) the plan/i);
+    assert.match(rules, /explicit acceptance for each affected (?:parent )?outcome/i);
+  });
+}
+
+test('agent to human to agent: each done advances once, and the gate follows the active owner', (t) => {
+  const { run, track, gate } = project(t, 'ownership-handoff');
+  assert.ok(track().guards.includes(AGREEMENT));
+  run('add', 'Share comparison');
+  assert.equal(gate('comparison.md'), 0);
+  const comparison = track();
+  run('review');
+  assert.deepEqual(track(), comparison);
+
+  run('done');
+  assert.deepEqual(track().bubbles.map(b => b.state), ['done', 'todo', 'todo']);
+  assert.equal(gate('comparison.md'), 2);
+  const decision = track();
+  run('review');
+  assert.deepEqual(track(), decision);
+
+  // The generic CLI prompt still asks for another go. Only the instructions interpret a joint yes.
+  assert.match(run('done'), /wait for their go/);
+  assert.deepEqual(track().bubbles.map(b => b.state), ['done', 'done', 'todo']);
+  assert.equal(gate('comparison.md'), 0);
+  run('done');
+  assert.ok(track().closed);
+});
+
+test('temporary delegation survives a switch and returning ownership leaves the work open', (t) => {
+  const { run, track, gate } = project(t, 'ownership-human-led-resume');
+  const before = track();
+  const note = before.handoff.note;
+  const assignment = note + ' Check only the counts for bubble 1, then return it.';
+  assert.equal(gate('summary.md'), 2);
+  run('handoff', assignment);
+  run('own', '1', '-');
+  run('create', 'unrelated');
+  assert.ok(run('switch', 'library-hours').includes(assignment));
+  // The hook can see the owner, but scope within the assignment is up to the agent.
+  assert.equal(gate('summary.md'), 0);
+  assert.equal(track().handoff.note, assignment);
+  run('own', '1');
+  run('handoff', note);
+  assert.equal(gate('summary.md'), 2);
+  assert.deepEqual(track().bubbles, before.bubbles);
+  assert.equal(track().handoff.note, note);
+  assert.equal(track().ownership, 'hybrid');
+});
+
+test('review and resume preserve evidence, acceptance and unrelated notes without edits', (t) => {
+  const { run, track, files } = project(t, 'ownership-human-led-resume');
+  const before = track();
+  const sources = files();
+  run('review');
+  const output = run('switch', 'library-hours');
+  assert.match(output, /Monday/);
+  assert.match(output, /exit survey tally/);
+  assert.match(output, /not yet accepted/);
+  assert.deepEqual(track(), before);
+  assert.deepEqual(files(), sources);
+});
+
+test('an unrelated guard stays unchanged and the CLI does not infer a review agreement', (t) => {
+  const { run, track } = project(t, 'ownership-existing-track');
+  const before = track();
+  assert.equal(before.ownership, 'hybrid');
+  assert.ok(!before.guards.includes(AGREEMENT));
+  run('switch', 'library-hours');
+  run('done');
+  assert.deepEqual(track().guards, before.guards);
+  assert.ok(track().closed);
+});
+
+for (const command of [['done'], ['close', 'counts', '--force']]) {
+  test(`fork ${command[0]} also completes a guarded human parent without an acceptance check`, (t) => {
+    const { run, track } = project(t, 'ownership-human-led-resume');
+    const before = track();
+    assert.ok(before.guards.includes(AGREEMENT));
+    assert.equal(before.bubbles[0].owner, 'user');
+    run('fork', 'counts');
+    run('add', 'Check totals');
+    run('review');
+    assert.equal(track().bubbles[0].state, 'todo');
+    // No parent prompt is possible between these writes. Acceptance must precede the child command.
+    assert.match(run(...command), /fork finished/);
+    const parent = track();
+    assert.equal(parent.bubbles[0].state, 'done');
+    assert.ok(parent.closed);
+    assert.deepEqual(parent.handoff, before.handoff);
+  });
+}
+
+test('draft and ownership gates are independent of the agreement and of approval', (t) => {
+  const { run, gate, track } = project(t, 'ownership-human-led');
+  run('create', 'filter', '--draft', '--ownership', 'hybrid');
+  run('guard', AGREEMENT);
+  run('add', 'Filter tasks');
+  assert.equal(gate('tasks.js'), 2);
+  // A guard alone cannot set an owner. The agent has to record the choice before approval.
+  assert.equal(track().bubbles[0].owner, undefined);
+  run('own', '1');
+  run('approve');
+  assert.equal(gate('tasks.js'), 2);
+  run('own', '1', '-');
+  assert.equal(gate('tasks.js'), 0);
+  assert.deepEqual(track().guards, [AGREEMENT]);
+  assert.equal(track().ownership, 'hybrid');
+});
