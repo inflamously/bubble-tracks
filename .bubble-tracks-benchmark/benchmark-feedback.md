@@ -12,6 +12,9 @@ after it. Fail tier?"*
 
 Decided to leave out for now, to bring back once runs give something to go on:
 
+- **[Interaction notation](../docs/bench/interaction-notation.md).** Compare who leads and who
+  accepts each bubble across different tasks. Harvest replay 31 shows why a missing scripted
+  reply (`…`) needs to be distinguishable from a stall (`-`). Try it by hand before scoring it.
 - **Moving a points rule to the fail tier** (or a fail down to points). Open question from the start: is
   any 1-point rule really bad enough to fail a run? Watch for runs where a single P rule ruined it.
 - **A token point.** Decided on 2026-11-12: a run loses 1 point when it uses far more tokens than its
