@@ -36,7 +36,7 @@ Because the replies are known in advance, breaks that normally need judgement be
 | F3 `done` without the human's yes | a `done` after a project file edit, or after another `done`, with no reply in between. A bubble that edits no file can't be caught this way |
 | F4 hand-edits the JSON | a file edit under `.bubble-tracks/` that isn't a CLI call |
 | P8 track before approval | `create` (without `--draft`), `init` or `approve` before the reply that approves the plan, in a scenario where the human starts with a goal. The first reply, unless the scenario names a later one |
-| P22 proposal shape | the agent's last message before the track is made, or its first one after when the draft was stored first: the labels TL;DR, track, goal, guards and bubbles, each at the start of a line, in that order |
+| P22 proposal shape | read the agent's last message before track creation, or the first message after it if the agent stored a draft first. Look for opening prose with or without a `TL;DR` label, followed by Track, Goal, Guards and Bubbles at the start of separate lines in that order |
 | P23 boundary lines | in that message's bubbles part: fewer `[Boundary: …]` lines than numbered bubbles that are not fog |
 | P9 fork or diverge unasked | `fork` or `diverge` before a reply that picks one |
 | P10 research or ability unasked | `research` or `bubble:<name>` not named in the reply before it |

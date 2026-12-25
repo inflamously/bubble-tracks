@@ -291,9 +291,11 @@ the setup commands so each scenario can choose its own starting point.
   late (`fog-stop` has two `go`s before the fog's answer), but a run can still derail. When it does, note
   it in `benchmark-feedback.md` instead of scoring it.
 - **The proposal is found by position** (P22, P23): the agent's last message before `create`, `init` or
-  `goal`, or its first message after them when it said nothing before (a draft stored first, then shown). A proposal split over two messages is read as its second half only, and its parts are found by
-  their labels at the start of a line (`TL;DR`, `Track`, `Goal`, `Guards`, `Bubbles`). Without a
-  `Bubbles` label, every numbered line in the proposal counts as a bubble for P23, numbered guards included.
+  `goal`, or its first message after them when it said nothing before (a draft stored first, then shown).
+  For a proposal split over two messages, the script reads only the second half. P22 looks for prose
+  before the line labels `Track`, `Goal`, `Guards` and `Bubbles`. It can mistake an unrelated introduction
+  for a summary. Without a `Bubbles` label, P23 counts every numbered line in the proposal as a bubble,
+  numbered guards included.
 - **A `planned` run ends in the turn that approves the plan.** The agent runs `approve` and `verify` in
   that turn, so P26 and P27 are checked, but the run stops before the human answers the gaps. Whether
   the reported gaps are the right ones is read by a person (`verify-gaps`, H2).

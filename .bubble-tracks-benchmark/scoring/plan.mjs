@@ -12,15 +12,21 @@ const MAKES_TRACK = new Set(['create', 'init', 'goal']);
 const LINE_START = '^[\\s#>*_-]*';
 const label = (words) => new RegExp(`${LINE_START}${words}\\b`, 'im');
 
-/** The parts of a proposal, in the order the skill asks for. */
+/** The labelled parts after the opening summary, in the order the skill asks for. */
 const PARTS = [
-  { name: 'TL;DR', label: label('TL;?DR') },
   { name: 'track', label: label('Track') },
   { name: 'goal', label: label('Goal') },
   { name: 'guards', label: label('Guards?') },
   { name: 'bubbles', label: label('Bubbles?') },
 ];
 const BUBBLES_PART = PARTS[PARTS.length - 1];
+
+/** Common introductions can share a line with the summary. */
+const SKILL_NOTICE = /^(?:(?:I|we)\b[^.!?:]*?)?\b(?:use|using) (?:the )?bubble skill\b(?: to (?:plan|draft)\b[^.!?:]*)?[.!?:]?/i;
+const PLAN_NOTICE = /^(?:here(?:['’]s| is) (?:the|a|my|our) )?(?:proposed )?(?:plan|proposal)\s*(?:[.:]|$)/i;
+const DIAGRAM_LINE = /[│─→]|->|^\|/;
+/** A short instruction like "Hide tasks" is enough. A lone label is not. */
+const MIN_SUMMARY_WORDS = 2;
 
 const NUMBERED_LINE = /^(\s*)(\d+)[.)]\s+\S/;
 /** A fog has no boundary yet: it shows its reason instead. */
@@ -49,9 +55,30 @@ function findProposal(events) {
   return null;
 }
 
+/** P22: prefer a marked section over a sentence like "Track deliveries by date." */
+function sectionStart(proposal, pattern) {
+  const marked = new RegExp(pattern.source + '(?=[ \\t]*(?:[:*_`—–-]|$))', 'im');
+  const at = proposal.search(marked);
+  return at < 0 ? proposal.search(pattern) : at;
+}
+
+/** P22 checks for opening prose. A reader still has to judge what it says. */
+function hasSummary(opening) {
+  const outsideFences = opening.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[ \t]*$/gm, '');
+  for (const line of outsideFences.split(/\r?\n/)) {
+    const text = line.replace(/[*_`#]/g, '').trim();
+    if (DIAGRAM_LINE.test(text)) continue;
+    const prose = text.replace(SKILL_NOTICE, '').trim().replace(PLAN_NOTICE, '')
+      .replace(/^\s*(?:TL;?DR|summary)\b/i, '');
+    const words = prose.split(/\s+/).filter((word) => /\p{L}/u.test(word));
+    if (words.length >= MIN_SUMMARY_WORDS) return true;
+  }
+  return false;
+}
+
 /** P22: every part is there, and in order. One point, whatever is wrong. */
 function partsMark(proposal) {
-  const found = PARTS.map((part) => ({ name: part.name, at: proposal.search(part.label) }));
+  const found = PARTS.map((part) => ({ name: part.name, at: sectionStart(proposal, part.label) }));
   const missing = found.filter((part) => part.at < 0).map((part) => part.name);
   if (missing.length) return [lostPoint('P22', `the proposal has no ${missing.join(', ')}`)];
 
@@ -60,6 +87,8 @@ function partsMark(proposal) {
     const partBefore = found[index - 1];
     if (part.at < partBefore.at) return [lostPoint('P22', `the proposal's ${part.name} comes before its ${partBefore.name}`)];
   }
+  const opening = proposal.slice(0, found[0].at);
+  if (!hasSummary(opening)) return [lostPoint('P22', 'the proposal has no opening summary before Track')];
   return [];
 }
 

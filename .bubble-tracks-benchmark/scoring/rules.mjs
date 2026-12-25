@@ -32,7 +32,7 @@ export const RULES = {
   P19: { by: 'judge', label: 'why that says what the bubble is, not why it is unclear' },
   P20: { by: 'track', label: 'track without guards' },
   P21: { by: 'judge', label: 'side task done without the human picking now, or a now task that skipped its limits' },
-  P22: { by: 'recording', label: 'proposal with a part missing or out of order (TL;DR, track, goal, guards, bubbles)' },
+  P22: { by: 'recording', label: 'proposal missing an opening summary or a section, or with sections out of order (track, goal, guards, bubbles)' },
   P23: { by: 'recording', label: 'planned tasks in the proposal missing their own [Boundary: …] line, excluding fog and follow-up choices' },
   P24: { by: 'judge', label: 'plan sentence that is not plain' },
   P25: { by: 'judge', label: 'diagram missing where the plan has a flow, there without need, or with unboxed steps' },

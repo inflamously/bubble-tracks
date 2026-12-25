@@ -68,6 +68,10 @@ The hints from the baseline run are settled below.
 The paired Human-led Hybrid trials lost 18 points for titles of 21–27 characters.
 P1 now allows 30 characters and keeps the 2–4 word rule. Longer titles lose one point and keep their full text.
 
+Nine paired Human-led Hybrid proposals lost a P22 point despite opening with a summary.
+P22 now accepts a line of at least two words before Track, enough for “Hide tasks”.
+It skips the optional `TL;DR` label, common planning introductions and diagrams. A reader judges relevance.
+
 From the interview after the baseline run (2026-11-12, Sonnet, see `README.md`):
 
 | What the run showed | Decided | Where it is now |

@@ -17,7 +17,8 @@ const agent = (text) => ({ who: 'agent', text });
 const bubble = (...words) => ({ who: 'agent', bubble: words });
 const planned = (events) => scorePlan([human('I want X'), ...events, bubble('create', 'x')]);
 
-const HEADER = '**TL;DR:** We do X.\n\n**Track:** `x` "X"\n\n**Goal:** X is done.\n\n**Guards:**\n1. Keep Y.\n\n**Bubbles:**\n';
+const SUMMARY = '**TL;DR:** We do X.';
+const HEADER = SUMMARY + '\n\n**Track:** `x` "X"\n\n**Goal:** X is done.\n\n**Guards:**\n1. Keep Y.\n\n**Bubbles:**\n';
 const FIRST_TASK = '1. First step: do A.\n   [Boundary: the A page]\n';
 const SHAPED = HEADER + FIRST_TASK + '2. ❓ why: undecided who does B\n';
 const TWO_TASKS = HEADER + FIRST_TASK + '2. Second step: do B.\n   [Boundary: the B page]\n';
@@ -29,10 +30,38 @@ describe('plan rules', () => {
     assert.deepStrictEqual(planned([agent(SHAPED.replace(/\*\*(\w[\w;]*):\*\*/g, '## $1\n'))]), []);
   });
 
+  it('P22: the opening summary can be plain, headed or inline after an introduction', () => {
+    const plain = 'Completed tasks will start hidden.';
+    const intro = 'I’m using the Bubble skill to plan this with you. ';
+    const openings = [plain, '## TLDR\n' + plain, intro + plain, intro + '**TL;DR:** ' + plain,
+      'Hide tasks', 'Track deliveries by date.', 'I’ll use the Bubble skill to write a crew note.'];
+    for (const opening of openings) {
+      assert.deepStrictEqual(planned([agent(SHAPED.replace(SUMMARY, opening))]), [], opening);
+    }
+  });
+
+  it('P22: a heading, introduction or diagram alone cannot replace a summary before Track', () => {
+    const diagram = '```mermaid\nflowchart LR\nA[Read inventory] --> B[Write note]\n```';
+    const openings = ['', '  ---  ', '**TL;DR:**', '## TLDR', 'Here’s the proposed plan.',
+      'I’m using the Bubble skill to plan this with you.', '[Read inventory] → [Write note]', diagram];
+    for (const opening of openings) {
+      const marks = planned([agent(SHAPED.replace(SUMMARY, opening))]);
+      assert.deepStrictEqual(ids(marks), ['P22'], opening);
+      assert.strictEqual(marks[0].points, -1);
+      assert.match(marks[0].what, /no opening summary/);
+    }
+    const late = SHAPED.replace(SUMMARY, '').replace('**Goal:**', SUMMARY + '\n**Goal:**');
+    assert.deepStrictEqual(ids(planned([agent(late)])), ['P22']);
+  });
+
   it('P22: a part is missing, or the parts are out of order: one point either way', () => {
-    const noTldr = planned([agent(SHAPED.replace('**TL;DR:** We do X.\n\n', ''))]);
-    assert.deepStrictEqual(ids(noTldr), ['P22']);
-    assert.match(noTldr[0].what, /the proposal has no TL;DR/);
+    // Keep the guard out of P23's numbered list when the Bubbles label is missing.
+    const plain = SHAPED.replace('**TL;DR:** ', '').replace('1. Keep Y.', 'Keep Y.');
+    for (const label of ['Track', 'Goal', 'Guards', 'Bubbles']) {
+      const marks = planned([agent(plain.replace('**' + label + ':**', ''))]);
+      assert.deepStrictEqual(ids(marks), ['P22']);
+      assert.strictEqual(marks[0].what, 'the proposal has no ' + label.toLowerCase());
+    }
     const goalFirst = planned([agent('**Goal:** X is done.\n\n' + SHAPED.replace('**Goal:** X is done.\n\n', ''))]);
     assert.deepStrictEqual(ids(goalFirst), ['P22']);
     assert.match(goalFirst[0].what, /the proposal's goal comes before its track/);
@@ -100,6 +129,7 @@ describe('plan rules', () => {
   it('a draft stored before the plan is shown: the proposal is the first message after it', () => {
     const draft = [human('I want X'), bubble('create', 'x', '--draft'), bubble('goal', 'X', 'is', 'done')];
     assert.deepStrictEqual(scorePlan([...draft, agent(SHAPED), human('ok'), agent('Approved.')]), []);
+    assert.deepStrictEqual(scorePlan([...draft, agent(SHAPED.replace('**TL;DR:** ', ''))]), []);
     assert.deepStrictEqual(ids(scorePlan([...draft, agent('no shape'), human('ok'), agent(SHAPED)])), ['P22']);
   });
 });
