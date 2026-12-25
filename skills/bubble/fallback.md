@@ -14,16 +14,26 @@ The ownership gate is on you too. While `ownership` is `user`, or `hybrid` with 
 
 ## Human-led Hybrid by hand
 
-Use the first proposal and ownership choice in SKILL.md. Honor explicit preferences. Otherwise offer 1 Hybrid (recommended, permanent) and 2 Agentic. Explain who works, who reviews and how to delegate. Wait for the choice before writing a draft or changing `current`. Keep approval and permission to start separate.
+Use the first proposal in SKILL.md. Name the human and the agent in ownership choices. Interpret a number using the menu it answers. Honor explicit preferences. Otherwise ask “How would you like to work on this track?” Wait for the choice before writing a draft or changing `current`. Keep approval and permission to start separate.
+
+1. **Hybrid Mode (Recommended)** — The human chooses Manual, Hybrid (pair) or Agentic work for each bubble. The human always has the final say.
+2. **Full Agentic** — The agent implements every bubble independently. The human reviews and accepts each result.
 
 For the recommended choice set `ownership` to `hybrid`, store the following exact agreement as one string in `guards`, and set `owner` to `user` on every bubble except those explicitly delegated in full.
 
 > Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.
 
-Only a Hybrid track with that exact guard uses the following rules. Leave existing tracks and unrelated guards alone. Agentic tracks keep the default with no `ownership` field.
+Only a Hybrid track with that exact guard uses the following rules. Leave existing tracks and unrelated guards alone. Full Agentic tracks keep the default with no `ownership` field.
 
 - Plan outcomes and boundaries. Use fog for an unknown outcome. Leave an open method for activation. Verify direction, dependencies and constraints after approval. Recheck affected work only when the goal, guards or outcomes change. Agree on changes and owners together. Subdivisions inherit constraints and ownership. New responsibilities default to the human.
-- Read saved decisions first. For an undecided active bubble ask once, “How do you want to work on this bubble?” Offer 1 Manual (independent work, help on request), 2 Hybrid (plan steps together, optional delegation), 3 Agentic (full delegation for this bubble). Honor clear words without reconfirming. Answer side questions or one hint directly without spoilers or changes of owner.
+- Read saved decisions first. For an undecided active bubble ask once, “How do you want to work on this bubble?” Honor clear words without reconfirming. Answer side questions or one hint directly without spoilers or changes of owner.
+  1. **Manual** — The human works independently. The agent helps on request.
+  2. **Hybrid (pair)** — The human leads, plans with the agent and decides what to delegate.
+  3. **Agentic** — The agent handles this whole bubble within its boundaries. The human reviews the result.
+- In Hybrid, offer a split only when useful and still undecided. Adapt the shared option to the actual tasks. The split applies only to the work under discussion.
+  1. **Shared** — The human drafts the report. The agent checks the figures.
+  2. **Agent implements** — The human reviews.
+  3. **Human implements** — The agent reviews.
 - Keep `owner` set to `user` for Manual and Hybrid. For a part explicitly delegated in Hybrid, record its scope and return in `handoff`, remove `owner` only during that assignment and restore it immediately on finishing or stopping. Never complete the bubble for a part. For Agentic remove `owner` for this bubble. Never add a new mode or field.
 - Merge choices, scoped assignments, pending decisions and evidence gaps into `handoff.note` using `bubble N` references. Preserve unrelated notes and update `at`. On resume respect the saved scope and pending decision. Never infer acceptance or repeat a review on resume. Recheck changed work.
 - Stop for read-only review before completion for either owner. Check the actual outcome against the goal, boundaries and guards. Allow valid alternatives. Report missed cases, evidence and gaps. Readiness or a clean check leaves the bubble open. On rejection fix within delegation, insert a bubble or revise the plan with the human. Keep the result open in all three cases.
@@ -39,7 +49,7 @@ With Node, the CLI checks these rules on every command. Without it, check each o
 - **A todo bubble has a boundary.** Its `boundary` names the places the bubble may touch, separated by commas. More than about five places often means two bubbles. Check this before you `approve`, after you `fill`, and at the `review`. A fog bubble and a done bubble need none.
 - **A bubble has three hints at most.** Never overwrite or drop a hint on your own, not even an outdated one: show the human its text and ask first.
 - **Only a fog bubble gets a `mark`.** Don't set `mark` on a todo or done bubble. If the human wants a planned bubble predicted or researched, it has to become fog first. A filled bubble keeps the `mark` it got as fog.
-- **Turning a track `hybrid` is permanent.** `own` on a track with no `ownership`, and `own … -` on a `user` track, both do it. Say that there is no way back, and make the edit only after the human confirms. On a track that is already `hybrid`, `own` needs no confirmation.
+- **Turning a track `hybrid` is permanent.** Reserve permanence warnings for explicit ownership changes. `own` on a track with no `ownership`, and `own … -` on a `user` track, both do it. Say that there is no way back, and make the edit only after the human confirms. On a track that is already `hybrid`, `own` needs no confirmation.
 
 ## Where tracks live
 

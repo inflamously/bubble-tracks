@@ -13,6 +13,10 @@ const CLI = path.join(ROOT, 'skills/bubble/scripts/cli');
 const AGREEMENT = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 const INSTRUCTIONS = ['skills/bubble/SKILL.md', 'adapters/agents-md.md', 'adapters/gemini/bubble.toml'];
 
+function instructions(file) {
+  return fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\s+/g, ' ');
+}
+
 /** Reuse the real starting projects. No live agent, scripted answers or scoring in this suite. */
 function project(t, name) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-hybrid-'));
@@ -33,15 +37,36 @@ function project(t, name) {
 }
 
 // These are drift checks on the instructions. Only a recording can show whether an agent followed them.
+for (const file of [...INSTRUCTIONS, 'skills/bubble/fallback.md']) {
+  const text = instructions(file).replaceAll('**', '');
+
+  test(`${file} offers track ownership before drafting without a permanence warning`, () => {
+    const offer = text.match(/How would you like to work on this track\?.*?The human reviews and accepts each result\./)?.[0];
+    assert.ok(offer, 'missing track choice or human review');
+    assert.doesNotMatch(offer, /permanent|permanence|stays hybrid/i);
+    assert.match(offer, /1\. Hybrid Mode \(Recommended\) — The human chooses Manual, Hybrid \(pair\) or Agentic work for each bubble\./);
+    assert.match(offer, /The human always has the final say\. 2\. Full Agentic — The agent implements every bubble independently\./);
+    assert.match(text, /wait (?:for the choice )?before (?:creating a draft|writing a draft|saving anything)/i);
+    assert.match(text, /Reserve permanence warnings for explicit ownership changes/);
+  });
+
+  test(`${file} distinguishes the bubble approach from the work split`, () => {
+    assert.match(text, /Interpret a number using the menu it answers/);
+    assert.match(text, /offer a split only when useful and still undecided/i);
+    assert.match(text, /How do you want to work on this bubble\?.*?1\. Manual — The human works independently/);
+    assert.match(text, /2\. Hybrid \(pair\) — The human leads, plans with the agent and decides what to delegate/);
+    assert.match(text, /3\. Agentic — The agent handles this whole bubble within its boundaries\. The human reviews/);
+    assert.match(text, /1\. Shared — The human [^.]+\. The agent [^.]+\./);
+    assert.match(text, /2\. Agent implements — The human reviews\. 3\. Human implements — The agent reviews\./);
+  });
+}
+
 for (const file of INSTRUCTIONS) {
-  const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\s+/g, ' ');
+  const text = instructions(file);
   const rules = text.split(AGREEMENT)[1];
   test(`${file} separates the track choice from the guarded per-bubble agreement`, () => {
     assert.equal(text.split(AGREEMENT).length, 2);
     assert.match(text, /`hybrid` ownership and (?:this )?exact guard/);
-    assert.match(text, /Hybrid \(recommended\).*?Agentic/);
-    assert.match(text, /wait (?:for the choice )?before (?:creating a draft|saving anything)/i);
-    assert.match(text, /How do you want to work on this bubble\?.*?Manual.*?Hybrid.*?Agentic/);
     assert.doesNotMatch(text, /2\.? (?:\*\*)?Together\b/);
     assert.match(rules, /unrelated guards?/i);
   });

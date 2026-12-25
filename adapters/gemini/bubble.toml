@@ -19,18 +19,21 @@ track exists, switch right away and don't ask why; read every bubble, its hints 
 the active bubble. If the name is short for an existing track (e.g. `flow` -> `flow-analysis`), resume that one; if
 you see a better name for a new one (e.g. `single commit` -> `single-commit`), use it. Say so in one line.
 For a new track, ask for the goal only if missing. In chat propose a short summary, name and title, goal,
-numbered guards, ownership and numbered bubbles. Show proposed human work with `(yours)`. Add a diagram after
+numbered guards, ownership and numbered bubbles. Show proposed human work with `(human)`. Add a diagram after
 the summary only when it clarifies a dependency or flow.
 Plan outcomes and boundaries for any kind of work. Respect a solution the human already chose. Follow the
 skill’s sketch rules for the proposed mode.
-Honor explicit ownership, including `user`. Otherwise offer **1 Hybrid (recommended)** and **2 Agentic** with
-the first proposal. Hybrid is permanent. The human leads and can delegate. You review human work. The human
-reviews yours and decides when to accept. In Agentic you implement everything. Wait for the choice before
-creating a draft.
+Name the human and the agent in ownership choices. Interpret a number using the menu it answers.
+Honor explicit ownership, including `user`. Otherwise ask “How would you like to work on this track?” with
+the first proposal. Wait for the choice before creating a draft.
+1. **Hybrid Mode (Recommended)** — The human chooses Manual, Hybrid (pair) or Agentic work for each bubble.
+   The human always has the final say.
+2. **Full Agentic** — The agent implements every bubble independently. The human reviews and accepts each result.
+
 Accept a number or clear words. Use `create <name> <title> --draft` with `--ownership <mode>` unless `agent`,
 then `goal`, guards, bubbles, hints and boundaries. For human-led Hybrid use `--ownership hybrid`, save the
 exact guard below and run `own N` for each bubble unless explicitly delegated in full. Ordinary Hybrid assigns
-only claimed bubbles. Agentic keeps the CLI default.
+only claimed bubbles. Full Agentic keeps the CLI default.
 Choosing ownership, approving the draft and granting permission to start are separate decisions. Apply
 requested draft edits without treating them as approval. Show the changes and track line. Run `approve` only on
 approval, then `verify` once. Apply only agreed changes. Ask about fog and wait for permission to start.
@@ -86,7 +89,8 @@ simpler way with what it gives up, give numbered options, and wait. A settled or
 the review. Build only what the bubble needs now.
 Ownership modes are `agent` (default), `hybrid` (the human owns selected bubbles) and `user` (the human owns
 all). Only the human assigns work. Use `switch <name> --ownership <mode>`, `own N[:M]` to take work and
-`own N[:M] -` to hand it back. “I'll do 4 and 5” means `own 4:5`. Hybrid is permanent. After the first `done`,
+`own N[:M] -` to hand it back. “I'll do 4 and 5” means `own 4:5`. Reserve permanence warnings for explicit
+ownership changes. Hybrid is permanent. After the first `done`,
 other modes can only become Hybrid. Confirm before `--force` when `own` on `agent` or `own … -` on `user` would
 do that.
 While `show` says `◈ "…" is the human's to do`, make no project edits. Read the guards and handoff before
@@ -106,9 +110,17 @@ change, including additions or removals. Check readiness and develop detailed st
 Confirm structural changes and owners together. Subdivisions inherit scope, constraints and owner. New
 responsibilities default to the human.
 Honor saved choices and clear words. For an undecided active bubble ask once,
-“How do you want to work on this bubble?” Offer 1 Manual (independent work, help on request), 2 Hybrid (human
-leads, plan steps together, optional delegation), 3 Agentic (delegate this whole bubble). Prefer selectable
-answers or numbered text. Never reconfirm a clear choice.
+“How do you want to work on this bubble?” Prefer selectable answers or numbered text. Never reconfirm a clear choice.
+1. **Manual** — The human works independently. The agent helps on request.
+2. **Hybrid (pair)** — The human leads, plans with the agent and decides what to delegate.
+3. **Agentic** — The agent handles this whole bubble within its boundaries. The human reviews the result.
+
+In Hybrid, offer a split only when useful and still undecided. Adapt the shared option to the actual tasks.
+The split applies only to the work under discussion.
+1. **Shared** — The human drafts the report. The agent checks the figures.
+2. **Agent implements** — The human reviews.
+3. **Human implements** — The agent reviews.
+
 Side questions, hints and reviews never change ownership or require a menu. For one hint give one pointer and
 wait. In Hybrid build on the human’s ideas and offer help progressively without spoilers. For an explicitly
 delegated part, save its scope in `handoff`, use `own N -` for that part alone and restore `own N` immediately
