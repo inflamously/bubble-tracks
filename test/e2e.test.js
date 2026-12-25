@@ -460,4 +460,16 @@ describe('e2e: a development track from sketch to close', () => {
     step(['own', '1', '--force'], [/"One" is the human's to do\nownership agent → hybrid — /, /S ◈ F/]);
     step(['switch', 'track', '--ownership', 'agent'], /a hybrid track stays hybrid — /, 1); // also with nothing done yet
   });
+
+  describe('human-led Hybrid: accept and choose how to continue in one reply', () => {
+    step(['create', 'rooms', 'Meeting rooms', '--ownership', 'hybrid'], /ownership: hybrid/);
+    step(['guard', 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.'], /guards \(before you act\)/);
+    step(['add', 'Compare rooms'], /S ◐ F/);
+    step(['add', 'Choose room'], /S ◐──○ F/);
+    step(['add', 'Share choice'], /S ◐──○──○ F/);
+    step(['own', '2'], /S ◐──◇──○ F/);
+    step(['done'], [/S ●──◈──○ F/, /◈ "Choose room" is the human's to do\n\nHuman-led Hybrid — Honor a pause\./]);
+    step(['done'], [/S ●──◆──◐ F/, /Human-led Hybrid — Honor a pause\. Otherwise continue as agreed without asking again\. Ask only for a missing choice\. Start only delegated work\. The next result needs fresh acceptance\.$/]);
+    step(['done'], /all done — closed track "rooms"/);
+  });
 });

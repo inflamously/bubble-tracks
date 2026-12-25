@@ -68,6 +68,14 @@ for (const file of [...INSTRUCTIONS, 'skills/bubble/fallback.md']) {
     assert.match(rules, /answer follow-up questions without closing the bubble or advancing work that depends on the answer/i);
     assert.match(rules, /never reinterpret the original ambiguous reply as authorization/i);
   });
+
+  test(`${file} honors the next choice after either owner's work`, () => {
+    const rules = text.split(AGREEMENT)[1];
+    assert.match(rules, /If the human asks to pause, stop before the next step/);
+    assert.match(rules, /approach the human chose for the next bubble, earlier or with acceptance\. Do not ask again/);
+    assert.match(rules, /undecided(?: approach\.|,) ask only how to work on the next bubble/i);
+    assert.match(rules, /Acceptance alone never delegates work/);
+  });
 }
 
 for (const file of INSTRUCTIONS) {
@@ -106,19 +114,67 @@ test('agent to human to agent: each done advances once, and the gate follows the
   run('review');
   assert.deepEqual(track(), comparison);
 
-  run('done');
+  const toHuman = run('done');
+  assert.match(toHuman, /"Choose a room" is the human's to do/);
+  assert.doesNotMatch(toHuman, /then run done|▶ go on|wait for their go/);
+  assert.match(toHuman, /Human-led Hybrid — Honor a pause\. Otherwise continue as agreed without asking again\./);
   assert.deepEqual(track().bubbles.map(b => b.state), ['done', 'todo', 'todo']);
   assert.equal(gate('comparison.md'), 2);
   const decision = track();
   run('review');
   assert.deepEqual(track(), decision);
 
-  // The generic CLI prompt still asks for another go. Only the instructions interpret a joint yes.
-  assert.match(run('done'), /wait for their go/);
+  const toAgent = run('done');
+  assert.doesNotMatch(toAgent, /wait for their go|▶ go on/);
+  assert.equal(toAgent.trimEnd().split('\n').at(-1), toHuman.trimEnd().split('\n').at(-1));
   assert.deepEqual(track().bubbles.map(b => b.state), ['done', 'done', 'todo']);
   assert.equal(gate('comparison.md'), 0);
-  run('done');
+  assert.doesNotMatch(run('done'), /Human-led Hybrid|wait for their go|▶ go on/);
   assert.ok(track().closed);
+});
+
+test('a pause between two human tasks survives done and resume without changing the owner', (t) => {
+  const { run, track, gate } = project(t, 'ownership-existing-track');
+  run('guard', AGREEMENT);
+  run('add', 'Share summary');
+  run('own', '2');
+  const pause = 'The human accepted the summary and asked to pause before bubble 2.';
+  run('handoff', pause);
+  const output = run('done');
+  assert.match(output, /Human-led Hybrid — Honor a pause/);
+  assert.doesNotMatch(output, /wait for their go|▶ go on|then run done/);
+  assert.ok(run('switch', 'library-hours').includes(pause));
+  assert.equal(track().bubbles[1].state, 'todo');
+  assert.equal(gate('summary.md'), 2);
+});
+
+test('a human-led handover preserves fog and its saved next step', (t) => {
+  const { run, track } = project(t, 'ownership-existing-track');
+  run('guard', AGREEMENT);
+  run('add', '?', 'Which totals to compare?');
+  run('next', '2', 'predict');
+  const output = run('done');
+  assert.match(output, /is fog .*Run predict 2/);
+  assert.match(output, /Human-led Hybrid — Honor a pause/);
+  assert.doesNotMatch(output, /wait for their go|▶ go on/);
+  assert.equal(track().bubbles[1].state, 'fog');
+});
+
+test('only Hybrid with the exact guard gets the human-led handover', (t) => {
+  const { run } = project(t, 'ownership-existing-track');
+  run('guard', AGREEMENT + ' For this week.');
+  run('add', 'Share summary');
+  assert.match(run('done'), /wait for their go/);
+
+  for (const mode of ['agent', 'user']) {
+    run('create', mode, '--ownership', mode);
+    run('guard', AGREEMENT);
+    run('add', 'Check totals');
+    run('add', 'Share totals');
+    const output = run('done');
+    assert.match(output, mode === 'user' ? /wait for their go/ : /▶ go on/);
+    assert.doesNotMatch(output, /Human-led Hybrid/);
+  }
 });
 
 test('temporary delegation survives a switch and returning ownership leaves the work open', (t) => {

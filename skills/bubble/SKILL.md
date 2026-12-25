@@ -418,7 +418,7 @@ Present the next outcome with the review. Always allow questions or rejection.
 
 - If the approach is undecided, offer **Accept and continue Manual**, **Accept and continue Hybrid**,
   **Accept and continue Agentic**, **Accept and pause** or **Request changes**.
-- If the approach is known, offer to continue as agreed.
+- If the approach is known, offer to accept and continue as agreed, accept and pause, or request changes.
 - For fog, explain what it needs. For the last result, offer to accept and finish.
 
 #### If a reply is unclear
@@ -448,12 +448,21 @@ The agent proceeds only on explicit acceptance of the reviewed result.
 
 1. **Check the active bubble** and any automatic parent completion.
    Retire only the resolved decision in `handoff`, preserving other notes and outstanding limitations.
+   Record any pause or choice for the next bubble in the same update.
 2. **Run `done` once.** If the command fails, restore the pending note and report the refusal.
    Show the track line. Never run `done` again for the same reply.
-3. **Check what became active.** Honor an explicit pause even when the CLI says to go on.
-   Otherwise one yes covers acceptance and continuation as agreed, even if `done` prints “wait for their go” after human work.
-   Use any choice made with acceptance without a second go. Ask only for a missing decision.
-   Stop at closure, handle fog in step 4, and start only delegated work.
+3. **Check what became active.** Stop if the track closed. Otherwise follow the human's choice below.
+
+#### What happens next
+
+The same rules apply after human and agent work.
+
+- **Pause.** If the human asks to pause, stop before the next step. Leave saved fog requests for later.
+- **Fog.** When continuing into fog, follow step 4 before choosing an approach.
+- **Agreed approach.** Use the approach the human chose for the next bubble, earlier or with acceptance. Do not ask again.
+  For example, “Accept and continue Agentic” delegates the next bubble. The agent runs `own N -` if needed and starts work.
+- **Undecided approach.** Ask only how to work on the next bubble. Acceptance alone never delegates work.
+  For example, after “I accept the comparison”, the human may still need to choose how to share it.
 
 **Acceptance is single-use.** Once a bubble completes, never reuse its acceptance, even after a question or a new chat.
 The next result needs fresh explicit acceptance, even if the agent reviewed both together.

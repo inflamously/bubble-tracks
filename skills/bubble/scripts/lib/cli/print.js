@@ -124,7 +124,8 @@ export function printTrack(file, track, opts, guards = false, before) {
     }
     if (active && lib.ownedByHuman(track, active)) {
         console.log('');
-        console.log(`${lib.symbolsFor(opts).humanActive} "${active.title}" is the human's to do — don't do its work yourself. Hint from the project: where it stands (its exact place), the steps, what to check. Once they say it's done, check it, then run done.`);
+        const notice = `${lib.symbolsFor(opts).humanActive} "${active.title}" is the human's to do`;
+        console.log(opts?.humanLedHandover ? notice : `${notice} — don't do its work yourself. Hint from the project: where it stands (its exact place), the steps, what to check. Once they say it's done, check it, then run done.`);
     }
     return 0;
 }

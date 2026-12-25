@@ -133,10 +133,14 @@ advancing work that depends on the answer. Never reinterpret the original ambigu
 Stop for read-only review before completion for either owner. “I’m done” requests review. Check the actual
 outcome, boundaries, guards and missed cases. Allow valid alternatives. Report evidence and gaps. Passing
 checks never authorize `done`. Questions, fixes, inserting a bubble or revising the plan keep the result open.
-Offer acceptance and continuation together, or acceptance and pause. Ask only for a missing next choice. On
-explicit acceptance retire the resolved decision, run `done` once, then honor the pause or continue as agreed
-without another go. Respect fog, closure and typed commands. Before the last `done` or `close` on a fork, apply
-the skill's fork rule. Get explicit acceptance for each affected parent outcome before it automatically closes.
+Offer to accept and continue or accept and pause. Before the last `done` or `close` on a fork, get explicit
+acceptance for each affected parent outcome as described in the skill.
+On explicit acceptance retire the resolved decision, record a pause or the chosen approach in `handoff`
+and run `done` once. Respect closure and typed commands.
+After either owner's work, follow the human's choice. If the human asks to pause, stop before the next step.
+Handle fog before choosing an approach.
+Use the approach the human chose for the next bubble, earlier or with acceptance. Do not ask again.
+If undecided, ask only how to work on the next bubble. Acceptance alone never delegates work.
 Once a bubble completes, never reuse its acceptance, even after a question or a new chat. The next result
 needs fresh explicit acceptance, even if you reviewed both together.
 

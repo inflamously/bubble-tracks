@@ -11,12 +11,18 @@ import { printGuards, printMessage, printTrack, snapshotTrack } from './print.js
 
 export { currentTrack };
 
-/** After the agent's bubble: the yes to its review is the go for the next one too. */
+/** Human-led Hybrid uses the same handover for either owner. Only the agent sees the human's reply. */
+const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+const AFTER_HUMAN_LED_POP =
+  'Human-led Hybrid — Honor a pause. Otherwise continue as agreed without asking again. ' +
+  'Ask only for a missing choice. Start only delegated work. The next result needs fresh acceptance.';
+
+/** On standard tracks the yes to the agent's review is the go for the next bubble too. */
 const AFTER_POP =
   '▶ go on — their yes covers the next step too. Do its work, then show them the result and wait for a yes ' +
   'before you run done. If the next step is fog or theirs to do, wait for them there.';
 
-/** After a bubble the human did there was no review to say yes to, so nothing covers the next one yet. */
+/** On standard tracks the human's own work has no review to say yes to. */
 const AFTER_HUMAN_POP =
   '⏸ stop — that was their own work, so there is no yes that covers the next step. Show them the track line and what comes next, ' +
   'and wait for their go.';
@@ -63,6 +69,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   const found = into ? namedTrack(dir, opts.to!) : currentTrack(dir);
   const { file, track } = found;
   const before = into ? undefined : snapshotTrack(track); // a --to track's notes may not be in the chat yet: print them all
+  const humanLedHandover = cmd === 'done' && track.ownership === 'hybrid' && track.guards?.includes(HUMAN_LED_GUARD);
 
   let msg: string;
   let after: (() => string) | undefined; // cross-track follow-up (fork links), run once this track is saved
@@ -180,7 +187,8 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       if (track.draft) throw new Error(`track "${found.name}" is a draft — no work starts before the human approves it: approve`);
       const active = lib.activeBubble(track);
       if (active) links.checkForkFinished(file, active, { force: opts.force });
-      afterPop = active && lib.ownedByHuman(track, active) ? AFTER_HUMAN_POP : AFTER_POP;
+      if (humanLedHandover) afterPop = AFTER_HUMAN_LED_POP;
+      else afterPop = active && lib.ownedByHuman(track, active) ? AFTER_HUMAN_POP : AFTER_POP;
       msg = lib.done(track);
       // The last done closes the track (no ask), then a finished fork pops its parent bubble.
       after = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');
@@ -200,7 +208,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   lib.saveTrack(file, track);
   const linked = after ? after() : '';
   printMessage(msg, linked);
-  printTrack(file, track, renderOpts, cmd === 'guard' || cmd === 'approve', before);
+  printTrack(file, track, { ...renderOpts, humanLedHandover }, cmd === 'guard' || cmd === 'approve', before);
   if (afterPop && lib.activeBubble(track)) {
     console.log('');
     const usageWarning = bubbleUsageWarning(found.name, 'done');

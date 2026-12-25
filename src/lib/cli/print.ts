@@ -4,6 +4,10 @@
 import * as lib from '../index.js';
 import * as links from '../links/index.js';
 
+interface PrintOpts extends lib.RenderOpts {
+  humanLedHandover?: boolean; // done supplies the instructions after the ownership notice
+}
+
 /** A track as it stood before a command: what the short listing compares with to find what changed. */
 export interface TrackSnapshot {
   bubbles: Set<string>;
@@ -91,7 +95,7 @@ function leftOutLine(bubbleCount: number, handoff: boolean): string | undefined 
  * handoff note only when it changed. A draft is always printed in full.
  * A draft prints as the proposal: always with its guards, nothing active, a draft notice, and 0.
  */
-export function printTrack(file: string, track: lib.Track, opts?: lib.RenderOpts, guards = false, before?: TrackSnapshot): number {
+export function printTrack(file: string, track: lib.Track, opts?: PrintOpts, guards = false, before?: TrackSnapshot): number {
   printTrackLine(lib.render(track, opts), 'heading');
   const { fork, side } = lib.SYMBOLS.unicode;
   if (track.parent) console.log(`${fork} fork of ${links.linkLabel(file, track.parent)} in ${track.parent.track}`);
@@ -136,7 +140,8 @@ export function printTrack(file: string, track: lib.Track, opts?: lib.RenderOpts
   }
   if (active && lib.ownedByHuman(track, active)) {
     console.log('');
-    console.log(`${lib.symbolsFor(opts).humanActive} "${active.title}" is the human's to do — don't do its work yourself. Hint from the project: where it stands (its exact place), the steps, what to check. Once they say it's done, check it, then run done.`);
+    const notice = `${lib.symbolsFor(opts).humanActive} "${active.title}" is the human's to do`;
+    console.log(opts?.humanLedHandover ? notice : `${notice} — don't do its work yourself. Hint from the project: where it stands (its exact place), the steps, what to check. Once they say it's done, check it, then run done.`);
   }
   return 0;
 }
