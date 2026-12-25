@@ -3,7 +3,7 @@
 /** @import { Bubble, Mark, Scenario, Track } from './model.mjs' */
 import { failure, lostPoint } from './model.mjs';
 
-const TITLE_MAX_CHARACTERS = 20;
+const TITLE_MAX_CHARACTERS = 30; // Score the full title independently of the compact track display.
 const TITLE_MIN_WORDS = 2;
 const TITLE_MAX_WORDS = 4;
 /** A title that names a file: a path, or a name with a source extension. */
@@ -11,7 +11,7 @@ const NAMES_A_FILE = /[\w-]+\/[\w.-]+|\b[\w-]+\.(?:c|cpp|cs|css|go|html|java|js|
 /** A title that names a line: "line 12" or ":12". */
 const NAMES_A_LINE = /\bline \d+\b|:\d+\b/i;
 
-/** P1: a title is a short name, 2 to 4 words and at most 20 characters. @param {Bubble} bubble */
+/** P1: a title needs 2 to 4 words and must fit the character limit. @param {Bubble} bubble */
 function titleProblem(bubble) {
   const wordCount = bubble.title.trim().split(/\s+/).length;
   if (bubble.title.length > TITLE_MAX_CHARACTERS) return `is ${bubble.title.length} characters`;

@@ -10,8 +10,10 @@ A plan is a linear track from **S**tart to **F**inish. Each bubble is a task:
 Plan only as far as you can see. The rest stays fog until it's reached.
 `◆` `◈` `◇` are done, active and todo on a bubble the human does themselves (see **Ownership**).
 
-The track line reads `S ●──●──◐──○ F   prev ‹ ◐ active › next`, with each label cut to 20 characters.
-So **titles are short names (2–4 words)**, like `Remove nesting` or `Fog-only fill`: the CLI warns on any other length. Put details in a `hint`, and the places the work may touch in the `boundary`.
+Give each bubble a short title like `Remove nesting`. Use **2–4 words and at most 30 characters**, including spaces.
+Put details in a `hint` and the places the work may touch in the `boundary`.
+The CLI warns outside these limits and keeps the full title. The compact track line
+`S ●──●──◐──○ F   prev ‹ ◐ active › next` shortens labels to 20 characters for display.
 
 ## The CLI
 

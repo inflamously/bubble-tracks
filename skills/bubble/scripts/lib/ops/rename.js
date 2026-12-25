@@ -1,13 +1,21 @@
 // Retitle a bubble or the track itself.
 import { resolve } from '../model.js';
-/** A bubble title is a short name of this many words; the track line cuts each label at 20 characters. */
+/** Check the full bubble title. Only the compact track line shortens labels to 20 characters. */
 const TITLE_WORDS = { min: 2, max: 4 };
-/** What add, insert, fill and rename append for a title that isn't 2–4 words, or ''. A style rule: it warns, the command still runs. */
+const TITLE_MAX_CHARACTERS = 30;
+export const TITLE_GUIDANCE = `${TITLE_WORDS.min}–${TITLE_WORDS.max} words and at most ${TITLE_MAX_CHARACTERS} characters`;
+/** Warn once about a proposed or saved bubble title. Always keep the full text. */
 export function titleNote(title) {
     const words = title.trim().split(/\s+/).filter(Boolean).length;
-    if (words >= TITLE_WORDS.min && words <= TITLE_WORDS.max)
+    const outsideWordRange = words < TITLE_WORDS.min || words > TITLE_WORDS.max;
+    const wordCount = `${words} word${words === 1 ? '' : 's'}`;
+    if (title.length > TITLE_MAX_CHARACTERS) {
+        const counts = outsideWordRange ? `${wordCount}, ${title.length} characters` : `${title.length} characters`;
+        return ` (⚠ ${counts} — use ${TITLE_GUIDANCE}. Put details in a hint.)`;
+    }
+    if (!outsideWordRange)
         return '';
-    return ` (⚠ ${words} word${words === 1 ? '' : 's'} — a title is ${TITLE_WORDS.min}–${TITLE_WORDS.max} words; details go in a hint)`;
+    return ` (⚠ ${wordCount} — a title is ${TITLE_WORDS.min}–${TITLE_WORDS.max} words; details go in a hint)`;
 }
 export function rename(track, addr, title) {
     const b = track.bubbles[resolve(track, addr)];

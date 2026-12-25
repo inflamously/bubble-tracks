@@ -2,6 +2,7 @@
 // and a whole phrase can be passed as one quoted argument: node bubble.js "move 2 to 5".
 import { parseArgs as parseFlags } from 'node:util';
 import { OWNERSHIPS } from '../model.js';
+import { TITLE_GUIDANCE } from '../ops/rename.js';
 const OPTIONS = {
     ascii: { type: 'boolean' },
     fog: { type: 'boolean' },
@@ -51,6 +52,8 @@ export const HELP = `bubble-tracks — the bubble language
 
   show                          render the current track + list its bubbles
   add <title>   | add ? [why]   append a todo (or fog) bubble; a fog says in one line why it's unclear
+                                Use ${TITLE_GUIDANCE} for bubble titles.
+                                The CLI warns and keeps the full title if it falls outside these limits.
   insert at N <title> | insert at N ? [why]
                                 insert a todo (or fog) bubble at position N
   remove N | N:M                delete a bubble or a range (not while its fork or side track is open)

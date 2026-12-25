@@ -113,7 +113,9 @@ describe('e2e: a development track from sketch to close', () => {
     step(['hint', '2', '--', '-v prints each rule'], /↳ 1 -v prints each rule/);
     step(['hint', '2', '-', '--force'], /dropped 1 hint on "Validate"/);
     step(['rename', '2', 'Check the input before parsing'], /renamed "Validate" → "Check the input before parsing" \(⚠ 5 words — a title is 2–4 words; details go in a hint\)/);
-    step(['rename', '2', 'Check input'], /renamed "Check the input before parsing" → "Check input"\n/);
+    step(['rename', '2', 'Check the input before processing'], /⚠ 5 words, 33 characters — use 2–4 words and at most 30 characters/);
+    step(['rename', '2', 'Check unsupported input formats'], [/⚠ 31 characters — use 2–4 words and at most 30 characters\. Put details in a hint\./, /2 {3}○ todo {3}Check unsupported input formats/]);
+    step(['rename', '2', 'Check input'], /renamed "Check unsupported input formats" → "Check input"\n/);
   });
 
   describe('plan: goal and guards on the track', () => {
@@ -178,20 +180,21 @@ describe('e2e: a development track from sketch to close', () => {
       const bubble = read('dev').bubbles[2];
       assert.deepStrictEqual([bubble.mark, bubble.fogtype], ['research', undefined]);
     });
-    step(['help'], /\n {2}next \[N\] predict \| next \[N\] research\n/);
+    step(['help'], [/\n {2}next \[N\] predict \| next \[N\] research\n/, /Use 2–4 words and at most 30 characters for bubble titles\./]);
     it('the help names next, and no longer type', () => {
       const help = spawnSync(process.execPath, [CLI, '--dir', dir, 'help'], { encoding: 'utf8' }).stdout;
       assert.doesNotMatch(help, /\n {2}type \[N\]/);
     });
     step(['answer', '3', 'json or csv, whatever the team reads'], [/answer on "\?\?\?": json or csv/, /\n {8}human: json or csv, whatever the team reads/]);
     // predict with no title prints the workflow for a fog and changes nothing; the fog stays the human's to fill
-    step(['predict', '3'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /3\. Propose: a title \(2–4 words\), a hint that says what the bubble does, and its boundary/, /then hint 3 <text> and boundary 3 <places>/, /Rough idea: the human said what they know so far/, /── context: bubble #3 on track "dev"/, /#3 "\?\?\?" \(fog, research\)/, /human: json or csv, whatever the team reads/, /⏸ stop — the proposal waits on the fog\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title>, and if they changed, hint 3 M <text> --force or boundary 3 <places> --force\./]);
+    step(['predict', '3'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /3\. Propose a title \(2–4 words and at most 30 characters\), a hint that says what the bubble does,\s+and a boundary/, /then hint 3 <text> and boundary 3 <places>/, /Rough idea: the human said what they know so far/, /── context: bubble #3 on track "dev"/, /#3 "\?\?\?" \(fog, research\)/, /human: json or csv, whatever the team reads/, /⏸ stop — the proposal waits on the fog\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title>, and if they changed, hint 3 M <text> --force or boundary 3 <places> --force\./]);
     step(['predict', '2'], /"Check input" isn't fog — only fog is predicted; fog it first: fog N/, 1);
     it('predict with no title left the fog as it was', () => {
       const bubble = read('dev').bubbles[2];
       assert.deepStrictEqual([bubble.state, bubble.title, bubble.mark, bubble.prediction], ['fog', '???', 'research', undefined]);
     });
     // predict with a title stores the prediction on the fog: the fog stays fog, and the human decides
+    step(['predict', '3', 'Choose output formatting options'], /predicted "Choose output formatting options".*⚠ 32 characters/);
     step(['predict', '3', 'Pick', 'output', 'format'], /predicted "Pick output format" for "\?\?\?" — the human approves it or rewrites it/);
     it('the stored prediction is on the fog, which stays fog', () => {
       const bubble = read('dev').bubbles[2];

@@ -67,7 +67,8 @@ Rules:
 
 - One bubble per use case, not per file. Its boundary names the files, domain or document sections it may touch: the proposal shows it as `[Boundary: …]` on a line of its own, and `boundary N <places>` stores it, never a hint. Work past the boundary: stop and propose an `insert`.
 - Read the guards before acting (`guard show`), not as a check at `done`. A guard stands even against a direct ask from the human: say which guard it hits and route the work to the track it belongs to (`add --to <track>`, fork or diverge).
-- Every fog gets one line on why it's unclear (`add ? <why>` or `why N <text>`), never what it is. `next` and `predict` work on fog only. Titles have 2–4 words. The CLI warns on a fog without a why, a title of another length, a boundary with more than five places, and a planned bubble without one (on `approve`, `fill` and `review`).
+- Use 2–4 words and at most 30 characters for each bubble title, including spaces. Put details in a `hint`. The CLI warns outside these limits and keeps the full title.
+- Every fog gets one line on why it's unclear (`add ? <why>` or `why N <text>`), never what it is. `next` and `predict` work on fog only. The CLI warns on a fog without a why, a boundary with more than five places, and a planned bubble without one (on `approve`, `fill` and `review`).
 - After sketching a track, list the fog bubbles by number and ask for a reply on each using the table below. In human-led Hybrid keep existing answers and ask only for missing ones.
 
   | Reply | Who writes the bubble | Command |

@@ -21,6 +21,8 @@ you see a better name for a new one (e.g. `single commit` -> `single-commit`), u
 For a new track, ask for the goal only if missing. In chat propose a short summary, name and title, goal,
 numbered guards, ownership and numbered bubbles. Show proposed human work with `(human)`. Add a diagram after
 the summary only when it clarifies a dependency or flow.
+Use 2–4 words and at most 30 characters for each bubble title, including spaces. Put details in a `hint`.
+The CLI warns outside these limits and keeps the full title.
 Plan outcomes and boundaries for any kind of work. Respect a solution the human already chose. Follow the
 skill’s sketch rules for the proposed mode.
 Name the human and the agent in ownership choices. Interpret a number using the menu it answers.

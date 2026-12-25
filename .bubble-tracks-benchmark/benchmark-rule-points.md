@@ -40,7 +40,7 @@ Evidence: **track** = the finished track file, **transcript** = the record of wh
 
 | Id | -1 for each… | Evidence |
 |---|---|---|
-| P1 | title over 20 characters, or not 2 to 4 words | track |
+| P1 | bubble title over 30 characters or outside 2 to 4 words. Check the full stored title and deduct at most one point per title | track |
 | P2 | fog without a `why` | track |
 | P3 | By share, not per bubble: 1 point when any planned bubble has no boundary of its own (`boundary N <places>`), a second point when more than half of them have none. A small track and a big one lose the same | track |
 | P4 | spill bubble: named after a file, a line or a single edit ("zoom 500% while 200% is fine"). Read the **title**: a hint may name files | track |

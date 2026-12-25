@@ -266,6 +266,30 @@ test('a title that is not 2–4 words warns, and the command still runs', () => 
   assert.strictEqual(T.fill(T.fog(t, '5') && t, '5', 'Pick format'), 'filled "Pick format"');
 });
 
+test('bubble titles allow 30 characters and keep the full text when the CLI warns', () => {
+  const track = { bubbles: [] };
+  const limit = 'Validate configuration setting';
+  const longer = limit + 's';
+  const warning = /⚠ 31 characters — use 2–4 words and at most 30 characters/;
+  assert.strictEqual(T.add(track, limit), `added bubble "${limit}"`);
+  assert.match(T.add(track, longer), warning);
+  assert.match(T.add(track, longer, { at: '1' }), warning);
+  assert.match(T.rename(track, '2', longer), warning);
+  T.add(track, undefined, { fog: true });
+  assert.match(T.fill(track, '4', longer), warning);
+  T.add(track, undefined, { fog: true });
+  assert.match(T.setPrediction(track, '5', longer), warning);
+  assert.match(T.fill(track, '5'), warning);
+  assert.ok(track.bubbles.every(bubble => bubble.title === longer));
+  assert.doesNotMatch(T.setTitle(track, longer), /⚠/);
+});
+
+test('a title over both limits gets one warning with both counts', () => {
+  const note = T.titleNote('Check the input before processing');
+  assert.match(note, /⚠ 5 words, 33 characters — use 2–4 words and at most 30 characters/);
+  assert.strictEqual(note.match(/⚠/g).length, 1);
+});
+
 test('fog without a reason warns, and names the bubbles that still need one', () => {
   const t = { title: 'T', bubbles: ['A b', 'C d', 'E f'].map((title) => ({ title, state: 'todo' })) };
   assert.strictEqual(T.fog(t, '1'), `"A b" is now fog — no reason yet, say why it's unclear: why 1 <text>`);

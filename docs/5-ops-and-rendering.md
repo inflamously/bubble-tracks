@@ -83,7 +83,8 @@ Src tour   S ●──●──●──●──◐──○──○──○ 
    - active is fog → `prev ‹ ❓ needs you › next`
    - otherwise → `prev ‹ ◐ active › next`, each title cut by `shorten` to 20 characters at a word boundary (if the boundary is past the halfway point), ending in `…`.
 
-That 20-character cut is why SKILL.md asks for 2–4 word titles: a longer title becomes `Remove the nested…` in the line.
+The CLI suggests 2–4 words and at most 30 characters for a bubble title. It warns outside those limits and
+saves the full text. A 21–30 character title can still appear shortened in the compact line.
 
 **Which symbol:** `symbolFor` checks fog, then done, then "is this the active index (or has the old `active` state)" → `◐`, else `○`. The active bubble isn't stored; it's computed with `activeIndex` on every render.
 

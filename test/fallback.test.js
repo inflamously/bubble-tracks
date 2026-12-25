@@ -44,6 +44,12 @@ test('fallback.md covers every CLI command, by hand or as CLI-only', () => {
   assert.deepStrictEqual(missing(commands), []);
 });
 
+test('the skill, fallback and adapters give agents the same title limits as the CLI', () => {
+  for (const file of ['skills/bubble/SKILL.md', 'skills/bubble/fallback.md', 'adapters/agents-md.md', 'adapters/gemini/bubble.toml']) {
+    assert.ok(read(file).includes(T.TITLE_GUIDANCE), file);
+  }
+});
+
 test('fallback.md layout matches the store', () => {
   assert.deepStrictEqual(missing([T.TRACK_DIR + '/', 'current', T.DEFAULT_NAME, 'track.json', '???']), []);
   const empty = { bubbles: [] };

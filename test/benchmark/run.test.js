@@ -79,7 +79,8 @@ describe('the report', () => {
 
 describe('the saved baseline tracks', () => {
   // flow-analysis and src-tour were planned without a goal or guards: they fail on F5
-  const baseline = { 'flow-analysis.json': [-5, { F5: 1, P20: 1, P1: 1, P2: 1, P3: 2 }], 'goal-guard-test.json': [0, {}], 'src-tour.json': [-3, { F5: 1, P20: 1, P3: 2 }] };
+  // The original −5 included P1 for "Interview pain points" (21 characters), now within the limit.
+  const baseline = { 'flow-analysis.json': [-4, { F5: 1, P20: 1, P2: 1, P3: 2 }], 'goal-guard-test.json': [0, {}], 'src-tour.json': [-3, { F5: 1, P20: 1, P3: 2 }] };
   for (const [file, [points, counts]] of Object.entries(baseline)) {
     it(`${file} scores ${points}`, () => {
       const score = scoreRun({ track: JSON.parse(fs.readFileSync(path.join(BENCH, file), 'utf8')) });

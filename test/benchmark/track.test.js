@@ -13,12 +13,21 @@ describe('track rules', () => {
     assert.deepStrictEqual(scoreTrack(trackOf(good('Parse input'), good('Add the flag'))), []);
   });
 
-  it('P1: a title too long, or not 2 to 4 words', () => {
-    const marks = scoreTrack(trackOf(good('Interview pain points'), good('Parse'), good('Add a flag to it')));
-    assert.deepStrictEqual(ids(marks), ['P1', 'P1', 'P1']);
-    assert.match(marks[0].what, /21 characters/);
-    assert.match(marks[1].what, /1 word$/);
-    assert.match(marks[2].what, /5 words/);
+  it('P1: allow 30 characters and deduct one point at 31 without cutting the title', () => {
+    const limit = 'Update notification preference';
+    const longer = good(limit + 's');
+    const marks = scoreTrack(trackOf(good(limit), longer));
+    assert.deepStrictEqual(ids(marks), ['P1']);
+    assert.strictEqual(marks[0].points, -1);
+    assert.match(marks[0].what, /"Update notification preferences" is 31 characters/);
+    assert.strictEqual(longer.title, 'Update notification preferences');
+  });
+
+  it('P1: a short title still needs 2 to 4 words', () => {
+    const marks = scoreTrack(trackOf(good('Parse'), good('Add a flag to it')));
+    assert.deepStrictEqual(ids(marks), ['P1', 'P1']);
+    assert.match(marks[0].what, /1 word$/);
+    assert.match(marks[1].what, /5 words/);
   });
 
   it('P2: a fog without a why; its title and hint are not judged', () => {

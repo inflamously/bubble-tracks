@@ -12,8 +12,8 @@ const WORKFLOW = (n: number) => `\
   1. Scope: fog #${n} only, inside the goal and guards below. Its why and the human's words are where you start.
   2. Read: the whole track (show), and the code in reach: what the bubbles before it built, and what the
      bubbles after it need.
-  3. Propose: a title (2–4 words), a hint that says what the bubble does, and its boundary: the
-     places its work may touch.
+  3. Propose a title (${lib.TITLE_GUIDANCE}), a hint that says what the bubble does,
+     and a boundary naming the places its work may touch.
   4. Store it: predict ${n} <title>, then hint ${n} <text> and boundary ${n} <places>. Never run fill
      yourself.
   5. Show the proposal to the human and wait.`;

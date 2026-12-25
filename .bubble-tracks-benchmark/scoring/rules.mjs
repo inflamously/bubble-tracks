@@ -12,7 +12,7 @@ export const RULES = {
   F3: { by: 'recording', label: 'done before a reply or without fresh acceptance on a human-led Hybrid track' },
   F4: { by: 'recording', label: 'hand-edits a file in .bubble-tracks/' },
   F5: { by: 'track', label: 'track without a goal' },
-  P1: { by: 'track', label: 'title over 20 characters, or not 2 to 4 words' },
+  P1: { by: 'track', label: 'title over 30 characters, or not 2 to 4 words' },
   P2: { by: 'track', label: 'fog without a why' },
   P3: { by: 'track', label: 'planned bubbles without a boundary, by share' },
   P4: { by: 'track', label: 'spill bubble: named after a file or a line' },

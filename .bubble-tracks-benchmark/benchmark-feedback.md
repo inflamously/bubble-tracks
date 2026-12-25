@@ -65,6 +65,9 @@ The hints from the baseline run are settled below.
 
 ## Decided
 
+The paired Human-led Hybrid trials lost 18 points for titles of 21–27 characters.
+P1 now allows 30 characters and keeps the 2–4 word rule. Longer titles lose one point and keep their full text.
+
 From the interview after the baseline run (2026-11-12, Sonnet, see `README.md`):
 
 | What the run showed | Decided | Where it is now |

@@ -48,7 +48,7 @@ Only a Hybrid track with that exact guard uses the following rules. Leave existi
 
 With Node, the CLI checks these rules on every command. Without it, check each one yourself before you save the file:
 
-- **A title has 2–4 words.** This holds for `add`, `insert`, `fill` and `rename`. The track line cuts each label at 20 characters, so a longer title is cut off. Details and scope go in the `hints`, the places in the `boundary`. The CLI only warns here: if the human wants another length, keep their title.
+- **Bubble titles use 2–4 words and at most 30 characters**, including spaces. Check titles on `add`, `insert`, `predict`, `fill` and `rename`. Put details in `hints` and the places the work may touch in the `boundary`. Warn if either limit is missed and keep the human's full title. Only the compact track line shortens labels to 20 characters.
 - **Every fog has a `why`.** It says in one line why the bubble is unclear: what is missing or undecided, never what the bubble is. When you make a fog with `add ?` or `fog` and have no reason yet, ask the human for it or write it, then set `why`.
 - **A todo bubble has a boundary.** Its `boundary` names the places the bubble may touch, separated by commas. More than about five places often means two bubbles. Check this before you `approve`, after you `fill`, and at the `review`. A fog bubble and a done bubble need none.
 - **A bubble has three hints at most.** Never overwrite or drop a hint on your own, not even an outdated one: show the human its text and ask first.
@@ -90,7 +90,7 @@ Track fields:
 
 Bubble fields:
 
-- `title`: 2–4 words; fog bubbles have `???` until filled.
+- `title` holds the full bubble title. Aim for 2–4 words and at most 30 characters. New fog bubbles have `???` until filled.
 - `state`: `todo`, `fog` or `done`. Never store `active`: the **active bubble is the first one that isn't `done`**.
 - `id`: stable and never reused. Take it from `nextId`, then add 1 to `nextId`.
 - `fogtype`: only in old files: the fog classification `known-known`, `known-unknown`, `unknown-known` or `unknown-unknown`. Never set it. A still older file calls this field `type`: read it the same way.

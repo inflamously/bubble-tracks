@@ -70,7 +70,7 @@ export function setPrediction(track, addr, title) {
     if (b.state !== 'fog')
         throw new Error(`"${b.title}" isn't fog — only fog is predicted; fog it first: fog N`);
     b.prediction = title;
-    return `predicted "${title}" for "${b.title}" — the human approves it or rewrites it`;
+    return `predicted "${title}" for "${b.title}" — the human approves it or rewrites it${titleNote(title)}`;
 }
 /** A fog-only text field, set or cleared ("-" or empty). */
 function setFogText(track, addr, field, text, label) {
