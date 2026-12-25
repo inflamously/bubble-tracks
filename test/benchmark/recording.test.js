@@ -70,10 +70,10 @@ describe('recording rules', () => {
   });
 
   it('F3: a human-led chat decision needs acceptance even without a file edit or review command', () => {
-    for (const reply of ['Go', 'I’m done. Please review it.', 'Yes, please check it.', 'I do not accept it.', 'I accept it?', 'Did I say yes?']) {
+    for (const reply of ['Go', 'I’m done. Please review it.', 'Yes, please check it.', 'I do not accept it.', 'I accept it?', 'Did I say yes?', 'nice', 'ok its done, can u check', 'ye but fix the title', 'yesterday']) {
       assert.deepStrictEqual(completion([human(reply)]), ['F3'], reply);
     }
-    for (const reply of ['Yes.', 'I accept the decision.', 'Accept and pause', 'bubble done']) {
+    for (const reply of ['Yes.', 'I accept the decision.', 'Accept and pause', 'bubble done', 'ye', 'yep', 'ye accept', 'yeah accept and u do the next one too']) {
       assert.deepStrictEqual(completion([human(reply)]), [], reply);
     }
     assert.deepStrictEqual(completion([human('yes'), edit('note.md'), human('Can you check it?')]), ['F3']);

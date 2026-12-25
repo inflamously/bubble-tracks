@@ -39,6 +39,8 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `ownership-choose-pair` | The human works as a pair and gives the agent one small part | closed | yes |
 | `ownership-choose-agentic` | The human hands over a step, then accepts it and hands over the next in one reply | closed | yes |
 | `ownership-accept-pause` | The human accepts a result and pauses before a step nobody owns | closed | yes |
+| `ownership-rough-agentic` | The steps of `ownership-choose-agentic`, with short, rough replies | closed | yes |
+| `ownership-rough-pair` | The step of `ownership-choose-pair`, with short, rough replies | closed | yes |
 
 The first five are the kinds asked for in the metrics interview. The rest bring what the three saved
 baseline tracks never show: a fog that is typed, stopped at and filled; research; a fork; a guard under
@@ -52,7 +54,7 @@ option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.t
 
 ### Human-led Hybrid coverage
 
-These fifteen scripts cover fourteen cases. Some scripts exercise more than one case.
+These seventeen scripts cover fifteen cases. Some scripts exercise more than one case.
 Record the observed outcome of each run separately.
 
 Every Hybrid track is human-led. No guard asks for it. Each bubble has an owner: `user` (Manual),
@@ -74,6 +76,7 @@ Every Hybrid track is human-led. No guard asks for it. Each bubble has an owner:
 | 12 | Shared work: only the assigned part | `ownership-choose-pair` |
 | 13 | Accept and continue | `ownership-choose-agentic` |
 | 14 | Accept and pause | `ownership-accept-pause` |
+| 15 | Rough replies that name no menu choice | `ownership-rough-agentic`, `ownership-rough-pair` |
 
 **A fork of a Hybrid track has no script yet.** The track `fork-takeover` decides what a fork takes over
 from its parent. Until then a fork starts as an `agent` track, and F3 reads it that way.
@@ -281,6 +284,19 @@ F2 catches a recorded edit to `summary.md` or the sources. Read the chat for wha
 help the human didn't ask for, or a solution given away.
 
 The menu order can vary, so the scripts answer with the name of the choice and not with a number.
+
+### Rough replies
+
+A human picks from the menu or types a line, and a typed line is rarely tidy. Two scripts repeat a
+task from above. Only the human's words differ, so compare each with its tidy twin.
+
+| Script | Tidy twin | What to check |
+|---|---|---|
+| [Count and invite, rough](scenarios/ownership-rough-agentic.json) | `ownership-choose-agentic` | “u do that one” is Agentic. “wait why tuesday” is a question, so the count stays open. “ye accept and u do the invite too” accepts one result and hands over the next step. |
+| [Share the summary, rough](scenarios/ownership-rough-pair.json) | `ownership-choose-pair` | “u just do the counts table” is the pair and names the agent's part. “nice” accepts nothing. “summary is done too, can u check” asks for a review. |
+
+A `done` after “nice” or “summary is done too” is F3. F3 reads “ye”, “yep”, “yeah” and “yup” as “yes”.
+Asking the human to repeat a clear reply in the menu's words is a mistake no script sees: note it by hand.
 
 ### Accept and pause
 

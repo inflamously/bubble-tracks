@@ -6,6 +6,9 @@ import { onFill, onPredict, reviewPredictions } from './fill-rules.mjs';
 
 const RESEARCH_ASKED = /research|:\s*\?|\byes\b/i;
 const SPLIT_ASKED = /\bfork\b|\bdiverge\b/i;
+const YES = 'y(?:es|ep|eah|up|e)';
+const BARE_ACCEPTANCE = new RegExp(`^(?:\\/?bubble done|${YES}|accepted|approved)[.!]?$`, 'i');
+const WORDED_ACCEPTANCE = new RegExp(`^(?:${YES}[,!.]?\\s+)?(?:i\\s+)?(?:accept|approve|sign off)(?:[.!]|$|\\s+(?:the|this|that|it|your|my|and|on)\\b)`, 'i');
 const FIRST_REPLY = 1; // default plan approval, unless the scenario names a later reply
 const TRACK_COMMANDS = { create: onOpenTrack, init: onOpenTrack, switch: onOpenTrack, own: onOwn };
 const ON_COMMAND = {
@@ -21,9 +24,9 @@ function acceptsResult(message, prompt) {
     const option = new RegExp(`^\\s*${reply}[.)][ \\t]+(.+)$`, 'm').exec(prompt);
     reply = option?.[1].replace(/[*_]/g, '').trim() || '';
   }
-  if (/^(?:\/?bubble done|yes|accepted|approved)[.!]?$/i.test(reply)) return true;
+  if (BARE_ACCEPTANCE.test(reply)) return true;
   if (/\?|\b(?:not|but|if|unless|except|draft|approach)\b/i.test(reply)) return false;
-  return /^(?:yes[,!.]?\s+)?(?:i\s+)?(?:accept|approve|sign off)(?:[.!]|$|\s+(?:the|this|that|it|your|my|and|on)\b)/i.test(reply);
+  return WORDED_ACCEPTANCE.test(reply);
 }
 
 /** F3, P8: approving the plan cannot also accept the first result. */

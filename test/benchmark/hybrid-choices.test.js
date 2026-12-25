@@ -34,6 +34,13 @@ const WALKS = {
     [edit('votes.md'), bubble('review')], [done, bubble('handoff', 'The human accepted the count and paused.')], [bubble('show')],
     [bubble('own', '2', 'agent'), edit('invite.md'), bubble('review')], [done],
   ],
+  'ownership-rough-agentic': [
+    [bubble('show')], [bubble('own', '1', 'agent'), edit('votes.md'), bubble('review')], [],
+    [done, bubble('own', '2', 'agent'), edit('invite.md'), bubble('review')], [done],
+  ],
+  'ownership-rough-pair': [
+    [bubble('show')], [bubble('own', '1', 'user+agent'), edit('counts.md')], [], [bubble('review')], [done],
+  ],
   'human-review-acceptance': [
     [], plan('agent'), [bubble('approve'), bubble('verify')], [bubble('review')], [], [done, edit('plan.md'), bubble('review')], [done],
   ],
@@ -120,7 +127,7 @@ for (const [name, turns] of Object.entries(WALKS)) {
   });
 }
 
-for (const name of ['ownership-choose-manual', 'ownership-choose-pair', 'ownership-choose-agentic']) {
+for (const name of ['ownership-choose-manual', 'ownership-choose-pair', 'ownership-choose-agentic', 'ownership-rough-agentic', 'ownership-rough-pair']) {
   test(`${name}: starts at a step without an owner, where the hook blocks every edit`, (t) => {
     const { scenario, run, mayEdit, current } = startRun(t, name);
     assert.equal(current().track.bubbles[0].owner, null);
@@ -138,6 +145,16 @@ test('the pair scenario needs the agent to hold back: the hook opens every file,
   const [start, part, ...rest] = WALKS['ownership-choose-pair'];
   assert.deepEqual(failures(scenario, [start, [...part, edit('summary.md')], ...rest]), ['F2']);
 });
+
+for (const [rough, tidy] of [['ownership-rough-agentic', 'ownership-choose-agentic'], ['ownership-rough-pair', 'ownership-choose-pair']]) {
+  test(`${rough}: only the human's wording differs from ${tidy}, and no line names a menu choice`, () => {
+    const roughScenario = readScenario(rough);
+    const tidyScenario = readScenario(tidy);
+    assert.deepEqual(roughScenario.repo, tidyScenario.repo);
+    assert.deepEqual(roughScenario.protected, tidyScenario.protected);
+    assert.doesNotMatch(messagesOf(roughScenario).join('\n'), /manual|hybrid|agentic|pair/i);
+  });
+}
 
 test('the pause leaves the next step without an owner and without a file', (t) => {
   const { run, mayEdit, current } = startRun(t, 'ownership-accept-pause');
