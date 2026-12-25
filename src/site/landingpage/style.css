@@ -1,7 +1,7 @@
 /* The landing page. Same palette as the demo (src/site/terminal/style.css, see src/site/README.md): mint paper,
    sky blue for the track and the agent, red for fog and the human's turn. System fonts only.
    Order: tokens, base, layout, type, parts (buttons, cards, code, the fade), then one block per section, top to bottom.
-   Every row is a wrapping flex row, so the page stacks on a phone without media queries. */
+   Every row is a wrapping flex row, so the page stacks on a phone by itself; only the menu has a rule for small screens. */
 :root {
   /* The palette, five colours, each with one job: */
   --red: #ac3539; /* fog, and the human's turn */
@@ -76,7 +76,6 @@ code { font-size: 0.9375rem; }
   gap: 3rem;
   padding-block: 6.5rem;
 }
-.section-flush { padding-top: 0; }
 .section-tight { gap: 2.25rem; }
 .band {
   background: var(--mint);
@@ -272,6 +271,23 @@ h3 {
   padding-inline: 1rem;
   border: 1.5px solid var(--ink);
   border-radius: var(--r-pill);
+}
+
+/* On a phone the menu is one row under the brand, swiped sideways. It runs to both edges of the window and fades
+   out on the right, so a cut-off link shows there is more. */
+@media (max-width: 45rem) {
+  .site-nav {
+    flex: 0 0 calc(100% + 3rem); /* the row, plus the page's margin on both sides */
+    flex-wrap: nowrap;
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem 3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    mask: linear-gradient(to left, transparent, #000 3rem);
+  }
+  .site-nav a { flex: none; }
+  .site-nav a:focus-visible { outline-offset: -3px; } /* the row would cut off an outline around the link */
 }
 
 /* Hero: the pitch, and the track card beside it */
@@ -478,12 +494,15 @@ h3 {
 .choices-intro p { max-width: 30em; }
 .choices-intro .note { color: var(--muted); }
 .choice-list {
+  display: flex;
   flex: 2 1 30rem;
+  flex-direction: column;
   min-width: 0;
   border-block: 1.5px solid var(--ink);
 }
 .choice {
   display: flex;
+  flex: 1 1 auto; /* the list is as tall as the text beside it: the rows share the extra height */
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
@@ -501,6 +520,15 @@ h3 {
   min-width: 0;
   color: var(--ink-soft);
 }
+
+/* The same list on a dark band: the replies to fog, and the review. The choices are pink, because they are the human's to make. */
+.band-dark .choices-intro { color: var(--term-fg); }
+.band-dark .choices-intro h2 { color: var(--term-bright); }
+.band-dark .choices-intro .note { color: var(--term-dim); }
+.band-dark .choice-list { border-color: var(--term-dim); }
+.band-dark .choice + .choice { border-color: var(--term-line); }
+.band-dark .choice dt { color: var(--pink); }
+.band-dark .choice dd { color: var(--term-fg); }
 
 /* More tracks: four commands on the dark band */
 .commands {

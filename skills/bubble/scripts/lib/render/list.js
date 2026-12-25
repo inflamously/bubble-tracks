@@ -18,18 +18,24 @@ function headLine(bubble, position, isActive, human, symbols) {
     const sides = (bubble.sides || []).map((side) => ` ${symbols.side} ${side}`).join('');
     return `${arrow} ${number} ${symbol} ${state} ${bubble.title}${mark}${fork}${sides}${boundary}`;
 }
-/** Who has the bubble, when its track lets the human choose and it isn't the agent's: on a user track the mode says it already. */
+/** Who has the bubble. Only a hybrid track says it, on each bubble: on a user or agent track the mode says it already. */
 function ownerLine(track, bubble) {
+    if (!isTrackHybrid(track)) {
+        return undefined;
+    }
     if (waitsForOwner(track, bubble)) {
         return 'owner: not chosen yet';
     }
     if (isPairBubble(track, bubble)) {
         return 'owner: human + agent';
     }
-    if (isTrackHybrid(track) && bubbleAssignedToHuman(track, bubble)) {
+    if (bubbleAssignedToHuman(track, bubble)) {
         return 'owner: human';
     }
-    return undefined;
+    if (bubble.owner === 'agent') {
+        return 'owner: agent';
+    }
+    return undefined; // nobody has it: a fog, or a bubble finished without an owner
 }
 /** The lines under a bubble, in the order they print: owner, why, the human's words, the prediction, the hints, the findings. */
 function detailLines(bubble, owner) {

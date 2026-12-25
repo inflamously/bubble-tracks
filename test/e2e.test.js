@@ -308,7 +308,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['own', '3'], [/"Pick output format" is the human's to do/, /S ●──◐──◇ F/, /3 {3}◇ todo {3}Pick output format \[research\]\n {8}owner: human/]);
     step(['own'], [/"Check input" is the human's to do/, /S ●──◈──◇ F {3}Parse input ‹ ◈ Check input › Pick output format/]); // no N: the active bubble
     step(['show'], /\n\n◈ "Check input" is the human's to do — don't do its work yourself\. Hint from the project: where it stands \(its exact place\), the steps, what to check\. Once they say it's done, check it, then run done\.$/); // a notice, exit 0: 3 is fog's alone
-    step(['own', '2:3', '-'], [/"Check input", "Pick output format" are the agent's to do/, /S ●──◐──○ F/]);
+    step(['own', '2:3', '-'], [/"Check input", "Pick output format" are the agent's to do/, /S ●──◐──○ F/, /○ todo {3}Pick output format \[research\]\n {8}owner: agent/]);
     step(['own', '1'], /"Parse input" is done — a done bubble keeps its owner/, 1);
     step(['own', '2', 'mine'], /unknown owner "mine" \(use: user, user\+agent, agent\)/, 1);
     step(['own', '2', 'user', 'agent'], /usage: own \[N \| N:M\] \[user \| user\+agent \| agent\] \| own \[N \| N:M\] -/, 1);
@@ -455,12 +455,13 @@ describe('e2e: a development track from sketch to close', () => {
     step(['own', '2'], /every bubble on a user track is the human's already — own N - hands one to the agent/, 1);
     step(['own', '2', '-'], /this turns the user track hybrid for good \(a hybrid track stays hybrid\) — confirm with the human, then re-run with --force/, 1); // a permanent step: the human confirms first
     it('the refused hand-back changes nothing', () => assert.strictEqual(read('solo').ownership, 'user'));
-    step(['own', '2', '-', '--force'], [/"Yours" is the agent's to do\nownership user → hybrid — /, /S ◈──○ F/, /1 {3}◈ todo {3}Mine\n {8}owner: human/]);
+    step(['own', '2', '-', '--force'], [/"Yours" is the agent's to do\nownership user → hybrid — /, /S ◈──○ F/, /1 {3}◈ todo {3}Mine\n {8}owner: human\n {2}2 {3}○ todo {3}Yours\n {8}owner: agent/]);
     step(['done'], [/popped "Mine"/, /S ◆──◐ F/, /Human-led Hybrid — Honor a pause/]);
     step(['done'], [/popped "Yours"\nall done — closed track "solo"/, /🔒 closed/]); // the last one: nothing comes next, so neither line
     step(['create', 'diary', 'Diary', '--ownership', 'user'], /created track "diary"/);
     step(['add', 'Write entry'], /S ◈ F/);
     step(['add', 'Read it'], /S ◈──◇ F/);
+    step(['show'], /^(?![\s\S]* {8}owner:)/); // no owner under a bubble: on a user track the mode says it
     step(['done'], [/S ◆──◈ F/, /\n\n⏸ stop — that was their own work, so there is no yes that covers the next step\. Show them the track line and what comes next, and wait for their go\.$/]); // a user track: no "go on"
     step(['fork', 'diary-check'], /forked "Read it"/);
     step(['add', 'Fix typos'], /S ◐ F/);
@@ -484,7 +485,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['own', '2', 'user+agent'], /S ◈──◇──○ F/);
     step(['review'], /after a yes: "Choose room" — shared: the human drives/);
     step(['own', '2', 'user'], [/S ◈──◇──○ F/, /"Choose room" is the human's to do/]);
-    step(['own', '1', 'agent'], [/S ◐──◇──○ F/, /"Compare rooms" is the agent's to do/]);
+    step(['own', '1', 'agent'], [/S ◐──◇──○ F/, /"Compare rooms" is the agent's to do/, /→ 1 {3}◐ todo {3}Compare rooms\n {8}owner: agent/]);
     step(['done'], [/S ●──◈──○ F/, /◈ "Choose room" is the human's to do\n\nHuman-led Hybrid — Honor a pause\./]);
     step(['done'], [/S ●──◆──◐ F/, /◐ "Share choice" has no owner yet/, /Human-led Hybrid — Honor a pause\. Otherwise continue as agreed without asking again\. Ask only for a missing choice\. Start only delegated work\. The next result needs fresh acceptance\.$/]);
     step(['done'], /all done — closed track "rooms"/);

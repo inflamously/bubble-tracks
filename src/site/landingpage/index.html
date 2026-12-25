@@ -23,9 +23,10 @@
         <nav class="site-nav">
             <a href="#how">How it works</a>
             <a href="#plan">Plan</a>
-            <a href="#guards">Guards and Boundaries</a>
             <a href="#ownership">Ownership</a>
-            <a href="demo/">Live Demo</a>
+            <a href="#review">Review</a>
+            <a href="#install">Install</a>
+            <a href="demo/">Live demo</a>
             <a class="nav-pill" href="https://github.com/inflamously/bubble-tracks">GitHub</a>
         </nav>
     </header>
@@ -129,33 +130,35 @@
             </div>
         </section>
 
-        <section class="wrap section section-flush choices">
-            <div class="choices-intro">
-                <h2>Four replies to fog</h2>
-                <p>Not every unknown is the same. Your reply decides who clears the fog, and how.</p>
-                <p class="note">Whatever you reply, the fog stays until you write the bubble yourself or approve the agent's proposal.</p>
+        <section class="band band-dark" id="fog">
+            <div class="wrap section choices">
+                <div class="choices-intro">
+                    <h2>Four replies to fog</h2>
+                    <p>Not every unknown is the same. Your reply decides who clears the fog, and how.</p>
+                    <p class="note">Whatever you reply, the fog stays until you write the bubble yourself or approve the agent's proposal.</p>
+                </div>
+                <dl class="choice-list">
+                    <div class="choice">
+                        <dt>your idea</dt>
+                        <dd>You know what to do. You describe the bubble, and the fog clears.</dd>
+                    </div>
+                    <div class="choice">
+                        <dt>what you know so far</dt>
+                        <dd>You have a direction, but no clear task yet. The agent asks a few questions, then proposes one.</dd>
+                    </div>
+                    <div class="choice">
+                        <dt>predict</dt>
+                        <dd>The agent looks at the track and the code and makes a proposal. You accept it or rewrite it.</dd>
+                    </div>
+                    <div class="choice">
+                        <dt>research</dt>
+                        <dd>Nobody knows enough yet. The agent does the research with your guidance, then asks you again.</dd>
+                    </div>
+                </dl>
             </div>
-            <dl class="choice-list">
-                <div class="choice">
-                    <dt>your idea</dt>
-                    <dd>You know what to do. You describe the bubble, and the fog clears.</dd>
-                </div>
-                <div class="choice">
-                    <dt>what you know so far</dt>
-                    <dd>You have a direction, but not a clear task yet. The agent asks you a few questions, then makes a proposal.</dd>
-                </div>
-                <div class="choice">
-                    <dt>predict</dt>
-                    <dd>The agent looks at the track and the code and makes a proposal. You accept it or rewrite it.</dd>
-                </div>
-                <div class="choice">
-                    <dt>research</dt>
-                    <dd>Nobody knows enough yet. The agent does the research with your guidance, then asks you again.</dd>
-                </div>
-            </dl>
         </section>
 
-        <section class="wrap section section-flush" id="ownership">
+        <section class="wrap section" id="ownership">
             <div class="section-intro">
                 <h2 class="measure-wide">You decide who works on each bubble.</h2>
                 <p>On a hybrid track, bubbles start without an owner. When you reach one, the agent asks how you want to work on it, and a hook blocks file edits until you've chosen. You can also decide in advance, and change your mind at any point before the bubble is done.</p>
@@ -191,29 +194,31 @@ How do you want to work on this bubble?
             </div>
         </section>
 
-        <section class="wrap section section-flush choices" id="review">
-            <div class="choices-intro">
-                <h2>Nothing is done until you accept it</h2>
-                <p>On a hybrid track, every bubble ends in a review, whoever did the work. The agent tells you what it checked, what it knows only from you, and what still hasn't been verified. Then it waits for your decision.</p>
-                <p class="note">Passing checks don't count as approval, and each approval covers only one bubble.</p>
+        <section class="band band-dark" id="review">
+            <div class="wrap section choices">
+                <div class="choices-intro">
+                    <h2>Nothing is done until you accept it</h2>
+                    <p>On a hybrid track, every bubble ends in a review, whoever did the work. The agent tells you what it checked, what it knows only from you, and what still hasn't been verified. Then it waits for your decision.</p>
+                    <p class="note">Passing checks don't count as approval, and each approval covers only one bubble.</p>
+                </div>
+                <dl class="choice-list">
+                    <div class="choice">
+                        <dt>accept and continue</dt>
+                        <dd>The bubble is done. You can choose how to work on the next one in the same reply.</dd>
+                    </div>
+                    <div class="choice">
+                        <dt>accept and pause</dt>
+                        <dd>The bubble is done, and the agent stops there. The track remembers where you left off.</dd>
+                    </div>
+                    <div class="choice">
+                        <dt>request changes</dt>
+                        <dd>The bubble stays open until you accept the new version. In a pair, you decide who fixes it.</dd>
+                    </div>
+                </dl>
             </div>
-            <dl class="choice-list">
-                <div class="choice">
-                    <dt>accept and continue</dt>
-                    <dd>The bubble is done. You can choose how to work on the next one in the same reply.</dd>
-                </div>
-                <div class="choice">
-                    <dt>accept and pause</dt>
-                    <dd>The bubble is done, and the agent stops there. The track remembers where you left off.</dd>
-                </div>
-                <div class="choice">
-                    <dt>request changes</dt>
-                    <dd>The bubble stays open until you accept the new version. The owner makes the changes. If you're working as a pair, you decide who does.</dd>
-                </div>
-            </dl>
         </section>
 
-        <section class="wrap section section-flush choices" id="modes">
+        <section class="wrap section choices" id="modes">
             <div class="choices-intro">
                 <h2>Three modes for a track</h2>
                 <p>You choose one when you plan the track.</p>
@@ -230,7 +235,7 @@ How do you want to work on this bubble?
                 </div>
                 <div class="choice">
                     <dt>user</dt>
-                    <dd>You work on every bubble. The agent suggests steps, then checks your work against the boundary and the guards.</dd>
+                    <dd>You work on every bubble. The agent suggests steps, then checks your work against the plan.</dd>
                 </div>
             </dl>
         </section>

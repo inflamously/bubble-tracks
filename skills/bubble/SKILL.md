@@ -372,7 +372,7 @@ Every track has a mode, and every planned bubble has an owner. Together they say
 | none yet | nobody, until the human chooses | blocked | `◐` `○` |
 
 A fog needs no owner before it is filled. If the human chose one earlier, `fill` keeps it.
-On a Hybrid track the listing says `owner: human`, `owner: human + agent` or `owner: not chosen yet`. A bubble without such a line is yours, or fog.
+On a Hybrid track the listing says `owner: human`, `owner: human + agent`, `owner: agent` or `owner: not chosen yet`. A fog without such a line has no owner yet.
 
 In every mode you draft the plan, the human fills the fog, the guards hold, and you run the track commands.
 
