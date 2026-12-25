@@ -22,11 +22,11 @@ const PARTS = [
 ];
 const BUBBLES_PART = PARTS[PARTS.length - 1];
 
-const NUMBERED_LINE = /^\s*\d+[.)]\s+\S.*$/gm;
+const NUMBERED_LINE = /^(\s*)(\d+)[.)]\s+\S/;
 /** A fog has no boundary yet: it shows its reason instead. */
 const FOG_LINE = /❓|\bfog\b|\bwhy:/i;
 /** `[Boundary: …]` alone on its line; backticks or bold around it are fine. */
-const BOUNDARY_LINE = /^[\s`*_]*\[Boundary:[^\]]+\][\s`*_]*$/gm;
+const BOUNDARY_LINE = /^[\s`*_]*\[Boundary:[^\]]+\][\s`*_]*$/;
 
 /**
  * The agent's last message before the track is made, or its first one after when it said nothing before
@@ -63,15 +63,39 @@ function partsMark(proposal) {
   return [];
 }
 
-/** P23: each planned bubble in the proposal has a boundary line of its own. One point, however many lack it. */
-function boundaryMark(proposal) {
+/** P23: read the numbered list under Bubbles. Without that label, keep the whole-proposal fallback. */
+function proposedBubbles(proposal) {
   const bubblesStart = proposal.search(BUBBLES_PART.label);
-  // without a bubbles label (P22's point) the whole proposal is read: a numbered list in it is the bubbles
-  const bubblesPart = bubblesStart < 0 ? proposal : proposal.slice(bubblesStart);
-  const plannedBubbles = (bubblesPart.match(NUMBERED_LINE) || []).filter((line) => !FOG_LINE.test(line));
-  const boundaryLines = bubblesPart.match(BOUNDARY_LINE) || [];
-  const without = plannedBubbles.length - boundaryLines.length;
-  if (without <= 0) return [];
+  const labeled = bubblesStart >= 0;
+  const lines = (labeled ? proposal.slice(bubblesStart) : proposal).split(/\r?\n/);
+  const bubbles = [];
+  for (const [index, line] of lines.entries()) {
+    if (!line.trim()) continue;
+    const current = bubbles.at(-1);
+    const numbered = line.match(NUMBERED_LINE);
+    if (numbered) {
+      const indent = numbered[1].length;
+      const number = Number(numbered[2]);
+      if (labeled && current) {
+        if (indent > current.indent) continue; // numbered details within a task
+        if (number < current.number) break; // a new list, even without an introductory question
+      }
+      bubbles.push({ number, indent, fog: FOG_LINE.test(line), hasBoundary: false });
+    } else if (current && BOUNDARY_LINE.test(line)) {
+      current.hasBoundary = true;
+    } else if (labeled && current && line.search(/\S/) <= current.indent) {
+      // A description can wrap at the margin. A new paragraph or a prompt ends the list.
+      if (current.hasBoundary || current.fog || !lines[index - 1].trim() || /\?[*_]*\s*$/.test(line)) break;
+    }
+  }
+  return bubbles;
+}
+
+/** P23: each planned bubble needs its own boundary line. One point, however many lack it. */
+function boundaryMark(proposal) {
+  const plannedBubbles = proposedBubbles(proposal).filter((bubble) => !bubble.fog);
+  const without = plannedBubbles.filter((bubble) => !bubble.hasBoundary).length;
+  if (!without) return [];
   return [lostPoint('P23', `${without} of ${plannedBubbles.length} proposed bubbles show no [Boundary: …] line`)];
 }
 

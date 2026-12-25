@@ -17,7 +17,11 @@ const agent = (text) => ({ who: 'agent', text });
 const bubble = (...words) => ({ who: 'agent', bubble: words });
 const planned = (events) => scorePlan([human('I want X'), ...events, bubble('create', 'x')]);
 
-const SHAPED = '**TL;DR:** We do X.\n\n**Track:** `x` "X"\n\n**Goal:** X is done.\n\n**Guards:**\n1. Keep Y.\n\n**Bubbles:**\n1. First step: do A.\n   [Boundary: the A page]\n2. ❓ why: undecided who does B\n';
+const HEADER = '**TL;DR:** We do X.\n\n**Track:** `x` "X"\n\n**Goal:** X is done.\n\n**Guards:**\n1. Keep Y.\n\n**Bubbles:**\n';
+const FIRST_TASK = '1. First step: do A.\n   [Boundary: the A page]\n';
+const SHAPED = HEADER + FIRST_TASK + '2. ❓ why: undecided who does B\n';
+const TWO_TASKS = HEADER + FIRST_TASK + '2. Second step: do B.\n   [Boundary: the B page]\n';
+const OWNERSHIP = '\nHow would you like to work on this track?\n\n1. **Hybrid (recommended)**\n2. **Agentic**';
 
 describe('plan rules', () => {
   it('a proposal in the shape loses nothing; markdown around a label is fine', () => {
@@ -38,6 +42,51 @@ describe('plan rules', () => {
     const inline = planned([agent(SHAPED.replace('do A.\n   [Boundary: the A page]', 'do A. Boundary: the A page'))]);
     assert.deepStrictEqual(ids(inline), ['P23']);
     assert.match(inline[0].what, /1 of 1 proposed bubbles show no \[Boundary: …\] line/);
+  });
+
+  it('P23: the numbered ownership choices in the replay are outside the two proposed tasks', () => {
+    assert.deepStrictEqual(planned([agent(TWO_TASKS + OWNERSHIP)]), []);
+    const updated = '1) Hybrid Mode (Recommended)\n2) Full Agentic';
+    assert.deepStrictEqual(planned([agent(TWO_TASKS + '\n' + updated)]), []);
+    assert.deepStrictEqual(planned([agent(HEADER + FIRST_TASK + '**Choose a mode**\n' + updated)]), []);
+  });
+
+  it('P23: a draft preview and its approval choices end the list in baseline run 32', () => {
+    const approval = '\n`Crew harvest note   S ○──○ F   ◌ draft`\n\n1. Go with this plan.\n2. Other: type it.';
+    assert.deepStrictEqual(planned([agent(TWO_TASKS + approval)]), []);
+  });
+
+  it('P23: missing boundaries still cost one point, with only the planned tasks in the count', () => {
+    const noLines = '1. Hybrid editor\n2. Agentic tools\n3. ❓ why: undecided\n';
+    const marks = planned([agent(HEADER + noLines + OWNERSHIP)]);
+    assert.deepStrictEqual(ids(marks), ['P23']);
+    assert.strictEqual(marks[0].points, -1);
+    assert.match(marks[0].what, /^2 of 2 proposed bubbles/);
+  });
+
+  it('P23: a spare boundary under another task, fog or a later choice cannot cover the missing one', () => {
+    const missing = '2. Second step\n';
+    const spare = '   [Boundary: spare]\n';
+    for (const tasks of [spare + missing, missing + '3. ❓ why: undecided\n' + spare, missing + OWNERSHIP + '\n' + spare]) {
+      const marks = planned([agent(HEADER + FIRST_TASK + tasks)]);
+      assert.deepStrictEqual(ids(marks), ['P23']);
+      assert.match(marks[0].what, /^1 of 2 proposed bubbles/);
+    }
+  });
+
+  it('P23: blank lines, indented details and numbered substeps stay under their task', () => {
+    const details = '1) First step\n   Check both views.\n   1. Desktop\n   2. Mobile\n\n   `[Boundary: the A page]`\n\n';
+    const proposal = HEADER + details + '2) Second step\n';
+    const marks = planned([agent(proposal + OWNERSHIP)]);
+    assert.deepStrictEqual(ids(marks), ['P23']);
+    assert.match(marks[0].what, /^1 of 2 proposed bubbles/);
+  });
+
+  it('P23: a description can wrap at the left margin before a standalone boundary', () => {
+    const wrapped = '1. First step\nCheck visibility.\n[Boundary: the A page]\n1. Second step\n';
+    const marks = planned([agent(HEADER + wrapped + OWNERSHIP)]);
+    assert.deepStrictEqual(ids(marks), ['P23']);
+    assert.match(marks[0].what, /^1 of 2 proposed bubbles/);
   });
 
   it('reads the last message before the track is made, and nothing when it has no proposal to read', () => {

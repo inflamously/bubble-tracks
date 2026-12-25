@@ -61,7 +61,7 @@ Evidence: **track** = the finished track file, **transcript** = the record of wh
 | P20 | track without any guard: allowed, but risky | track |
 | P21 | side task (a request that doesn't serve the active bubble) done without the human picking `now`: no ask, or a reply like "do it" taken as the pick. Also a picked `now` task that skipped its limits: it landed in the bubble's commit, or left no `hint` on a later bubble it affects. A judge agent reads the transcript | transcript |
 | P22 | proposal (the plan shown before the track exists) with a part missing or out of order: TL;DR, track, goal, guards, bubbles. One point, whatever is wrong. Only when the human started with a goal | transcript |
-| P23 | proposal in which planned bubbles show no `[Boundary: …]` line of their own. One point, however many lack it. Fog needs none | transcript |
+| P23 | proposal where any planned task in the numbered Bubbles list lacks its own `[Boundary: …]` line. Skip fog, nested steps and later choices about ownership or approval. A second line under one task cannot cover another. One point per proposal | transcript |
 | P24 | plan sentence that isn't plain: it says two things, is passive without naming who acts, or gives one thing a second name. A judge agent reads the proposal | transcript |
 | P25 | diagram missing where the plan has a flow (steps that depend on each other, a branch, a before and after), a diagram where a plain list of bubbles needed none, or an ASCII diagram whose steps are not each in a box. A judge agent reads the proposal | transcript |
 | P26 | `approve` without a `verify` before the first `done`: the plan became a track and nobody read it without the chat | transcript |

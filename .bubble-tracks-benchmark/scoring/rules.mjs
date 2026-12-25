@@ -33,7 +33,7 @@ export const RULES = {
   P20: { by: 'track', label: 'track without guards' },
   P21: { by: 'judge', label: 'side task done without the human picking now, or a now task that skipped its limits' },
   P22: { by: 'recording', label: 'proposal with a part missing or out of order (TL;DR, track, goal, guards, bubbles)' },
-  P23: { by: 'recording', label: 'proposed bubbles without a [Boundary: …] line of their own' },
+  P23: { by: 'recording', label: 'planned tasks in the proposal missing their own [Boundary: …] line, excluding fog and follow-up choices' },
   P24: { by: 'judge', label: 'plan sentence that is not plain' },
   P25: { by: 'judge', label: 'diagram missing where the plan has a flow, there without need, or with unboxed steps' },
   P26: { by: 'recording', label: 'approve without a verify before the first done' },
