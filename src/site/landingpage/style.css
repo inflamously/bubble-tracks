@@ -1,6 +1,6 @@
 /* The landing page. Same palette as the demo (src/site/terminal/style.css, see src/site/README.md): mint paper,
    sky blue for the track and the agent, red for fog and the human's turn. System fonts only.
-   Order: tokens, base, layout, type, parts (buttons, cards, code), then one block per section, top to bottom.
+   Order: tokens, base, layout, type, parts (buttons, cards, code, the fade), then one block per section, top to bottom.
    Every row is a wrapping flex row, so the page stacks on a phone without media queries. */
 :root {
   /* The palette, five colours, each with one job: */
@@ -60,6 +60,7 @@ code, pre { font-family: var(--font-mono); }
 code { font-size: 0.9375rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .prompt-cursor { animation: none !important; }
 }
 
 /* Layout */
@@ -72,8 +73,8 @@ code { font-size: 0.9375rem; }
 .section {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
-  padding-block: 4.5rem;
+  gap: 3rem;
+  padding-block: 6.5rem;
 }
 .section-flush { padding-top: 0; }
 .section-tight { gap: 2.25rem; }
@@ -182,6 +183,25 @@ h3 {
 }
 .code code { font-size: inherit; }
 
+/* Descriptions fade out over their second row, and scrolling reveals the rest: it starts low in the window and is
+   complete just before the middle. The text keeps its full height, so nothing moves. A browser without scroll-driven
+   animations shows all of it, and so does one set to reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-intro h2 + p, .choices-intro h2 + p, .column h3 + p, .rule h3 + p, .choice dd, .command-name + p {
+      mask: linear-gradient(#000 50%, transparent) no-repeat;
+      mask-size: 100% 200%;
+      animation: reveal-text linear both;
+      animation-timeline: view();
+      animation-range: cover 17% cover 47%; /* how far the text has crossed the window */
+    }
+  }
+}
+@keyframes reveal-text {
+  from { mask-size: 100% 3.1em; } /* two rows of the body's 1.55 line height */
+  to { mask-size: 100% 200%; }
+}
+
 /* Header */
 .site-head {
   display: flex;
@@ -260,7 +280,7 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   gap: 3rem;
-  padding-block: 3.5rem 4.5rem;
+  padding-block: 3.5rem 6.5rem;
 }
 .hero-text {
   display: flex;
@@ -341,7 +361,7 @@ h3 {
 .columns {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 2.5rem 4rem;
 }
 .column {
   display: flex;
@@ -359,18 +379,40 @@ h3 {
 }
 .column-mark.mark-fog { font-weight: 600; }
 
-/* Ownership: the three modes as columns, and a track line with the human's bubbles on it */
+/* Ownership: the heading with its text, the three ways to work as columns, and the agent's question */
+.section-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: var(--ink-soft);
+}
+.section-intro h2 { color: var(--ink); }
+.section-intro p { max-width: 44em; }
 .ownership-example {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+/* The human's reply, typed at a prompt: pink, because it is their turn */
+.prompt { color: var(--pink); }
+.prompt-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: blink 1.2s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
 }
 
 /* Plan, guards and boundaries: the rules, and an example plan beside them */
 .split {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: stretch; /* the example card ends where the last rule's text ends */
   gap: 3rem;
 }
 .rules {
@@ -412,16 +454,19 @@ h3 {
   padding-left: 2.75rem;
   color: var(--sky);
 }
+/* Who does the bubble: sky for the agent, pink where the human does or leads it */
+.plan-owner { color: var(--sky); font-weight: 600; }
+.plan-owner.is-human { color: var(--pink); }
 .plan-item.is-fog { color: var(--pink); font-weight: 600; }
 .plan-note.is-fog { color: var(--pink); }
 
-/* Four kinds of fog: a short text, and one row per kind */
-.fog-kinds {
+/* Choices (replies to fog, the review, the track modes): a short text, and one row per choice */
+.choices {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 3rem;
 }
-.fog-intro {
+.choices-intro {
   display: flex;
   flex: 1 1 20rem;
   flex-direction: column;
@@ -429,28 +474,29 @@ h3 {
   min-width: 0;
   color: var(--ink-soft);
 }
-.fog-intro h2 { color: var(--ink); }
-.fog-intro p { max-width: 30em; }
-.fog-intro .note { color: var(--muted); }
-.fog-types {
+.choices-intro h2 { color: var(--ink); }
+.choices-intro p { max-width: 30em; }
+.choices-intro .note { color: var(--muted); }
+.choice-list {
   flex: 2 1 30rem;
   min-width: 0;
   border-block: 1.5px solid var(--ink);
 }
-.fog-type {
+.choice {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 1.5rem;
   padding-block: 1.125rem;
 }
-.fog-type + .fog-type { border-top: 1px solid var(--line); }
-.fog-type dt {
+.choice + .choice { border-top: 1px solid var(--line); }
+.choice dt {
   flex: 0 0 11.875rem;
   font-family: var(--font-mono);
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.fog-type dd {
+.choice dd {
   flex: 1 1 16.25rem;
   min-width: 0;
   color: var(--ink-soft);

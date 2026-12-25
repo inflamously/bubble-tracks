@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Bubble Tracks</title>
-    <meta name="description" content="A claude code skill that redefines planning and working in a gamified way. Fog of war style task hunting.">
+    <meta name="description" content="A skill for Claude Code, Codex CLI and Gemini CLI that turns your plan into a track of small tasks, with fog of war over everything you haven't decided yet.">
     <link rel="stylesheet" href="style.css">
 </head>
 <body id="top">
@@ -35,7 +35,7 @@
             <div class="hero-text">
                 <p class="eyebrow">A skill for Claude Code, Codex CLI and Gemini CLI</p>
                 <h1><span class="nowrap">Vibe coding,</span> <span class="nowrap">with a brake.</span></h1>
-                <p class="lead">Your plan is one track of bubbles from Start to Finish. The agent works the bubbles it can see. When it reaches fog, it stops, and you decide what comes next.</p>
+                <p class="lead">Your plan is a track of bubbles from Start to Finish, one for each task. You choose who works on each one: you, the agent, or both. When the agent reaches fog, it stops and you decide what comes next.</p>
                 <p class="hero-actions">
                     <a class="button button-accent" href="demo/">Watch the real CLI run</a>
                     <a class="text-link" href="#install">Install it</a>
@@ -66,18 +66,18 @@
                 <div class="columns">
                     <div class="column">
                         <p class="column-mark mark-agent" aria-hidden="true">●</p>
-                        <h3>Small loops that close</h3>
-                        <p>A bubble is one task. It ends, you see it end, and the track shows how far you are from Finish.</p>
+                        <h3>Small tasks with a clear end</h3>
+                        <p>Each bubble is one task. You see when it's done, and the track always shows how far you've come and what's left until Finish.</p>
                     </div>
                     <div class="column">
                         <p class="column-mark mark-fog" aria-hidden="true">?</p>
                         <h3>Fog stops the agent</h3>
-                        <p>Unclear steps stay fog. The agent does not plan them on its own, and a hook blocks file edits while it stands on one.</p>
+                        <p>Anything unclear stays fog. The agent won't plan it on its own, and a hook blocks its file edits until you've decided what to do.</p>
                     </div>
                     <div class="column">
                         <p class="column-mark mark-ink" aria-hidden="true">◐</p>
                         <h3>You steer after every bubble</h3>
-                        <p>The agent pauses when a bubble is done. Reorder, insert, remove, or turn a bubble back into fog before it moves on.</p>
+                        <p>The agent pauses after each bubble. Before it moves on, you can add, remove or reorder bubbles, or turn one of them back into fog.</p>
                     </div>
                 </div>
             </div>
@@ -90,17 +90,17 @@
                     <div class="rule">
                         <p class="rule-term">plan</p>
                         <h3>Plan mode, made easy</h3>
-                        <p>Say the goal in chat. The agent drafts the whole track and shows it in one fixed shape, TL;DR first. Change anything and it shows the plan again. Nothing is created until you say go.</p>
+                        <p>Describe your goal in chat. The agent proposes a whole track, always in the same format and starting with a TL;DR. Once you've chosen who does the work, it saves the plan as a draft. Nothing starts until you approve it.</p>
                     </div>
                     <div class="rule" id="guards">
                         <p class="rule-term">guard</p>
                         <h3>Guards put rules into the track</h3>
-                        <p>A guard says what not to do or touch. The agent reads the guards before it acts, and a guard holds even when you later ask for something it rules out.</p>
+                        <p>Guards say what the agent must not do or touch. It reads them before it acts, and they still apply if you later ask for something they rule out.</p>
                     </div>
                     <div class="rule">
-                        <p class="rule-term">[Boundary: …]</p>
+                        <p class="rule-term">boundary</p>
                         <h3>A boundary scopes every bubble</h3>
-                        <p>Each bubble names the places it may touch: files, or whatever else the work is made of. The work stays small and easy to review.</p>
+                        <p>Each bubble lists what it may touch, such as certain files or one section of a document. That keeps the work small and easy to review.</p>
                     </div>
                 </div>
                 <div class="card card-dark example">
@@ -113,74 +113,131 @@
                         <p class="plan-head">Guards</p>
                         <p class="plan-item">1. Do not change the database schema.</p>
                         <p class="plan-item">2. Do not touch the PDF export.</p>
+                        <p class="plan-head">Ownership</p>
+                        <p class="plan-item">Hybrid: you assign bubbles and accept results.</p>
                         <p class="plan-head">Bubbles</p>
-                        <p class="plan-item">1. Add the CSV endpoint</p>
+                        <p class="plan-item">1. Add the CSV endpoint <span class="plan-owner">(agent)</span></p>
                         <p class="plan-note">[Boundary: api/export.ts]</p>
-                        <p class="plan-item">2. Write the endpoint tests</p>
+                        <p class="plan-item">2. Write the endpoint tests <span class="plan-owner is-human">(pair)</span></p>
                         <p class="plan-note">[Boundary: api/export.test.ts]</p>
                         <p class="plan-item is-fog">3. ? How do big exports get delivered?</p>
                         <p class="plan-note is-fog">why: nobody has decided yet</p>
-                        <p class="plan-item">4. Wire the export button</p>
+                        <p class="plan-item">4. Wire the export button <span class="plan-owner is-human">(human)</span></p>
                         <p class="plan-note">[Boundary: the orders page]</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="wrap section section-flush fog-kinds">
-            <div class="fog-intro">
+        <section class="wrap section section-flush choices">
+            <div class="choices-intro">
                 <h2>Four replies to fog</h2>
-                <p>Not every unknown is the same. Your reply to a fog says who clears it, and how.</p>
-                <p class="note">Whatever you reply, the fog stays fog until you write the bubble or approve it.</p>
+                <p>Not every unknown is the same. Your reply decides who clears the fog, and how.</p>
+                <p class="note">Whatever you reply, the fog stays until you write the bubble yourself or approve the agent's proposal.</p>
             </div>
-            <dl class="fog-types">
-                <div class="fog-type">
+            <dl class="choice-list">
+                <div class="choice">
                     <dt>your idea</dt>
-                    <dd>You know what to build. You write the bubble, and the fog is gone.</dd>
+                    <dd>You know what to do. You describe the bubble, and the fog clears.</dd>
                 </div>
-                <div class="fog-type">
+                <div class="choice">
                     <dt>what you know so far</dt>
-                    <dd>You have a direction, not a task yet. The agent asks you a few questions, then stores its proposal on the fog.</dd>
+                    <dd>You have a direction, but not a clear task yet. The agent asks you a few questions, then makes a proposal.</dd>
                 </div>
-                <div class="fog-type">
+                <div class="choice">
                     <dt>predict</dt>
-                    <dd>The agent proposes the bubble from the track and the code, and stores it on the fog. You accept it or rewrite it.</dd>
+                    <dd>The agent looks at the track and the code and makes a proposal. You accept it or rewrite it.</dd>
                 </div>
-                <div class="fog-type">
+                <div class="choice">
                     <dt>research</dt>
-                    <dd>Nobody knows enough yet. The agent researches, you guide it, and then you reply again.</dd>
+                    <dd>Nobody knows enough yet. The agent does the research with your guidance, then asks you again.</dd>
                 </div>
             </dl>
         </section>
 
         <section class="wrap section section-flush" id="ownership">
-            <h2 class="measure-wide">Ownership gives control back. You choose who does each bubble.</h2>
+            <div class="section-intro">
+                <h2 class="measure-wide">You decide who works on each bubble.</h2>
+                <p>On a hybrid track, bubbles start without an owner. When you reach one, the agent asks how you want to work on it, and a hook blocks file edits until you've chosen. You can also decide in advance, and change your mind at any point before the bubble is done.</p>
+            </div>
             <div class="columns">
                 <div class="column">
-                    <p class="rule-term">agent</p>
-                    <h3>The agent does every bubble</h3>
-                    <p>The default. You plan the fog and steer after every bubble. The agent does the work.</p>
+                    <p class="rule-term">Manual</p>
+                    <h3>You do it</h3>
+                    <p>The work is yours from start to finish. The agent helps when you ask, and the hook blocks its file edits while the bubble is yours.</p>
                 </div>
                 <div class="column">
-                    <p class="rule-term">hybrid</p>
-                    <h3>You take the bubbles you want</h3>
-                    <p>Pick single bubbles to do yourself, at any time. The agent does the rest.</p>
+                    <p class="rule-term">Hybrid (pair)</p>
+                    <h3>You lead, the agent helps</h3>
+                    <p>You choose the approach and talk it through with the agent. Hand over any parts you'd rather not do, and it works on those only.</p>
                 </div>
                 <div class="column">
-                    <p class="rule-term">user</p>
-                    <h3>You do every bubble</h3>
-                    <p>The agent hints at the steps, waits, and checks your work against the bubble's boundary and the guards.</p>
+                    <p class="rule-term">Agentic</p>
+                    <h3>The agent does it</h3>
+                    <p>You hand over the whole bubble. The agent plans, does and checks the work within the boundary, then comes back for your review.</p>
                 </div>
             </div>
             <div class="ownership-example">
-                <pre class="code"><code>S ●──◆──◈──○ F   CSV endpoint ‹ ◈ Endpoint tests › Export button</code></pre>
-                <p class="note note-wide">◆ ◈ ◇ mark your bubbles: done, active, todo. While one of yours is active, the hook blocks the agent's file edits, as it does on fog.</p>
+                <pre class="code"><code>S ●──◐──○ F   CSV endpoint ‹ ◐ Endpoint tests › Export button
+
+How do you want to work on this bubble?
+
+  1. Manual: you do it, the agent helps on request
+  2. Hybrid (pair): you lead, the agent works with you
+  3. Agentic: the agent does all of it, you review
+
+<span class="prompt">&gt; 2, I'll write the first test and you add the edge cases<span class="prompt-cursor" aria-hidden="true"></span></span></code></pre>
+                <p class="note note-wide">What the agent asks when you reach a bubble without an owner. Choose 1 or 2, and its ◐ turns into ◈. Bubbles that you do yourself or lead have their own symbols: ◆ done, ◈ active, ◇ todo.</p>
             </div>
+        </section>
+
+        <section class="wrap section section-flush choices" id="review">
+            <div class="choices-intro">
+                <h2>Nothing is done until you accept it</h2>
+                <p>On a hybrid track, every bubble ends in a review, whoever did the work. The agent tells you what it checked, what it knows only from you, and what still hasn't been verified. Then it waits for your decision.</p>
+                <p class="note">Passing checks don't count as approval, and each approval covers only one bubble.</p>
+            </div>
+            <dl class="choice-list">
+                <div class="choice">
+                    <dt>accept and continue</dt>
+                    <dd>The bubble is done. You can choose how to work on the next one in the same reply.</dd>
+                </div>
+                <div class="choice">
+                    <dt>accept and pause</dt>
+                    <dd>The bubble is done, and the agent stops there. The track remembers where you left off.</dd>
+                </div>
+                <div class="choice">
+                    <dt>request changes</dt>
+                    <dd>The bubble stays open until you accept the new version. The owner makes the changes. If you're working as a pair, you decide who does.</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="wrap section section-flush choices" id="modes">
+            <div class="choices-intro">
+                <h2>Three modes for a track</h2>
+                <p>You choose one when you plan the track.</p>
+                <p class="note">You can switch any track to hybrid later, but not back again. Switching between agent and user only works until the first bubble is done.</p>
+            </div>
+            <dl class="choice-list">
+                <div class="choice">
+                    <dt>hybrid</dt>
+                    <dd>You decide for each bubble, as described above. The agent recommends this mode for new plans.</dd>
+                </div>
+                <div class="choice">
+                    <dt>agent</dt>
+                    <dd>The agent works on every bubble. You clear the fog and review the results.</dd>
+                </div>
+                <div class="choice">
+                    <dt>user</dt>
+                    <dd>You work on every bubble. The agent suggests steps, then checks your work against the boundary and the guards.</dd>
+                </div>
+            </dl>
         </section>
 
         <section class="band band-dark">
             <div class="wrap section section-tight">
-                <h2 class="measure">One track is the start. Bigger work gets more of them.</h2>
+                <h2 class="measure">Start with one track. Add more as the work grows.</h2>
                 <div class="commands">
                     <div class="command">
                         <p class="command-name">bubble fork</p>
@@ -188,7 +245,7 @@
                     </div>
                     <div class="command">
                         <p class="command-name">bubble diverge</p>
-                        <p>Open a side track for the idea that showed up mid-task, without derailing the main one.</p>
+                        <p>Open a side track for an idea that comes up mid-task, without derailing the main one.</p>
                     </div>
                     <div class="command">
                         <p class="command-name">bubble research</p>
@@ -196,7 +253,7 @@
                     </div>
                     <div class="command">
                         <p class="command-name">bubble abilities</p>
-                        <p>Reusable workflows, kept as Markdown files, that run against a bubble or a whole track.</p>
+                        <p>Reusable workflows, written as Markdown files, that you can run on a bubble or a whole track.</p>
                     </div>
                 </div>
                 <p class="note note-wide">Tracks are plain JSON in <code>.bubble-tracks/</code>, so they live in your repo and show up in your diffs. A closed track is read-only.</p>
@@ -223,9 +280,10 @@
                 <h3>Honest limits</h3>
                 <ul>
                     <li>The fog gate blocks file-edit tools. It does not block shell writes.</li>
-                    <li>With AGENTS.md alone the gate is soft: the model is told to stop, nothing forces it.</li>
+                    <li>When you work as a pair, file edits aren't blocked: the agent is told to stick to its parts, but nothing forces it to. The same goes for waiting until you accept a result.</li>
+                    <li>With AGENTS.md alone, the gate is soft: the model is told to stop, but nothing forces it to.</li>
                     <li>The live status line works in Claude Code. Codex and Gemini use <code>bubble show</code>.</li>
-                    <li>Hook paths are absolute. Teammates re-run the installer after cloning.</li>
+                    <li>Hook paths are absolute, so teammates need to re-run the installer after cloning.</li>
                 </ul>
             </div>
         </section>
