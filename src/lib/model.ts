@@ -24,11 +24,11 @@ export type Addr = string | number | undefined;
 
 export type BubbleState = 'todo' | 'active' | 'fog' | 'done';
 
-/** Who does a bubble's work: the human, the agent, or both as a pair that the human drives. null = a fog nobody has taken yet. */
+/** Who does a bubble's work: the human, the agent, or both as a pair that the human drives. null = nobody has chosen yet. */
 export type BubbleOwnership = 'user' | 'agent' | 'user+agent' | null;
 
-/** The owner a planned bubble starts with. On a user or agent track every bubble has this one. */
-const OWNER_OF_MODE: Record<Ownership, BubbleOwnership> = { user: 'user', hybrid: 'user+agent', agent: 'agent' };
+/** The owner a planned bubble starts with. On a user or agent track every bubble has this one; on a hybrid track the human chooses. */
+const OWNER_OF_MODE: Record<Ownership, BubbleOwnership> = { user: 'user', hybrid: null, agent: 'agent' };
 
 export interface Bubble {
   title: string;
@@ -126,22 +126,32 @@ export function isTrackHybrid(track: Track): boolean {
   return track.ownership === 'hybrid';
 }
 
-/** The owner a bubble gets on this track when nobody has picked one. */
+/** The owner a bubble gets on this track when nobody has picked one; null on a hybrid track, where the human still has to. */
 export function startingOwner(track: Track): BubbleOwnership {
   return OWNER_OF_MODE[ownershipOf(track)];
 }
 
-/** True when the human does this bubble's work or drives it as a pair, so the agent's edits wait: every bubble on a user track, theirs and the shared ones on a hybrid track. */
+/** True when the human does this bubble's work alone, so the agent's edits wait: every bubble on a user track, the ones they took on a hybrid track. */
 export function bubbleAssignedToHuman(track: Track, bubble: Bubble): boolean {
-  const mode = ownershipOf(track);
-
-  switch (mode) {
-    case 'user': return true
+  switch (ownershipOf(track)) {
+    case 'user':
+      return true;
     case 'hybrid':
-      return bubble.owner === 'user' || bubble.owner === 'user+agent'
+      return bubble.owner === 'user';
+    case 'agent':
+      return false;
   }
+}
 
-  return false;
+/** True when the human and the agent do this bubble as a pair. The human drives; nothing here enforces that. */
+export function isPairBubble(track: Track, bubble: Bubble): boolean {
+  return isTrackHybrid(track) && bubble.owner === 'user+agent';
+}
+
+/** True when the human still has to choose who does this planned bubble. A fog is planned first, so it waits for that instead. */
+export function waitsForOwner(track: Track, bubble: Bubble): boolean {
+  const planned = bubble.state !== 'fog' && bubble.state !== 'done';
+  return isTrackHybrid(track) && planned && bubble.owner === null;
 }
 
 /** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */

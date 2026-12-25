@@ -31,6 +31,17 @@ const WORKFLOW = `\
 const STOP =
   "⏸ stop — show the review to the human and wait. Only a yes on its own runs done; then go on with the next step. Anything else: don't run done.";
 
+/** Who does the next bubble, as the end of its line; nothing when it is the agent's. */
+function describeWhose(track: lib.Track, following: lib.Bubble): string {
+  if (lib.waitsForOwner(track, following)) {
+    return ' — nobody has chosen who does it: ask the human';
+  }
+  if (lib.isPairBubble(track, following)) {
+    return ' — shared: the human drives';
+  }
+  return lib.bubbleAssignedToHuman(track, following) ? " — the human's to do" : '';
+}
+
 /** What a yes leads to: the bubble after the active one with its boundary and hints, or the end of the track. */
 function describeWhatFollows(file: string, track: lib.Track, activeIndex: number): string {
   const pending = parentReviewAfterFork(file, track, track.bubbles[activeIndex]);
@@ -38,10 +49,9 @@ function describeWhatFollows(file: string, track: lib.Track, activeIndex: number
   const following = track.bubbles[activeIndex + 1];
   if (!following) return 'after a yes: nothing follows — this finishes the plan';
   if (following.state === 'fog') return `after a yes: an unplanned step, the human plans it${following.why ? ` (why: ${following.why})` : ''}`;
-  const whose = lib.bubbleAssignedToHuman(track, following) ? " — the human's to do" : '';
   const places = following.boundary ? ` [${following.boundary}]` : '';
   const hints = (following.hints || []).map((hint, index) => `\n↳ ${index + 1} ${hint}`).join('');
-  return `after a yes: "${following.title}"${places}${whose}${hints}`;
+  return `after a yes: "${following.title}"${places}${describeWhose(track, following)}${hints}`;
 }
 
 /** Run the review command; returns an exit code, or undefined if `cmd` isn't it. */

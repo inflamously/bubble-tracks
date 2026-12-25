@@ -10,7 +10,7 @@ interface AddOptions {
   why?: string; // fog only: the one-line reason the fog exists
 }
 
-/** A fog has no owner yet: fill gives it one. */
+/** A fog has no owner yet: fill gives it the one its track starts with. */
 function createBubble(track: Track, title: string | undefined, { fog, why }: AddOptions): Bubble {
   if (fog) return { title: title || '???', state: 'fog', owner: null, ...(why && { why }) };
   if (!title) throw new Error('add needs a title');

@@ -151,9 +151,11 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
     }
     case 'own': {
       const spec = isRange(args[0]) ? args.shift() : undefined;
-      const back = args[0] === '-';
-      if (args.length > (back ? 1 : 0)) throw new Error('usage: own [N | N:M] | own [N | N:M] -');
-      msg = back ? lib.handBack(track, spec, { force: opts.force }) : lib.own(track, spec, { force: opts.force });
+      if (args.length > 1) {
+        throw new Error(`usage: own [N | N:M] [${lib.OWNERS.join(' | ')}] | own [N | N:M] -`);
+      }
+      const word = args[0] ?? 'user'; // bare own takes the bubble for the human, own - hands it to the agent
+      msg = lib.own(track, spec, word === '-' ? 'agent' : word, { force: opts.force });
       break;
     }
     case 'finding': {

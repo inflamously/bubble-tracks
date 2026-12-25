@@ -1,4 +1,4 @@
-// What `show` and every mutation print: the track line, the goal, the active bubble's boundary, the ownership (unless it is the agent's; and guards on switch, guard or a draft), the listing, the handoff note or closed line, the draft notice, the fog warning or the human's-bubble notice.
+// What `show` and every mutation print: the track line, the goal, the active bubble's boundary, the ownership (unless it is the agent's; and guards on switch, guard or a draft), the listing, the handoff note or closed line, the draft notice, the fog warning, the choice of an owner, or the notice on the human's or a shared bubble.
 // After a mutation the listing is short: the notes of untouched bubbles are already in the chat, so one line names `show` instead.
 
 import * as lib from '../index.js';
@@ -139,6 +139,15 @@ export function printTrack(file: string, track: lib.Track, opts?: PrintOpts, gua
     return 3;
   }
   const reviewParent = active?.fork && lib.isTrackHybrid(track);
+  if (active && lib.waitsForOwner(track, active)) {
+    console.log('');
+    console.log(`${lib.symbolsFor(opts).active} "${active.title}" has no owner yet — don't start. Ask the human how to work on it, unless they said so already, and store their answer:`);
+    lib.ownerChoices(lib.activeIndex(track) + 1).forEach((choice, index) => console.log(`  ${index + 1}. ${choice}`));
+  }
+  if (active && lib.isPairBubble(track, active)) {
+    console.log('');
+    console.log(`${lib.symbolsFor(opts).humanActive} "${active.title}" is shared: the human drives — do only the parts they give you`);
+  }
   if (active && lib.bubbleAssignedToHuman(track, active)) {
     console.log('');
     const notice = `${lib.symbolsFor(opts).humanActive} "${active.title}" is the human's to do`;

@@ -50,7 +50,7 @@ export const HELP = `bubble-tracks — the bubble language
   approve                       the human's go: turn the current draft into a normal track
   switch <name> --ownership <MODE>
                                 set who does the bubbles' work on that track (create and init take it too):
-                                agent (the default), hybrid (the human does the bubbles they pick) or
+                                agent (the default), hybrid (the human chooses for each bubble, see own) or
                                 user (the human does every bubble; the agent hints and checks it).
                                 A hybrid track stays hybrid. After the first done, agent and user only
                                 move into hybrid: agent -> hybrid <- user
@@ -91,11 +91,13 @@ export const HELP = `bubble-tracks — the bubble language
                                 set the places that bubble's work may touch, apart from its hints, or clear
                                 them; replacing or clearing needs --force, after the human confirms
                                 (not on a draft)
-  own [N | N:M] | own [N | N:M] -
-                                the human takes bubbles to do themselves (◆ ◈ ◇ on the line), or hands them
-                                back to the agent; not done ones. Any time: own on an agent track and
-                                own - on a user track switch it to hybrid, for good (needs --force,
-                                after the human confirms)
+  own [N | N:M] [user | user+agent | agent] | own [N | N:M] -
+                                store who does the bubbles' work, as the human chose: user (the default
+                                word: they do it alone), user+agent (a pair, the human drives; both are
+                                ◆ ◈ ◇ on the line) or agent (- for short); not done ones. A new bubble
+                                on a hybrid track has no owner until then. Another owner than the
+                                track's own turns an agent or user track hybrid, for good (needs
+                                --force, after the human confirms)
   fog [N | N:M] [predict | research]
                                 turn bubbles into fog (done ones need --force); with a word, also
                                 say what they wait for, as next does

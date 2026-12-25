@@ -20,12 +20,14 @@ export function move(track, spec, to) {
     return `moved ${movedTitles} to ${destinationIndex + 1}${updateNote}`;
 }
 /**
- * Who owns a bubble on the track it moves to. A user or agent track decides for all its bubbles. A hybrid track keeps
- * the owner, but an open bubble of the agent's starts over there: the human delegated it on the old track, not on this one.
+ * Who owns a bubble on the track it moves to. A fog nobody has taken stays that way. A user or agent track decides
+ * for all its other bubbles. A hybrid track keeps the owner, but on an open bubble of the agent's the human chooses again:
+ * they delegated it on the old track, not on this one.
  */
 function ownerAfterMove(bubble, target) {
-    if (bubble.owner === null)
-        return null; // a fog nobody has taken
+    if (bubble.state === 'fog' && bubble.owner === null) {
+        return null;
+    }
     const delegatedElsewhere = bubble.owner === 'agent' && bubble.state !== 'done';
     return isTrackHybrid(target) && !delegatedElsewhere ? bubble.owner : startingOwner(target);
 }

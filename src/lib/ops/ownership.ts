@@ -4,10 +4,26 @@
 
 import { OWNERSHIPS, ownershipOf, resolve, resolveRange, startingOwner, type Addr, type Bubble, type BubbleOwnership, type Ownership, type Track } from '../model.js';
 
+export type Owner = Exclude<BubbleOwnership, null>;
+
 const WHO: Record<Ownership, string> = {
   agent: "the agent does every bubble's work",
   hybrid: 'the human does the bubbles they pick, delegates the rest to an agent while the agent reviews human artifacts and applies the rest',
   user: "the human does every bubble's work; the agent hints and checks it",
+};
+
+/** What the human can choose for a bubble, as `own` takes it. */
+export const OWNERS: readonly Owner[] = ['user', 'user+agent', 'agent'];
+
+const OWNER_SAYS: Record<Owner, string> = {
+  user: "the human's to do",
+  'user+agent': 'shared: the human drives, the agent works with them',
+  agent: "the agent's to do",
+};
+
+const ALREADY: Record<Exclude<Ownership, 'hybrid'>, string> = {
+  user: "every bubble on a user track is the human's already — own N - hands one to the agent",
+  agent: "every bubble on an agent track is the agent's already — own N takes one for the human",
 };
 
 const NEW_TRACK = 'a different mode is a new track: diverge <name>';
@@ -22,6 +38,12 @@ function checkMode(mode: string): asserts mode is Ownership {
   if (!(OWNERSHIPS as readonly string[]).includes(mode)) throw new Error(`unknown ownership "${mode}" (use: ${OWNERSHIPS.join(', ')})`);
 }
 
+function checkOwner(owner: string): asserts owner is Owner {
+  if (!(OWNERS as readonly string[]).includes(owner)) {
+    throw new Error(`unknown owner "${owner}" (use: ${OWNERS.join(', ')})`);
+  }
+}
+
 /** Hybrid is never left, walked or not. A walked track (one bubble done) only moves into hybrid:
  *  agent → hybrid ← user. Nothing forces another change. */
 function checkLock(track: Track, mode: Ownership): void {
@@ -32,7 +54,7 @@ function checkLock(track: Track, mode: Ownership): void {
   if (walked) throw new Error(`ownership is locked at ${old} since the first done — only hybrid is still open; ${NEW_TRACK}`);
 }
 
-/** Give every planned bubble this owner. A fog nobody has taken stays without one. */
+/** Give this owner to every bubble that has one. A fog nobody has taken stays without. */
 function assignAll(track: Track, owner: BubbleOwnership): void {
   for (const bubble of track.bubbles) if (bubble.owner !== null) bubble.owner = owner;
 }
@@ -64,10 +86,11 @@ function openBubbles(track: Track, spec: Addr): Bubble[] {
   return picked;
 }
 
-/** `<bubbles> is/are the <who>'s to do`, plus the mode change when the track just turned hybrid. */
-function ownMessage(picked: Bubble[], who: 'human' | 'agent', switched: string): string {
-  const msg = `${names(picked)} ${picked.length > 1 ? 'are' : 'is'} the ${who}'s to do`;
-  return switched ? `${msg}\n${switched}` : msg;
+/** Who has the bubbles now, plus the mode change when the track just turned hybrid. */
+function ownMessage(picked: Bubble[], owner: Owner, switched: string): string {
+  const are = picked.length > 1 ? 'are' : 'is';
+  const message = `${names(picked)} ${are} ${OWNER_SAYS[owner]}`;
+  return switched ? `${message}\n${switched}` : message;
 }
 
 /** Turning a track hybrid can't be undone, so `own` does it only with `force`: the human confirms first. */
@@ -76,24 +99,30 @@ function checkTurnsHybrid(mode: Ownership, force: boolean): void {
   throw new Error(`this turns the ${mode} track hybrid for good (a hybrid track stays hybrid) — confirm with the human, then re-run with --force`);
 }
 
-/** The human takes bubbles. An agent track turns hybrid for it, which needs `force`; on a user track they are the human's already. */
-export function own(track: Track, spec: Addr, { force = false }: { force?: boolean } = {}): string {
+/** Store who does the bubbles' work: the human's choice. On a user or agent track every bubble has that owner already, and any other one turns the track hybrid, which needs `force`. */
+export function own(track: Track, spec: Addr, owner: string, { force = false }: { force?: boolean } = {}): string {
+  checkOwner(owner);
   const picked = openBubbles(track, spec);
   const mode = ownershipOf(track);
-  if (mode === 'user') throw new Error("every bubble on a user track is the human's already — own N - hands one to the agent");
-  if (mode === 'agent') checkTurnsHybrid(mode, force);
-  const switched = mode === 'agent' ? setOwnership(track, 'hybrid') : '';
-  for (const b of picked) b.owner = 'user';
-  return ownMessage(picked, 'human', switched);
+  let switched = '';
+  if (mode !== 'hybrid') {
+    if (owner === mode) {
+      throw new Error(ALREADY[mode]);
+    }
+    checkTurnsHybrid(mode, force);
+    switched = setOwnership(track, 'hybrid');
+  }
+  for (const bubble of picked) {
+    bubble.owner = owner;
+  }
+  return ownMessage(picked, owner, switched);
 }
 
-/** The human hands bubbles back to the agent. A user track turns hybrid for it, which needs `force`; on an agent track there is nothing to hand back. */
-export function handBack(track: Track, spec: Addr, { force = false }: { force?: boolean } = {}): string {
-  const picked = openBubbles(track, spec);
-  const mode = ownershipOf(track);
-  if (mode === 'agent') throw new Error("every bubble on an agent track is the agent's already — own N takes one for the human");
-  if (mode === 'user') checkTurnsHybrid(mode, force);
-  const switched = mode === 'user' ? setOwnership(track, 'hybrid') : '';
-  for (const b of picked) b.owner = 'agent';
-  return ownMessage(picked, 'agent', switched);
+/** The three ways to work on bubble N, each with the command that stores it: what the agent offers the human. */
+export function ownerChoices(position: number): string[] {
+  return [
+    `Manual: the human does it, the agent helps on request — own ${position} user`,
+    `Hybrid (pair): the human drives, the agent works with them — own ${position} user+agent`,
+    `Agentic: the agent does all of it, the human reviews — own ${position} agent`,
+  ];
 }

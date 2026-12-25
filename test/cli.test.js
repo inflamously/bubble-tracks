@@ -852,11 +852,31 @@ test('own: the owner field, the line shapes and colors, and how it follows the m
   run('done'); // the human's bubble, popped: a filled diamond, and it keeps its owner
   assert.match(run('show').stdout, /S ●──◆──◈ F/);
   assert.match(run('own', '2', '-').stderr, /"B" is done — a done bubble keeps its owner/);
-  run('add', 'D'); // a new bubble on a hybrid track belongs to both: the human drives it
-  assert.strictEqual(owners(), 'agent user user user+agent');
+  run('add', 'D'); // a new bubble on a hybrid track has no owner until the human chooses
+  assert.strictEqual(track().bubbles[3].owner, null);
+  assert.match(run('own', '4', 'user+agent').stdout, /"D" is shared: the human drives, the agent works with them/);
   run('fog', '3'); // fog looks the same for both, and keeps its owner
   assert.match(run('show').stdout, /S ●──◆──❓──◇ F/);
   assert.strictEqual(owners(), 'agent user user user+agent');
+});
+
+test('own: takes each owner by name, for one bubble or a range; any other word or a track that has it already is refused', () => {
+  const { run, track } = repo(); // A B C on an agent track
+  const owners = () => track().bubbles.map((b) => b.owner).join(' ');
+  assert.match(run('own', '1', 'agent').stderr, /every bubble on an agent track is the agent's already/);
+  assert.match(run('own', '1', 'user+agent').stderr, /this turns the agent track hybrid for good .* re-run with --force/);
+  assert.strictEqual(owners(), 'agent agent agent');
+  assert.match(run('own', '1:2', 'user+agent', '--force').stdout, /"A", "B" are shared: .*\nownership agent → hybrid — /);
+  assert.strictEqual(owners(), 'user+agent user+agent agent');
+  for (const [word, owner] of [['user', 'user'], ['agent', 'agent'], ['user+agent', 'user+agent'], ['-', 'agent']]) {
+    assert.strictEqual(run('own', '1', word).status, 0, word);
+    assert.strictEqual(track().bubbles[0].owner, owner, word);
+  }
+  run('own', 'user+agent'); // no N: the active bubble
+  assert.strictEqual(owners(), 'user+agent user+agent agent');
+  assert.match(run('own', '1', 'human').stderr, /unknown owner "human" \(use: user, user\+agent, agent\)/);
+  assert.match(run('own', '1', 'user', 'agent').stderr, /usage: own \[N \| N:M\]/);
+  assert.strictEqual(owners(), 'user+agent user+agent agent');
 });
 
 test('own: mode changes carry the owners, and move --to follows the target track', () => {
@@ -883,16 +903,21 @@ test('own: mode changes carry the owners, and move --to follows the target track
   run('add', '?', 'which format');
   run('move', '2', '--to', 'mixed'); // a fog nobody has taken
   run('move', '1', '--to', 'plain'); // an agent track decides for all its bubbles
+  run('add', 'Nobody has chosen');
+  run('move', '1', '--to', 'plain'); // also for one without an owner
+  run('add', 'Pair');
+  run('own', '1', 'user+agent');
+  run('move', '1', '--to', 'mixed'); // a pair stays a pair
   const other = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8')).bubbles.map((b) => b.owner);
-  assert.deepStrictEqual(other('mixed'), ['user', 'user+agent', null]);
-  assert.deepStrictEqual(other('plain'), ['agent']);
+  assert.deepStrictEqual(other('mixed'), ['user', null, null, 'user+agent']);
+  assert.deepStrictEqual(other('plain'), ['agent', 'agent']);
 });
 
-test('own: every new bubble gets the owner of its mode; a fog gets one when it is filled', () => {
+test('own: every new bubble gets the owner of its mode, none on a hybrid track; a fog gets one when it is filled', () => {
   const { run, dir } = repo();
   let name;
   const owners = () => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8')).bubbles.map((b) => b.owner);
-  for (const [mode, owner] of [['agent', 'agent'], ['user', 'user'], ['hybrid', 'user+agent']]) {
+  for (const [mode, owner] of [['agent', 'agent'], ['user', 'user'], ['hybrid', null]]) {
     name = `${mode}-led`;
     run('create', name, '--ownership', mode);
     run('add', 'Last');

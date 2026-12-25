@@ -323,8 +323,10 @@ test('draft and ownership gates are independent of the agreement and of approval
   run('guard', AGREEMENT);
   run('add', 'Filter tasks');
   assert.equal(gate('tasks.js'), 2);
-  // A new bubble belongs to both. Taking it alone, or handing it over, is the human's choice.
-  assert.equal(track().bubbles[0].owner, 'user+agent');
+  // A new bubble has no owner. Taking it alone, sharing it, or handing it over is the human's choice.
+  assert.equal(track().bubbles[0].owner, null);
+  run('own', '1', 'user+agent');
+  assert.equal(gate('tasks.js'), 2); // the draft still blocks
   run('own', '1');
   run('approve');
   assert.equal(gate('tasks.js'), 2);

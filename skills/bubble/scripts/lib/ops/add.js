@@ -2,7 +2,7 @@
 import { ensureId, startingOwner } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
-/** A fog has no owner yet: fill gives it one. */
+/** A fog has no owner yet: fill gives it the one its track starts with. */
 function createBubble(track, title, { fog, why }) {
     if (fog)
         return { title: title || '???', state: 'fog', owner: null, ...(why && { why }) };

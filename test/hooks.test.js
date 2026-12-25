@@ -87,10 +87,13 @@ test('gate blocks edits while the active bubble is the human\'s to do: user trac
     assert.match(r.stderr, /Active bubble "A" is the human's to do — don't do its work yourself\. Hint from the project: where it stands \(its exact place\), the steps, what to check\. Check the work once they say it's done\. Only the human hands it to you: bubble own -/);
     assert.strictEqual(r.stdout, '');
   }
-  // a pair bubble is blocked too: the human drives it
-  const pair = { title: 'P', ownership: 'hybrid', bubbles: [{ ...A, owner: 'user+agent' }] };
-  assert.strictEqual(edit(repo(pair)).status, 2);
-  assert.strictEqual(edit(repo({ ...pair, bubbles: [{ ...A, owner: 'agent' }] })).status, 0);
+  // no owner yet: blocked until the human chooses; an old file names none for the agent's bubble, so that one stays open
+  const hybrid = (bubble) => edit(repo({ title: 'P', ownership: 'hybrid', bubbles: [{ title: 'Z', state: 'done', owner: 'agent' }, { ...A, ...bubble }] }));
+  const open = hybrid({ owner: null });
+  assert.strictEqual(open.status, 2);
+  assert.match(open.stderr, /^Active bubble "A" has no owner yet — ask the human how to work on it, and store their answer with bubble own\. Don't choose for them\. Manual: .* — own 2 user; Hybrid \(pair\): .* — own 2 user\+agent; Agentic: .* — own 2 agent\n$/);
+  // a pair is open: the human drives it, and only the skill says so
+  assert.deepStrictEqual(['user', 'user+agent', 'agent', undefined].map((owner) => hybrid({ owner }).status), [2, 0, 0, 0]);
   // the plan folder stays open, as at fog; the track file itself is the CLI's
   assert.strictEqual(edit(repo({ title: 'P', ownership: 'user', bubbles: [A] }), '.bubble-tracks/abilities/ready.md').status, 0);
   assert.match(edit(repo({ title: 'P', ownership: 'user', bubbles: [A] }), '.bubble-tracks/track.json').stderr, /is a track file/);

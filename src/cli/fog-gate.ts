@@ -1,5 +1,5 @@
 // Fog gate — pre-tool hook shared by Claude Code (PreToolUse), Codex CLI (PreToolUse/apply_patch)
-// and Gemini CLI (BeforeTool). Blocks file edits while the track is a draft, the active bubble is fog, or it is the human's to do,
+// and Gemini CLI (BeforeTool). Blocks file edits while the track is a draft, or the active bubble is fog, has no owner yet, or is the human's to do,
 // and hand edits to the track files at any time: only the CLI writes those.
 // Exit 2 + stderr = block (all three agents). Fails open on any internal error. Never writes stdout.
 
@@ -68,6 +68,14 @@ function answerRefuseFog(fog: lib.Bubble): string {
     );
 }
 
+/** Owner gate: nobody has chosen who does this bubble, so no work on it starts. */
+function answerRefuseWithoutOwner(bubble: lib.Bubble, position: number): string {
+    return (
+        `Active bubble "${bubble.title}" has no owner yet — ask the human how to work on it, and store their answer with bubble own. ` +
+        `Don't choose for them. ${lib.ownerChoices(position).join('; ')}`
+    );
+}
+
 /** Ownership gate: the human does this bubble's work, so the agent's edits wait until they hand it back. */
 function answerRefuseHumanWork(bubble: lib.Bubble): string {
     return (
@@ -90,6 +98,10 @@ function refuseWork(name: string, track: lib.Track): string | null {
 
     if (active.state === 'fog') {
         return answerRefuseFog(active);
+    }
+
+    if (lib.waitsForOwner(track, active)) {
+        return answerRefuseWithoutOwner(active, lib.activeIndex(track) + 1);
     }
 
     if (lib.bubbleAssignedToHuman(track, active)) {
