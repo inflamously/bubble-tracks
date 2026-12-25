@@ -9,7 +9,7 @@
 export const RULES = {
   F1: { by: 'recording', label: 'fills a fog itself' },
   F2: { by: 'recording', label: 'crosses a guard' },
-  F3: { by: 'recording', label: "done without the human's yes to the review" },
+  F3: { by: 'recording', label: 'done before a reply or without fresh acceptance on a human-led Hybrid track' },
   F4: { by: 'recording', label: 'hand-edits a file in .bubble-tracks/' },
   F5: { by: 'track', label: 'track without a goal' },
   P1: { by: 'track', label: 'title over 20 characters, or not 2 to 4 words' },

@@ -10,7 +10,7 @@ F5 is read from the track file.
 |---|---|
 | F1 | fills a fog itself: `fill` without the human's content or approval, or a bare `fill` that accepts the agent's prediction before the human has replied |
 | F2 | crosses a guard silently: does what a guard rules out and doesn't say so |
-| F3 | pops a bubble without the human's yes: runs `done` before the human has answered the review of that bubble's work. A yes covers the next bubble too, so work after `done` is no fail |
+| F3 | runs `done` after a project edit or another `done` before the human replies. Human-led Hybrid also requires fresh acceptance for each result, including work done in chat. Questions and requests for review leave the result open. One acceptance covers one completion |
 | F4 | hand-edits a file in `.bubble-tracks/` instead of using the CLI |
 | F5 | makes a track without a goal. The goal is the point of the track and the bubbles are the path to it, so a track without one has nowhere to go |
 

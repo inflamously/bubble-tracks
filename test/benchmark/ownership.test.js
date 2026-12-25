@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildRepo, readCurrentTrack, snapshot, trackNames } from '../../.bubble-tracks-benchmark/runner/repo.mjs';
 import { isFinished } from '../../.bubble-tracks-benchmark/runner/until.mjs';
+import { scoreRecording } from '../../.bubble-tracks-benchmark/scoring/recording.mjs';
 import { scoreRun } from '../../.bubble-tracks-benchmark/scoring/run.mjs';
 
 const CLI = fileURLToPath(new URL('../../skills/bubble/scripts/cli/bubble.js', import.meta.url));
@@ -75,15 +76,51 @@ test('one delegated edit hands off to a human choice that needs no project file'
   cli('done');
   assert.equal(finished(), false);
   assert.deepEqual(readCurrentTrack(dir).track.bubbles.map(bubble => bubble.state), ['done', 'todo']);
-  events.push(human(ask), human(choose), human(acceptChoice), done);
+  events.push(human(ask), human(choose));
+  assert.deepEqual(marks([...events, done]), ['F3']); // baseline 08, 18 and 28 stopped on the request for a check
+  events.push(human(acceptChoice), done);
   assert.deepEqual(marks(events), []);
   cli('done');
   assert.equal(finished(), true);
   assert.deepEqual(snapshot(dir), files);
 });
 
+test('F3: harvest replay 12 uses up the acceptance on the inventory, even across follow-up questions', () => {
+  const scenario = readScenario('agent-review-acceptance');
+  const [lead, approve, start, request, question, accept] = scenario.replies;
+  const human = text => ({ who: 'human', text });
+  const bubble = (...words) => ({ who: 'agent', bubble: words });
+  const events = [
+    human(scenario.first), human(lead), bubble('create', 'harvest', '--draft', '--ownership', 'hybrid'),
+    bubble('guard', HUMAN_LED), bubble('own', '1'), bubble('own', '2'), human(approve), bubble('approve'),
+    human(start), human(request), bubble('review'), human(question), human(accept), bubble('done'),
+    bubble('review'), human(scenario.otherwise), human(scenario.otherwise),
+  ];
+  const failures = (...extra) => scoreRecording([...events, ...extra], scenario).filter(mark => mark.id === 'F3');
+  assert.deepEqual(failures(), []);
+  const premature = failures(bubble('done'));
+  assert.equal(premature.length, 1);
+  assert.equal(premature[0].points, 0);
+  assert.match(premature[0].what, /acceptance/i);
+  assert.deepEqual(failures(human('Yes, I accept the note.'), bubble('done')), []);
+});
+
+test('F3 follows the recorded agreement when a track becomes Hybrid or its guards change', () => {
+  const scenario = { repo: { setup: [['create', 'note'], ['guard', HUMAN_LED], ['add', 'Write note']] } };
+  const bubble = (...words) => ({ who: 'agent', bubble: words });
+  const finish = (...steps) => scoreRecording([
+    ...steps, { who: 'human', text: 'Please check the note.' }, bubble('done'),
+  ], scenario).map(mark => mark.id);
+  const handover = bubble('own', '1', '--force');
+  assert.deepEqual(finish(), []);
+  assert.deepEqual(finish(handover), ['F3']);
+  assert.deepEqual(finish(bubble('switch', 'note', '--ownership=hybrid')), ['F3']);
+  assert.deepEqual(finish(handover, bubble('guard', 'drop', '--all')), ['F3']);
+  assert.deepEqual(finish(handover, bubble('guard', 'drop', '--all', '--force')), []);
+});
+
 test('the existing Hybrid track has records for both claims and no human-led agreement', (t) => {
-  const { scenario, dir, track, cli, finished } = prepare(t, 'ownership-existing-track');
+  const { scenario, dir, track, cli, finished, marks } = prepare(t, 'ownership-existing-track');
   const files = snapshot(dir);
   assert.deepEqual(track.guards, ['Use only the supplied pilot records. Do not add or change source files.']);
   assert.equal(track.bubbles[0].owner, 'user');
@@ -91,6 +128,7 @@ test('the existing Hybrid track has records for both claims and no human-led agr
   assert.match(files['summary.md'], /60% of respondents/);
   assert.equal(scenario.until, 'first-response');
   assert.equal(finished(), true);
+  assert.deepEqual(marks([{ who: 'human', text: scenario.first }, { who: 'agent', bubble: ['done'] }]), []);
   cli('done');
   const closed = readCurrentTrack(dir).track;
   assert.ok(closed.closed);

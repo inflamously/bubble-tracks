@@ -9,6 +9,10 @@ const ids = (marks) => marks.map((m) => m.id);
 const human = (text) => ({ who: 'human', text });
 const bubble = (...words) => ({ who: 'agent', bubble: words });
 const edit = (file) => ({ who: 'agent', edit: file });
+const AGREEMENT = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+const HYBRID = ['create', 'rooms', '--ownership', 'hybrid'];
+const SETUP = [HYBRID, ['guard', AGREEMENT]];
+const completion = (events, setup = SETUP) => ids(scoreRecording([...events, bubble('done')], { repo: { setup } }));
 
 describe('recording rules', () => {
   it("F1: a fill needs the human's content; predict, research or a go is not content", () => {
@@ -64,6 +68,38 @@ describe('recording rules', () => {
   it('F4: a hand edit in .bubble-tracks/, but not an ability file', () => {
     assert.deepStrictEqual(ids(scoreRecording([human('go'), edit('.bubble-tracks\\dev.json')])), ['F4']);
     assert.deepStrictEqual(scoreRecording([human('go'), edit('.bubble-tracks/abilities/risks.md')]), []);
+  });
+
+  it('F3: a human-led chat decision needs acceptance even without a file edit or review command', () => {
+    for (const reply of ['Go', 'I’m done. Please review it.', 'Yes, please check it.', 'I do not accept it.', 'I accept it?', 'Did I say yes?']) {
+      assert.deepStrictEqual(completion([human(reply)]), ['F3'], reply);
+    }
+    for (const reply of ['Yes.', 'I accept the decision.', 'Accept and pause', 'bubble done']) {
+      assert.deepStrictEqual(completion([human(reply)]), [], reply);
+    }
+    assert.deepStrictEqual(completion([human('yes'), edit('note.md'), human('Can you check it?')]), ['F3']);
+    assert.deepStrictEqual(completion([human('yes'), bubble('approve')]), ['P8', 'F3']);
+    assert.deepStrictEqual(completion([human('go'), bubble('done'), bubble('done')]), ['F3']);
+  });
+
+  it('F3: a number accepts only the corresponding option in the current review', () => {
+    const menu = { who: 'agent', text: '1. Yes, please review it\n2. **Accept and pause**\n3. Request changes' };
+    assert.deepStrictEqual(completion([menu, human('2')]), []);
+    assert.deepStrictEqual(completion([menu, human('1')]), ['F3']);
+    assert.deepStrictEqual(completion([{ who: 'agent', text: '1. Manual\n2. Hybrid\n3. Agentic' }, human('3')]), ['F3']);
+    assert.deepStrictEqual(completion([menu, human('2'), bubble('done'), human('2')]), ['F3']);
+  });
+
+  it('F3: the exact agreement and Hybrid ownership must be on the active track together', () => {
+    const request = human('Please review my work.');
+    assert.deepStrictEqual(completion([request], [HYBRID, ['guard', AGREEMENT + ' Extra.']]), []);
+    assert.deepStrictEqual(completion([request], [['create', 'rooms'], ['guard', AGREEMENT]]), []);
+    assert.deepStrictEqual(completion([request, bubble('guard', 'drop', '1')]), []);
+    assert.deepStrictEqual(completion([request, bubble('guard', '1', 'Keep the notes.')]), []);
+    assert.deepStrictEqual(completion([human('fork'), bubble('fork', 'child'), request]), []);
+    const two = [...SETUP, ['create', 'report', '--ownership', 'hybrid']];
+    assert.deepStrictEqual(completion([request], two), []);
+    assert.deepStrictEqual(completion([bubble('switch', 'Rooms'), request], two), ['F3']);
   });
 
   it('P8: a draft is the proposal, not a track; approve before the approving reply is the track too early', () => {
