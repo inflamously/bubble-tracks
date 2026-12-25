@@ -476,6 +476,16 @@ describe('e2e: a development track from sketch to close', () => {
     step(['done'], /all done — closed track "rooms"/);
   });
 
+  describe('guard: the human-led agreement is saved in its exact wording', () => {
+    step(['create', 'garden', 'Garden plan', '--ownership', 'hybrid'], /ownership: hybrid/);
+    step(['guard', 'Do not close my work until I accept it.'], /guard 1: Do not close my work until I accept it\.\n/);
+    step(['guard', '1', 'do not implement unless I delegate the bubble. Do not close my work after review until I accept it'], [/→ "Do not implement unless I delegate the bubble\. Do not close my work after review until I accept it\." \(saved in the exact wording of the human-led agreement\)\n/, / {4}1 {2}Do not implement unless I delegate the bubble\. Do not close my work after review until I accept it\./]);
+    step(['add', 'Pick plants'], /S ◐ F/);
+    step(['add', 'Draw beds'], /S ◐──○ F/);
+    step(['done'], /Human-led Hybrid — Honor a pause/);
+    step(['close', 'garden', '--force'], /closed track "garden"/);
+  });
+
   describe('fork: a human-led parent needs its own acceptance', () => {
     step(['help'], [/human-led Hybrid parents wait for acceptance/, /stops at each human-led Hybrid parent/]);
     step(['create', 'report', 'Board report', '--ownership', 'hybrid'], /ownership: hybrid/);

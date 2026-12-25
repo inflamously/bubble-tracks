@@ -12,7 +12,8 @@ const MARK_OF_TYPE = {
 };
 /** Who does the bubbles' work on a track: the agent, the human on the bubbles they pick, or the human on all of them. */
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'];
-const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+/** The human-led agreement from SKILL.md. Every reader compares the exact text, so the guard op saves exactly this. */
+export const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 /** Expand kk/ku/uk/uu shorthands; undefined stays undefined. */
 export function normalizeType(type) {
     return type === undefined ? undefined : TYPE_ALIASES[type] || type;

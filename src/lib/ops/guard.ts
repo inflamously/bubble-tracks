@@ -1,6 +1,11 @@
 // What not to do on the way (the track's guards), set by the plan step and read before acting.
 
-import type { Track } from '../model.js';
+import { HUMAN_LED_GUARD, type Track } from '../model.js';
+
+/** A guard text without case, spacing and the last full stop: the differences that don't change the agreement. */
+const plainText = (text: string) => text.replace(/\s+/g, '').replace(/\.$/, '').toLowerCase();
+
+const PLAIN_AGREEMENT = plainText(HUMAN_LED_GUARD);
 
 const guardCount = (n: number) => `${n} guard${n === 1 ? '' : 's'}`;
 
@@ -11,18 +16,30 @@ function guardsWith(track: Track, n: number, what = ''): string[] {
   return guards;
 }
 
+/**
+ * The text to save. On a hybrid track the human-led agreement gets its exact wording back when only case, spacing or the
+ * last full stop differ. Any other wording stays as typed: whether it means the agreement is for the skill to settle.
+ */
+function guardText(track: Track, text: string): string {
+  return track.ownership === 'hybrid' && plainText(text) === PLAIN_AGREEMENT ? HUMAN_LED_GUARD : text;
+}
+
+const correctionNote = (typed: string, saved: string) => (saved === typed ? '' : ' (saved in the exact wording of the human-led agreement)');
+
 /** Append a guard: a rule of what not to do. */
 export function addGuard(track: Track, text: string): string {
-  track.guards = [...(track.guards || []), text];
-  return `guard ${track.guards.length}: ${text}`;
+  const saved = guardText(track, text);
+  track.guards = [...(track.guards || []), saved];
+  return `guard ${track.guards.length}: ${saved}${correctionNote(text, saved)}`;
 }
 
 /** Rewrite guard n in place, keeping its position. */
 export function rewriteGuard(track: Track, n: number, text: string): string {
   const guards = guardsWith(track, n, " — guard N <text> rewrites guard N; a new guard can't start with a number");
   const old = guards[n - 1];
-  guards[n - 1] = text;
-  return `guard ${n}: "${old}" → "${text}"`;
+  const saved = guardText(track, text);
+  guards[n - 1] = saved;
+  return `guard ${n}: "${old}" → "${saved}"${correctionNote(text, saved)}`;
 }
 
 /** Drop guard n; the field goes when it ends up empty. */

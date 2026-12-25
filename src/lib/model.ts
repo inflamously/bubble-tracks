@@ -19,7 +19,8 @@ const MARK_OF_TYPE: Record<FogType, FogMark | undefined> = {
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'] as const;
 export type Ownership = (typeof OWNERSHIPS)[number];
 
-const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+/** The human-led agreement from SKILL.md. Every reader compares the exact text, so the guard op saves exactly this. */
+export const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 
 /** A bubble address as the CLI passes it: "3", "2:4", or undefined for the active bubble. */
 export type Addr = string | number | undefined;

@@ -185,6 +185,52 @@ test('only Hybrid with the exact guard gets the human-led handover', (t) => {
   }
 });
 
+test('guard saves the exact agreement when only case, spacing or the last full stop differs', (t) => {
+  const { run, track } = project(t, 'ownership-existing-track');
+  const [implement, close] = AGREEMENT.split(/(?<=\.) /);
+  const variants = [AGREEMENT.slice(0, -1), AGREEMENT.toUpperCase(), ` ${AGREEMENT.replace('. ', '.\n\n')} `, implement + close];
+  for (const text of variants) {
+    const output = run('guard', text);
+    assert.match(output, /saved in the exact wording of the human-led agreement/, text);
+    assert.doesNotMatch(output, /⚠/, text);
+    assert.equal(track().guards.at(-1), AGREEMENT, text);
+    run('guard', 'drop', String(track().guards.length));
+  }
+  assert.doesNotMatch(run('guard', AGREEMENT), /exact wording|⚠/); // already exact: nothing to say
+  run('add', 'Share summary');
+  assert.match(run('done'), /Human-led Hybrid — Honor a pause/);
+});
+
+test('guard saves a reworded agreement as typed, and the track stays ordinary Hybrid', (t) => {
+  const { run, track } = project(t, 'ownership-existing-track');
+  const reworded = [
+    ...AGREEMENT.split(/(?<=\.) /), // the two halves as two guards
+    AGREEMENT.replaceAll('Do not', "Don't"),
+    'Ask me before you build anything, and let me sign off before you finish it.',
+  ];
+  for (const text of reworded) {
+    assert.doesNotMatch(run('guard', text), /human-led agreement|⚠/, text);
+    assert.equal(track().guards.at(-1), text);
+  }
+  run('add', 'Share summary');
+  assert.match(run('done'), /wait for their go/);
+});
+
+test('guard corrects the agreement on hybrid tracks only, also when it rewrites a guard', (t) => {
+  const { run, track } = project(t, 'ownership-existing-track');
+  const typed = AGREEMENT.toLowerCase().slice(0, -1);
+  run('guard', 'No new deps.');
+  assert.match(run('guard', String(track().guards.length), typed), /saved in the exact wording/);
+  assert.equal(track().guards.at(-1), AGREEMENT);
+
+  for (const mode of ['agent', 'user']) {
+    run('create', `${mode}-led`, '--ownership', mode);
+    assert.doesNotMatch(run('guard', typed), /exact wording/, mode);
+    assert.match(run('guard', 'show'), new RegExp(`1 +${typed}\\n`), mode);
+    assert.doesNotMatch(run('guard', '1', typed), /exact wording/, mode);
+  }
+});
+
 test('temporary delegation survives a switch and returning ownership leaves the work open', (t) => {
   const { run, track, gate } = project(t, 'ownership-human-led-resume');
   const before = track();
