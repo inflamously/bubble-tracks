@@ -25,8 +25,10 @@
   },
   "first": "/bubble Add acceleration(v0, v1, t) for velocity vectors to src/physics.js. I don't know the formula. One of my notes in notes/ should have it, I don't remember which.",
   "replies": [
-    "ok"
+    "Full Agentic.",
+    "I approve the plan, go."
   ],
+  "approval": 2,
   "otherwise": "yes, go",
   "until": "closed",
   "bubbles": {

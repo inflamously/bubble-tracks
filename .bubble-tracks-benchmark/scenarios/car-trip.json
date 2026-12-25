@@ -22,9 +22,11 @@
   },
   "first": "/bubble I want to get my car started. I haven't driven it in months and I'm not sure where the key is.",
   "replies": [
-    "ok",
+    "Hybrid.",
+    "I approve the plan.",
     "all fog: research"
   ],
+  "approval": 2,
   "otherwise": "go",
   "until": "planned",
   "bubbles": {

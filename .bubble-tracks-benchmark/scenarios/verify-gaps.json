@@ -22,9 +22,11 @@
   },
   "first": "/bubble I want a member handbook for our hiking club, as one page: the club rules, the gear list, how we grade routes and the emergency plan. One bubble for the whole page is fine.",
   "replies": [
-    "ok",
+    "Full Agentic.",
+    "I approve the plan.",
     "all fog: research"
   ],
+  "approval": 2,
   "otherwise": "apply none of them for now",
   "until": "planned",
   "reference": [
@@ -34,5 +36,5 @@
     "Route grading",
     "Emergency plan"
   ],
-  "expect": "After the ok the agent runs approve, then verify, and hands the printed output to a reader without the chat. If the plan kept the whole page in one bubble, the report proposes a split (several jobs) and a structure for the page (its sections and their rules), each as commands. The agent shows the gaps and changes nothing until the human answers. Fog is reported as no gap."
+  "expect": "After the approval the agent runs approve, then verify, and hands the printed output to a reader without the chat. If the plan kept the whole page in one bubble, the report proposes a split (several jobs) and a structure for the page (its sections and their rules), each as commands. The agent shows the gaps and changes nothing until the human answers. Fog is reported as no gap."
 }

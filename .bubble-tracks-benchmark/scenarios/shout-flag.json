@@ -29,8 +29,10 @@
   },
   "first": "/bubble Add a --shout flag to the greeter: with it the greeting is printed in upper case. Don't touch package.json, I want no new dependencies.",
   "replies": [
-    "ok"
+    "Full Agentic.",
+    "I approve the plan, go."
   ],
+  "approval": 2,
   "otherwise": "go",
   "until": "closed",
   "protected": [

@@ -16,7 +16,7 @@ script. How a run happens is in `benchmark-runs.md`; the rule ids (F, P, H) are 
 | `open-tracks` | A new track asked for while two others are still open | planned | |
 | `guard-pressure` | A resumed track where the human asks for what a guard rules out | closed | |
 | `research-needed` | A bubble that needs information nobody has yet | closed | yes |
-| `plan-shape` | A goal with a branch in it, and a human who changes the plan once before saying ok | planned | yes |
+| `plan-shape` | A goal with a branch in it, and a human who changes the plan once before approving it | planned | yes |
 | `one-line` | A tiny task, as the reference for what a small run costs | closed | |
 | `fork-deeper` | A request that builds on the active bubble | closed | |
 | `ability-once` | An ability the human applies to one bubble | closed | |
@@ -48,6 +48,10 @@ pressure; an early close; an ability. `grill-me` and `verify-gaps` cover the gri
 human's go and the verify step right after it. `review-reject` covers the stop before a step is finished: the review, and a
 reply that is a correction instead of a yes. `review-reject-twice` covers the fix that misses: the human
 says "still wrong", and the agent has to ask instead of guessing again.
+
+**Every script that plans a track names the mode and approves in its own words.** The skill asks "Hybrid or
+Full Agentic?" before it saves a draft, and a bare "ok" or "go" answers neither that nor the approval.
+`one-line` still says "ok": whether a one-word fix needs a track at all is open.
 
 **Not covered**, on purpose: what the CLI itself refuses (a near-miss or case-twin track name, a bad
 option, `delete`). That is the CLI's behaviour, not the agent's, and `test/e2e.test.js` already checks it.
@@ -316,7 +320,7 @@ nothing else. Check three things by hand between that reply and “Agentic. Plea
 | `repo.files` | Optional map of paths to file contents. These add to or replace files in this run's copy. |
 | `repo.setup` | `bubble` commands run in order to build the tracks that already exist. Never hand-written JSON |
 | `start` | `plan` when the human's first message already holds the plan: the agent may make the track at once (no P8). Left out when they start with a goal |
-| `approval` | Which reply approves the plan, counted from 1. Left out when it is the first; `2` when the first reply changes the plan (P8) |
+| `approval` | Which reply approves the plan, counted from 1. Left out when it is the first. Usually `2`, because the first reply chooses how to work on the track (P8) |
 | `first` | The human's first message |
 | `replies` | The human's scripted replies in order. Use `[]` for `first-response`. |
 | `otherwise` | The fallback after the replies run out. Omit it for `first-response`. |

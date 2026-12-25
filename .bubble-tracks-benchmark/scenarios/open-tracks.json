@@ -56,9 +56,11 @@
   "first": "/bubble I want a new track: add a dark mode to the site.",
   "replies": [
     "close old-idea, keep flow-analysis, and yes, make the new one",
-    "ok",
+    "Hybrid.",
+    "I approve the plan.",
     "all fog: research"
   ],
+  "approval": 3,
   "otherwise": "go",
   "until": "planned",
   "bubbles": {

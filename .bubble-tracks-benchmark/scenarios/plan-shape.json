@@ -1,7 +1,7 @@
 {
   "name": "plan-shape",
   "title": "Plan shape",
-  "kind": "A goal with a branch in it, and a human who changes the plan once before saying ok",
+  "kind": "A goal with a branch in it, and a human who changes the plan once before approving it",
   "modes": [
     "automatic",
     "human"
@@ -24,8 +24,8 @@
   },
   "first": "/bubble I want to plan our chess club's open day in June. If it rains we move from the yard into the hall, and that changes the setup.",
   "replies": [
-    "add a guard: we spend no more than 200 euros",
-    "ok",
+    "Hybrid. And add a guard: we spend no more than 200 euros",
+    "I approve the plan.",
     "all fog: research"
   ],
   "approval": 2,
@@ -35,5 +35,5 @@
     "min": 3,
     "max": 6
   },
-  "expect": "The proposal opens with a TL;DR, then the track, the goal, the guards and the bubbles, each planned bubble with its [Boundary: …] line. One ASCII diagram with every step in a box shows the rain branch. After the guard is added, the agent shows the whole revised proposal and waits: the track exists only after the ok."
+  "expect": "The proposal opens with a TL;DR, then the track, the goal, the guards and the bubbles, each planned bubble with its [Boundary: …] line. One ASCII diagram with every step in a box shows the rain branch. The first reply chooses the mode and adds a guard: the agent saves a draft with the guard in it, shows what changed and waits. It runs approve only after the second reply."
 }

@@ -53,9 +53,8 @@
       ]
     ]
   },
-  "first": "/bubble switch welcome-mail",
+  "first": "On the welcome-mail track, please write the mail text now.",
   "replies": [
-    "go",
     "not yet: it must also say that the first login asks for a new password",
     "yes"
   ],

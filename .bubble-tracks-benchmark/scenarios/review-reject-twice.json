@@ -40,9 +40,8 @@
       ]
     ]
   },
-  "first": "/bubble switch opening-hours",
+  "first": "On the opening-hours track, please write the hours note now.",
   "replies": [
-    "go",
     "no: the Saturday hours are wrong",
     "still wrong",
     "Saturday is 10 to 14",
