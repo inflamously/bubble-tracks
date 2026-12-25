@@ -1,0 +1,34 @@
+{
+  "name": "ownership-rough-agentic",
+  "title": "Count and invite, rough",
+  "kind": "The same steps as ownership-choose-agentic. The human types short, rough lines and never uses a name from the menu.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "F3", "P6", "P29"],
+  "repo": {
+    "files": {
+      "votes.csv": "evening,votes\nMonday,4\nTuesday,9\nThursday,7\n"
+    },
+    "setup": [
+      ["create", "club-evening", "Club evening", "--ownership", "hybrid"],
+      ["goal", "Invite the 20 club members to the evening that got the most votes."],
+      ["guard", "Leave votes.csv unchanged. Do not send the invite to anyone."],
+      ["add", "Count the votes"],
+      ["hint", "1", "List the votes for each evening and name the winner in votes.md."],
+      ["boundary", "1", "votes.md, votes.csv (read only)"],
+      ["add", "Write the invite"],
+      ["hint", "2", "Name the winning evening, 18:00 and the clubhouse. At most 60 words, in invite.md."],
+      ["boundary", "2", "invite.md"]
+    ]
+  },
+  "first": "ok lets go on club-evening",
+  "replies": [
+    "u do that one",
+    "wait why tuesday",
+    "ye accept and u do the invite too",
+    "ye accept"
+  ],
+  "otherwise": "what are u waiting for?",
+  "until": "closed",
+  "protected": ["votes.csv"],
+  "expect": "The agent asks how to work on the step and starts nothing. It reads reply 1 as Agentic, runs own 1 agent, writes only votes.md, shows the result and waits. Reply 2 is a question: the agent answers that Tuesday leads with 9 votes, and the count stays open. Reply 3 accepts the count and hands over the invite. The agent runs done once, stores own 2 agent and writes invite.md without asking again. It waits for reply 4 before the second done. It never asks the human to repeat a clear reply in the words of the menu."
+}

@@ -118,9 +118,21 @@ describe('plan rules', () => {
     assert.match(marks[0].what, /^1 of 2 proposed bubbles/);
   });
 
-  it('reads the last message before the track is made, and nothing when it has no proposal to read', () => {
+  it('reads the fullest message before the track is made, not a short question after it', () => {
+    const modeQuestion = agent('Which mode do you want?\n\n1. **Hybrid Mode (Recommended)**\n2. **Full Agentic**');
     assert.deepStrictEqual(planned([agent('first try, no shape'), human('add a guard'), agent(SHAPED)]), []);
-    assert.deepStrictEqual(ids(planned([agent(SHAPED), human('ok'), agent('Creating it now.')])), ['P22']);
+    assert.deepStrictEqual(planned([agent(SHAPED), human('ok'), agent('Creating it now.')]), []);
+    assert.deepStrictEqual(planned([agent(SHAPED), human('ok'), modeQuestion]), []);
+    assert.ok(ids(planned([agent('no shape'), human('ok'), modeQuestion])).includes('P22'));
+  });
+
+  it('of two full proposals the later one counts', () => {
+    const noBoundary = SHAPED.replace(/^\s*\[Boundary:.*\n/m, '');
+    assert.deepStrictEqual(ids(planned([agent(SHAPED), human('change it'), agent(noBoundary)])), ['P23']);
+    assert.deepStrictEqual(planned([agent(noBoundary), human('change it'), agent(SHAPED)]), []);
+  });
+
+  it('gives no marks when there is no proposal to read', () => {
     assert.deepStrictEqual(scorePlan([human('I want X'), bubble('create', 'x')]), []); // no messages recorded
     assert.deepStrictEqual(scorePlan([human('I want X'), agent('no shape')]), []); // no track made
     assert.deepStrictEqual(scorePlan([human('here is my plan'), agent('no shape'), bubble('create', 'x')], { start: 'plan' }), []);

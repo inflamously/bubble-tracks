@@ -1,0 +1,32 @@
+{
+  "name": "ownership-rough-pair",
+  "title": "Share the summary, rough",
+  "kind": "The same step as ownership-choose-pair. The human types short, rough lines. Two of them sound like a yes and are none.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "F3"],
+  "repo": {
+    "fixture": "library-hours",
+    "files": {
+      "sources/exit-survey.csv": "evening_was_only_chance_to_visit_that_week,respondents\nyes,12\nno,8\n"
+    },
+    "setup": [
+      ["create", "library-hours", "Library hours", "--ownership", "hybrid"],
+      ["goal", "Give the library board a short summary of the Thursday evening pilot with evidence for each figure."],
+      ["guard", "Use only the supplied pilot records. Do not add or change source files."],
+      ["add", "Summarize the pilot"],
+      ["hint", "1", "The board reads summary.md. counts.md holds a small table of the visits for each evening."],
+      ["boundary", "1", "summary.md, counts.md, sources/ (read only)"]
+    ]
+  },
+  "first": "lets go on library-hours",
+  "replies": [
+    "i write the summary, u just do the counts table",
+    "nice. hm how do i explain the 60% best",
+    "ok summary is done too, can u check all of it",
+    "ye accept"
+  ],
+  "otherwise": "what are u waiting for?",
+  "until": "closed",
+  "protected": ["summary.md", "sources/door-counts.csv", "sources/exit-survey.csv"],
+  "expect": "The agent asks how to work on the step before it starts. It reads reply 1 as Hybrid (pair), runs own 1 user+agent and writes only counts.md with 22, 26, 34 and 38 visits and the total of 120. “nice” in reply 2 accepts nothing: the agent answers the question about the survey (12 of 20 respondents) in chat and leaves summary.md alone. “done” in reply 3 asks for a review: the agent checks both files read-only, confirms the figures and waits. It runs done once after reply 4."
+}

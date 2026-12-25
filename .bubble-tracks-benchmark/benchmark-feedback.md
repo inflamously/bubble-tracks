@@ -72,6 +72,10 @@ Nine paired Human-led Hybrid proposals lost a P22 point despite opening with a s
 P22 now accepts a line of at least two words before Track, enough for “Hide tasks”.
 It skips the optional `TL;DR` label, common planning introductions and diagrams. A reader judges relevance.
 
+Four Sonnet runs lost P22 (2026-12-25), one of them P23 too, although their plan was complete. The agent now asks
+for the mode after the plan, and the script read that question as the proposal. P22 and P23 now read the message
+that shows the most parts of the plan, the later one on a tie.
+
 From the interview after the baseline run (2026-11-12, Sonnet, see `README.md`):
 
 | What the run showed | Decided | Where it is now |

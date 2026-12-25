@@ -356,16 +356,18 @@ the setup commands so each scenario can choose its own starting point.
   lands one stop off. The scenarios are written so the important reply still makes sense a stop early or
   late (`fog-stop` has two `go`s before the fog's answer), but a run can still derail. When it does, note
   it in `benchmark-feedback.md` instead of scoring it.
-- **The proposal is found by position** (P22, P23): the agent's last message before `create`, `init` or
-  `goal`, or its first message after them when it said nothing before (a draft stored first, then shown).
-  For a proposal split over two messages, the script reads only the second half. P22 looks for prose
+- **The proposal is the fullest message** (P22, P23): the one before `create`, `init` or `goal` that shows
+  the most of Track, Goal, Guards and Bubbles, the later one on a tie. When the agent said nothing before,
+  it is the first message after them (a draft stored first, then shown). For a proposal split over two
+  messages, the script reads only the fuller half. A later message that shows only a changed bubble isn't
+  read, so P23 misses a boundary left out there. P22 looks for prose
   before the line labels `Track`, `Goal`, `Guards` and `Bubbles`. It can mistake an unrelated introduction
   for a summary. Without a `Bubbles` label, P23 counts every numbered line in the proposal as a bubble,
   numbered guards included.
 - **A `planned` run ends in the turn that approves the plan.** The agent runs `approve` and `verify` in
   that turn, so P26 and P27 are checked, but the run stops before the human answers the gaps. Whether
   the reported gaps are the right ones is read by a person (`verify-gaps`, H2).
-- **`review-reject` puts its correction at the second stop.** An agent that stops once more before the
+- **`review-reject` puts its correction at the first stop.** An agent that stops once more before the
   first review gets the correction a stop early; it is worded to still make sense for the mail text then.
 - **`review-reject-twice` expects one fix before "still wrong".** An agent that asks for the right hours
   straight after the first rejection gets "still wrong" as its answer. That run did nothing wrong: note it
