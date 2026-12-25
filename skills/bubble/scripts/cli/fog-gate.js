@@ -26,51 +26,80 @@ function fogNextStep(fog) {
             return `Ask the human for their idea (bubble fill) or what they know so far (bubble answer), or to mark what it waits for (${lib.MARKS.map((word) => `bubble next N ${word}`).join(', ')}).`;
     }
 }
-async function main() {
-    const input = await readStdinJson();
+/** Track file gate: a track changes only through the CLI, whatever its state, open or closed.
+ *  A track file that no longer parses is let through: the CLI can't load it, so a hand edit is the repair. */
+function refuseHandEdit(targets, bubblesDir) {
+    const byHand = targets.filter((file) => isTrackFile(file, bubblesDir) && !isBrokenJson(file));
+    if (!byHand.length) {
+        return null;
+    }
+    const names = byHand.map((file) => `"${path.basename(file)}"`).join(', ');
+    const [are, them] = byHand.length > 1 ? ['are track files', 'them'] : ['is a track file', 'it'];
+    return `${names} ${are} — don't edit ${them} by hand. Change the track through the CLI: node "${CLI}" <command> (try: help)`;
+}
+/** Draft gate: the plan isn't approved yet, so no work starts, whatever its first bubble is. */
+function refuseDraft(name) {
+    return (`Track "${name}" is a draft — the human hasn't approved the plan yet. ` +
+        `Show it (bubble show), change it with them, and run bubble approve only on their go.`);
+}
+/** Fog gate: the human plans this bubble before any work on it starts. */
+function refuseFog(fog) {
+    return (`Active bubble "${fog.title}" is unplanned — plan it with the user first (bubble fill). ` +
+        `Do not plan fog yourself. ${fogNextStep(fog)}`);
+}
+/** Ownership gate: the human does this bubble's work, so the agent's edits wait until they hand it back. */
+function refuseHumanWork(bubble) {
+    return (`Active bubble "${bubble.title}" is the human's to do — don't do its work yourself. ` +
+        `Hint from the project: where it stands (its exact place), the steps, what to check. ` +
+        `Check the work once they say it's done. Only the human hands it to you: bubble own -`);
+}
+/** Why the current track lets no project work start now, or null when it does. */
+function refuseWork(name, track) {
+    if (track.draft) {
+        return refuseDraft(name);
+    }
+    const active = lib.activeBubble(track);
+    if (!active) {
+        return null;
+    }
+    if (active.state === 'fog') {
+        return refuseFog(active);
+    }
+    if (lib.bubbleAssignedToHuman(track, active)) {
+        return refuseHumanWork(active);
+    }
+    return null;
+}
+/** Why this edit is blocked, or null when it may go ahead. */
+function refuseEdit(input) {
     const root = resolveRoot(input);
     const bubblesDir = lib.findBubblesDir(root);
-    if (!bubblesDir)
-        return 0;
+    if (!bubblesDir) {
+        return null;
+    }
     const targets = extractTargetPaths(input, root);
-    // Track file gate: a track changes only through the CLI, whatever its state, open or closed.
-    // A track file that no longer parses is let through: the CLI can't load it, so a hand edit is the repair.
-    const byHand = targets.filter((f) => isTrackFile(f, bubblesDir) && !isBrokenJson(f));
-    if (byHand.length) {
-        const names = byHand.map((f) => `"${path.basename(f)}"`).join(', ');
-        process.stderr.write(`${names} ${byHand.length > 1 ? 'are track files' : 'is a track file'} — don't edit ${byHand.length > 1 ? 'them' : 'it'} by hand. ` +
-            `Change the track through the CLI: node "${CLI}" <command> (try: help)\n`);
-        return 2;
+    const handEdit = refuseHandEdit(targets, bubblesDir);
+    if (handEdit) {
+        return handEdit;
     }
     const found = lib.findTrack(root);
     // a closed track is an archive: it gates nothing else
-    if (!found || !found.track || found.track.closed)
-        return 0;
+    if (!found?.track || found.track.closed) {
+        return null;
+    }
     // The rest of the plan folder (abilities/) is always open, also at fog.
-    if (targets.length && targets.every((f) => isInsideBubblesDir(f, found.file)))
+    if (targets.length && targets.every((file) => isInsideBubblesDir(file, found.file))) {
+        return null;
+    }
+    return refuseWork(found.name, found.track);
+}
+async function main() {
+    const refusal = refuseEdit(await readStdinJson());
+    if (!refusal) {
         return 0;
-    // Draft gate: the plan isn't approved yet, so no work starts, whatever its first bubble is.
-    if (found.track.draft) {
-        process.stderr.write(`Track "${found.name}" is a draft — the human hasn't approved the plan yet. ` +
-            `Show it (bubble show), change it with them, and run bubble approve only on their go.\n`);
-        return 2;
     }
-    const active = lib.activeBubble(found.track);
-    if (!active)
-        return 0;
-    if (active.state === 'fog') {
-        process.stderr.write(`Active bubble "${active.title}" is unplanned — plan it with the user first (bubble fill). ` +
-            `Do not plan fog yourself. ${fogNextStep(active)}\n`);
-        return 2;
-    }
-    // Ownership gate: the human does this bubble's work, so the agent's edits wait until they hand it back.
-    if (lib.bubbleAssignedToHuman(found.track, active)) {
-        process.stderr.write(`Active bubble "${active.title}" is the human's to do — don't do its work yourself. ` +
-            `Hint from the project: where it stands (its exact place), the steps, what to check. ` +
-            `Check the work once they say it's done. Only the human hands it to you: bubble own -\n`);
-        return 2;
-    }
-    return 0;
+    process.stderr.write(`${refusal}\n`);
+    return 2;
 }
 main()
     .then((code) => process.exit(code))

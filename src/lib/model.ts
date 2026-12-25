@@ -134,7 +134,14 @@ export function startingOwner(track: Track): BubbleOwnership {
 /** True when the human does this bubble's work or drives it as a pair, so the agent's edits wait: every bubble on a user track, theirs and the shared ones on a hybrid track. */
 export function bubbleAssignedToHuman(track: Track, bubble: Bubble): boolean {
   const mode = ownershipOf(track);
-  return mode === 'user' || (mode === 'hybrid' && (bubble.owner === 'user' || bubble.owner === 'user+agent'));
+
+  switch (mode) {
+    case 'user': return true
+    case 'hybrid':
+      return bubble.owner === 'user' || bubble.owner === 'user+agent'
+  }
+
+  return false;
 }
 
 /** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */
