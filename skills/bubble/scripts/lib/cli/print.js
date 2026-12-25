@@ -122,10 +122,15 @@ export function printTrack(file, track, opts, guards = false, before) {
         console.log(`⚠ "${active.title}" is fog — ${fogNextStep(active, lib.activeIndex(track) + 1)}`);
         return 3;
     }
+    const reviewParent = active?.fork && lib.isHumanLedHybrid(track);
     if (active && lib.ownedByHuman(track, active)) {
         console.log('');
         const notice = `${lib.symbolsFor(opts).humanActive} "${active.title}" is the human's to do`;
-        console.log(opts?.humanLedHandover ? notice : `${notice} — don't do its work yourself. Hint from the project: where it stands (its exact place), the steps, what to check. Once they say it's done, check it, then run done.`);
+        console.log(opts?.humanLedHandover || reviewParent ? notice : `${notice} — don't do its work yourself. Hint from the project: where it stands (its exact place), the steps, what to check. Once they say it's done, check it, then run done.`);
+    }
+    if (reviewParent) {
+        console.log('');
+        console.log(`Review this parent separately once ${active.fork} has finished. Wait for explicit human acceptance before done.`);
     }
     return 0;
 }

@@ -34,7 +34,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `approve` | The human's go: turn the current draft into a normal track. Refuses a draft with no bubbles. |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work on that track; `create` and `init` take it too. A hybrid track stays hybrid. After the first `done`, `agent` and `user` only move into `hybrid`. See **Ownership**. |
 | `tracks` · `tracks --closed` · `tracks --all` | List the tracks, current marked `→`. Closed tracks are hidden (except the current one) and counted in a footer; `--closed` lists only closed tracks, `--all` lists everything. |
-| `close <name> --force` | Finish a track early, for good, after the human confirms: read-only, no reopen. Also closes all its forks (side tracks stay open) and pops its parent bubble. Without `--force` it refuses and lists every track it would close. |
+| `close <name> --force` | Finish a track early, for good, after the human confirms. Also closes its forks. Side tracks stay open. Human-led parents wait for acceptance (see **When a fork finishes**). Without `--force` it refuses and lists every track it would close. |
 | `delete <name> --force` | Delete a track that isn't current, after the human confirms. An abandoned draft goes even while it is current; no track is current after that. |
 | `init <title>` | Create the default track (`.bubble-tracks/track.json`) |
 | `fork [N] <name>` | **Build on** bubble N in a new child track `<name>`, titled after the bubble, and make it current. The bubble keeps its state and gets `fork` (relative path to the child); the child gets `parent` (relative path, the bubble's stable `id`, and its title for display). The bubble waits for its fork. |
@@ -333,11 +333,25 @@ Links use the bubble's stable `id` (from the track's `nextId` counter), so `move
 
 A note can point at another bubble as `bubble N` (also `bubble 2:4`, `bubbles 2, 3 and 5`): in a `hint`, `boundary`, `why`, `answer`, prediction, finding, guard or the handoff note. `insert`, `move` and `remove` renumber those mentions and say how many they updated. A removed bubble is then named by its title, `"Title" (removed)`; one moved with `--to` by its title and track. Only the words `bubble`/`bubbles` before the number are followed, so write it that way, not `#4`, `bubble #4` or `step 4`.
 
-A fork stays in sync with its bubble. `title` on the fork renames the bubble, and `rename` on the bubble retitles the fork. The bubble waits for its fork. The last `done` in a fork also pops its parent bubble and can finish further ancestors. A side track from `diverge` never does this.
+A fork stays in sync with its bubble. `title` on the fork renames the bubble, and `rename` on the bubble retitles the fork. The bubble waits for its fork. A side track from `diverge` never affects completion.
 
-**Automatic parent completion.** Before the last `done` or an early `close` on a fork, check which parents will also finish. If the child or an affected parent is human-led, show the results together and get explicit acceptance for each affected outcome first, whoever owns it. A yes for the child alone leaves the command pending. The CLI cannot pause between these completions. Preserve any pending decisions, respect the normal closure checks and never run an extra `done` for the parent.
+### When a fork finishes
 
-A **closed** track is read-only: every bubble command on it refuses, and its line shows 🔒 closed. A track closes itself on its last `done` (an empty track never counts as done), with no ask; `close` ends one early. There's no reopen: a follow-up is a `diverge` or a new track. A closed fork counts as finished, so closing it pops its parent bubble; closing a track closes all its forks too. A closed parent is skipped: its child runs on, but pops and title syncs never reach it.
+The last `done` or an early `close` finishes the fork. The CLI checks each parent track on the way up.
+
+- **Standard parent.** The CLI completes the parent bubble automatically. If that finishes its track, the CLI checks the next parent.
+  Before finishing a human-led fork, get explicit acceptance for any standard parent results that will complete automatically.
+- **Human-led Hybrid parent.** Each human-led parent stays open for either owner. The CLI names the first one and stops there.
+  Acceptance of the child or permission to close it early covers only the child.
+
+When continuing, `switch` to the named parent track. Check the active bubble, guards and `handoff`.
+If another bubble comes first, leave the parent pending until its turn. Resolve fog before review.
+Review the parent's own result, including anything the fork left unfinished. Wait for explicit acceptance of that parent.
+Only then run `done` once on the parent. Repeat for each human-led ancestor. Honor a pause at any level.
+
+A **closed** track is read-only and shows 🔒 closed. Its last `done` closes it automatically. An empty track stays open.
+Closing a track closes all its forks. A closed parent receives no updates from its children.
+There is no reopen. Use `diverge` or a new track for follow-up work.
 
 ## Ownership: who does a bubble's work
 
@@ -419,7 +433,8 @@ Present the next outcome with the review. Always allow questions or rejection.
 - If the approach is undecided, offer **Accept and continue Manual**, **Accept and continue Hybrid**,
   **Accept and continue Agentic**, **Accept and pause** or **Request changes**.
 - If the approach is known, offer to accept and continue as agreed, accept and pause, or request changes.
-- For fog, explain what it needs. For the last result, offer to accept and finish.
+- For fog, explain what it needs. For a fork's last result, name any parent that still needs review.
+  At the end of the plan, offer to accept and finish.
 
 #### If a reply is unclear
 
@@ -451,7 +466,8 @@ The agent proceeds only on explicit acceptance of the reviewed result.
    Record any pause or choice for the next bubble in the same update.
 2. **Run `done` once.** If the command fails, restore the pending note and report the refusal.
    Show the track line. Never run `done` again for the same reply.
-3. **Check what became active.** Stop if the track closed. Otherwise follow the human's choice below.
+3. **Check what became active.** If the CLI names a waiting parent, follow **When a fork finishes**.
+   Otherwise stop at closure or follow the human's choice below.
 
 #### What happens next
 

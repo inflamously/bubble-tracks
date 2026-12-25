@@ -111,6 +111,8 @@ test('no-Node review keeps pending decisions and leaves fork closure to the CLI'
   assert.match(agreement, /Once a bubble completes, never reuse its acceptance/);
   assert.match(agreement, /The next result needs fresh explicit acceptance/);
   assert.match(agreement, /record a pause or the chosen approach in `handoff.note`/);
+  assert.match(agreement, /Leave all parents untouched until Node is available/);
+  assert.match(agreement, /wait for explicit acceptance of that parent.*Repeat for each human-led ancestor/);
   const done = fallback.split('\n').find(line => line.startsWith('| `done` |'));
   assert.match(done, /Never finish a draft, fog or a bubble waiting on a fork/);
   assert.match(done, /leave `closed` unset.*treat the track as closed/);

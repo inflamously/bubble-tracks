@@ -33,7 +33,9 @@ function project(t, name) {
     const input = JSON.stringify({ cwd: dir, tool_name: 'Edit', tool_input: { file_path: file } });
     return spawnSync(process.execPath, [path.join(CLI, 'fog-gate.js')], { cwd: dir, env, input }).status;
   }
-  return { run, gate, track: () => readCurrentTrack(dir).track, files: () => snapshot(dir) };
+  // readCurrentTrack follows forks back to the root. Read each named track to check intermediate parents too.
+  const read = name => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', name + '.json'), 'utf8'));
+  return { run, gate, read, track: () => readCurrentTrack(dir).track, files: () => snapshot(dir) };
 }
 
 // These are drift checks on the instructions. Only a recording can show whether an agent followed them.
@@ -96,7 +98,13 @@ for (const file of INSTRUCTIONS) {
     assert.match(rules, /on explicit acceptance.*?run `done` once/i);
     assert.match(rules, /pause.*?continue|continue.*?pause/i);
     assert.match(rules, /insert(?:ing)? a bubble.*?(?:revise|revising|change) the plan/i);
-    assert.match(rules, /explicit acceptance for each affected (?:parent )?outcome/i);
+  });
+
+  test(`${file} separates fork completion from the parent's acceptance`, () => {
+    assert.match(rules, /last `done` or (?:an )?early `close`/i);
+    assert.match(rules, /each human-led parent stays open for either owner/i);
+    assert.match(rules, /wait for explicit acceptance of that parent/i);
+    assert.doesNotMatch(rules, /CLI cannot pause between these completions/);
   });
 
   test(`${file} requires fresh acceptance after a bubble completes`, () => {
@@ -226,23 +234,88 @@ test('an unrelated guard stays unchanged and the CLI does not infer a review agr
 });
 
 for (const command of [['done'], ['close', 'counts', '--force']]) {
-  test(`fork ${command[0]} also completes a guarded human parent without an acceptance check`, (t) => {
-    const { run, track } = project(t, 'ownership-human-led-resume');
-    const before = track();
-    assert.ok(before.guards.includes(AGREEMENT));
-    assert.equal(before.bubbles[0].owner, 'user');
+  test(`fork ${command[0]} leaves each human-led parent for separate acceptance, for either owner`, (t) => {
+    const { run, read, gate } = project(t, 'ownership-human-led-resume');
+    run('fork', 'survey');
+    const root = read('library-hours');
+    run('switch', 'survey', '--ownership', 'hybrid');
+    run('guard', AGREEMENT);
+    run('add', 'Verify responses');
+    run('handoff', 'Keep the original tally.');
+    run('fork', 'counts');
+    const middle = read('survey');
+    run('add', 'Check totals');
+    const output = run(...command);
+    assert.match(output, /parent #1 "Verify responses" in survey\.json stays open for human acceptance/);
+    assert.doesNotMatch(output, /fork finished — popped/);
+    assert.ok(read('counts').closed);
+    assert.equal(read('counts').bubbles[0].state, command[0] === 'done' ? 'done' : 'todo');
+    assert.deepEqual(read('survey'), middle);
+    assert.deepEqual(read('library-hours'), root);
+
+    // The human accepts the agent's result on survey. The human-owned root still needs its own review.
+    assert.match(run('switch', 'survey'), /review this parent separately/i);
+    assert.match(run('review'), /after a yes: parent "Summarize the pilot" in library-hours\.json will need separate human acceptance/);
+    assert.deepEqual(read('survey'), middle);
+    assert.match(run('done'), /parent #1 "Summarize the pilot" in library-hours\.json stays open for human acceptance/);
+    assert.ok(read('survey').closed);
+    assert.deepEqual(read('library-hours'), root);
+    const resume = run('switch', 'library-hours');
+    assert.match(resume, /review this parent separately/i);
+    assert.doesNotMatch(resume, /then run done/);
+    assert.equal(gate('summary.md'), 2);
+    run('review');
+    assert.deepEqual(read('library-hours'), root);
+    run('done');
+    assert.ok(read('library-hours').closed);
+  });
+
+  test(`fork ${command[0]} passes through an ordinary parent and stops at a human-led ancestor`, (t) => {
+    const { run, read } = project(t, 'ownership-human-led-resume');
+    run('fork', 'survey');
+    const root = read('library-hours');
+    run('add', 'Verify responses');
     run('fork', 'counts');
     run('add', 'Check totals');
-    run('review');
-    assert.equal(track().bubbles[0].state, 'todo');
-    // No parent prompt is possible between these writes. Acceptance must precede the child command.
-    assert.match(run(...command), /fork finished/);
-    const parent = track();
-    assert.equal(parent.bubbles[0].state, 'done');
-    assert.ok(parent.closed);
-    assert.deepEqual(parent.handoff, before.handoff);
+    const middle = read('survey');
+    assert.match(run('review'), /after a yes: parent "Summarize the pilot" in library-hours\.json will need separate human acceptance/);
+    assert.deepEqual(read('survey'), middle);
+    assert.deepEqual(read('library-hours'), root);
+    const output = run(...command);
+    assert.match(output, /fork finished — popped "Verify responses" in survey\.json/);
+    assert.match(output, /parent #1 "Summarize the pilot" in library-hours\.json stays open/);
+    assert.ok(read('survey').closed);
+    assert.deepEqual(read('library-hours'), root);
   });
 }
+
+test('a standard parent keeps automatic completion even when the child is human-led', (t) => {
+  const { run, read } = project(t, 'ownership-existing-track');
+  run('guard', AGREEMENT + ' For this week.');
+  run('fork', 'counts');
+  run('switch', 'counts', '--ownership', 'hybrid');
+  run('guard', AGREEMENT);
+  run('add', 'Check totals');
+  assert.match(run('done'), /fork finished — popped "Summarize the pilot" in library-hours\.json/);
+  assert.ok(read('library-hours').closed);
+});
+
+test('review does not skip unfinished work in the child or an intermediate parent', (t) => {
+  const { run, read } = project(t, 'ownership-human-led-resume');
+  run('fork', 'survey');
+  const root = read('library-hours');
+  run('add', 'Verify responses');
+  run('add', 'Write summary');
+  run('fork', 'counts');
+  run('add', 'Check totals');
+  run('add', 'Compare records');
+  assert.match(run('review'), /after a yes: "Compare records"/);
+  assert.doesNotMatch(run('done'), /fork finished/);
+  assert.doesNotMatch(run('review'), /separate human acceptance/);
+  assert.match(run('done'), /fork finished — popped "Verify responses" in survey\.json/);
+  assert.deepEqual(read('survey').bubbles.map(b => b.state), ['done', 'todo']);
+  assert.deepEqual(read('library-hours'), root);
+});
 
 test('draft and ownership gates are independent of the agreement and of approval', (t) => {
   const { run, gate, track } = project(t, 'ownership-human-led');

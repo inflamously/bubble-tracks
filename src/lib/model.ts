@@ -19,6 +19,8 @@ const MARK_OF_TYPE: Record<FogType, FogMark | undefined> = {
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'] as const;
 export type Ownership = (typeof OWNERSHIPS)[number];
 
+const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+
 /** A bubble address as the CLI passes it: "3", "2:4", or undefined for the active bubble. */
 export type Addr = string | number | undefined;
 
@@ -100,6 +102,11 @@ export function markOf(bubble: Bubble): FogMark | undefined {
 /** The track's ownership mode; a track that stores none is the agent's. */
 export function ownershipOf(track: Track): Ownership {
   return track.ownership || 'agent';
+}
+
+/** The exact agreement in SKILL.md applies to either owner on a human-led Hybrid track. */
+export function isHumanLedHybrid(track: Track): boolean {
+  return track.ownership === 'hybrid' && track.guards?.includes(HUMAN_LED_GUARD) === true;
 }
 
 /** True when the human does this bubble's work: every bubble on a user track, the picked ones on a hybrid track. */

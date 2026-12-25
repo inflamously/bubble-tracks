@@ -56,7 +56,8 @@ export const HELP = `bubble-tracks — the bubble language
   tracks [--closed | --all]     list the tracks, current marked →; closed ones are hidden unless
                                 --closed (only closed) or --all (everything)
   close <name> --force          finish and archive a track: read-only for good, no reopen. Also closes
-                                all its forks (side tracks stay open) and pops its parent bubble
+                                all its forks (side tracks stay open). Standard parent bubbles finish
+                                automatically. On forks, human-led Hybrid parents wait for acceptance
   delete <name> --force         delete a track (not the current one, unless it is a draft)
   fork [N] <name>               build on bubble N in a child track <name>; the bubble waits for it. Makes it current
   diverge [N] <name> [title]    go a different direction from bubble N in a side track <name> (titled after
@@ -102,8 +103,9 @@ export const HELP = `bubble-tracks — the bubble language
   answer [N] <text> | answer [N] -
                                 keep (or clear) the human's own words on a fog that stays fog
   fill [N] <title>              the human's content for a fog bubble: fog -> todo
-  done                          pop the active bubble, after the human's yes to its review. The last one closes the track (and its
-                                forks, and a parent whose last bubble it pops): no ask, no reopen
+  done                          pop the active bubble after the human accepts it. The last one closes the
+                                track and its forks for good. Automatic completion of parent bubbles
+                                stops at each human-led Hybrid parent for separate acceptance
 
   research [N] [focus]          print the research workflow and bubble N's context, to run once
                                 (subagents welcome); it changes nothing itself

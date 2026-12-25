@@ -472,4 +472,27 @@ describe('e2e: a development track from sketch to close', () => {
     step(['done'], [/S ●──◆──◐ F/, /Human-led Hybrid — Honor a pause\. Otherwise continue as agreed without asking again\. Ask only for a missing choice\. Start only delegated work\. The next result needs fresh acceptance\.$/]);
     step(['done'], /all done — closed track "rooms"/);
   });
+
+  describe('fork: a human-led parent needs its own acceptance', () => {
+    step(['help'], [/human-led Hybrid parents wait for acceptance/, /stops at each human-led Hybrid parent/]);
+    step(['create', 'report', 'Board report', '--ownership', 'hybrid'], /ownership: hybrid/);
+    step(['guard', 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.'], /guards \(before you act\)/);
+    step(['add', 'Report totals'], /S ◐ F/);
+    step(['own', '1'], /S ◈ F/);
+    step(['fork', 'counts'], /forked "Report totals"/);
+    step(['add', 'Count visits'], /S ◐ F/);
+    step(['switch', 'report'], /S ◈ F/);
+    step(['done'], /waits for its fork counts\.json/, 1);
+    step(['insert', 'at', '1', 'Check sources'], /S ◐──◇ F/);
+    step(['fork', 'sources'], /forked "Check sources"/);
+    step(['add', 'Check records'], /S ◐ F/);
+    step(['close', 'counts', '--force'], [/closed track "counts"/, /parent #2 "Report totals" in report\.json stays open for human acceptance/]);
+    step(['review'], /after a yes: parent "Check sources" in report\.json will need separate human acceptance/);
+    step(['done'], [/all done — closed track "sources"/, /fork finished — parent #1 "Check sources" in report\.json stays open for human acceptance/]);
+    step(['switch', 'report'], [/S ◐──◇ F/, /Review this parent separately/]);
+    step(['review'], /review #1 "Check sources"/);
+    step(['done'], [/S ●──◈ F/, /"Report totals" is the human's to do/, /Review this parent separately/]);
+    step(['review'], /review #2 "Report totals"/);
+    step(['done'], /all done — closed track "report"/);
+  });
 });

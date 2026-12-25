@@ -57,7 +57,9 @@ Rules:
 - Merge choices, assignments, pending acceptance and evidence gaps into `handoff`. Preserve unrelated notes. Resume at the pending decision without repeating a review or inferring acceptance. Recheck changed work.
 - Once the agent requests clarification, the decision remains pending until the human resolves it. Save the open question in `handoff` for the next session. Answer follow-up questions without closing the bubble or advancing work that depends on the answer. Never reinterpret the original ambiguous reply as authorization.
 - Stop for read-only review before completion for either owner. “I’m done” requests review. Check the actual outcome, boundaries, guards and missed cases. Allow valid alternatives. Report evidence and gaps. Passing checks never authorize `done`. Questions, fixes, inserting a bubble or revising the plan keep the result open.
-- Offer to accept and continue or accept and pause. Before the last `done` or `close` on a fork, get explicit acceptance for each affected parent outcome as described in the skill.
+- Offer to accept and continue or accept and pause.
+- Before the last `done` or an early `close` on a human-led fork, get explicit acceptance for any standard parent results that will complete automatically.
+- Each human-led parent stays open for either owner. When continuing, `switch` to the named parent track. Review the parent when active. Wait for explicit acceptance of that parent before running `done` there. Repeat for each human-led ancestor.
 - On explicit acceptance retire the resolved decision, record a pause or the chosen approach in `handoff` and run `done` once. Respect closure and typed commands.
 - After either owner's work, follow the human's choice. If the human asks to pause, stop before the next step. Handle fog before choosing an approach.
 - Use the approach the human chose for the next bubble, earlier or with acceptance. Do not ask again. If undecided, ask only how to work on the next bubble. Acceptance alone never delegates work.

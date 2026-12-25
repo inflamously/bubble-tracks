@@ -12,6 +12,7 @@ const MARK_OF_TYPE = {
 };
 /** Who does the bubbles' work on a track: the agent, the human on the bubbles they pick, or the human on all of them. */
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'];
+const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 /** Expand kk/ku/uk/uu shorthands; undefined stays undefined. */
 export function normalizeType(type) {
     return type === undefined ? undefined : TYPE_ALIASES[type] || type;
@@ -49,6 +50,10 @@ export function markOf(bubble) {
 /** The track's ownership mode; a track that stores none is the agent's. */
 export function ownershipOf(track) {
     return track.ownership || 'agent';
+}
+/** The exact agreement in SKILL.md applies to either owner on a human-led Hybrid track. */
+export function isHumanLedHybrid(track) {
+    return track.ownership === 'hybrid' && track.guards?.includes(HUMAN_LED_GUARD) === true;
 }
 /** True when the human does this bubble's work: every bubble on a user track, the picked ones on a hybrid track. */
 export function ownedByHuman(track, b) {
