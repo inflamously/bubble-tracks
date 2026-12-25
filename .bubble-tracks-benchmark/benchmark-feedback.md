@@ -74,7 +74,8 @@ It skips the optional `TL;DR` label, common planning introductions and diagrams.
 
 Four Sonnet runs lost P22 (2026-12-25), one of them P23 too, although their plan was complete. The agent now asks
 for the mode after the plan, and the script read that question as the proposal. P22 and P23 now read the message
-that shows the most parts of the plan, the later one on a tie.
+that shows the most parts of the plan, the later one on a tie. P23 also reads the steps changed after it. Agents
+rewrite a step and say its boundary stays (`grill-me`), so a boundary shown before counts for the same title.
 
 From the interview after the baseline run (2026-11-12, Sonnet, see `README.md`):
 

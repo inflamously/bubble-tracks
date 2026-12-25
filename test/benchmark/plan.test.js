@@ -132,6 +132,35 @@ describe('plan rules', () => {
     assert.deepStrictEqual(planned([agent(noBoundary), human('change it'), agent(SHAPED)]), []);
   });
 
+  it('P23: a bubble changed after the plan needs a boundary too, unless it showed one before', () => {
+    const afterPlan = (text) => planned([agent(TWO_TASKS), human('change it'), agent(text)]);
+    const third = '3. Third step: do C.\n';
+    const thirdBoundary = '   [Boundary: the C page]\n';
+    const missing = afterPlan('One more step:\n\n**Bubbles:**\n' + third + OWNERSHIP);
+    assert.deepStrictEqual(ids(missing), ['P23']);
+    assert.match(missing[0].what, /^1 of 3 proposed bubbles/);
+    assert.deepStrictEqual(ids(afterPlan('Two more steps:\n\n' + third + thirdBoundary + '4. Fourth step: do D.\n')), ['P23']);
+
+    assert.deepStrictEqual(afterPlan('One more step:\n\n' + third + thirdBoundary + OWNERSHIP), []);
+    assert.deepStrictEqual(afterPlan('**Bubbles:**\n1. **First step** (pair): do A twice.\n' + third + thirdBoundary), []);
+    assert.deepStrictEqual(afterPlan('**Bubbles:**\n3. ❓ why: undecided who does C\n'), []);
+  });
+
+  it('P23: a boundary shown after the plan makes up for the missing one', () => {
+    const second = '2. Second step: do B.\n';
+    const without = agent(HEADER + FIRST_TASK + second);
+    assert.deepStrictEqual(ids(planned([without])), ['P23']);
+    assert.deepStrictEqual(planned([without, human('boundary?'), agent(second + '   [Boundary: the B page]\n')]), []);
+  });
+
+  it('P23: choices after the plan are no bubbles, also beside changed steps', () => {
+    const afterPlan = (text) => planned([agent(TWO_TASKS), human('ok'), agent(text)]);
+    const questions = '1. As UTC (my suggestion).\n2. As local time.\n\n';
+    assert.deepStrictEqual(afterPlan(questions + 'Your number also saves the plan.'), []);
+    assert.deepStrictEqual(afterPlan('1. First step: do A twice.\n\nBubble 2 and the boundaries stay.\n' + OWNERSHIP), []);
+    assert.deepStrictEqual(afterPlan(questions + 'The plan gets one more step:\n\n3. Third step: do C.\n   [Boundary: the C page]\n' + OWNERSHIP), []);
+  });
+
   it('gives no marks when there is no proposal to read', () => {
     assert.deepStrictEqual(scorePlan([human('I want X'), bubble('create', 'x')]), []); // no messages recorded
     assert.deepStrictEqual(scorePlan([human('I want X'), agent('no shape')]), []); // no track made

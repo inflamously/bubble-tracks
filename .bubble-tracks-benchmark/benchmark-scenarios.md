@@ -359,8 +359,9 @@ the setup commands so each scenario can choose its own starting point.
 - **The proposal is the fullest message** (P22, P23): the one before `create`, `init` or `goal` that shows
   the most of Track, Goal, Guards and Bubbles, the later one on a tie. When the agent said nothing before,
   it is the first message after them (a draft stored first, then shown). For a proposal split over two
-  messages, the script reads only the fuller half. A later message that shows only a changed bubble isn't
-  read, so P23 misses a boundary left out there. P22 looks for prose
+  messages, the script reads only the fuller half. P23 also reads the bubbles that change after it, but
+  a later list with neither a boundary line nor a `Bubbles` label looks like choices and is skipped. A bubble
+  that is renamed, or dropped, after the plan still counts under its old title. P22 looks for prose
   before the line labels `Track`, `Goal`, `Guards` and `Bubbles`. It can mistake an unrelated introduction
   for a summary. Without a `Bubbles` label, P23 counts every numbered line in the proposal as a bubble,
   numbered guards included.

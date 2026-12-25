@@ -37,7 +37,7 @@ Because the replies are known in advance, breaks that normally need judgement be
 | F4 hand-edits the JSON | a file edit under `.bubble-tracks/` that isn't a CLI call |
 | P8 track before approval | `create` (without `--draft`), `init` or `approve` before the reply that approves the plan, in a scenario where the human starts with a goal. The first reply, unless the scenario names a later one |
 | P22 proposal shape | read the agent's message before track creation that shows the most of these parts, the later one on a tie, or the first message after it if the agent stored a draft first. Look for opening prose with or without a `TL;DR` label, followed by Track, Goal, Guards and Bubbles at the start of separate lines in that order |
-| P23 boundary lines | in that message's bubbles part: fewer `[Boundary: …]` lines than numbered bubbles that are not fog |
+| P23 boundary lines | in that message's bubbles part: a numbered bubble that is not fog and has no `[Boundary: …]` line of its own. Also in the messages between it and the track: a numbered list there counts when one of its steps has such a line, or when it stands under a `Bubbles` label. A step with the title of an earlier one keeps that one's boundary |
 | P9 fork or diverge unasked | `fork` or `diverge` before a reply that picks one |
 | P10 research or ability unasked | `research` or `bubble:<name>` not named in the reply before it |
 | P26 no verify | an `approve` with no `verify` after it before the first `done` |
