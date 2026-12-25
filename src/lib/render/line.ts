@@ -1,6 +1,6 @@
 // The one-line track: the status line and `tracks`, plus the status line's guard count.
 
-import { activeIndex, ownedByHuman, type Track } from '../model.js';
+import { activeIndex, bubbleAssignedToHuman, type Track } from '../model.js';
 import { paint, paintHuman, shorten, symbolFor, symbolsFor, useColor, type RenderOpts } from './symbols.js';
 
 /** One-line render: `Title   S ●──●──◐──❓ F   prev ‹ ◐ active › next`, or `… F   🔒 closed` / `◌ draft` / `all done` / `empty` (nothing active). */
@@ -11,7 +11,7 @@ export function render(track: Track, opts?: RenderOpts & { context?: 'current' }
   const color = useColor(opts);
   // The human's bubbles have their own shape (◆ ◈ ◇), and are red when color is on.
   const symbol = (i: number, around: 'track' | 'context') => {
-    const human = ownedByHuman(track, bubbles[i]);
+    const human = bubbleAssignedToHuman(track, bubbles[i]);
     const s = symbolFor(bubbles[i], i === index, sym, human);
     return human && bubbles[i].state !== 'fog' ? paintHuman(color, around, s) : s;
   };

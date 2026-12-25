@@ -78,7 +78,7 @@ async function main(): Promise<number> {
     return 2;
   }
   // Ownership gate: the human does this bubble's work, so the agent's edits wait until they hand it back.
-  if (lib.ownedByHuman(found.track, active)) {
+  if (lib.bubbleAssignedToHuman(found.track, active)) {
     process.stderr.write(
       `Active bubble "${active.title}" is the human's to do — don't do its work yourself. ` +
         `Hint from the project: where it stands (its exact place), the steps, what to check. ` +

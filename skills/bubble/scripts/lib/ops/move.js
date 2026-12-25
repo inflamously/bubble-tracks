@@ -1,5 +1,5 @@
 // Move bubbles within the track, or to another one.
-import { resolveRange, ensureId, ownedByHuman, ownershipOf } from '../model.js';
+import { resolveRange, ensureId, isTrackHybrid, startingOwner } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 /** Move a bubble (or N:M block) so it starts at position `to` in the resulting track. The notes that mention a shifted bubble by number follow. */
 export function move(track, spec, to) {
@@ -20,8 +20,18 @@ export function move(track, spec, to) {
     return `moved ${movedTitles} to ${destinationIndex + 1}${updateNote}`;
 }
 /**
+ * Who owns a bubble on the track it moves to. A user or agent track decides for all its bubbles. A hybrid track keeps
+ * the owner, but an open bubble of the agent's starts over there: the human delegated it on the old track, not on this one.
+ */
+function ownerAfterMove(bubble, target) {
+    if (bubble.owner === null)
+        return null; // a fog nobody has taken
+    const delegatedElsewhere = bubble.owner === 'agent' && bubble.state !== 'done';
+    return isTrackHybrid(target) && !delegatedElsewhere ? bubble.owner : startingOwner(target);
+}
+/**
  * Move a bubble (or N:M block) to the end of another track, state, type and hint included. They get new ids
- * from `target`'s counter. `owner` is kept only where it means something: on the human's bubble, in a hybrid target.
+ * from `target`'s counter, and the owner from ownerAfterMove.
  * Bubbles with a fork or side track are refused: those tracks link back here by id.
  * Notes that mention a bubble by number follow it; a bubble that ends up on the other track is named by title and track.
  */
@@ -39,12 +49,9 @@ export function moveTo(source, spec, target, targetName, sourceName) {
         const copyByOriginal = new Map();
         for (const original of movedBubbles) {
             const { title, state, id: _sourceId, owner: _sourceOwner, ...otherFields } = original;
-            const copy = { title, state };
-            ensureId(target, copy); // Keep the new id directly after state in the saved file.
+            const copy = { title, state, owner: ownerAfterMove(original, target) };
+            ensureId(target, copy); // Keep the new id next to state and owner in the saved file, as add does.
             Object.assign(copy, otherFields);
-            if (ownershipOf(target) === 'hybrid' && ownedByHuman(source, original)) {
-                copy.owner = 'user';
-            }
             target.bubbles.push(copy);
             copyByOriginal.set(original, copy);
         }

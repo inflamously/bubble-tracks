@@ -2,11 +2,11 @@
 // track the bubbles the human picked (own). A hybrid track stays hybrid for good, so its picks are never lost.
 // Agent and user swap freely until the first bubble is popped; after that they only move into hybrid.
 
-import { OWNERSHIPS, ownershipOf, resolve, resolveRange, type Addr, type Bubble, type Ownership, type Track } from '../model.js';
+import { OWNERSHIPS, ownershipOf, resolve, resolveRange, startingOwner, type Addr, type Bubble, type BubbleOwnership, type Ownership, type Track } from '../model.js';
 
 const WHO: Record<Ownership, string> = {
   agent: "the agent does every bubble's work",
-  hybrid: 'the human does the bubbles they pick, the agent does the rest',
+  hybrid: 'the human does the bubbles they pick, delegates the rest to an agent while the agent reviews human artifacts and applies the rest',
   user: "the human does every bubble's work; the agent hints and checks it",
 };
 
@@ -32,9 +32,9 @@ function checkLock(track: Track, mode: Ownership): void {
   if (walked) throw new Error(`ownership is locked at ${old} since the first done — only hybrid is still open; ${NEW_TRACK}`);
 }
 
-/** A user track that turns hybrid marks every bubble as the human's, so none silently moves to the agent. */
-function carryOwners(track: Track, old: Ownership, mode: Ownership): void {
-  if (old === 'user' && mode === 'hybrid') for (const b of track.bubbles) b.owner = 'user';
+/** Give every planned bubble this owner. A fog nobody has taken stays without one. */
+function assignAll(track: Track, owner: BubbleOwnership): void {
+  for (const bubble of track.bubbles) if (bubble.owner !== null) bubble.owner = owner;
 }
 
 /** Set the track's ownership mode. `agent` is the default, so it clears the field. */
@@ -42,9 +42,11 @@ export function setOwnership(track: Track, mode: string): string {
   checkMode(mode);
   checkLock(track, mode);
   const old = ownershipOf(track);
-  carryOwners(track, old, mode);
+  // A track that turns hybrid keeps who had its bubbles, so none silently changes hands. Between agent and user, all of them move.
+  if (mode === 'hybrid' && old !== 'hybrid') assignAll(track, startingOwner(track));
   if (mode === 'agent') delete track.ownership;
   else track.ownership = mode;
+  if (mode !== 'hybrid') assignAll(track, startingOwner(track));
   const change = mode === old ? `stays ${mode}` : `${old} → ${mode}`;
   return `ownership ${change} — ${WHO[mode]}`;
 }
@@ -92,6 +94,6 @@ export function handBack(track: Track, spec: Addr, { force = false }: { force?: 
   if (mode === 'agent') throw new Error("every bubble on an agent track is the agent's already — own N takes one for the human");
   if (mode === 'user') checkTurnsHybrid(mode, force);
   const switched = mode === 'user' ? setOwnership(track, 'hybrid') : '';
-  for (const b of picked) delete b.owner;
+  for (const b of picked) b.owner = 'agent';
   return ownMessage(picked, 'agent', switched);
 }

@@ -117,6 +117,7 @@ test('agent to human to agent: each done advances once, and the gate follows the
   const { run, track, gate } = project(t, 'ownership-handoff');
   assert.ok(track().guards.includes(AGREEMENT));
   run('add', 'Share comparison');
+  run('own', '3', '-');
   assert.equal(gate('comparison.md'), 0);
   const comparison = track();
   run('review');
@@ -168,11 +169,10 @@ test('a human-led handover preserves fog and its saved next step', (t) => {
   assert.equal(track().bubbles[1].state, 'fog');
 });
 
-test('only Hybrid with the exact guard gets the human-led handover', (t) => {
+test('every Hybrid track gets the human-led handover, whatever its guards say; agent and user tracks do not', (t) => {
   const { run } = project(t, 'ownership-existing-track');
-  run('guard', AGREEMENT + ' For this week.');
   run('add', 'Share summary');
-  assert.match(run('done'), /wait for their go/);
+  assert.match(run('done'), /Human-led Hybrid — Honor a pause/);
 
   for (const mode of ['agent', 'user']) {
     run('create', mode, '--ownership', mode);
@@ -182,52 +182,6 @@ test('only Hybrid with the exact guard gets the human-led handover', (t) => {
     const output = run('done');
     assert.match(output, mode === 'user' ? /wait for their go/ : /▶ go on/);
     assert.doesNotMatch(output, /Human-led Hybrid/);
-  }
-});
-
-test('guard saves the exact agreement when only case, spacing or the last full stop differs', (t) => {
-  const { run, track } = project(t, 'ownership-existing-track');
-  const [implement, close] = AGREEMENT.split(/(?<=\.) /);
-  const variants = [AGREEMENT.slice(0, -1), AGREEMENT.toUpperCase(), ` ${AGREEMENT.replace('. ', '.\n\n')} `, implement + close];
-  for (const text of variants) {
-    const output = run('guard', text);
-    assert.match(output, /saved in the exact wording of the human-led agreement/, text);
-    assert.doesNotMatch(output, /⚠/, text);
-    assert.equal(track().guards.at(-1), AGREEMENT, text);
-    run('guard', 'drop', String(track().guards.length));
-  }
-  assert.doesNotMatch(run('guard', AGREEMENT), /exact wording|⚠/); // already exact: nothing to say
-  run('add', 'Share summary');
-  assert.match(run('done'), /Human-led Hybrid — Honor a pause/);
-});
-
-test('guard saves a reworded agreement as typed, and the track stays ordinary Hybrid', (t) => {
-  const { run, track } = project(t, 'ownership-existing-track');
-  const reworded = [
-    ...AGREEMENT.split(/(?<=\.) /), // the two halves as two guards
-    AGREEMENT.replaceAll('Do not', "Don't"),
-    'Ask me before you build anything, and let me sign off before you finish it.',
-  ];
-  for (const text of reworded) {
-    assert.doesNotMatch(run('guard', text), /human-led agreement|⚠/, text);
-    assert.equal(track().guards.at(-1), text);
-  }
-  run('add', 'Share summary');
-  assert.match(run('done'), /wait for their go/);
-});
-
-test('guard corrects the agreement on hybrid tracks only, also when it rewrites a guard', (t) => {
-  const { run, track } = project(t, 'ownership-existing-track');
-  const typed = AGREEMENT.toLowerCase().slice(0, -1);
-  run('guard', 'No new deps.');
-  assert.match(run('guard', String(track().guards.length), typed), /saved in the exact wording/);
-  assert.equal(track().guards.at(-1), AGREEMENT);
-
-  for (const mode of ['agent', 'user']) {
-    run('create', `${mode}-led`, '--ownership', mode);
-    assert.doesNotMatch(run('guard', typed), /exact wording/, mode);
-    assert.match(run('guard', 'show'), new RegExp(`1 +${typed}\\n`), mode);
-    assert.doesNotMatch(run('guard', '1', typed), /exact wording/, mode);
   }
 });
 
@@ -335,15 +289,15 @@ for (const command of [['done'], ['close', 'counts', '--force']]) {
   });
 }
 
-test('a standard parent keeps automatic completion even when the child is human-led', (t) => {
+test('an agent parent keeps automatic completion even when the child is Hybrid', (t) => {
   const { run, read } = project(t, 'ownership-existing-track');
-  run('guard', AGREEMENT + ' For this week.');
+  run('create', 'report');
+  run('add', 'Summarize the counts');
   run('fork', 'counts');
   run('switch', 'counts', '--ownership', 'hybrid');
-  run('guard', AGREEMENT);
   run('add', 'Check totals');
-  assert.match(run('done'), /fork finished — popped "Summarize the pilot" in library-hours\.json/);
-  assert.ok(read('library-hours').closed);
+  assert.match(run('done'), /fork finished — popped "Summarize the counts" in report\.json/);
+  assert.ok(read('report').closed);
 });
 
 test('review does not skip unfinished work in the child or an intermediate parent', (t) => {
@@ -369,8 +323,8 @@ test('draft and ownership gates are independent of the agreement and of approval
   run('guard', AGREEMENT);
   run('add', 'Filter tasks');
   assert.equal(gate('tasks.js'), 2);
-  // A guard alone cannot set an owner. The agent has to record the choice before approval.
-  assert.equal(track().bubbles[0].owner, undefined);
+  // A new bubble belongs to both. Taking it alone, or handing it over, is the human's choice.
+  assert.equal(track().bubbles[0].owner, 'user+agent');
   run('own', '1');
   run('approve');
   assert.equal(gate('tasks.js'), 2);

@@ -2,7 +2,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { loadTrack, saveTrack } from '../store.js';
-import { isHumanLedHybrid } from '../model.js';
+import { isTrackHybrid } from '../model.js';
 import { closeIfDone } from './close.js';
 import { linked, parentOf } from './follow.js';
 /** A track is finished when it's closed, or has bubbles and all are done (an empty, unsketched track isn't). */
@@ -34,7 +34,7 @@ function* affectedParents(childFile, child) {
             return;
         seen.add(p.file);
         const parentFile = path.relative(path.dirname(childFile), p.file).split(path.sep).join('/');
-        const waits = isHumanLedHybrid(p.track);
+        const waits = isTrackHybrid(p.track);
         yield { ...p, parentFile, waits };
         if (waits || !finishesTrack(p.track, p.bubble))
             return;

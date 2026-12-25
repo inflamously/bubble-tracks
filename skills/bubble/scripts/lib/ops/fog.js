@@ -1,5 +1,5 @@
 // The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
-import { markOf, normalizeMark, resolve, resolveRange } from '../model.js';
+import { markOf, normalizeMark, resolve, resolveRange, startingOwner } from '../model.js';
 import { missingBoundaryWarning } from './boundary.js';
 import { titleNote } from './rename.js';
 /**
@@ -107,6 +107,7 @@ export function fill(track, addr, title = '') {
         throw new Error('fill needs a title, or predict N <title> first');
     b.title = chosen;
     b.state = 'todo';
+    b.owner ??= startingOwner(track); // an owner picked while it was fog stays
     delete b.prediction;
     const warning = missingBoundaryWarning(track, [track.bubbles.indexOf(b) + 1]);
     const note = titleNote(b.title) + (warning && `\n${warning}`);

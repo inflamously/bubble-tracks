@@ -99,8 +99,8 @@ test('moveTo: block goes to the end of the target with new ids; linked bubbles s
   assert.strictEqual(T.moveTo(t, '2:3', target, 'other'), 'moved "B", "C" to track "other"');
   assert.strictEqual(titles(t), 'ADE');
   assert.deepStrictEqual(target.bubbles.slice(1), [
-    { title: 'B', state: 'todo', id: 2, hints: ['b note'] },
-    { title: 'C', state: 'done', id: 3 },
+    { title: 'B', state: 'todo', owner: 'agent', id: 2, hints: ['b note'] },
+    { title: 'C', state: 'done', owner: 'agent', id: 3 },
   ]);
   assert.strictEqual(target.nextId, 4);
   t.bubbles[1].sides = ['side.json'];
@@ -234,8 +234,25 @@ test('an old file loads: uk reads as predict, uu as research, kk and ku as no ma
   const t = T.loadTrack(file);
   assert.deepStrictEqual(t.bubbles.map(T.markOf), [undefined, undefined, 'predict', 'research']);
   assert.deepStrictEqual(t.bubbles.map((bubble) => bubble.fogtype), types); // an old file calls the field type: it loads as fogtype
-  assert.deepStrictEqual(Object.keys(t.bubbles[0]), ['title', 'state', 'fogtype']); // in the same place, and type is gone
+  assert.deepStrictEqual(Object.keys(t.bubbles[0]), ['title', 'state', 'fogtype', 'owner']); // in the same place, and type is gone
   assert.strictEqual(T.markOf({ title: '???', state: 'fog', fogtype: 'unknown-unknown', mark: 'predict' }), 'predict'); // a mark wins
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('an old file loads: a bubble without an owner gets the one it had, and the file stays as it is', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-old-'));
+  const file = path.join(dir, 'old.json');
+  const bubbles = [{ title: 'A', state: 'done' }, { title: 'B', state: 'todo', owner: 'user' }, { title: 'C', state: 'todo' }, { title: '???', state: 'fog' }];
+  const ownersOf = (track) => {
+    const text = JSON.stringify(track);
+    fs.writeFileSync(file, text);
+    const loaded = T.loadTrack(file);
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), text);
+    return loaded.bubbles.map((bubble) => bubble.owner);
+  };
+  assert.deepStrictEqual(ownersOf({ title: 'Old', ownership: 'hybrid', bubbles }), ['agent', 'user', 'agent', null]);
+  assert.deepStrictEqual(ownersOf({ title: 'Old', ownership: 'user', bubbles }), ['user', 'user', 'user', null]);
+  assert.deepStrictEqual(ownersOf({ title: 'Old', bubbles: [bubbles[0], bubbles[2], bubbles[3]] }), ['agent', 'agent', null]);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

@@ -35,7 +35,7 @@ function describeWhatFollows(file, track, activeIndex) {
         return 'after a yes: nothing follows — this finishes the plan';
     if (following.state === 'fog')
         return `after a yes: an unplanned step, the human plans it${following.why ? ` (why: ${following.why})` : ''}`;
-    const whose = lib.ownedByHuman(track, following) ? " — the human's to do" : '';
+    const whose = lib.bubbleAssignedToHuman(track, following) ? " — the human's to do" : '';
     const places = following.boundary ? ` [${following.boundary}]` : '';
     const hints = (following.hints || []).map((hint, index) => `\n↳ ${index + 1} ${hint}`).join('');
     return `after a yes: "${following.title}"${places}${whose}${hints}`;

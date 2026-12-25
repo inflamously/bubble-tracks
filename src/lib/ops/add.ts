@@ -1,32 +1,53 @@
 // Add a todo or fog bubble, at the end or at a position (insert).
 
-import { ensureId, type Addr, type Bubble, type Track } from '../model.js';
+import { ensureId, startingOwner, type Addr, type Bubble, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
 
-/** `why` (fog only) is the one-line reason the fog exists; without it the message asks for one.
- *  An insert shifts the bubbles after it, so the notes that mention them by number follow. */
-export function add(
-  track: Track,
-  title: string | undefined,
-  { fog = false, at, why }: { fog?: boolean; at?: Addr; why?: string } = {}
-): string {
-  const bubbles = track.bubbles;
-  const bubble: Bubble = fog ? { title: title || '???', state: 'fog' } : { title: title || '', state: 'todo' };
-  if (!bubble.title) throw new Error('add needs a title');
-  if (fog && why) bubble.why = why;
+interface AddOptions {
+  fog?: boolean;
+  at?: Addr; // the position to insert at; without it the bubble goes to the end
+  why?: string; // fog only: the one-line reason the fog exists
+}
+
+/** A fog has no owner yet: fill gives it one. */
+function createBubble(track: Track, title: string | undefined, { fog, why }: AddOptions): Bubble {
+  if (fog) return { title: title || '???', state: 'fog', owner: null, ...(why && { why }) };
+  if (!title) throw new Error('add needs a title');
+  return { title, state: 'todo', owner: startingOwner(track) };
+}
+
+/** Put the bubble at position `at`. The bubbles after it shift, so the notes that mention them by number follow: returns the note on that. */
+function insertAt(track: Track, bubble: Bubble, at: Addr): string {
+  const index = Number(at) - 1;
+  if (!Number.isInteger(index) || index < 0 || index > track.bubbles.length) throw new Error(`bad position "${at}"`);
+
+  const before = [...track.bubbles];
+  track.bubbles.splice(index, 0, bubble);
+
+  const placeAfterInsert = placeAmong(track.bubbles, (gone) => `"${gone.title}"`);
+  return mentionsNote(renumberMentions(before, placeAfterInsert, before, track));
+}
+
+/** What the CLI says about the new bubble; a fog without a reason asks for one. */
+function describeAdded(track: Track, bubble: Bubble): string {
+  if (bubble.state !== 'fog') return `added bubble "${bubble.title}"${titleNote(bubble.title)}`;
+
+  const position = track.bubbles.indexOf(bubble) + 1;
+  const reason = bubble.why ? `why: ${bubble.why}` : `no reason yet, say why it's unclear: why ${position} <text>`;
+  return `added fog "${bubble.title}" — ${reason}`;
+}
+
+export function add(track: Track, title: string | undefined, options: AddOptions = {}): string {
+  const bubble = createBubble(track, title, options);
   let mentions = '';
-  if (at !== undefined) {
-    const pos = Number(at) - 1;
-    if (!Number.isInteger(pos) || pos < 0 || pos > bubbles.length) throw new Error(`bad position "${at}"`);
-    const before = [...bubbles];
-    bubbles.splice(pos, 0, bubble);
-    mentions = mentionsNote(renumberMentions(before, placeAmong(bubbles, (gone) => `"${gone.title}"`), before, track));
+
+  if (options.at === undefined) {
+    track.bubbles.push(bubble);
   } else {
-    bubbles.push(bubble);
+    mentions = insertAt(track, bubble, options.at);
   }
+
   ensureId(track, bubble);
-  if (!fog) return `added bubble "${bubble.title}"${titleNote(bubble.title)}${mentions}`;
-  const n = bubbles.indexOf(bubble) + 1;
-  return `added fog "${bubble.title}"` + (why ? ` — why: ${why}` : ` — no reason yet, say why it's unclear: why ${n} <text>`) + mentions;
+  return describeAdded(track, bubble) + mentions;
 }

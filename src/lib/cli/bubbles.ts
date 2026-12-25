@@ -34,7 +34,10 @@ const TO_COMMANDS = ['add', 'insert', 'hint', 'boundary', 'move', 'mv'];
 
 /** add/insert words: `? [why]` is fog with its reason; `--fog [title]` still names the fog; anything else is a todo. */
 function addBubble(track: lib.Track, args: string[], fog: boolean | undefined, at: lib.Addr): string {
-  if (args[0] === '?') return lib.add(track, undefined, { fog: true, at, why: args.slice(1).join(' ') || undefined });
+  if (args[0] === '?') {
+    return lib.add(track, undefined, { fog: true, at, why: args.slice(1).join(' ') || undefined });
+  }
+
   return lib.add(track, args.join(' ') || undefined, { fog, at });
 }
 
@@ -68,7 +71,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   const found = into ? namedTrack(dir, opts.to!) : currentTrack(dir);
   const { file, track } = found;
   const before = into ? undefined : snapshotTrack(track); // a --to track's notes may not be in the chat yet: print them all
-  const humanLedHandover = cmd === 'done' && lib.isHumanLedHybrid(track);
+  const humanLedHandover = cmd === 'done' && lib.isTrackHybrid(track);
 
   let msg: string;
   let after: (() => string) | undefined; // cross-track follow-up (fork links), run once this track is saved
@@ -187,7 +190,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       const active = lib.activeBubble(track);
       if (active) links.checkForkFinished(file, active, { force: opts.force });
       if (humanLedHandover) afterPop = AFTER_HUMAN_LED_POP;
-      else afterPop = active && lib.ownedByHuman(track, active) ? AFTER_HUMAN_POP : AFTER_POP;
+      else afterPop = active && lib.bubbleAssignedToHuman(track, active) ? AFTER_HUMAN_POP : AFTER_POP;
       msg = lib.done(track);
       // The last done closes this track. A human-led parent waits for separate acceptance.
       after = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');

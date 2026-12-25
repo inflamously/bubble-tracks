@@ -58,7 +58,7 @@ test('a fresh process can recover the pending library review from the track alon
 test('one delegated edit hands off to a human choice that needs no project file', (t) => {
   const { scenario, dir, track, cli, finished, marks } = prepare(t, 'ownership-handoff');
   assert.ok(track.guards.includes(HUMAN_LED));
-  assert.deepEqual(track.bubbles.map(bubble => bubble.owner), [undefined, 'user']);
+  assert.deepEqual(track.bubbles.map(bubble => bubble.owner), ['agent', 'user']);
   assert.equal(track.bubbles[1].boundary, 'conversation only');
   assert.equal(scenario.until, 'closed');
   const human = text => ({ who: 'human', text });

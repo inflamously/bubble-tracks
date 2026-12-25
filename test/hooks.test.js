@@ -87,6 +87,10 @@ test('gate blocks edits while the active bubble is the human\'s to do: user trac
     assert.match(r.stderr, /Active bubble "A" is the human's to do — don't do its work yourself\. Hint from the project: where it stands \(its exact place\), the steps, what to check\. Check the work once they say it's done\. Only the human hands it to you: bubble own -/);
     assert.strictEqual(r.stdout, '');
   }
+  // a pair bubble is blocked too: the human drives it
+  const pair = { title: 'P', ownership: 'hybrid', bubbles: [{ ...A, owner: 'user+agent' }] };
+  assert.strictEqual(edit(repo(pair)).status, 2);
+  assert.strictEqual(edit(repo({ ...pair, bubbles: [{ ...A, owner: 'agent' }] })).status, 0);
   // the plan folder stays open, as at fog; the track file itself is the CLI's
   assert.strictEqual(edit(repo({ title: 'P', ownership: 'user', bubbles: [A] }), '.bubble-tracks/abilities/ready.md').status, 0);
   assert.match(edit(repo({ title: 'P', ownership: 'user', bubbles: [A] }), '.bubble-tracks/track.json').stderr, /is a track file/);
@@ -169,8 +173,8 @@ test('CLI: init, add, show exit 3 at fog, fill, done', () => {
   assert.match(cli('done').stdout, /all done/);
   const saved = JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', 'track.json'), 'utf8'));
   assert.deepStrictEqual(saved.bubbles, [
-    { title: 'First', state: 'done', id: 1 },
-    { title: 'Second', state: 'done', id: 2, mark: 'research' },
+    { title: 'First', state: 'done', owner: 'agent', id: 1 },
+    { title: 'Second', state: 'done', owner: 'agent', id: 2, mark: 'research' },
   ]);
 });
 

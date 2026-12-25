@@ -12,8 +12,8 @@ const MARK_OF_TYPE = {
 };
 /** Who does the bubbles' work on a track: the agent, the human on the bubbles they pick, or the human on all of them. */
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'];
-/** The human-led agreement from SKILL.md. Every reader compares the exact text, so the guard op saves exactly this. */
-export const HUMAN_LED_GUARD = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+/** The owner a planned bubble starts with. On a user or agent track every bubble has this one. */
+const OWNER_OF_MODE = { user: 'user', hybrid: 'user+agent', agent: 'agent' };
 /** Expand kk/ku/uk/uu shorthands; undefined stays undefined. */
 export function normalizeType(type) {
     return type === undefined ? undefined : TYPE_ALIASES[type] || type;
@@ -35,12 +35,26 @@ export function normalizeMark(word) {
     return MARK_OF_TYPE[type];
 }
 /** An old file calls a bubble's fogtype `type`: move it over, in the same place, so the rest of the code reads one name. */
+function readOldFogtype(bubble) {
+    if (!('type' in bubble))
+        return bubble;
+    const fields = Object.entries(bubble).filter(([field]) => field !== 'fogtype');
+    return Object.fromEntries(fields.map(([field, value]) => [field === 'type' ? 'fogtype' : field, value]));
+}
+/** An old file names an owner only on the human's bubbles of a hybrid track. Without one, a user track's bubble is the human's and any other is the agent's. */
+function readOldOwner(track, bubble) {
+    if (bubble.owner !== undefined)
+        return bubble;
+    if (bubble.state === 'fog')
+        return { ...bubble, owner: null };
+    return { ...bubble, owner: track.ownership === 'user' ? 'user' : 'agent' };
+}
+/** Bring a track from an old file up to the fields the code reads. The file itself changes only when the track is saved. */
 export function readOldFields(track) {
     track.bubbles = track.bubbles.map((bubble) => {
-        if (!bubble || typeof bubble !== 'object' || !('type' in bubble))
+        if (!bubble || typeof bubble !== 'object')
             return bubble;
-        const fields = Object.entries(bubble).filter(([field]) => field !== 'fogtype' || !('type' in bubble));
-        return Object.fromEntries(fields.map(([field, value]) => [field === 'type' ? 'fogtype' : field, value]));
+        return readOldOwner(track, readOldFogtype(bubble));
     });
     return track;
 }
@@ -52,14 +66,18 @@ export function markOf(bubble) {
 export function ownershipOf(track) {
     return track.ownership || 'agent';
 }
-/** The exact agreement in SKILL.md applies to either owner on a human-led Hybrid track. */
-export function isHumanLedHybrid(track) {
-    return track.ownership === 'hybrid' && track.guards?.includes(HUMAN_LED_GUARD) === true;
+/** On a hybrid track the human leads: no result counts before they accept it, whoever owns the bubble. */
+export function isTrackHybrid(track) {
+    return track.ownership === 'hybrid';
 }
-/** True when the human does this bubble's work: every bubble on a user track, the picked ones on a hybrid track. */
-export function ownedByHuman(track, b) {
+/** The owner a bubble gets on this track when nobody has picked one. */
+export function startingOwner(track) {
+    return OWNER_OF_MODE[ownershipOf(track)];
+}
+/** True when the human does this bubble's work or drives it as a pair, so the agent's edits wait: every bubble on a user track, theirs and the shared ones on a hybrid track. */
+export function bubbleAssignedToHuman(track, bubble) {
     const mode = ownershipOf(track);
-    return mode === 'user' || (mode === 'hybrid' && b.owner === 'user');
+    return mode === 'user' || (mode === 'hybrid' && (bubble.owner === 'user' || bubble.owner === 'user+agent'));
 }
 /** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */
 export function ensureId(track, b) {

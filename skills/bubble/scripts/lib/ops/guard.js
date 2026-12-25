@@ -1,8 +1,4 @@
 // What not to do on the way (the track's guards), set by the plan step and read before acting.
-import { HUMAN_LED_GUARD } from '../model.js';
-/** A guard text without case, spacing and the last full stop: the differences that don't change the agreement. */
-const plainText = (text) => text.replace(/\s+/g, '').replace(/\.$/, '').toLowerCase();
-const PLAIN_AGREEMENT = plainText(HUMAN_LED_GUARD);
 const guardCount = (n) => `${n} guard${n === 1 ? '' : 's'}`;
 /** The track's guards, checked to hold guard n (1-based). */
 function guardsWith(track, n, what = '') {
@@ -11,27 +7,17 @@ function guardsWith(track, n, what = '') {
         throw new Error(`no guard ${n}${what}`);
     return guards;
 }
-/**
- * The text to save. On a hybrid track the human-led agreement gets its exact wording back when only case, spacing or the
- * last full stop differ. Any other wording stays as typed: whether it means the agreement is for the skill to settle.
- */
-function guardText(track, text) {
-    return track.ownership === 'hybrid' && plainText(text) === PLAIN_AGREEMENT ? HUMAN_LED_GUARD : text;
-}
-const correctionNote = (typed, saved) => (saved === typed ? '' : ' (saved in the exact wording of the human-led agreement)');
 /** Append a guard: a rule of what not to do. */
 export function addGuard(track, text) {
-    const saved = guardText(track, text);
-    track.guards = [...(track.guards || []), saved];
-    return `guard ${track.guards.length}: ${saved}${correctionNote(text, saved)}`;
+    track.guards = [...(track.guards || []), text];
+    return `guard ${track.guards.length}: ${text}`;
 }
 /** Rewrite guard n in place, keeping its position. */
 export function rewriteGuard(track, n, text) {
     const guards = guardsWith(track, n, " — guard N <text> rewrites guard N; a new guard can't start with a number");
     const old = guards[n - 1];
-    const saved = guardText(track, text);
-    guards[n - 1] = saved;
-    return `guard ${n}: "${old}" → "${saved}"${correctionNote(text, saved)}`;
+    guards[n - 1] = text;
+    return `guard ${n}: "${old}" → "${text}"`;
 }
 /** Drop guard n; the field goes when it ends up empty. */
 export function dropGuard(track, n) {

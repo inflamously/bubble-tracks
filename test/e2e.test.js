@@ -298,7 +298,7 @@ describe('e2e: a development track from sketch to close', () => {
   describe('ownership lock: a walked track only moves into hybrid', () => {
     step(['switch', 'dev', '--ownership', 'user'], /ownership is locked at agent since the first done — only hybrid is still open; a different mode is a new track: diverge <name>/, 1);
     step(['switch', 'dev', '--ownership', 'user', '--force'], /ownership is locked at agent/, 1); // nothing forces it
-    step(['switch', 'dev', '--ownership', 'hybrid'], [/ownership agent → hybrid — the human does the bubbles they pick, the agent does the rest/, /◆ ownership: hybrid — /]);
+    step(['switch', 'dev', '--ownership', 'hybrid'], [/ownership agent → hybrid — the human does the bubbles they pick, /, /◆ ownership: hybrid — /]);
     step(['switch', 'dev', '--ownership', 'agent'], /a hybrid track stays hybrid — own N and own N - move single bubbles; a different mode is a new track: diverge <name>/, 1);
     step(['switch', 'dev', '--ownership', 'hybrid'], /ownership stays hybrid — /);
     it('dev.json is hybrid for good', () => assert.strictEqual(read('dev').ownership, 'hybrid'));
@@ -311,12 +311,12 @@ describe('e2e: a development track from sketch to close', () => {
     step(['own', '2:3', '-'], [/"Check input", "Pick output format" are the agent's to do/, /S ●──◐──○ F/]);
     step(['own', '1'], /"Parse input" is done — a done bubble keeps its owner/, 1);
     step(['own', '2', 'mine'], /usage: own \[N \| N:M\] \| own \[N \| N:M\] -/, 1);
-    it('dev.json holds no owner once every bubble is handed back', () => {
-      assert.ok(read('dev').bubbles.every((b) => !('owner' in b)));
+    it('dev.json names the agent on every bubble once they are handed back', () => {
+      assert.ok(read('dev').bubbles.every((b) => b.owner === 'agent'));
     });
   });
 
-  describe('fork: finishing the child pops its bubble', () => {
+  describe('fork: finishing the child leaves a hybrid parent for the human', () => {
     step(['fork', '2', 'dev-check'], [/forked "Check input" into track "dev-check"/, /⑂ fork of #2 "Check input" in dev.json/]);
     step(['show'], /Check input {3}S F {3}empty/); // an empty track isn't all done
     step(['done'], /the track is empty — add a bubble first/, 1);
@@ -326,9 +326,10 @@ describe('e2e: a development track from sketch to close', () => {
     step(['fog', '2', '--force'], /"Check input" has an open fork: dev-check.json — close or delete it first/, 1);
     step(['done'], /"Check input" waits for its fork dev-check.json — finish that track first/, 1);
     step(['switch', 'dev-check'], /resumed track "dev-check"/);
-    step(['done'], [/popped "Rule list"\nall done — closed track "dev-check": read-only from now on; a follow-up is a diverge or a new track\nfork finished — popped "Check input" in dev.json/, /Check input {3}S ● F {3}🔒 closed/]); // the last done closes it, no ask
+    step(['done'], [/popped "Rule list"\nall done — closed track "dev-check": read-only from now on; a follow-up is a diverge or a new track\nfork finished — parent #2 "Check input" in dev\.json stays open for human acceptance/, /Check input {3}S ● F {3}🔒 closed/]); // the last done closes it, no ask
     step(['add', 'Late'], /track "dev-check" is closed/, 1);
-    step(['switch', 'dev'], [/resumed track "dev"/, /2 {3}● done {3}Check input ⑂ dev-check.json/, /✎ handoff/]);
+    step(['switch', 'dev'], [/resumed track "dev"/, /2 {3}◐ todo {3}Check input ⑂ dev-check.json/, /✎ handoff/]);
+    step(['done'], /2 {3}● done {3}Check input ⑂ dev-check.json/); // accepted on its own
     step(['switch', 'dev', 'Other'], /resumed track "dev" — the title stays "Dev flow"; to rename it: title Other/);
   });
 
@@ -454,57 +455,61 @@ describe('e2e: a development track from sketch to close', () => {
     step(['own', '2', '-'], /this turns the user track hybrid for good \(a hybrid track stays hybrid\) — confirm with the human, then re-run with --force/, 1); // a permanent step: the human confirms first
     it('the refused hand-back changes nothing', () => assert.strictEqual(read('solo').ownership, 'user'));
     step(['own', '2', '-', '--force'], [/"Yours" is the agent's to do\nownership user → hybrid — /, /S ◈──○ F/, /1 {3}◈ todo {3}Mine\n {8}owner: human/]);
-    step(['done'], [/popped "Mine"/, /S ◆──◐ F/, /\n\n⏸ stop — that was their own work, so there is no yes that covers the next step\. Show them the track line and what comes next, and wait for their go\.$/]); // the human's bubble: no "go on"
+    step(['done'], [/popped "Mine"/, /S ◆──◐ F/, /Human-led Hybrid — Honor a pause/]);
     step(['done'], [/popped "Yours"\nall done — closed track "solo"/, /🔒 closed/]); // the last one: nothing comes next, so neither line
+    step(['create', 'diary', 'Diary', '--ownership', 'user'], /created track "diary"/);
+    step(['add', 'Write entry'], /S ◈ F/);
+    step(['add', 'Read it'], /S ◈──◇ F/);
+    step(['done'], [/S ◆──◈ F/, /\n\n⏸ stop — that was their own work, so there is no yes that covers the next step\. Show them the track line and what comes next, and wait for their go\.$/]); // a user track: no "go on"
+    step(['fork', 'diary-check'], /forked "Read it"/);
+    step(['add', 'Fix typos'], /S ◐ F/);
+    step(['done'], /fork finished — popped "Read it" in diary\.json/); // no hybrid parent: it finishes too
     step(['switch', 'track'], /resumed track "track"/);
     step(['own', '1', '-'], /every bubble on an agent track is the agent's already — own N takes one for the human/, 1);
     step(['own', '1'], /this turns the agent track hybrid for good \(a hybrid track stays hybrid\) — confirm with the human, then re-run with --force/, 1);
-    it('the refused own changes nothing', () => assert.ok(!('ownership' in read('track')) && !('owner' in read('track').bubbles[0])));
+    it('the refused own changes nothing', () => assert.ok(!('ownership' in read('track')) && read('track').bubbles[0].owner === 'agent'));
     step(['own', '1', '--force'], [/"One" is the human's to do\nownership agent → hybrid — /, /S ◈ F/]);
     step(['switch', 'track', '--ownership', 'agent'], /a hybrid track stays hybrid — /, 1); // also with nothing done yet
   });
 
   describe('human-led Hybrid: accept and choose how to continue in one reply', () => {
     step(['create', 'rooms', 'Meeting rooms', '--ownership', 'hybrid'], /ownership: hybrid/);
-    step(['guard', 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.'], /guards \(before you act\)/);
-    step(['add', 'Compare rooms'], /S ◐ F/);
-    step(['add', 'Choose room'], /S ◐──○ F/);
-    step(['add', 'Share choice'], /S ◐──○──○ F/);
-    step(['own', '2'], /S ◐──◇──○ F/);
-    step(['done'], [/S ●──◈──○ F/, /◈ "Choose room" is the human's to do\n\nHuman-led Hybrid — Honor a pause\./]);
-    step(['done'], [/S ●──◆──◐ F/, /Human-led Hybrid — Honor a pause\. Otherwise continue as agreed without asking again\. Ask only for a missing choice\. Start only delegated work\. The next result needs fresh acceptance\.$/]);
+    step(['add', 'Compare rooms'], [/S ◈ F/, / {8}owner: human \+ agent/]); // a new bubble belongs to both: the human drives it
+    step(['add', 'Choose room'], /S ◈──◇ F/);
+    step(['add', 'Share choice'], /S ◈──◇──◇ F/);
+    step(['own', '2'], [/S ◈──◇──◇ F/, /"Choose room" is the human's to do/]);
+    step(['own', '1', '-'], [/S ◐──◇──◇ F/, /"Compare rooms" is the agent's to do/]);
+    step(['done'], [/S ●──◈──◇ F/, /◈ "Choose room" is the human's to do\n\nHuman-led Hybrid — Honor a pause\./]);
+    step(['done'], [/S ●──◆──◈ F/, /Human-led Hybrid — Honor a pause\. Otherwise continue as agreed without asking again\. Ask only for a missing choice\. Start only delegated work\. The next result needs fresh acceptance\.$/]);
     step(['done'], /all done — closed track "rooms"/);
   });
 
-  describe('guard: the human-led agreement is saved in its exact wording', () => {
+  describe('owner: a fog has none until it is filled', () => {
     step(['create', 'garden', 'Garden plan', '--ownership', 'hybrid'], /ownership: hybrid/);
-    step(['guard', 'Do not close my work until I accept it.'], /guard 1: Do not close my work until I accept it\.\n/);
-    step(['guard', '1', 'do not implement unless I delegate the bubble. Do not close my work after review until I accept it'], [/→ "Do not implement unless I delegate the bubble\. Do not close my work after review until I accept it\." \(saved in the exact wording of the human-led agreement\)\n/, / {4}1 {2}Do not implement unless I delegate the bubble\. Do not close my work after review until I accept it\./]);
-    step(['add', 'Pick plants'], /S ◐ F/);
-    step(['add', 'Draw beds'], /S ◐──○ F/);
-    step(['done'], /Human-led Hybrid — Honor a pause/);
+    step(['add', '?', 'Which plants survive the shade?'], /→ 1 {3}❓ fog {4}\?\?\?\n {8}why: /);
+    it('garden.json: the fog has no owner', () => assert.strictEqual(read('garden').bubbles[0].owner, null));
+    step(['fill', '1', 'Pick shade plants'], /→ 1 {3}◈ todo {3}Pick shade plants\n {8}owner: human \+ agent/);
     step(['close', 'garden', '--force'], /closed track "garden"/);
   });
 
   describe('fork: a human-led parent needs its own acceptance', () => {
     step(['help'], [/human-led Hybrid parents wait for acceptance/, /stops at each human-led Hybrid parent/]);
     step(['create', 'report', 'Board report', '--ownership', 'hybrid'], /ownership: hybrid/);
-    step(['guard', 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.'], /guards \(before you act\)/);
-    step(['add', 'Report totals'], /S ◐ F/);
+    step(['add', 'Report totals'], /S ◈ F/);
     step(['own', '1'], /S ◈ F/);
     step(['fork', 'counts'], /forked "Report totals"/);
     step(['add', 'Count visits'], /S ◐ F/);
     step(['switch', 'report'], /S ◈ F/);
     step(['done'], /waits for its fork counts\.json/, 1);
-    step(['insert', 'at', '1', 'Check sources'], /S ◐──◇ F/);
+    step(['insert', 'at', '1', 'Check sources'], /S ◈──◇ F/);
     step(['fork', 'sources'], /forked "Check sources"/);
     step(['add', 'Check records'], /S ◐ F/);
     step(['close', 'counts', '--force'], [/closed track "counts"/, /parent #2 "Report totals" in report\.json stays open for human acceptance/]);
     step(['review'], /after a yes: parent "Check sources" in report\.json will need separate human acceptance/);
     step(['done'], [/all done — closed track "sources"/, /fork finished — parent #1 "Check sources" in report\.json stays open for human acceptance/]);
-    step(['switch', 'report'], [/S ◐──◇ F/, /Review this parent separately/]);
+    step(['switch', 'report'], [/S ◈──◇ F/, /Review this parent separately/]);
     step(['review'], /review #1 "Check sources"/);
-    step(['done'], [/S ●──◈ F/, /"Report totals" is the human's to do/, /Review this parent separately/]);
+    step(['done'], [/S ◆──◈ F/, /"Report totals" is the human's to do/, /Review this parent separately/]);
     step(['review'], /review #2 "Report totals"/);
     step(['done'], /all done — closed track "report"/);
   });

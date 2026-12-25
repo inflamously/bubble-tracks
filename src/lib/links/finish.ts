@@ -3,7 +3,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { loadTrack, saveTrack } from '../store.js';
-import { isHumanLedHybrid, type Bubble, type Track } from '../model.js';
+import { isTrackHybrid, type Bubble, type Track } from '../model.js';
 import { closeIfDone } from './close.js';
 import { linked, parentOf } from './follow.js';
 
@@ -37,7 +37,7 @@ function* affectedParents(childFile: string, child: Track) {
     if (!p || p.bubble.state === 'done' || seen.has(p.file)) return;
     seen.add(p.file);
     const parentFile = path.relative(path.dirname(childFile), p.file).split(path.sep).join('/');
-    const waits = isHumanLedHybrid(p.track);
+    const waits = isTrackHybrid(p.track);
     yield { ...p, parentFile, waits };
     if (waits || !finishesTrack(p.track, p.bubble)) return;
     file = p.file;

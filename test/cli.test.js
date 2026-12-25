@@ -27,7 +27,7 @@ test('grammar: optional "bubble" word, one quoted phrase, insert at N ?', () => 
   assert.strictEqual(run('move 2:3 to 1').status, 0);
   assert.strictEqual(titles(track()), 'CAB');
   run('insert', 'at', '2', '?');
-  assert.deepStrictEqual(track().bubbles[1], { title: '???', state: 'fog', id: 4 }); // A B C are 1 2 3
+  assert.deepStrictEqual(track().bubbles[1], { title: '???', state: 'fog', owner: null, id: 4 }); // A B C are 1 2 3
   run('add', '?');
   assert.strictEqual(track().bubbles[4].state, 'fog');
   run('insert', '1', 'Zero', 'first');
@@ -77,7 +77,7 @@ test('multiple tracks: switch creates then resumes, refuses a near miss, tracks 
   assert.match(run('create', 'idea-b').stdout, /created track "idea-b"/);
   run('add', 'other');
   assert.strictEqual(current(), 'idea-b');
-  assert.deepStrictEqual(read('idea-a'), { title: 'Idea A', bubbles: [{ title: 'first', state: 'todo', id: 1 }], nextId: 2 });
+  assert.deepStrictEqual(read('idea-a'), { title: 'Idea A', bubbles: [{ title: 'first', state: 'todo', owner: 'agent', id: 1 }], nextId: 2 });
 
   assert.match(run('switch').stdout, /resumed track "idea-b"/); // bare switch: the current track
   fs.writeFileSync(path.join(dir, '.bubble-tracks', 'current'), 'gone\n');
@@ -423,10 +423,10 @@ test('--to: add, insert and hint write into that track; the current track stays 
   run('insert', 'at', '1', 'First', '--to', 'other');
   run('hint', '2', 'x note', '--to', 'other');
   assert.deepStrictEqual(read('other').bubbles, [
-    { title: 'First', state: 'todo', id: 4 },
-    { title: 'X', state: 'todo', id: 1, hints: ['x note'] },
-    { title: 'Later', state: 'todo', id: 2 },
-    { title: '???', state: 'fog', id: 3 },
+    { title: 'First', state: 'todo', owner: 'agent', id: 4 },
+    { title: 'X', state: 'todo', owner: 'agent', id: 1, hints: ['x note'] },
+    { title: 'Later', state: 'todo', owner: 'agent', id: 2 },
+    { title: '???', state: 'fog', owner: null, id: 3 },
   ]);
   assert.strictEqual(JSON.stringify(read('main')), main);
   assert.strictEqual(current(), 'main');
@@ -493,11 +493,11 @@ test('move --to: bubbles go to the end of the other track with new ids; linked o
   assert.strictEqual(r.status, 0);
   assert.match(r.stdout, /moved "A", "B" to track "other"\n\nO   S ◐──●──○ F/);
   assert.match(r.stdout, /^M   S ◐ F   ◐ C$/m); // then the current track, now without them
-  assert.deepStrictEqual(read('main').bubbles, [{ title: 'C', state: 'todo', id: 3 }]);
+  assert.deepStrictEqual(read('main').bubbles, [{ title: 'C', state: 'todo', owner: 'agent', id: 3 }]);
   assert.deepStrictEqual(read('other').bubbles, [
-    { title: 'X', state: 'todo', id: 1 },
-    { title: 'A', state: 'done', id: 2 },
-    { title: 'B', state: 'todo', id: 3, hints: ['b note'] },
+    { title: 'X', state: 'todo', owner: 'agent', id: 1 },
+    { title: 'A', state: 'done', owner: 'agent', id: 2 },
+    { title: 'B', state: 'todo', owner: 'agent', id: 3, hints: ['b note'] },
   ]);
   assert.strictEqual(current(), 'main');
 
@@ -663,7 +663,7 @@ test('diverge: side track links back by origin; the bubble keeps any state and c
   run('switch', 'track');
   run('diverge', '1', 'side-b');
   run('switch', 'track');
-  assert.deepStrictEqual(track().bubbles[0], { title: 'A', state: 'done', id: 1, sides: ['side-a.json', 'side-b.json'] });
+  assert.deepStrictEqual(track().bubbles[0], { title: 'A', state: 'done', owner: 'agent', id: 1, sides: ['side-a.json', 'side-b.json'] });
   assert.match(run('show').stdout, /A ↗ side-a\.json ↗ side-b\.json/);
   run('move', '1', 'to', '3');
   run('rename', '3', 'A2');
@@ -828,17 +828,18 @@ test('ownership lock: a hybrid track stays hybrid even with nothing done, so its
 
 test('own: the owner field, the line shapes and colors, and how it follows the mode', () => {
   const { run, track, dir } = repo(); // A B C on an agent track
-  const owners = () => track().bubbles.map((b) => b.owner || '-').join('');
+  const owners = () => track().bubbles.map((b) => b.owner).join(' ');
   run('done');
   const refused = run('own', '3'); // turning the agent track hybrid is permanent: refused without --force
   assert.strictEqual(refused.status, 1);
   assert.match(refused.stderr, /this turns the agent track hybrid for good .* re-run with --force/);
-  assert.deepStrictEqual(track().bubbles[2], { title: 'C', state: 'todo', id: 3 });
+  assert.deepStrictEqual(track().bubbles[2], { title: 'C', state: 'todo', owner: 'agent', id: 3 });
   assert.ok(!('ownership' in track()));
   const took = run('own', '3', '--force'); // mid-walk, on a later bubble: the agent track turns hybrid
   assert.match(took.stdout, /"C" is the human's to do\nownership agent → hybrid — /);
   assert.match(took.stdout, /S ●──◐──◇ F/);
-  assert.deepStrictEqual(track().bubbles[2], { title: 'C', state: 'todo', id: 3, owner: 'user' }); // one field, no new state
+  assert.deepStrictEqual(track().bubbles[2], { title: 'C', state: 'todo', owner: 'user', id: 3 }); // the owner changes, no new state
+  assert.strictEqual(owners(), 'agent agent user'); // turning hybrid keeps who had the others
   assert.match(run('show', '--ascii').stdout, /S \*--@--h F/);
   assert.strictEqual(run('own', '2').status, 0); // already hybrid: nothing permanent, so no --force
   assert.match(run('show', '--ascii').stdout, /S \*--H--h F {3}A < H B > C/);
@@ -851,34 +852,60 @@ test('own: the owner field, the line shapes and colors, and how it follows the m
   run('done'); // the human's bubble, popped: a filled diamond, and it keeps its owner
   assert.match(run('show').stdout, /S ●──◆──◈ F/);
   assert.match(run('own', '2', '-').stderr, /"B" is done — a done bubble keeps its owner/);
-  run('add', 'D'); // a new bubble on a hybrid track is the agent's
-  assert.strictEqual(owners(), '-useruser-');
+  run('add', 'D'); // a new bubble on a hybrid track belongs to both: the human drives it
+  assert.strictEqual(owners(), 'agent user user user+agent');
   run('fog', '3'); // fog looks the same for both, and keeps its owner
-  assert.match(run('show').stdout, /S ●──◆──❓──○ F/);
-  assert.strictEqual(owners(), '-useruser-');
+  assert.match(run('show').stdout, /S ●──◆──❓──◇ F/);
+  assert.strictEqual(owners(), 'agent user user user+agent');
 });
 
-test('own: mode changes carry the owners, and move --to keeps them only in a hybrid target', () => {
+test('own: mode changes carry the owners, and move --to follows the target track', () => {
   const { run, track, dir } = repo();
-  const owners = () => track().bubbles.map((b) => b.owner || '-').join('');
+  const owners = () => track().bubbles.map((b) => b.owner).join(' ');
   run('switch', 'track', '--ownership', 'user');
   assert.match(run('show').stdout, /S ◈──◇──◇ F/);
   assert.match(run('show').stdout, /A\n  2 /); // no owner line on a user track: the mode says it
-  assert.strictEqual(owners(), '---');
+  assert.strictEqual(owners(), 'user user user');
+  run('switch', 'track', '--ownership', 'agent'); // nothing done yet: the two modes swap, and every bubble with them
+  assert.strictEqual(owners(), 'agent agent agent');
+  run('switch', 'track', '--ownership', 'user');
   run('switch', 'track', '--ownership', 'hybrid'); // user → hybrid: nothing silently moves to the agent
-  assert.strictEqual(owners(), 'useruseruser');
+  assert.strictEqual(owners(), 'user user user');
   run('own', '2', '-');
-  assert.strictEqual(owners(), 'user-user');
+  assert.strictEqual(owners(), 'user agent user');
   assert.match(run('show').stdout, /S ◈──○──◇ F/);
-  run('own', '1:2');
+  run('own', '1');
   run('create', 'plain');
   run('create', 'mixed', '--ownership', 'hybrid');
   run('switch', 'track');
-  run('move', '1', '--to', 'plain');
-  run('move', '1', '--to', 'mixed');
-  const other = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8')).bubbles[0];
-  assert.ok(!('owner' in other('plain')));
-  assert.strictEqual(other('mixed').owner, 'user');
+  run('move', '3', '--to', 'mixed'); // the human's stays theirs
+  run('move', '2', '--to', 'mixed'); // the agent's: delegated here, not over there, so it starts over
+  run('add', '?', 'which format');
+  run('move', '2', '--to', 'mixed'); // a fog nobody has taken
+  run('move', '1', '--to', 'plain'); // an agent track decides for all its bubbles
+  const other = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8')).bubbles.map((b) => b.owner);
+  assert.deepStrictEqual(other('mixed'), ['user', 'user+agent', null]);
+  assert.deepStrictEqual(other('plain'), ['agent']);
+});
+
+test('own: every new bubble gets the owner of its mode; a fog gets one when it is filled', () => {
+  const { run, dir } = repo();
+  let name;
+  const owners = () => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8')).bubbles.map((b) => b.owner);
+  for (const [mode, owner] of [['agent', 'agent'], ['user', 'user'], ['hybrid', 'user+agent']]) {
+    name = `${mode}-led`;
+    run('create', name, '--ownership', mode);
+    run('add', 'Last');
+    run('insert', 'at', '1', 'First');
+    run('add', '?', 'which format');
+    assert.deepStrictEqual(owners(), [owner, owner, null], mode);
+    run('fill', '3', 'Pick format');
+    assert.deepStrictEqual(owners(), [owner, owner, owner], mode);
+  }
+  run('add', '?', 'who signs');
+  run('own', '4'); // the human takes the fog itself
+  run('fill', '4', 'Sign it');
+  assert.strictEqual(owners()[3], 'user');
 });
 
 test('review prints the workflow and what a yes leads to; it refuses where nothing was built', () => {

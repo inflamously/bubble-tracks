@@ -54,7 +54,7 @@ test('fallback.md layout matches the store', () => {
   assert.deepStrictEqual(missing([T.TRACK_DIR + '/', 'current', T.DEFAULT_NAME, 'track.json', '???']), []);
   const empty = { bubbles: [] };
   T.add(empty, undefined, { fog: true });
-  assert.deepStrictEqual(empty.bubbles[0], { title: '???', state: 'fog', id: 1 });
+  assert.deepStrictEqual(empty.bubbles[0], { title: '???', state: 'fog', owner: null, id: 1 });
   T.setHandoff(empty, 'x');
   assert.match(empty.handoff.at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/);
   assert.ok(fallback.includes('`YYYY-MM-DD HH:MM UTC`'));
@@ -99,11 +99,11 @@ test('the no-Node agreement uses the same guard and owner fields as the skill an
   T.add(track, 'Check counts');
   const bubble = T.activeBubble(track);
   bubble.owner = 'user';
-  assert.ok(T.ownedByHuman(track, bubble));
-  delete bubble.owner;
-  assert.ok(!T.ownedByHuman(track, bubble));
-  bubble.owner = 'user';
-  assert.ok(T.ownedByHuman(track, bubble));
+  assert.ok(T.bubbleAssignedToHuman(track, bubble));
+  delete bubble.owner; // by hand, no owner: the CLI reads it as the agent's
+  assert.ok(!T.bubbleAssignedToHuman(T.readOldFields(track), T.activeBubble(track)));
+  T.activeBubble(track).owner = 'user';
+  assert.ok(T.bubbleAssignedToHuman(track, T.activeBubble(track)));
   assert.equal(bubble.state, 'todo');
 });
 

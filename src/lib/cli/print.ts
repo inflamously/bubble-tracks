@@ -138,8 +138,8 @@ export function printTrack(file: string, track: lib.Track, opts?: PrintOpts, gua
     console.log(`⚠ "${active.title}" is fog — ${fogNextStep(active, lib.activeIndex(track) + 1)}`);
     return 3;
   }
-  const reviewParent = active?.fork && lib.isHumanLedHybrid(track);
-  if (active && lib.ownedByHuman(track, active)) {
+  const reviewParent = active?.fork && lib.isTrackHybrid(track);
+  if (active && lib.bubbleAssignedToHuman(track, active)) {
     console.log('');
     const notice = `${lib.symbolsFor(opts).humanActive} "${active.title}" is the human's to do`;
     console.log(opts?.humanLedHandover || reviewParent ? notice : `${notice} — don't do its work yourself. Hint from the project: where it stands (its exact place), the steps, what to check. Once they say it's done, check it, then run done.`);
