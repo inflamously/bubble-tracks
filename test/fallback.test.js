@@ -87,38 +87,40 @@ test('the skill and both adapters point to fallback.md', () => {
   assert.match(read('adapters/gemini/bubble.toml'), /Node is missing.*`fallback\.md`/);
 });
 
-test('the no-Node agreement uses the same guard and owner fields as the skill and store', () => {
-  const guard = /^> (Do not implement .*?)$/m.exec(read('skills/bubble/SKILL.md'))[1];
-  assert.ok(fallback.includes('> ' + guard + '\n'));
-  assert.match(fallback, /Only a Hybrid track with that exact guard/);
-  assert.match(fallback, /Keep `owner` set to `user` for Manual and Hybrid/);
-  assert.match(fallback, /remove `owner` only during that assignment and restore it immediately/);
-  assert.match(fallback, /For Agentic remove `owner` for this bubble/);
+test('fallback.md teaches the owners as the store writes and reads them', () => {
+  const field = fallback.split('\n').find((line) => line.startsWith('- `owner`:'));
+  for (const owner of T.OWNERS) assert.ok(field.includes('`' + owner + '`'), owner);
 
-  const track = { ownership: 'hybrid', guards: [guard], bubbles: [] };
-  T.add(track, 'Check counts');
-  const bubble = T.activeBubble(track);
-  bubble.owner = 'user';
-  assert.ok(T.bubbleAssignedToHuman(track, bubble));
-  delete bubble.owner; // by hand, no owner: the CLI reads it as the agent's
-  assert.ok(!T.bubbleAssignedToHuman(T.readOldFields(track), T.activeBubble(track)));
-  T.activeBubble(track).owner = 'user';
-  assert.ok(T.bubbleAssignedToHuman(track, T.activeBubble(track)));
-  assert.equal(bubble.state, 'todo');
+  const started = (ownership) => {
+    const track = { ...(ownership && { ownership }), bubbles: [] };
+    T.add(track, 'Check counts');
+    return track.bubbles[0].owner;
+  };
+  assert.deepStrictEqual([started('user'), started(undefined), started('hybrid')], ['user', 'agent', null]);
+  assert.match(field, /`user` on a `user` track, `agent` on a track with no `ownership`, and `null` on a `hybrid` track/);
+
+  const readOld = (ownership, state) => T.readOldFields({ ownership, bubbles: [{ title: 'Check counts', state }] }).bubbles[0].owner;
+  assert.deepStrictEqual([readOld('user', 'fog'), readOld('user', 'todo'), readOld('hybrid', 'todo')], [null, 'user', 'agent']);
+  assert.match(field, /a fog has no owner, a planned bubble on a `user` track is the human's, and any other is yours/);
+});
+
+test('the fallback.md example gives every bubble its owner', () => {
+  const track = JSON.parse(/```json\n([\s\S]*?)```/.exec(fallback)[1]);
+  assert.deepStrictEqual(track.bubbles.map((bubble) => bubble.owner), ['agent', null, 'agent']);
 });
 
 test('no-Node review keeps pending decisions and leaves fork closure to the CLI', () => {
-  const agreement = fallback.split('## Human-led Hybrid by hand')[1].split('\n## ')[0];
-  assert.match(agreement, /pending decisions and evidence gaps into `handoff.note`/);
+  const agreement = fallback.split('## Hybrid by hand')[1].split('\n## ')[0];
+  assert.match(agreement, /open parts with their scope, pending decisions and evidence gaps into `handoff.note`/);
   assert.match(agreement, /Save the open question in `handoff.note`/);
   assert.match(agreement, /Preserve unrelated notes/);
-  assert.match(agreement, /read-only review before completion for either owner/);
+  assert.match(agreement, /read-only review before completion for every owner/);
   assert.match(agreement, /Wait for explicit acceptance.*`bubble done` exception/);
   assert.match(agreement, /Once a bubble completes, never reuse its acceptance/);
   assert.match(agreement, /The next result needs fresh explicit acceptance/);
-  assert.match(agreement, /record a pause or the chosen approach in `handoff.note`/);
+  assert.match(agreement, /record a pause in `handoff.note` and store a chosen approach as the next bubble's `owner`/);
   assert.match(agreement, /Leave all parents untouched until Node is available/);
-  assert.match(agreement, /wait for explicit acceptance of that parent.*Repeat for each human-led ancestor/);
+  assert.match(agreement, /wait for explicit acceptance of that parent.*Repeat for each Hybrid ancestor/);
   const done = fallback.split('\n').find(line => line.startsWith('| `done` |'));
   assert.match(done, /Never finish a draft, fog or a bubble waiting on a fork/);
   assert.match(done, /leave `closed` unset.*treat the track as closed/);

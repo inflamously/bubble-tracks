@@ -6,11 +6,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OWNERS, OWNERSHIPS } from '../skills/bubble/scripts/lib/index.js';
 import { buildRepo, readCurrentTrack, snapshot } from '../.bubble-tracks-benchmark/runner/repo.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CLI = path.join(ROOT, 'skills/bubble/scripts/cli');
-const AGREEMENT = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
+/** The sentence that starts the Hybrid rules, once in every file. */
+const HYBRID_RULES = 'Every Hybrid track is human-led.';
+/** Old tracks saved this guard to ask for those rules. The mode decides now, so no text and no command reads it. */
+const OLD_AGREEMENT = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 const INSTRUCTIONS = ['skills/bubble/SKILL.md', 'adapters/agents-md.md', 'adapters/gemini/bubble.toml'];
 
 function instructions(file) {
@@ -62,17 +66,41 @@ for (const file of [...INSTRUCTIONS, 'skills/bubble/fallback.md']) {
     assert.match(text, /2\. Agent implements — The human reviews\. 3\. Human implements — The agent reviews\./);
   });
 
+  test(`${file} starts the Hybrid rules from the track mode, not from a guard`, () => {
+    assert.equal(text.split(HYBRID_RULES).length, 2);
+    assert.match(text, /The mode alone decides this, whatever the guards say/);
+    assert.match(text, /Never change an existing track's mode to get/);
+    assert.ok(!text.includes(OLD_AGREEMENT));
+    assert.doesNotMatch(text, /ordinary Hybrid|exact guard/i);
+  });
+
+  test(`${file} teaches every owner the CLI takes, and asks when there is none`, () => {
+    for (const mode of OWNERSHIPS) assert.ok(text.includes('`' + mode + '`'), mode);
+    for (const owner of OWNERS) assert.ok(text.includes('`' + owner + '`'), owner);
+    assert.match(text, /How do you want to work on this bubble\?” Start nothing before the answer/);
+    assert.match(text, /A plain “go” chooses nothing/);
+    assert.match(text, /Store the answer right away/);
+    assert.match(text, /needs no `handoff` note/);
+  });
+
+  test(`${file} keeps a pair shared while the agent does only its parts`, () => {
+    assert.match(text, /owner`? stays `user\+agent` while parts change hands/i);
+    assert.match(text, /do only an explicitly assigned part/i);
+    assert.match(text, /finish what they leave to you/);
+    assert.doesNotMatch(text, /restore `own N`|remove `owner`/);
+  });
+
   // In harvest follow-up 31 the agent acted on an ambiguous yes after the human asked what was pending.
   test(`${file} keeps a clarification open through follow-up questions`, () => {
-    const rules = text.split(AGREEMENT)[1];
+    const rules = text.split(HYBRID_RULES)[1];
     assert.match(rules, /requests clarification, the decision remains pending until the human resolves it/i);
     assert.match(rules, /save the open question in `handoff(?:\.note)?`/i);
     assert.match(rules, /answer follow-up questions without closing the bubble or advancing work that depends on the answer/i);
     assert.match(rules, /never reinterpret the original ambiguous reply as authorization/i);
   });
 
-  test(`${file} honors the next choice after either owner's work`, () => {
-    const rules = text.split(AGREEMENT)[1];
+  test(`${file} honors the next choice after any owner's work`, () => {
+    const rules = text.split(HYBRID_RULES)[1];
     assert.match(rules, /If the human asks to pause, stop before the next step/);
     assert.match(rules, /approach the human chose for the next bubble, earlier or with acceptance\. Do not ask again/);
     assert.match(rules, /undecided(?: approach\.|,) ask only how to work on the next bubble/i);
@@ -82,17 +110,13 @@ for (const file of [...INSTRUCTIONS, 'skills/bubble/fallback.md']) {
 
 for (const file of INSTRUCTIONS) {
   const text = instructions(file);
-  const rules = text.split(AGREEMENT)[1];
-  test(`${file} separates the track choice from the guarded per-bubble agreement`, () => {
-    assert.equal(text.split(AGREEMENT).length, 2);
-    assert.match(text, /`hybrid` ownership and (?:this )?exact guard/);
+  const rules = text.split(HYBRID_RULES)[1];
+  test(`${file} stores each choice with own`, () => {
+    for (const owner of OWNERS) assert.ok(text.includes('`own N ' + owner + '`'), owner);
     assert.doesNotMatch(text, /2\.? (?:\*\*)?Together\b/);
-    assert.match(rules, /unrelated guards?/i);
   });
 
-  test(`${file} limits delegated parts and keeps review decisions across sessions`, () => {
-    assert.match(rules, /delegated part|explicitly assigned part/i);
-    assert.match(rules, /`own N -`.*?restore `own N` immediately/i);
+  test(`${file} keeps review decisions across sessions`, () => {
     assert.match(rules, /pending (?:decisions|acceptance) and evidence gaps/i);
     assert.match(rules, /read-only review/i);
     assert.match(rules, /on explicit acceptance.*?run `done` once/i);
@@ -102,7 +126,7 @@ for (const file of INSTRUCTIONS) {
 
   test(`${file} separates fork completion from the parent's acceptance`, () => {
     assert.match(rules, /last `done` or (?:an )?early `close`/i);
-    assert.match(rules, /each human-led parent stays open for either owner/i);
+    assert.match(rules, /each Hybrid parent stays open, whoever owns the bubble/i);
     assert.match(rules, /wait for explicit acceptance of that parent/i);
     assert.doesNotMatch(rules, /CLI cannot pause between these completions/);
   });
@@ -115,7 +139,6 @@ for (const file of INSTRUCTIONS) {
 
 test('agent to human to agent: each done advances once, and the gate follows the active owner', (t) => {
   const { run, track, gate } = project(t, 'ownership-handoff');
-  assert.ok(track().guards.includes(AGREEMENT));
   run('add', 'Share comparison');
   run('own', '3', '-');
   assert.equal(gate('comparison.md'), 0);
@@ -144,7 +167,6 @@ test('agent to human to agent: each done advances once, and the gate follows the
 
 test('a pause between two human tasks survives done and resume without changing the owner', (t) => {
   const { run, track, gate } = project(t, 'ownership-existing-track');
-  run('guard', AGREEMENT);
   run('add', 'Share summary');
   run('own', '2');
   const pause = 'The human accepted the summary and asked to pause before bubble 2.';
@@ -159,7 +181,6 @@ test('a pause between two human tasks survives done and resume without changing 
 
 test('a human-led handover preserves fog and its saved next step', (t) => {
   const { run, track } = project(t, 'ownership-existing-track');
-  run('guard', AGREEMENT);
   run('add', '?', 'Which totals to compare?');
   run('next', '2', 'predict');
   const output = run('done');
@@ -176,7 +197,7 @@ test('every Hybrid track gets the human-led handover, whatever its guards say; a
 
   for (const mode of ['agent', 'user']) {
     run('create', mode, '--ownership', mode);
-    run('guard', AGREEMENT);
+    run('guard', OLD_AGREEMENT);
     run('add', 'Check totals');
     run('add', 'Share totals');
     const output = run('done');
@@ -185,18 +206,20 @@ test('every Hybrid track gets the human-led handover, whatever its guards say; a
   }
 });
 
-test('temporary delegation survives a switch and returning ownership leaves the work open', (t) => {
+test('a part of a pair survives a switch, and the bubble stays open and shared', (t) => {
   const { run, track, gate } = project(t, 'ownership-human-led-resume');
   const before = track();
   const note = before.handoff.note;
   const assignment = note + ' Check only the counts for bubble 1, then return it.';
   assert.equal(gate('summary.md'), 2);
   run('handoff', assignment);
-  run('own', '1', '-');
+  run('own', '1', 'user+agent');
   run('create', 'unrelated');
   assert.ok(run('switch', 'library-hours').includes(assignment));
-  // The hook can see the owner, but scope within the assignment is up to the agent.
+  // The hook can see the owner, but which part of a pair is the agent's is up to the agent.
   assert.equal(gate('summary.md'), 0);
+  assert.match(run('show'), /is shared: the human drives — do only the parts they give you/);
+  assert.equal(track().bubbles[0].state, 'todo');
   assert.equal(track().handoff.note, assignment);
   run('own', '1');
   run('handoff', note);
@@ -222,11 +245,10 @@ test('review and resume preserve the open question, pending acceptance, evidence
   assert.deepEqual(files(), sources);
 });
 
-test('an unrelated guard stays unchanged and the CLI does not infer a review agreement', (t) => {
+test('done leaves the guards of a Hybrid track unchanged', (t) => {
   const { run, track } = project(t, 'ownership-existing-track');
   const before = track();
   assert.equal(before.ownership, 'hybrid');
-  assert.ok(!before.guards.includes(AGREEMENT));
   run('switch', 'library-hours');
   run('done');
   assert.deepEqual(track().guards, before.guards);
@@ -239,7 +261,6 @@ for (const command of [['done'], ['close', 'counts', '--force']]) {
     run('fork', 'survey');
     const root = read('library-hours');
     run('switch', 'survey', '--ownership', 'hybrid');
-    run('guard', AGREEMENT);
     run('add', 'Verify responses');
     run('handoff', 'Keep the original tally.');
     run('fork', 'counts');
@@ -317,10 +338,9 @@ test('review does not skip unfinished work in the child or an intermediate paren
   assert.deepEqual(read('library-hours'), root);
 });
 
-test('draft and ownership gates are independent of the agreement and of approval', (t) => {
+test('draft and ownership gates are independent of each other and of approval', (t) => {
   const { run, gate, track } = project(t, 'ownership-human-led');
   run('create', 'filter', '--draft', '--ownership', 'hybrid');
-  run('guard', AGREEMENT);
   run('add', 'Filter tasks');
   assert.equal(gate('tasks.js'), 2);
   // A new bubble has no owner. Taking it alone, sharing it, or handing it over is the human's choice.
@@ -332,6 +352,38 @@ test('draft and ownership gates are independent of the agreement and of approval
   assert.equal(gate('tasks.js'), 2);
   run('own', '1', '-');
   assert.equal(gate('tasks.js'), 0);
-  assert.deepEqual(track().guards, [AGREEMENT]);
   assert.equal(track().ownership, 'hybrid');
+});
+
+// What the instructions say about each owner must be what the CLI stores and the hook does.
+test('each owner opens or blocks the edits the skill says it does', (t) => {
+  const { run, gate, track } = project(t, 'ownership-human-led');
+  const skill = fs.readFileSync(path.join(ROOT, 'skills/bubble/SKILL.md'), 'utf8');
+  const taught = Object.fromEntries([...skill.matchAll(/^\| `([\w+]+)`, [^|]*\|[^|]*\| (blocked|allowed)/gm)].map(([, owner, edits]) => [owner, edits]));
+  assert.deepEqual(Object.keys(taught), [...OWNERS]);
+  assert.match(skill, /^\| none yet \|[^|]*\| blocked \|/m);
+
+  run('create', 'filter', '--ownership', 'hybrid');
+  run('add', 'Filter tasks');
+  assert.equal(track().bubbles[0].owner, null);
+  assert.match(run('show'), /has no owner yet/);
+  assert.equal(gate('tasks.js'), 2);
+  for (const owner of OWNERS) {
+    run('own', '1', owner);
+    assert.equal(track().bubbles[0].owner, owner);
+    assert.equal(gate('tasks.js'), taught[owner] === 'blocked' ? 2 : 0, owner);
+  }
+});
+
+test('a new bubble gets the owner the skill names for its track mode', (t) => {
+  const { run, track } = project(t, 'ownership-human-led');
+  const skill = fs.readFileSync(path.join(ROOT, 'skills/bubble/SKILL.md'), 'utf8');
+  for (const mode of OWNERSHIPS) {
+    const taught = new RegExp(`^\\| \`${mode}\`[^|]*\\|[^|]*\\| ([^|]+) \\|$`, 'm').exec(skill)?.[1];
+    assert.ok(taught, mode);
+    run('create', `mode-${mode}`, '--ownership', mode);
+    run('add', 'Filter tasks');
+    const { owner } = track().bubbles[0];
+    assert.equal(taught, owner ? '`' + owner + '`' : 'none, until the human chooses');
+  }
 });

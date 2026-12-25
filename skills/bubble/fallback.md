@@ -10,23 +10,26 @@ Without Node, no hook blocks your edits. Before editing a project file, read the
 
 The track files are the one exception to the hook's other rule. With Node, the hook refuses every hand edit to `.bubble-tracks/<name>.json` and `.bubble-tracks/current`, because the CLI writes them. Here nothing writes them but you.
 
-The ownership gate is on you too. While `ownership` is `user`, or `hybrid` with `owner` set on the active bubble, make no project edits. Use the standard human workflow in SKILL.md unless the human-led agreement below applies.
+The ownership gate is on you too. Read the track's `ownership` and the active bubble's `owner` (a missing `owner` is explained under **A track file**):
 
-## Human-led Hybrid by hand
+- `ownership` is `user`: make no project edits. Use **Standard human ownership** in SKILL.md.
+- `ownership` is `hybrid` and `owner` is `user` or `null`: make no project edits. At `null` nobody has chosen yet, so ask the human first.
+- `ownership` is `hybrid` and `owner` is `user+agent`: the human drives. Edit only for the parts they give you.
+- `ownership` is `hybrid` and `owner` is `agent`, or there is no `ownership`: the work is yours.
+
+## Hybrid by hand
 
 Use the first proposal in SKILL.md. Name the human and the agent in ownership choices. Interpret a number using the menu it answers. Honor explicit preferences. Otherwise ask “How would you like to work on this track?” Wait for the choice before writing a draft or changing `current`. Keep approval and permission to start separate.
 
 1. **Hybrid Mode (Recommended)** — The human chooses Manual, Hybrid (pair) or Agentic work for each bubble. The human always has the final say.
 2. **Full Agentic** — The agent implements every bubble independently. The human reviews and accepts each result.
 
-For the recommended choice set `ownership` to `hybrid`, store the following exact agreement as one string in `guards`, and set `owner` to `user` on every bubble except those explicitly delegated in full.
+For the recommended choice set `ownership` to `hybrid`. Set `owner` to `null` on every new bubble, except where the human already chose who does it. Full Agentic tracks keep the default with no `ownership` field, and every bubble gets `owner` `agent`.
 
-> Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.
+**Every Hybrid track is human-led.** The mode alone decides this, whatever the guards say. The following rules apply to every Hybrid track. Never change an existing track's mode to get them.
 
-Only a Hybrid track with that exact guard uses the following rules. Leave existing tracks and unrelated guards alone. Full Agentic tracks keep the default with no `ownership` field.
-
-- Plan outcomes and boundaries. Use fog for an unknown outcome. Leave an open method for activation. Verify direction, dependencies and constraints after approval. Recheck affected work only when the goal, guards or outcomes change. Agree on changes and owners together. Subdivisions inherit constraints and ownership. New responsibilities default to the human.
-- Read saved decisions first. For an undecided active bubble ask once, “How do you want to work on this bubble?” Honor clear words without reconfirming. Answer side questions or one hint directly without spoilers or changes of owner.
+- Plan outcomes and boundaries. Use fog for an unknown outcome. Leave an open method for activation. Verify direction, dependencies and constraints after approval. Recheck affected work only when the goal, guards or outcomes change. Agree on structural changes together. Subdivisions inherit constraints and owner. Any other new bubble starts with `owner` `null`, and the human chooses when its turn comes.
+- An `owner` on the active bubble is the human's choice: follow it. At `null` ask once, “How do you want to work on this bubble?” Start nothing before the answer. A plain “go” chooses nothing. Honor clear words without reconfirming. Answer side questions or one hint directly without spoilers or changes of owner.
   1. **Manual** — The human works independently. The agent helps on request.
   2. **Hybrid (pair)** — The human leads, plans with the agent and decides what to delegate.
   3. **Agentic** — The agent handles this whole bubble within its boundaries. The human reviews the result.
@@ -34,13 +37,14 @@ Only a Hybrid track with that exact guard uses the following rules. Leave existi
   1. **Shared** — The human drafts the report. The agent checks the figures.
   2. **Agent implements** — The human reviews.
   3. **Human implements** — The agent reviews.
-- Keep `owner` set to `user` for Manual and Hybrid. For a part explicitly delegated in Hybrid, record its scope and return in `handoff`, remove `owner` only during that assignment and restore it immediately on finishing or stopping. Never complete the bubble for a part. For Agentic remove `owner` for this bubble. Never add a new mode or field.
-- Merge choices, scoped assignments, pending decisions and evidence gaps into `handoff.note` using `bubble N` references. Preserve unrelated notes and update `at`. On resume respect the saved scope and pending decision. Never infer acceptance or repeat a review on resume. Recheck changed work.
+- Store the answer right away: set `owner` to `user` for Manual, `user+agent` for Hybrid (pair) and `agent` for Agentic. The choice needs no `handoff` note. If the human asks you to do a part of a Manual bubble, set `user+agent` first and say so.
+- On a pair the human drives and the `owner` stays `user+agent` while parts change hands. Do only an explicitly assigned part, then return to the human. Review their work when they hand it over and finish what they leave to you. Never complete the bubble for a part. Never add a new mode, owner word or field.
+- Merge open parts with their scope, pending decisions and evidence gaps into `handoff.note` using `bubble N` references. Preserve unrelated notes and update `at`. On resume respect the saved scope and pending decision. Never infer acceptance or repeat a review on resume. Recheck changed work.
 - Once the agent requests clarification, the decision remains pending until the human resolves it. Save the open question in `handoff.note` for the next session. Answer follow-up questions without closing the bubble or advancing work that depends on the answer. Never reinterpret the original ambiguous reply as authorization.
-- Stop for read-only review before completion for either owner. Check the actual outcome against the goal, boundaries and guards. Allow valid alternatives. Report missed cases, evidence and gaps. Readiness or a clean check leaves the bubble open. On rejection fix within delegation, insert a bubble or revise the plan with the human. Keep the result open in all three cases.
+- Stop for read-only review before completion for every owner. Check the actual outcome against the goal, boundaries and guards. Allow valid alternatives. Report missed cases, evidence and gaps. Readiness or a clean check leaves the bubble open. On rejection fix within delegation, insert a bubble or revise the plan with the human. Keep the result open in all three cases.
 - Wait for explicit acceptance. Apply the typed `bubble done` exception and unfinished-work check in SKILL.md. Only then mark the accepted bubble `done` once and retire its pending decision. Respect forks and the no-Node closure limits below.
-- A fork's last `done` covers only the child. Leave all parents untouched until Node is available. Each human-led parent stays open for either owner. Review it when active and wait for explicit acceptance of that parent. Repeat for each human-led ancestor. Early `close` needs Node.
-- After either owner's work, record a pause or the chosen approach in `handoff.note`. If the human asks to pause, stop before the next step. Handle fog before choosing an approach.
+- A fork's last `done` covers only the child. Leave all parents untouched until Node is available. Each Hybrid parent stays open, whoever owns the bubble. Review it when active and wait for explicit acceptance of that parent. Repeat for each Hybrid ancestor. Early `close` needs Node.
+- After any owner's work, record a pause in `handoff.note` and store a chosen approach as the next bubble's `owner`. If the human asks to pause, stop before the next step. Handle fog before choosing an approach.
 - Use the approach the human chose for the next bubble, earlier or with acceptance. Do not ask again. If undecided, ask only how to work on the next bubble. Acceptance alone never delegates work.
 - Once a bubble completes, never reuse its acceptance, even after a question or a new chat. The next result needs fresh explicit acceptance, even if you reviewed both together.
 
@@ -53,7 +57,8 @@ With Node, the CLI checks these rules on every command. Without it, check each o
 - **A todo bubble has a boundary.** Its `boundary` names the places the bubble may touch, separated by commas. More than about five places often means two bubbles. Check this before you `approve`, after you `fill`, and at the `review`. A fog bubble and a done bubble need none.
 - **A bubble has three hints at most.** Never overwrite or drop a hint on your own, not even an outdated one: show the human its text and ask first.
 - **Only a fog bubble gets a `mark`.** Don't set `mark` on a todo or done bubble. If the human wants a planned bubble predicted or researched, it has to become fog first. A filled bubble keeps the `mark` it got as fog.
-- **Turning a track `hybrid` is permanent.** Reserve permanence warnings for explicit ownership changes. `own` on a track with no `ownership`, and `own … -` on a `user` track, both do it. Say that there is no way back, and make the edit only after the human confirms. On a track that is already `hybrid`, `own` needs no confirmation.
+- **Turning a track `hybrid` is permanent.** Reserve permanence warnings for explicit ownership changes. An `own` with another owner than the track's own does it on a track with no `ownership` and on a `user` track. Say that there is no way back, and make the edit only after the human confirms. On a track that is already `hybrid`, `own` needs no confirmation.
+- **Every bubble has an `owner`.** Set it on `add` and `insert`, and check it on `fill` and after a mode change. Only the human chooses it on a `hybrid` track.
 
 ## Where tracks live
 
@@ -67,9 +72,9 @@ With Node, the CLI checks these rules on every command. Without it, check each o
 {
   "title": "Fix generation",
   "bubbles": [
-    { "title": "Reproduce the bug", "state": "done", "id": 1 },
-    { "title": "???", "state": "fog", "id": 2, "mark": "predict", "why": "unclear which inputs break the generator" },
-    { "title": "Patch the generator", "state": "todo", "id": 3, "hints": ["Fix the off-by-one in the loop."], "boundary": "gen.py" }
+    { "title": "Reproduce the bug", "state": "done", "owner": "agent", "id": 1 },
+    { "title": "???", "state": "fog", "owner": null, "id": 2, "mark": "predict", "why": "unclear which inputs break the generator" },
+    { "title": "Patch the generator", "state": "todo", "owner": "agent", "id": 3, "hints": ["Fix the off-by-one in the loop."], "boundary": "gen.py" }
   ],
   "nextId": 4,
   "handoff": { "note": "The repro is in test_gen.py. Next: ask the human about bubble 2.", "at": "2026-10-20 18:10 UTC" }
@@ -81,7 +86,7 @@ Track fields:
 - `title`: the track's name, kept short.
 - `goal`: the one end result every bubble serves.
 - `guards`: rules of what not to do, as an array of strings. Read them before acting, not as a check at `done`.
-- `ownership`: who does the bubbles' work: `hybrid` (the human does the bubbles they pick) or `user` (the human does every bubble, you hint and check it). Missing means `agent`: you do all of it. Change it only when the human asks, and only as the `switch` row below allows.
+- `ownership`: who does the bubbles' work: `hybrid` (the human chooses for each bubble) or `user` (the human does every bubble, you hint and check it). Missing means `agent`: you do all of it. Change it only when the human asks, and only as the `switch` row below allows.
 - `draft`: `true` while the track is a draft: the proposal the human hasn't approved yet. Missing means a normal track. Only `create --draft` sets it and only `approve` deletes it.
 - `bubbles`: the bubbles in order, S to F. Required, even when empty (`[]`).
 - `nextId`: the id the next new bubble gets. Missing means 1.
@@ -98,7 +103,7 @@ Bubble fields:
 - `prediction`: only while fog: the title the agent proposed for it, stored by `predict N <title>`. The fog stays fog until the human fills it. The listing shows it as `[predicted]` and prints it under the fog. Bare `fill N` accepts it as the title and removes it. Never set it on a todo or done bubble.
 - `hints`: the human's notes for this bubble, as an array of strings, three at most.
 - `boundary`: the places this bubble's work may touch, separated by commas. Every todo bubble has one.
-- `owner`: `user` when the human does this bubble's work. Only on a `hybrid` track. Never change it on a `done` bubble.
+- `owner`: who does this bubble's work: `user` (Manual: the human alone), `user+agent` (Hybrid pair: the human drives), `agent` (Agentic: you) or `null` (nobody has chosen yet). A new planned bubble gets `user` on a `user` track, `agent` on a track with no `ownership`, and `null` on a `hybrid` track. A fog has `null` unless the human chose earlier. An old file can miss the field: then a fog has no owner, a planned bubble on a `user` track is the human's, and any other is yours. Never change it on a `done` bubble.
 - `why`: set while fog: one line on why it's unclear (not what it is).
 - `answer`: set while fog: the human's own words on it, kept as they said them while it stays fog.
 - Both stay after `fill`, as the trail of how the bubble was planned.
@@ -113,25 +118,25 @@ N is a 1-based position on the track. When N is left out, it means the active bu
 
 | Command | Edit |
 |---|---|
-| `show` | Read the file and draw the line: `<title>   S ●──◐──○ F   prev ‹ ◐ active › next`. `●` is done, `◐` is the active bubble, `○` is todo and `❓` is fog. A bubble the human does (see the gate above) is `◆`, `◈` or `◇` instead. If the active bubble is fog, its label is `❓ needs you`; with every bubble done it's `all done`, and with no bubbles at all it's `empty` (not done). Then list the bubbles by number with their hints. An active fog bubble is the gate (step 4). |
+| `show` | Read the file and draw the line: `<title>   S ●──◐──○ F   prev ‹ ◐ active › next`. `●` is done, `◐` is the active bubble, `○` is todo and `❓` is fog. A bubble the human does alone or as a pair (see the gate above) is `◆`, `◈` or `◇` instead. On a `hybrid` track add `owner: human`, `owner: human + agent` or `owner: not chosen yet` under a bubble that isn't yours. If the active bubble is fog, its label is `❓ needs you`; with every bubble done it's `all done`, and with no bubbles at all it's `empty` (not done). Then list the bubbles by number with their hints. An active fog bubble is the gate (step 4). |
 | `switch <name>` | If `<name>.json` exists, or one that differs only in case (names ignore case), write the stored name to `current` and resume it. Otherwise, if an open track's name starts with `<name>` or is a typo or two from it (ignoring case; none for names of 3 characters or less, 1 at 4, 2 from 5), don't create it: name that track and ask. Else create it (below). |
-| `switch <name> --ownership <mode>` | Set `ownership` (delete the field for `agent`), but never change `hybrid`. `agent` and `user` swap only while no bubble is `done`; after that they only become `hybrid`. When `user` becomes `hybrid`, set `owner` to `user` on every bubble. A refused change is a new track. |
+| `switch <name> --ownership <mode>` | Set `ownership` (delete the field for `agent`), but never change `hybrid`. `agent` and `user` swap only while no bubble is `done`; after that they only become `hybrid`. Entering `hybrid` changes no owner: write a missing `owner` as the old mode gives it. Between `agent` and `user`, set the new mode's `owner` on every bubble whose `owner` isn't `null`. A refused change is a new track. |
 | `create <name> [title]` · `init <title>` | Write `{ "title": "<title or name>", "bubbles": [] }` to `<name>.json`, then write `<name>` to `current`. `init` creates `track`. |
 | `create <name> [title] --draft` | Like `create`, but also set `draft` to `true`. Every plan edit below works on a draft. Nothing on it is active: make no project edits and don't run `done`. Its line ends in `◌ draft`. For `show` or a progress question, render the full draft in one code block. Include the track line, goal, ownership, guards, every bubble with its boundary, hints and fog details, and any handoff. The `goal`, `hints` and `boundary` of a draft can still be changed freely. To drop an abandoned draft, the human deletes its file. |
-| `approve` | Only on the human's go, and only when the draft has a bubble: delete `draft`. The track is a normal track from then on. |
-| `add <title>` · `add ? <why>` | Append `{ "title", "state": "todo", "id" }`, or `{ "title": "???", "state": "fog", "id", "why" }` for fog. Take the id from `nextId`. |
+| `approve` | Only on the human's go, and only when the draft has a bubble: delete `draft`. The track is a normal track from then on. On a `hybrid` track tell the human which bubbles have `owner` `agent`. |
+| `add <title>` · `add ? <why>` | Append `{ "title", "state": "todo", "owner", "id" }`, or `{ "title": "???", "state": "fog", "owner": null, "id", "why" }` for fog. `owner` is the track's starting owner (see the field above). Take the id from `nextId`. |
 | `insert at N …` | Like `add`, but put the bubble at position N. |
-| `fill [N] [title]` | Only for a fog bubble: set `title`, and set `state` to `todo`. Bare, the title is the stored `prediction`, which is then removed. Without a `title` and without a `prediction`, refuse. Never fill fog yourself. |
+| `fill [N] [title]` | Only for a fog bubble: set `title`, and set `state` to `todo`. If `owner` is `null`, set the track's starting owner (on `hybrid` it stays `null`). Bare, the title is the stored `prediction`, which is then removed. Without a `title` and without a `prediction`, refuse. Never fill fog yourself. |
 | `next [N] predict` · `next [N] research` | Only for a fog bubble: set `mark`, and delete `fogtype`. It stays fog. |
 | `why [N] <text>` · `answer [N] <text>` | Only for a fog bubble: set `why` or `answer`, or delete the field with `-`. |
 | `hint N <text>` · `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Append to `hints` (three at most), overwrite hint M, drop hint M, or delete `hints`. All but the first only after the human confirms, except on a draft. Delete the field when it ends up empty. The `boundary` stays. `show` lists them as `↳ 1`, `↳ 2`… |
 | `boundary N <places>` · `boundary N - --force` | Set `boundary`, or delete the field with `-`. Replace or delete one only after the human confirms (with Node, `--force`), except on a draft. The `hints` stay. |
-| `own [N \| N:M]` · `own [N \| N:M] -` | Only when the human asks, and only for bubbles that aren't `done`: set `owner` to `user`, or delete the field with `-`. On a track with no `ownership`, `own` first sets `ownership` to `hybrid`; `own … -` has nothing to hand back there. On a `user` track, `own` changes nothing; `own … -` first makes the track `hybrid` as the `switch` row says, then deletes `owner` on those bubbles. Both steps into `hybrid` are permanent: make them only after the human confirms (with Node, `--force`). |
+| `own [N \| N:M] <user \| user+agent \| agent>` | Only as the human chose, and only for bubbles that aren't `done`: set `owner` to that word. `own N` means `user`, and `own N -` means `agent`. On a track that isn't `hybrid`, its own owner changes nothing. Any other one first makes the track `hybrid` as the `switch` row says, then sets `owner` on those bubbles. That step is permanent: make it only after the human confirms (with Node, `--force`). |
 | `handoff <note>` · `handoff -` | Set `handoff` to `{ "note", "at" }`, or delete it with `-`. |
 | `finding N <text>` · `finding N M -` · `finding N -` | Append to `findings`, drop finding M, or delete `findings` with `-`. Delete the field when it ends up empty. `show` lists them as `found 1:`, `found 2:`… |
 | `research [N] [focus]` | Changes nothing. Follow SKILL.md's **Research** section on bubble N, with its context: the track's `goal` and `guards`, the bubble's `title`, `state`, `mark`, `why`, `answer`, `hints`, `boundary` and `findings`, and the bubbles before and after it. Not on a closed track. |
 | `predict [N] [title]` | Bare: changes nothing; print the workflow for a fog `N`. If the fog has an `answer` (a rough idea), ask the human a few questions, one at a time, first. Read the track and the code in reach, propose a `title`, a hint and a `boundary`. With a `title`: set `prediction` to it on fog `N`, and keep it fog. The human approves or rewrites the proposal; then fill it. |
-| `verify` | Changes nothing. Follow **Verify once** in SKILL.md with the track, goal, guards, outcomes, hints and boundaries. For human-led Hybrid use the scope above. On other tracks also check for missing structure, splits and hints that depend on the chat. Propose changes for approval. Skip closed or empty tracks. |
+| `verify` | Changes nothing. Follow **Verify once** in SKILL.md with the track, goal, guards, outcomes, hints and boundaries. On a Hybrid track use the scope above. On other tracks also check for missing structure, splits and hints that depend on the chat. Propose changes for approval. Skip closed or empty tracks. |
 | `goal <text>` | Set `goal` if the track has none. It's set once: never delete it, and change its wording only after the human confirms (`--force`). A new goal is a new track. |
 | `guard <text>` · `guard N <text>` · `guard drop N` · `guard drop --all` · `guard show` | Append to `guards`, or replace guard N in place. `drop` removes guard N; `drop --all` deletes `guards`, only after the human confirms. Delete the field when it ends up empty. `guard show` and `switch` list the guards. `show` lists them on a draft. |
 | `review` | Read the goal, guards, active outcome, hints, boundary, owner and what comes next. Follow SKILL.md step 5 for this track. A draft, fog or closed track cannot be reviewed. Review leaves the active state unchanged. |
