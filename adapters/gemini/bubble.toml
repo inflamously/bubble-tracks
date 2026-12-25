@@ -127,6 +127,9 @@ delegated part, save its scope in `handoff`, use `own N -` for that part alone a
 on finishing or stopping. Keep the bubble open. Agentic delegates the whole scope. Use `own N -` if needed.
 Merge choices, assignments, pending acceptance and evidence gaps into `handoff`. Preserve unrelated notes.
 Resume at the pending decision without repeating a review or inferring acceptance. Recheck changed work.
+Once the agent requests clarification, the decision remains pending until the human resolves it. Save the
+open question in `handoff` for the next session. Answer follow-up questions without closing the bubble or
+advancing work that depends on the answer. Never reinterpret the original ambiguous reply as authorization.
 Stop for read-only review before completion for either owner. “I’m done” requests review. Check the actual
 outcome, boundaries, guards and missed cases. Allow valid alternatives. Report evidence and gaps. Passing
 checks never authorize `done`. Questions, fixes, inserting a bubble or revising the plan keep the result open.

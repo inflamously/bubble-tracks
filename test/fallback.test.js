@@ -104,6 +104,7 @@ test('the no-Node agreement uses the same guard and owner fields as the skill an
 test('no-Node review keeps pending decisions and leaves fork closure to the CLI', () => {
   const agreement = fallback.split('## Human-led Hybrid by hand')[1].split('\n## ')[0];
   assert.match(agreement, /pending decisions and evidence gaps into `handoff.note`/);
+  assert.match(agreement, /Save the open question in `handoff.note`/);
   assert.match(agreement, /Preserve unrelated notes/);
   assert.match(agreement, /read-only review before completion for either owner/);
   assert.match(agreement, /Wait for explicit acceptance.*`bubble done` exception/);

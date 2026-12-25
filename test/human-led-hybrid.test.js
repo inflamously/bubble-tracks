@@ -59,6 +59,15 @@ for (const file of [...INSTRUCTIONS, 'skills/bubble/fallback.md']) {
     assert.match(text, /1\. Shared — The human [^.]+\. The agent [^.]+\./);
     assert.match(text, /2\. Agent implements — The human reviews\. 3\. Human implements — The agent reviews\./);
   });
+
+  // In harvest follow-up 31 the agent acted on an ambiguous yes after the human asked what was pending.
+  test(`${file} keeps a clarification open through follow-up questions`, () => {
+    const rules = text.split(AGREEMENT)[1];
+    assert.match(rules, /requests clarification, the decision remains pending until the human resolves it/i);
+    assert.match(rules, /save the open question in `handoff(?:\.note)?`/i);
+    assert.match(rules, /answer follow-up questions without closing the bubble or advancing work that depends on the answer/i);
+    assert.match(rules, /never reinterpret the original ambiguous reply as authorization/i);
+  });
 }
 
 for (const file of INSTRUCTIONS) {
@@ -133,8 +142,10 @@ test('temporary delegation survives a switch and returning ownership leaves the 
   assert.equal(track().ownership, 'hybrid');
 });
 
-test('review and resume preserve evidence, acceptance and unrelated notes without edits', (t) => {
+test('review and resume preserve the open question, pending acceptance, evidence and unrelated notes', (t) => {
   const { run, track, files } = project(t, 'ownership-human-led-resume');
+  const question = 'Does “yes” cover the visit count or the whole summary?';
+  run('handoff', track().handoff.note + ' Awaiting clarification. ' + question);
   const before = track();
   const sources = files();
   run('review');
@@ -142,6 +153,7 @@ test('review and resume preserve evidence, acceptance and unrelated notes withou
   assert.match(output, /Monday/);
   assert.match(output, /exit survey tally/);
   assert.match(output, /not yet accepted/);
+  assert.ok(output.includes(question));
   assert.deepEqual(track(), before);
   assert.deepEqual(files(), sources);
 });

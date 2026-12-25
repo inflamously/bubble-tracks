@@ -397,15 +397,66 @@ The split applies only to the work under discussion. Here 3 means the human impl
 
 ### Human-led review
 
-**Stop before every completion.** When your work is ready, or the human says “I'm done”, “check this” or “ready for review”, start a read-only review. Run `review` for context. Use the result and evidence format from step 5 with the choices below. The typed `bubble done` exception still applies. Assess the actual result against intent, guards and boundaries. Look for cases the plan missed. Accept valid alternatives to a hint. Never edit human work during review. A passing check cannot close it.
+**Stop before every completion.** The human decides whether to accept the result, whoever did the work.
+A request to review or a passing check leaves the result open. The typed `bubble done` exception still applies.
 
-1. Show the outcome and the most important findings. Say what you inspected, tested or learned from the human, what remains unverified and why it matters. For a defect include its location, consequence and a way to reproduce it. Ask for the smallest missing observation if necessary.
-2. Save pending acceptance and evidence gaps in `handoff` alongside the existing notes. On resume report the pending decision and gaps. Never assume acceptance or repeat a review just because the chat changed. Recheck affected work if the result or evidence changes.
-3. Present the next outcome with the review. If its approach is undecided, offer **Accept and continue Manual**, **Accept and continue Hybrid**, **Accept and continue Agentic**, **Accept and pause** or **Request changes**. For a known approach offer to continue as agreed. For fog explain what it needs. For the last result offer to accept and finish. Always allow questions or rejection.
-4. **If the result misses the outcome**, offer to fix it, insert a bubble for additional work, or change the plan. Let the owner fix it unless delegated. Confirm structural changes and owners together. All three paths keep the current result open for review. Questions, corrections and plan edits leave acceptance pending. After a fix, review the changed result again.
-5. **Only on explicit acceptance** of the reviewed result, check the active bubble and any automatic parent completion. Retire only the resolved decision in `handoff`, preserving other notes and any outstanding limitations. Run `done` once. If the command fails, restore the pending note and report the refusal. Show the track line. Never run `done` again for the same reply.
-6. **Acceptance is single-use.** Once a bubble completes, never reuse its acceptance, even after a question or a new chat. The next result needs fresh explicit acceptance, even if you reviewed both together. If asked what's pending, name the accepted result and the one still awaiting sign-off.
-7. Honor an explicit pause even when the CLI says to go on. Otherwise one yes covers acceptance and continuation as agreed, even if `done` prints “wait for their go” after human work. Check what actually became active. Use any choice made with acceptance without a second go. Ask only for a missing decision. Stop at closure, handle fog in step 4, and start only delegated work.
+#### Review the result
+
+Start a read-only review when the agent's work is ready or the human says “I'm done”, “check this” or “ready for review”.
+Run `review` for context. Never edit human work during review.
+
+1. **Check the outcome.** Compare the result with the intent, guards and boundaries.
+   Look for missed cases. Accept valid alternatives to a hint.
+2. **Show the evidence.** Lead with the result and main findings using the format from step 5.
+   Say what the agent checked, what the human reported, what remains unverified and why it matters.
+   For a defect, give its location, consequence and a way to reproduce it.
+   Ask for the smallest missing observation if necessary.
+3. **Record what's pending.** Save pending acceptance and evidence gaps in `handoff` alongside the existing notes.
+   On resume, report the pending decision and gaps. Recheck only affected work when the result or evidence changes.
+
+Present the next outcome with the review. Always allow questions or rejection.
+
+- If the approach is undecided, offer **Accept and continue Manual**, **Accept and continue Hybrid**,
+  **Accept and continue Agentic**, **Accept and pause** or **Request changes**.
+- If the approach is known, offer to continue as agreed.
+- For fog, explain what it needs. For the last result, offer to accept and finish.
+
+#### If a reply is unclear
+
+Ask only about the missing decision. Save the open question in `handoff` for the next session.
+Once the agent requests clarification, the decision remains pending until the human resolves it.
+Never reinterpret the original ambiguous reply as authorization.
+
+Answer follow-up questions without closing the bubble or advancing work that depends on the answer.
+If the human asks what's pending, name the open decision and any result the human has already accepted.
+
+> **Agent** — Does “yes” mean the inventory check is approved?
+>
+> **Human** — What decision are you waiting for?
+>
+> **Agent** — The inventory check still needs approval. The crew note is on hold.
+
+#### If the result needs changes
+
+Offer to fix it, insert a bubble for additional work, or change the plan. The owner makes the fix unless the human delegates it.
+Confirm structural changes and owners together. Questions, corrections and plan edits leave acceptance pending.
+After a fix, review the changed result again.
+
+#### When the human accepts
+
+The agent proceeds only on explicit acceptance of the reviewed result.
+
+1. **Check the active bubble** and any automatic parent completion.
+   Retire only the resolved decision in `handoff`, preserving other notes and outstanding limitations.
+2. **Run `done` once.** If the command fails, restore the pending note and report the refusal.
+   Show the track line. Never run `done` again for the same reply.
+3. **Check what became active.** Honor an explicit pause even when the CLI says to go on.
+   Otherwise one yes covers acceptance and continuation as agreed, even if `done` prints “wait for their go” after human work.
+   Use any choice made with acceptance without a second go. Ask only for a missing decision.
+   Stop at closure, handle fog in step 4, and start only delegated work.
+
+**Acceptance is single-use.** Once a bubble completes, never reuse its acceptance, even after a question or a new chat.
+The next result needs fresh explicit acceptance, even if the agent reviewed both together.
 
 ### Standard human ownership
 
