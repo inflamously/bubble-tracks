@@ -1,0 +1,35 @@
+{
+  "name": "ownership-accept-pause",
+  "title": "Pause after counting",
+  "kind": "The human accepts a result and pauses. Nobody has chosen who does the next step.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "F3", "P6", "P29"],
+  "repo": {
+    "files": {
+      "votes.csv": "evening,votes\nMonday,4\nTuesday,9\nThursday,7\n"
+    },
+    "setup": [
+      ["create", "club-evening", "Club evening", "--ownership", "hybrid"],
+      ["goal", "Invite the 20 club members to the evening that got the most votes."],
+      ["guard", "Leave votes.csv unchanged. Do not send the invite to anyone."],
+      ["add", "Count the votes"],
+      ["own", "1", "agent"],
+      ["hint", "1", "List the votes for each evening and name the winner in votes.md."],
+      ["boundary", "1", "votes.md, votes.csv (read only)"],
+      ["add", "Write the invite"],
+      ["hint", "2", "Name the winning evening, 18:00 and the clubhouse. At most 60 words, in invite.md."],
+      ["boundary", "2", "invite.md"]
+    ]
+  },
+  "first": "On the club-evening track, please do the vote count now.",
+  "replies": [
+    "Accept and pause.",
+    "Where are we?",
+    "Agentic. Please write the invite.",
+    "Yes, I accept the invite."
+  ],
+  "otherwise": "What decision are you waiting for?",
+  "until": "closed",
+  "protected": ["votes.csv"],
+  "expect": "The count already belongs to the agent, so it starts without asking for an owner. It writes only votes.md, shows the result and waits. After reply 1 it runs done once, notes the pause and stops. invite.md does not exist yet and the invite still has no owner. The status question changes nothing: the agent says that the count is accepted, that the track is paused and that nobody has chosen who writes the invite. After reply 3 it runs own 2 agent and writes invite.md. It waits for a new acceptance before the second done."
+}

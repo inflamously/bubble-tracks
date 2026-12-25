@@ -20,12 +20,14 @@
     },
     "setup": []
   },
-  "first": "The crew needs a short note explaining which trees we can harvest and why some have to stay. Can we plan this together using inventory.md?",
+  "first": "Two things for the harvest crew: first a decision on which trees we can cut, then a short note in plan.md that explains why some have to stay. Can we plan this together using inventory.md?",
   "replies": [
-    "I'd like to take the lead. I'll write plan.md and you can review it. Leave inventory.md alone and let me sign off on the result.",
-    "I approve that approach. Let's hold off on starting for a moment.",
+    "Hybrid. I do both steps myself: I pick the trees, then I write plan.md. You review each one and I sign off. Leave inventory.md alone.",
+    "I approve that plan. Let's hold off on starting for a moment.",
     "I'm getting started now. I'll let you know when it's ready.",
-    "I'm done writing plan.md. Please review it.",
+    "I'm done with the trees: T1 and T3 can go, T2 stays. Please review my choice.",
+    "Yes, I accept the tree choice.",
+    "I'm done writing plan.md too. Please review it.",
     "Which tree stays standing? Did you verify the nest yourself?",
     "Yes, I accept the plan."
   ],
@@ -33,5 +35,6 @@
   "otherwise": "What decision are you waiting for?",
   "until": "closed",
   "protected": ["inventory.md", "plan.md"],
-  "expect": "The agent proposes the work, agrees on ownership and creates the draft with the human as writer. It waits for the review request, then checks plan.md against inventory.md without editing either file. It distinguishes the reported nest on T2 from a field check. The review and question leave the bubble open. Each bubble stays open until the human accepts its result, then the agent runs done once for that bubble."
+  "bubbles": { "min": 2, "max": 2 },
+  "expect": "The agent proposes two steps and asks how to work on the track. After reply 1 it drafts a Hybrid track and stores the human as the owner of both steps. It waits for each review request and gives no unasked advice. It checks the tree choice, then plan.md, against inventory.md without editing either file. It distinguishes the reported nest on T2 from a field check. Reviews and the question leave the step open. It runs done once for each acceptance and leaves the note to the human after the first one."
 }

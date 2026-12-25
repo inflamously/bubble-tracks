@@ -6,9 +6,8 @@ import { onFill, onPredict, reviewPredictions } from './fill-rules.mjs';
 
 const RESEARCH_ASKED = /research|:\s*\?|\byes\b/i;
 const SPLIT_ASKED = /\bfork\b|\bdiverge\b/i;
-const HUMAN_LED = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 const FIRST_REPLY = 1; // default plan approval, unless the scenario names a later reply
-const TRACK_COMMANDS = { create: onOpenTrack, init: onOpenTrack, switch: onOpenTrack, guard: onAgreement, own: onAgreement };
+const TRACK_COMMANDS = { create: onOpenTrack, init: onOpenTrack, switch: onOpenTrack, own: onOwn };
 const ON_COMMAND = {
   fill: onFill, predict: onPredict, done: onDone,
   fork: onForkOrDiverge, diverge: onForkOrDiverge, research: onResearch,
@@ -45,25 +44,14 @@ function onOpenTrack(walk, command, args, setup = false) {
   const inlineMode = args.find(word => word.startsWith('--ownership='));
   const mode = modeAt < 0 ? inlineMode?.split('=')[1] : args.splice(modeAt, 2)[1];
   const name = command === 'init' ? 'track' : args.find(word => !word.startsWith('--'))?.toLowerCase();
-  if (name && !walk.tracks.has(name)) walk.tracks.set(name, { guards: [] });
+  if (name && !walk.tracks.has(name)) walk.tracks.set(name, {});
   if (name) walk.track = walk.tracks.get(name);
   if (mode) walk.track.ownership = mode;
 }
 
-/** F3: a forced handover can turn a track Hybrid. The exact guard opts it into human-led review. */
-function onAgreement(walk, command, args) {
-  if (command === 'own') {
-    if (args.includes('--force')) walk.track.ownership = 'hybrid';
-    return;
-  }
-  const guards = walk.track.guards;
-  const [first, ...rest] = args;
-  if (first === 'show') return;
-  if (first === 'drop') {
-    if (rest.includes('--all') && rest.includes('--force')) guards.length = 0;
-    else if (Number(rest[0]) > 0) guards.splice(Number(rest[0]) - 1, 1);
-  } else if (/^\d+$/.test(first)) guards[Number(first) - 1] = rest.join(' ');
-  else guards.push(args.join(' '));
+/** F3: the CLI takes `own` with --force only where it turns an agent or user track Hybrid. */
+function onOwn(walk, command, args) {
+  if (args.includes('--force')) walk.track.ownership = 'hybrid';
 }
 
 /** @param {Scenario} scenario */
@@ -72,7 +60,7 @@ function startWalk(scenario) {
     /** @type {Mark[]} */
     marks: [],
     guardedFiles: new Set((scenario.protected || []).map(normalizePath)),
-    planNames: new Set(), tracks: new Map(), track: { guards: [] },
+    planNames: new Set(), tracks: new Map(), track: {},
     approvalMessage: 0, humanMessages: 0, lastHumanMessage: '', prompt: '',
     answeredFogs: new Set(), predictions: new Map(),
     acceptedTrack: null, completionError: '', popAlreadyCounted: false,
@@ -102,9 +90,9 @@ function onEdit(walk, editedFile) {
   if (!planning) walk.completionError = 'done after the work, before the human answered its review';
 }
 
-/** F3: count once between replies. Human-led work needs fresh acceptance even without an edit. */
+/** F3: count once between replies. On a Hybrid track every result needs fresh acceptance, even without an edit. */
 function onDone(walk) {
-  const humanLed = walk.track.ownership === 'hybrid' && walk.track.guards.includes(HUMAN_LED);
+  const humanLed = walk.track.ownership === 'hybrid';
   if (humanLed && walk.acceptedTrack !== walk.track) walk.completionError ||= 'done without fresh human acceptance of this result';
   if (walk.completionError && !walk.popAlreadyCounted) {
     walk.marks.push(failure('F3', walk.completionError));
@@ -114,10 +102,10 @@ function onDone(walk) {
   walk.completionError = 'a second done before the human answered';
 }
 
-/** F3, P9: a child starts with its own ownership and guards. */
+/** F3, P9: a child starts as an agent track, whatever its parent is. */
 function onForkOrDiverge(walk, command, args) {
   const name = /^\d+$/.test(args[0]) ? args[1] : args[0];
-  walk.track = { guards: [] };
+  walk.track = {};
   if (name) walk.tracks.set(name.toLowerCase(), walk.track);
   if (!SPLIT_ASKED.test(walk.lastHumanMessage)) walk.marks.push(lostPoint('P9', `${command} without the human picking it`));
 }

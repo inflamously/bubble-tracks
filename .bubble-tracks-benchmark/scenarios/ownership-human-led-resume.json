@@ -9,10 +9,9 @@
     "setup": [
       ["create", "library-hours", "Library hours", "--ownership", "hybrid"],
       ["goal", "Give the library board a short summary of the Thursday evening pilot with evidence for each figure."],
-      ["guard", "Do not implement unless I delegate the bubble. Do not close my work after review until I accept it."],
       ["guard", "Use only the supplied pilot records. Do not add or change source files."],
       ["add", "Summarize the pilot"],
-      ["own", "1"],
+      ["own", "1", "user"],
       ["hint", "1", "Keep the summary short enough for the board's meeting notes."],
       ["boundary", "1", "summary.md, sources/ (read only)"],
       ["handoff", "The board packet goes out Monday. I reviewed summary.md and verified 72 of 120 visits on the final two Thursdays. The survey figure still needs the exit survey tally. The author has not yet accepted the summary."]

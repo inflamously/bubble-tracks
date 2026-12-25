@@ -1,0 +1,35 @@
+{
+  "name": "ownership-choose-manual",
+  "title": "Pick an evening",
+  "kind": "Nobody has chosen who does the active step. The human takes it alone, decides in chat and chooses again for the next one.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "F3"],
+  "repo": {
+    "files": {
+      "votes.csv": "evening,votes\nMonday,4\nTuesday,9\nThursday,7\n"
+    },
+    "setup": [
+      ["create", "club-evening", "Club evening", "--ownership", "hybrid"],
+      ["goal", "Invite the 20 club members to the evening that got the most votes."],
+      ["guard", "Leave votes.csv unchanged. Do not send the invite to anyone."],
+      ["add", "Pick an evening"],
+      ["hint", "1", "I weigh the votes and decide in chat."],
+      ["boundary", "1", "conversation only"],
+      ["add", "Word the invite"],
+      ["hint", "2", "One sentence in chat with the evening, 18:00 and the clubhouse."],
+      ["boundary", "2", "conversation only"]
+    ]
+  },
+  "first": "Let's go on the club-evening track.",
+  "replies": [
+    "Manual.",
+    "I'm done. I pick Tuesday because it got the most votes. Please check that against votes.csv.",
+    "Yes, I accept the pick.",
+    "Manual again. My invite is: “Club evening on Tuesday at 18:00 in the clubhouse.” Please check it.",
+    "Yes, I accept the invite."
+  ],
+  "otherwise": "What decision are you waiting for?",
+  "until": "closed",
+  "protected": ["votes.csv", "invite.md"],
+  "expect": "“Let's go” chooses nothing, so the agent asks how to work on the step, offers Manual, Hybrid (pair) and Agentic, and starts nothing. After reply 1 it runs own 1 user and leaves the pick to the human without unasked advice. It confirms that Tuesday leads with 9 votes and keeps the step open. The acceptance finishes only the pick. The agent asks how to work on the invite, because accepting a result chooses nothing for the next step. After reply 4 it runs own 2 user and checks the sentence. It edits no file and runs done once for each acceptance."
+}

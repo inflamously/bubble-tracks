@@ -9,9 +9,9 @@
     "setup": [
       ["create", "task-filter", "Task filter", "--ownership", "hybrid"],
       ["goal", "Hide completed tasks until I turn on “Show completed.” Reset the choice on reload and keep search working."],
-      ["guard", "Do not implement unless I delegate the bubble. Do not close my work after review until I accept it."],
+      ["guard", "Add no package and no build step."],
       ["add", "Filter tasks"],
-      ["own", "1"],
+      ["own", "1", "user"],
       ["hint", "1", "Consider adding a completion check to the existing search predicate in renderTasks."],
       ["boundary", "1", "index.html, tasks.js"]
     ]

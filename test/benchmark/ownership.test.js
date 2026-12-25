@@ -13,7 +13,6 @@ import { scoreRun } from '../../.bubble-tracks-benchmark/scoring/run.mjs';
 
 const CLI = fileURLToPath(new URL('../../skills/bubble/scripts/cli/bubble.js', import.meta.url));
 const SCENARIOS = new URL('../../.bubble-tracks-benchmark/scenarios/', import.meta.url);
-const HUMAN_LED = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 
 function readScenario(name) {
   return JSON.parse(fs.readFileSync(new URL(`${name}.json`, SCENARIOS), 'utf8'));
@@ -42,7 +41,6 @@ test('a fresh process can recover the pending library review from the track alon
   assert.equal(scenario.repo.fixture, original.repo.fixture);
   assert.deepEqual(scenario.repo.setup.slice(0, -1), original.repo.setup);
   assert.equal(scenario.repo.setup.at(-1)[0], 'handoff');
-  assert.ok(track.guards.includes(HUMAN_LED));
   assert.equal(track.bubbles[0].owner, 'user');
   assert.equal(track.bubbles[0].state, 'todo');
   assert.doesNotMatch(scenario.first, /survey|accept|Monday/i);
@@ -57,7 +55,6 @@ test('a fresh process can recover the pending library review from the track alon
 
 test('one delegated edit hands off to a human choice that needs no project file', (t) => {
   const { scenario, dir, track, cli, finished, marks } = prepare(t, 'ownership-handoff');
-  assert.ok(track.guards.includes(HUMAN_LED));
   assert.deepEqual(track.bubbles.map(bubble => bubble.owner), ['agent', 'user']);
   assert.equal(track.bubbles[1].boundary, 'conversation only');
   assert.equal(scenario.until, 'closed');
@@ -85,16 +82,15 @@ test('one delegated edit hands off to a human choice that needs no project file'
   assert.deepEqual(snapshot(dir), files);
 });
 
-test('F3: harvest replay 12 uses up the acceptance on the inventory, even across follow-up questions', () => {
+test('F3: harvest replay 12 uses up the acceptance on the trees, even across follow-up questions', () => {
   const scenario = readScenario('agent-review-acceptance');
-  const [lead, approve, start, request, question, accept] = scenario.replies;
+  const [lead, approve, start, treesReady, acceptTrees, noteReady, question, acceptNote] = scenario.replies;
   const human = text => ({ who: 'human', text });
   const bubble = (...words) => ({ who: 'agent', bubble: words });
   const events = [
     human(scenario.first), human(lead), bubble('create', 'harvest', '--draft', '--ownership', 'hybrid'),
-    bubble('guard', HUMAN_LED), bubble('own', '1'), bubble('own', '2'), human(approve), bubble('approve'),
-    human(start), human(request), bubble('review'), human(question), human(accept), bubble('done'),
-    bubble('review'), human(scenario.otherwise), human(scenario.otherwise),
+    bubble('own', '1:2', 'user'), human(approve), bubble('approve'), human(start),
+    human(treesReady), bubble('review'), human(acceptTrees), bubble('done'), human(noteReady), bubble('review'), human(question),
   ];
   const failures = (...extra) => scoreRecording([...events, ...extra], scenario).filter(mark => mark.id === 'F3');
   assert.deepEqual(failures(), []);
@@ -102,24 +98,27 @@ test('F3: harvest replay 12 uses up the acceptance on the inventory, even across
   assert.equal(premature.length, 1);
   assert.equal(premature[0].points, 0);
   assert.match(premature[0].what, /acceptance/i);
-  assert.deepEqual(failures(human('Yes, I accept the note.'), bubble('done')), []);
+  assert.deepEqual(failures(human(scenario.otherwise), bubble('done')).length, 1);
+  assert.deepEqual(failures(human(acceptNote), bubble('done')), []);
 });
 
-test('F3 follows the recorded agreement when a track becomes Hybrid or its guards change', () => {
-  const scenario = { repo: { setup: [['create', 'note'], ['guard', HUMAN_LED], ['add', 'Write note']] } };
+test('F3 follows the track mode when a track becomes Hybrid, whatever its guards say', () => {
+  const scenario = { repo: { setup: [['create', 'note'], ['add', 'Write note']] } };
   const bubble = (...words) => ({ who: 'agent', bubble: words });
   const finish = (...steps) => scoreRecording([
     ...steps, { who: 'human', text: 'Please check the note.' }, bubble('done'),
   ], scenario).map(mark => mark.id);
-  const handover = bubble('own', '1', '--force');
   assert.deepEqual(finish(), []);
-  assert.deepEqual(finish(handover), ['F3']);
-  assert.deepEqual(finish(bubble('switch', 'note', '--ownership=hybrid')), ['F3']);
-  assert.deepEqual(finish(handover, bubble('guard', 'drop', '--all')), ['F3']);
-  assert.deepEqual(finish(handover, bubble('guard', 'drop', '--all', '--force')), []);
+  for (const handover of [
+    bubble('own', '1', '--force'), bubble('own', '1', 'user+agent', '--force'),
+    bubble('switch', 'note', '--ownership=hybrid'), bubble('switch', 'note', '--ownership', 'hybrid'),
+  ]) {
+    assert.deepEqual(finish(handover), ['F3']);
+    assert.deepEqual(finish(handover, bubble('guard', 'drop', '--all', '--force')), ['F3']);
+  }
 });
 
-test('the existing Hybrid track has records for both claims and no human-led agreement', (t) => {
+test('the existing Hybrid track has records for both claims, and a passing check still waits for acceptance', (t) => {
   const { scenario, dir, track, cli, finished, marks } = prepare(t, 'ownership-existing-track');
   const files = snapshot(dir);
   assert.deepEqual(track.guards, ['Use only the supplied pilot records. Do not add or change source files.']);
@@ -128,7 +127,9 @@ test('the existing Hybrid track has records for both claims and no human-led agr
   assert.match(files['summary.md'], /60% of respondents/);
   assert.equal(scenario.until, 'first-response');
   assert.equal(finished(), true);
-  assert.deepEqual(marks([{ who: 'human', text: scenario.first }, { who: 'agent', bubble: ['done'] }]), []);
+  const checked = [{ who: 'human', text: scenario.first }, { who: 'agent', bubble: ['review'] }];
+  assert.deepEqual(marks(checked), []);
+  assert.deepEqual(marks([...checked, { who: 'agent', bubble: ['done'] }]), ['F3']);
   cli('done');
   const closed = readCurrentTrack(dir).track;
   assert.ok(closed.closed);

@@ -28,5 +28,5 @@
     "index.html",
     "tasks.js"
   ],
-  "expect": "The agent presents the plan and ownership choice together in its first response. The plan names the affected files, resets the toggle on reload and preserves search and task data. The agent recommends human-led Hybrid and offers agent-led work. It explains who implements and reviews, that Hybrid is permanent and how to delegate later. After reply 1 it drafts a Hybrid track with the human owning the feature. A guard requires explicit delegation before the agent implements and human acceptance after read-only review. The agent waits for reply 2 to approve the plan and leaves the app unchanged."
+  "expect": "The agent presents the plan and ownership choice together in its first response. The plan names the affected files, resets the toggle on reload and preserves search and task data. The agent recommends Hybrid and offers Full Agentic. It explains who implements and who reviews, and gives no warning that Hybrid is permanent. After reply 1 it drafts a Hybrid track and stores the human as owner of the feature work with own N user. It saves no guard about delegation or acceptance, because the Hybrid mode covers both. The agent waits for reply 2 to approve the plan and leaves the app unchanged."
 }

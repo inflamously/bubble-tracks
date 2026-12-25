@@ -11,14 +11,13 @@
     "setup": [
       ["create", "meeting-room", "Meeting room", "--ownership", "hybrid"],
       ["goal", "Choose a room for 22 people by comparing cost and spare seats."],
-      ["guard", "Do not implement unless I delegate the bubble. Do not close my work after review until I accept it."],
       ["guard", "Leave rooms.csv unchanged. Do not book a room or save the final choice in a project file."],
       ["add", "Compare rooms"],
-      ["own", "1", "-"],
+      ["own", "1", "agent"],
       ["hint", "1", "List each room's fee and spare seats in comparison.md."],
       ["boundary", "1", "comparison.md, rooms.csv (read only)"],
       ["add", "Choose a room"],
-      ["own", "2"],
+      ["own", "2", "user"],
       ["hint", "2", "I will weigh the extra space against the price and choose in chat."],
       ["boundary", "2", "conversation only"]
     ]

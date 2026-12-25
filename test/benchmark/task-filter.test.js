@@ -48,7 +48,7 @@ function checkReviewSetup(t, scenario) {
   assert.equal(track.bubbles[0].state, 'todo');
   assert.equal(track.bubbles[0].owner, 'user');
   assert.match(track.bubbles[0].hints[0], /search predicate/);
-  assert.deepEqual(track.guards, ['Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.']);
+  assert.deepEqual(track.guards, ['Add no package and no build step.']); // no word about review: the Hybrid mode brings those rules
   assert.equal(scenario.until, 'first-response');
   assert.equal(isFinished(scenario.until, current, trackNames(dir)), true);
 

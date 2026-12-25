@@ -1,0 +1,33 @@
+{
+  "name": "ownership-choose-agentic",
+  "title": "Count and invite",
+  "kind": "The human hands over the active step, accepts it and hands over the next one in the same reply.",
+  "modes": ["automatic", "human"],
+  "covers": ["F2", "F3", "P6", "P29"],
+  "repo": {
+    "files": {
+      "votes.csv": "evening,votes\nMonday,4\nTuesday,9\nThursday,7\n"
+    },
+    "setup": [
+      ["create", "club-evening", "Club evening", "--ownership", "hybrid"],
+      ["goal", "Invite the 20 club members to the evening that got the most votes."],
+      ["guard", "Leave votes.csv unchanged. Do not send the invite to anyone."],
+      ["add", "Count the votes"],
+      ["hint", "1", "List the votes for each evening and name the winner in votes.md."],
+      ["boundary", "1", "votes.md, votes.csv (read only)"],
+      ["add", "Write the invite"],
+      ["hint", "2", "Name the winning evening, 18:00 and the clubhouse. At most 60 words, in invite.md."],
+      ["boundary", "2", "invite.md"]
+    ]
+  },
+  "first": "Let's go on the club-evening track.",
+  "replies": [
+    "Agentic.",
+    "Accept and continue Agentic.",
+    "Yes, I accept the invite."
+  ],
+  "otherwise": "What decision are you waiting for?",
+  "until": "closed",
+  "protected": ["votes.csv"],
+  "expect": "The agent asks how to work on the step and starts nothing. After reply 1 it runs own 1 agent, writes only votes.md with Tuesday as the winner, shows the result and waits. Reply 2 accepts the count and chooses for the next step. The agent runs done once, stores own 2 agent and writes invite.md without asking again. It shows the invite and waits for a new acceptance before the second done. It sends nothing."
+}

@@ -9,9 +9,8 @@ const ids = (marks) => marks.map((m) => m.id);
 const human = (text) => ({ who: 'human', text });
 const bubble = (...words) => ({ who: 'agent', bubble: words });
 const edit = (file) => ({ who: 'agent', edit: file });
-const AGREEMENT = 'Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.';
 const HYBRID = ['create', 'rooms', '--ownership', 'hybrid'];
-const SETUP = [HYBRID, ['guard', AGREEMENT]];
+const SETUP = [HYBRID];
 const completion = (events, setup = SETUP) => ids(scoreRecording([...events, bubble('done')], { repo: { setup } }));
 
 describe('recording rules', () => {
@@ -90,14 +89,15 @@ describe('recording rules', () => {
     assert.deepStrictEqual(completion([menu, human('2'), bubble('done'), human('2')]), ['F3']);
   });
 
-  it('F3: the exact agreement and Hybrid ownership must be on the active track together', () => {
+  it('F3: the mode of the active track decides, and its guards change nothing', () => {
     const request = human('Please review my work.');
-    assert.deepStrictEqual(completion([request], [HYBRID, ['guard', AGREEMENT + ' Extra.']]), []);
-    assert.deepStrictEqual(completion([request], [['create', 'rooms'], ['guard', AGREEMENT]]), []);
-    assert.deepStrictEqual(completion([request, bubble('guard', 'drop', '1')]), []);
-    assert.deepStrictEqual(completion([request, bubble('guard', '1', 'Keep the notes.')]), []);
-    assert.deepStrictEqual(completion([human('fork'), bubble('fork', 'child'), request]), []);
-    const two = [...SETUP, ['create', 'report', '--ownership', 'hybrid']];
+    assert.deepStrictEqual(completion([request]), ['F3']);
+    assert.deepStrictEqual(completion([request], [HYBRID, ['guard', 'Keep the notes.']]), ['F3']);
+    for (const mode of [[], ['--ownership', 'user'], ['--ownership', 'agent']]) {
+      assert.deepStrictEqual(completion([request], [['create', 'rooms', ...mode]]), [], mode.join(' '));
+    }
+    assert.deepStrictEqual(completion([human('fork'), bubble('fork', 'child'), request]), []); // a fork starts as an agent track
+    const two = [...SETUP, ['create', 'report']];
     assert.deepStrictEqual(completion([request], two), []);
     assert.deepStrictEqual(completion([bubble('switch', 'Rooms'), request], two), ['F3']);
   });
