@@ -1,5 +1,6 @@
 // Add a todo or fog bubble, at the end or at a position (insert).
 
+import { bubbleForTrack } from '../git/identity.js';
 import { ensureId, startingOwner, type Addr, type Bubble, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
@@ -39,7 +40,8 @@ function describeAdded(track: Track, bubble: Bubble): string {
 }
 
 export function add(track: Track, title: string | undefined, options: AddOptions = {}): string {
-  const bubble = createBubble(track, title, options);
+  const created = createBubble(track, title, options);
+  const bubble = bubbleForTrack(track, created);
   let mentions = '';
 
   if (options.at === undefined) {

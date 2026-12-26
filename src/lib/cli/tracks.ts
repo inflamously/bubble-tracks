@@ -51,7 +51,7 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
     console.log(`created ${track.draft ? 'draft' : 'track'} "${name}" (${file})`);
     if (owned) console.log(lib.describeOwnership(track));
     console.log('');
-    printTrack(file, track, renderOpts);
+    printTrack(file, track, { ...renderOpts, starting: true });
     return 0;
   };
 
@@ -93,7 +93,7 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
       console.log(title && title !== track.title ? `${resumed} — ${kept}; to rename it: title ${title}` : resumed);
       if (owned) console.log(owned);
       console.log('');
-      printTrack(file, track, renderOpts, true);
+      printTrack(file, track, { ...renderOpts, starting: true }, true);
       return 0; // the fog warning still prints; exit 3 is show's alone
     }
     case 'tracks': {
@@ -155,7 +155,7 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
       const from = found.track.closed ? ` of closed track "${found.name}"` : '';
       console.log(`${verb} "${bubble.title}"${from} into track "${name}" — a fresh track: ask the human what to do, sketch it, classify all fog`);
       console.log('');
-      return printTrack(childFile, child, renderOpts);
+      return printTrack(childFile, child, { ...renderOpts, starting: true });
     }
     case 'close': {
       // Closing cascades top down to every fork under the track, whatever its state; side tracks stay open.

@@ -1,5 +1,6 @@
 // Move bubbles within the track, or to another one.
 
+import { bubbleForTrack } from '../git/identity.js';
 import { resolveRange, ensureId, isTrackHybrid, startingOwner, type Addr, type Bubble, type BubbleOwnership, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 
@@ -60,9 +61,9 @@ export function moveTo(source: Track, spec: Addr, target: Track, targetName: str
     const copyByOriginal = new Map<Bubble, Bubble>();
     for (const original of movedBubbles) {
       const { title, state, id: _sourceId, owner: _sourceOwner, ...otherFields } = original;
-      const copy: Bubble = { title, state, owner: ownerAfterMove(original, target) };
-      ensureId(target, copy); // Keep the new id next to state and owner in the saved file, as add does.
-      Object.assign(copy, otherFields);
+      const local: Bubble = { title, state, owner: ownerAfterMove(original, target) };
+      ensureId(target, local);
+      const copy = bubbleForTrack(target, { ...local, ...otherFields });
       target.bubbles.push(copy);
       copyByOriginal.set(original, copy);
     }

@@ -120,12 +120,12 @@ const LEGAL_PAGES = [
 ];
 
 /** Bundles bubble-web's CLI from src/lib/cli/main.ts with node:fs and node:path swapped for the machine's (see host.mts),
- *  and node:util for @pkgjs/parseargs. */
+ *  node:util for @pkgjs/parseargs and node:crypto for Web Crypto. */
 const machine = {
   name: 'bubble-web-machine',
   setup(build) {
     build.onResolve({ filter: /^bubble-cli$/ }, () => ({ path: path.join(ROOT, 'src', 'lib', 'cli', 'main.ts') }));
-    build.onResolve({ filter: /^node:(fs|path|util)$/ }, (args) => ({ path: path.join(BUBBLE_WEB, `node-${args.path.slice(5)}.mts`) }));
+    build.onResolve({ filter: /^node:(fs|path|util|crypto)$/ }, (args) => ({ path: path.join(BUBBLE_WEB, `node-${args.path.slice(5)}.mts`) }));
   },
 };
 

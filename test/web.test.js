@@ -7,6 +7,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
+import { webcrypto } from 'node:crypto';
 import { ROOT, browserOptions, checkSite, importTs } from '../build.mjs';
 
 const CLI_DIR = path.join(ROOT, 'skills', 'bubble', 'scripts');
@@ -60,6 +61,24 @@ test('the browser CLI prints what the real CLI prints, for every line of the dem
   for (const f of fs.readdirSync(realDir)) {
     assert.strictEqual(norm(web.fs.readFileSync(web.path.join(webDir, f))), norm(fs.readFileSync(path.join(realDir, f), 'utf8')), f);
   }
+});
+
+test('the browser CLI checks its own filesystem before requesting a Git UUID', (t) => {
+  const web = bubbleWeb.createMachine();
+  assert.strictEqual(web.bubble(['init', 'Demo']).code, 0);
+  assert.strictEqual(web.bubble(['add', 'Try identity']).code, 0);
+  const refused = web.bubble(['git', 'enable']);
+  assert.strictEqual(refused.code, 1);
+  assert.match(refused.out[0].text, /needs a Git working tree/);
+  // Node 18 provides Web Crypto as a module. Browsers expose it globally.
+  if (!globalThis.crypto) {
+    globalThis.crypto = webcrypto;
+    t.after(() => { delete globalThis.crypto; });
+  }
+  web.fs.mkdirSync('.git');
+  assert.strictEqual(web.bubble(['git', 'enable']).code, 0);
+  const track = JSON.parse(web.fs.readFileSync('.bubble-tracks/track.json'));
+  assert.match(track.bubbles[0].uuid, /^[a-f0-9-]{36}$/);
 });
 
 test('parseStory: scenes with captions, commands and notes', () => {

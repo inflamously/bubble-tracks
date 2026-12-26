@@ -34,6 +34,7 @@ export interface Bubble {
   title: string;
   state: BubbleState;
   id?: number;
+  uuid?: string; // stable across Git-enabled tracks, independent of the local numeric id
   fogtype?: FogType; // the old fog classification, called type in old files (see readOldFields): still read (see markOf), no longer written
   mark?: FogMark; // what the fog waits for: predict or research
   prediction?: string; // the agent's proposed title for this fog, stored by predict N <title> until the human fills or rewrites it
@@ -60,6 +61,7 @@ export interface Track {
   guards?: string[]; // what not to do on the way: soft rules read before acting
   ownership?: Exclude<Ownership, 'agent'>; // who does the bubbles' work; agent is the default and isn't stored
   draft?: true; // a proposal the human hasn't approved yet: nothing on it is active, and no work starts
+  git?: true; // explicit opt-in for this track only
   bubbles: Bubble[];
   nextId?: number;
   handoff?: { note: string; at: string };

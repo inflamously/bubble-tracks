@@ -533,4 +533,57 @@ describe('e2e: a development track from sketch to close', () => {
     step(['review'], /review #2 "Report totals"/);
     step(['done'], /all done — closed track "report"/);
   });
+
+  describe('Git identity is opt-in for each track', () => {
+    const tip = /Git detected\. Run "bubble git enable" to give bubbles on this track stable UUIDs\./;
+    const quiet = /^(?![\s\S]*Git detected)/;
+    step(['help'], /git enable +give existing and future bubbles/);
+    step(['git', 'enable'], /track "report" is closed/, 1);
+    step(['create', 'shipping'], [/created track "shipping"/, quiet]);
+    step(['add', 'Pack order'], /Pack order/);
+    step(['add', '?', 'Destination unknown'], /Destination unknown/);
+    step(['done'], /popped "Pack order"/);
+    step(['git'], /usage: git enable/, 1);
+    step(['git', 'enable', '--to', 'dev'], /--to works only with/, 1);
+    step(['git', 'enable', 'extra'], /usage: git enable/, 1);
+    step(['git', 'enable'], /git enable needs a Git working tree/, 1);
+    it('refusal leaves the track ordinary, even when Git appears later', () => {
+      fs.mkdirSync(path.join(dir, '.git'));
+      assert.ok(!('git' in read('shipping')));
+      assert.ok(read('shipping').bubbles.every(b => !('uuid' in b)));
+    });
+    step(['create', 'labels'], tip);
+    step(['add', 'Pick size'], quiet);
+    step(['show'], quiet);
+    step(['done'], quiet);
+    step(['switch', 'labels'], quiet);
+    step(['create', 'returns', '--draft'], quiet);
+    step(['add', 'Check receipt'], quiet);
+    step(['switch', 'returns'], quiet);
+    step(['approve'], tip);
+    step(['switch', 'shipping'], [tip, /Destination unknown/]);
+    it('the tip leaves enablement to the human', () => {
+      for (const name of ['labels', 'returns', 'shipping']) {
+        const track = read(name);
+        assert.ok(!('git' in track));
+        assert.ok(track.bubbles.every(b => !('uuid' in b)));
+      }
+    });
+    step(['git', 'enable'], [/Git mode enabled on track "shipping" — each bubble has a UUID/, /S ●──❓ F/, quiet]);
+    step(['switch'], quiet);
+    step(['show'], /Destination unknown/, 3);
+    step(['git', 'enable'], /Git mode already enabled on track "shipping"/);
+    step(['fill', 'Print label'], /filled "Print label"/);
+    step(['add', 'Send package'], /Send package/);
+    it('done, filled and new bubbles have distinct UUIDs alongside their local ids', () => {
+      const { git, bubbles } = read('shipping');
+      assert.strictEqual(git, true);
+      assert.deepStrictEqual(bubbles.map(b => b.id), [1, 2, 3]);
+      assert.strictEqual(new Set(bubbles.map(b => b.uuid)).size, 3);
+      for (const b of bubbles) {
+        assert.match(b.uuid, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+      }
+      assert.deepStrictEqual(fs.readdirSync(path.join(dir, '.git')), []);
+    });
+  });
 });

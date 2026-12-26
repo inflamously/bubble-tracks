@@ -34,6 +34,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `create <name> [title]` | Create a new track (refuses if it exists) and make it current |
 | `create <name> [title] --draft` | Create it as a **draft**: the proposal, stored. Every plan command works on it. Nothing on it is active: the gate blocks project edits, and `done`, `fork`, `diverge` and `close` refuse. `show` prints it with its guards. Its goal, hints and boundaries can be changed without `--force`. |
 | `approve` | The human's go: turn the current draft into a normal track. Refuses a draft with no bubbles. On a Hybrid track it lists the bubbles the agent owns. |
+| `git enable` | Only at the human's request, enable UUIDs for existing and future bubbles on the current track in a Git working tree. Repeat safely. Leaves branches and commits untouched. |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work on that track; `create` and `init` take it too. A hybrid track stays hybrid. After the first `done`, `agent` and `user` only move into `hybrid`. See **Ownership**. |
 | `tracks` · `tracks --closed` · `tracks --all` | List the tracks, current marked `→`. Closed tracks are hidden (except the current one) and counted in a footer; `--closed` lists only closed tracks, `--all` lists everything. |
 | `close <name> --force` | Finish a track early, for good, after the human confirms. Also closes its forks. Side tracks stay open. Hybrid parents wait for acceptance (see **When a fork finishes**). Without `--force` it refuses and lists every track it would close. |
@@ -106,6 +107,7 @@ On a Hybrid track use **Human-led work** and **Human-led review** for every owne
 - A bare “ok” cannot choose between alternatives. Ask only for the missing choice. Keep lines short.
 
 0. **Resume or start.** `/bubble switch <name>` is often the first line of a fresh chat. Run `tracks` first, on its own, and read it before you run `switch`: a `switch` on a name that doesn't exist creates that track, unless it's close to an open one, which it refuses and names.
+   - **Git detected.** When the CLI prints the Git tip at track creation, approval or resume, pass it on once in chat. Keep going without asking a question. Only run `bubble git enable` if the human requests it.
    - **It's a draft** (`switch` prints `resumed draft`): the human hasn't approved the plan yet. Go on at **Refine until go** in step 1.
    - **It exists:** run `switch <name>` right away, without asking why. You have no memory of this track, so the track is your context. Read the goal, guards, hints, boundaries, owners and `✎ handoff`. Show progress (step 7). Recover any pending decision before starting work. A request for status alone grants no permission to start.
    - **It's new** (or the human says "I want X" with no track): go to step 1. Don't create the track yet.
@@ -331,6 +333,8 @@ Follow-ups (a small missing step of the same goal) still go on the current track
 Work that belongs to a track that **already exists** doesn't need a split. Suggest that track when you ask, also when a guard sends the work there. Once the human agrees, record it there with `add <title> --to <track>` (plus `hint N <text> --to <track>` and `boundary N <places> --to <track>`) and keep walking. To regroup bubbles that ended up on the wrong track, `move N:M --to <track>`.
 
 Links use the bubble's stable `id` (from the track's `nextId` counter), so `move`, `insert` and `remove` never break them.
+On Git-enabled tracks, bubbles also have a `uuid`. A move between enabled tracks keeps it.
+Moving to an ordinary track drops it. Moving from an ordinary track to an enabled one assigns a new UUID.
 
 A note can point at another bubble as `bubble N` (also `bubble 2:4`, `bubbles 2, 3 and 5`): in a `hint`, `boundary`, `why`, `answer`, prediction, finding, guard or the handoff note. `insert`, `move` and `remove` renumber those mentions and say how many they updated. A removed bubble is then named by its title, `"Title" (removed)`; one moved with `--to` by its title and track. Only the words `bubble`/`bubbles` before the number are followed, so write it that way, not `#4`, `bubble #4` or `step 4`.
 

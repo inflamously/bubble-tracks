@@ -155,6 +155,10 @@ Start or resume a track in chat:
 /bubble switch fix-generation
 ```
 
+In a Git working tree, the CLI suggests `bubble git enable` when you start or resume an open track.
+For drafts, the tip waits until approval. You can ignore it or enable stable UUIDs for that track.
+Once enabled, the tip disappears.
+
 **A new track** starts with a short plan in chat:
 
 1. The agent asks for the goal, and drafts the guards and the bubbles.
@@ -311,6 +315,7 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 | `create <name> [title]` | Create a new track (refuses if it exists) |
 | `create <name> [title] --draft` | Save a plan as a draft: you can change it, but no work starts on it until `approve` |
 | `approve` | Your go: turn the current draft into a normal track (refuses a draft with no bubbles) |
+| `git enable` | Give every existing and future bubble on the current track a stable UUID. Requires a Git working tree. Leaves branches and commits untouched. |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work: `agent` · `hybrid` · `user` (`create` and `init` take it too). A hybrid track stays hybrid; after the first `done`, `agent` and `user` only move into `hybrid` |
 | `tracks` · `--closed` · `--all` | List tracks, current marked `→`; closed ones are hidden unless `--closed` (only closed) or `--all` |
 | `close <name> --force` | Finish a track for good: read-only, closes its forks, pops its parent bubble |
@@ -395,6 +400,11 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 
 The active bubble is the first one that isn't done.<br>
 Each bubble keeps a stable `id`, so links survive a move.<br>
+In a Git working tree, including a linked worktree, `bubble git enable` sets `"git": true` on the current track.
+Each bubble then carries a `uuid` alongside its numeric `id`. Running the command again keeps those UUIDs.
+Moving a bubble between enabled tracks preserves its UUID while the destination assigns a local numeric ID.
+Moving into an ordinary track drops the UUID. Moving back to an enabled track assigns a new one.
+
 A bubble can also carry `answer` (your words on a fog), `findings` (from research),<br>
 `fork` and `sides` (its child and side tracks).<br>
 The track can carry a `handoff` note, a `parent` or `origin` link, and `closed`.<br>

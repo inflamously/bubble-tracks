@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as T from '../skills/bubble/scripts/lib/index.js';
+import { bubbleForTrack, enableGit } from '../skills/bubble/scripts/lib/git/identity.js';
 
 const sample = () => ({
   title: 'Fix generation',
@@ -12,6 +13,28 @@ const sample = () => ({
     { title: '???', state: 'fog' },
     { title: 'Patch', state: 'todo' },
   ],
+});
+
+test('Git identity leaves the original track, its list and its bubbles untouched', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-identity-'));
+  fs.mkdirSync(path.join(dir, '.git'));
+  const bubblesDir = path.join(dir, '.bubble-tracks');
+  const item = Object.freeze({ id: 1, title: 'Print label', state: 'todo', owner: 'agent' });
+  const original = Object.freeze({ bubbles: Object.freeze([item]) });
+
+  const enabled = enableGit(original, bubblesDir);
+  assert.notStrictEqual(enabled, original);
+  assert.notStrictEqual(enabled.bubbles, original.bubbles);
+  assert.notStrictEqual(enabled.bubbles[0], item);
+  assert.ok(enabled.bubbles[0].uuid);
+  assert.strictEqual(enableGit(enabled, bubblesDir), enabled);
+
+  const source = Object.freeze(enabled.bubbles[0]);
+  const transferred = bubbleForTrack(enabled, source);
+  assert.notStrictEqual(transferred, source);
+  assert.deepStrictEqual(transferred, source);
+  assert.deepStrictEqual(bubbleForTrack(original, source), item);
+  assert.ok(source.uuid);
 });
 
 test('active bubble is the first one not done', () => {

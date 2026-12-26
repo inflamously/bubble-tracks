@@ -48,6 +48,8 @@ export const HELP = `bubble-tracks — the bubble language
                                 blocked and done refuses. The goal, hints and boundaries can
                                 still be changed without --force
   approve                       the human's go: turn the current draft into a normal track
+  git enable                    give existing and future bubbles on this track stable UUIDs in a Git working tree.
+                                Leaves branches and commits untouched
   switch <name> --ownership <MODE>
                                 set who does the bubbles' work on that track (create and init take it too):
                                 agent (the default), hybrid (the human chooses for each bubble, see own) or

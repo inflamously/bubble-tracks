@@ -1,6 +1,8 @@
 // What `show` and every mutation print: the track line, the goal, the active bubble's boundary, the ownership (unless it is the agent's; and guards on switch, guard or a draft), the listing, the handoff note or closed line, the draft notice, the fog warning, the choice of an owner, or the notice on the human's or a shared bubble.
 // After a mutation the listing is short: the notes of untouched bubbles are already in the chat, so one line names `show` instead.
+import * as path from 'node:path';
 import * as lib from '../index.js';
+import { shouldSuggestGit } from '../git/identity.js';
 import * as links from '../links/index.js';
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
 /** Keep any follow-up on the next line, then leave a blank line before the track. */
@@ -92,6 +94,9 @@ export function printTrack(file, track, opts, guards = false, before) {
         console.log(`${lib.symbolsFor(opts).owner} ${lib.describeOwnership(track)}`);
     if (guards || track.draft)
         printGuards(track, opts); // a draft is the proposal: its guards are part of it
+    if (opts?.starting && shouldSuggestGit(track, path.dirname(file))) {
+        console.log('Git detected. Run "bubble git enable" to give bubbles on this track stable UUIDs.');
+    }
     console.log('');
     const short = track.draft ? undefined : before;
     const showsNotes = (bubble) => !short || bubble === current || !short.bubbles.has(bubbleContent(bubble));

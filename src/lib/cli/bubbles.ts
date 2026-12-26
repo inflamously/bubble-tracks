@@ -2,6 +2,7 @@
 // or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
 
 import * as lib from '../index.js';
+import { enableGit } from '../git/identity.js';
 import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr, type Ctx } from './args.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
@@ -27,7 +28,7 @@ const AFTER_HUMAN_POP =
   'and wait for their go.';
 
 /** Every bubble-level command, so an unknown one is named before any track is looked up. */
-const COMMANDS = ['show', 'status', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'boundary', 'own', 'finding', 'fog', 'next', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
+const COMMANDS = ['show', 'status', 'git', 'add', 'insert', 'remove', 'rm', 'move', 'mv', 'rename', 'handoff', 'goal', 'guard', 'title', 'hint', 'boundary', 'own', 'finding', 'fog', 'next', 'type', 'why', 'answer', 'fill', 'done', 'approve'];
 
 /** Commands that take --to <track>: add, insert, hint and boundary write into it; move sends bubbles to it. */
 const TO_COMMANDS = ['add', 'insert', 'hint', 'boundary', 'move', 'mv'];
@@ -81,6 +82,23 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
     case 'show':
     case 'status':
       return printTrack(file, track, renderOpts);
+    case 'git': {
+      if (args.length !== 1 || args[0] !== 'enable') {
+        throw new Error('usage: git enable');
+      }
+      if (track.closed) {
+        throw closedError(found.name);
+      }
+      const enabled = enableGit(track, found.bubblesDir);
+      if (enabled === track) {
+        printMessage(`Git mode already enabled on track "${found.name}" — each bubble has a UUID`);
+      } else {
+        lib.saveTrack(file, enabled);
+        printMessage(`Git mode enabled on track "${found.name}" — each bubble has a UUID`);
+      }
+      printTrack(file, enabled, renderOpts, false, before);
+      return 0;
+    }
     case 'add':
       msg = addBubble(track, args, opts.fog, opts.at);
       break;
@@ -212,7 +230,8 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   lib.saveTrack(file, track);
   const linked = after ? after() : '';
   printMessage(msg, linked);
-  printTrack(file, track, { ...renderOpts, humanLedHandover }, cmd === 'guard' || cmd === 'approve', before);
+  const starting = cmd === 'approve';
+  printTrack(file, track, { ...renderOpts, humanLedHandover, starting }, cmd === 'guard' || starting, before);
   if (afterPop && lib.activeBubble(track)) {
     console.log('');
     const usageWarning = bubbleUsageWarning(found.name, 'done');

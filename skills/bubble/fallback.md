@@ -90,6 +90,7 @@ Track fields:
 - `draft`: `true` while the track is a draft: the proposal the human hasn't approved yet. Missing means a normal track. Only `create --draft` sets it and only `approve` deletes it.
 - `bubbles`: the bubbles in order, S to F. Required, even when empty (`[]`).
 - `nextId`: the id the next new bubble gets. Missing means 1.
+- `git`: true on a Git-enabled track. Leave `git enable` and adding or inserting bubbles on enabled tracks to the CLI so it can assign UUIDs.
 - `handoff`: `{ "note", "at" }`, where `at` is UTC as `YYYY-MM-DD HH:MM UTC`.
 - `parent`, `origin`, `closed`: set by fork, diverge and close. Never add or change them by hand.
 
@@ -98,6 +99,7 @@ Bubble fields:
 - `title` holds the full bubble title. Aim for 2–4 words and at most 30 characters. New fog bubbles have `???` until filled.
 - `state`: `todo`, `fog` or `done`. Never store `active`: the **active bubble is the first one that isn't `done`**.
 - `id`: stable and never reused. Take it from `nextId`, then add 1 to `nextId`.
+- `uuid`: only on Git-enabled tracks. Preserve it alongside the numeric `id` on every edit.
 - `fogtype`: only in old files: the fog classification `known-known`, `known-unknown`, `unknown-known` or `unknown-unknown`. Never set it. A still older file calls this field `type`: read it the same way.
 - `mark`: what a fog waits for: `predict` (the agent predicts the bubble, the human confirms) or `research` (the agent researches, the human guides). Set it only while the bubble is fog, and delete `fogtype` when you set it. A fog without `mark` is valid: it waits for the human. In an old file, read `fogtype` `unknown-known` as `predict` and `unknown-unknown` as `research`; the other two mean no mark.
 - `prediction`: only while fog: the title the agent proposed for it, stored by `predict N <title>`. The fog stays fog until the human fills it. The listing shows it as `[predicted]` and prints it under the fog. Bare `fill N` accepts it as the title and removes it. Never set it on a todo or done bubble.
