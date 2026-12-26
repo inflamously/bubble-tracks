@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body id="top">
-    <!-- The landing page: plain markup, styled by style.css. Its one script is the hero's track card (#track-card),
-         which is written here in its first state, so the page is complete without the script. -->
+    <!-- The landing page: plain markup, styled by style.css. Its one script draws the hero's track card (#track-card),
+         which is written here in its first state, and adds the Copy buttons (.copy), so the page is complete without it. -->
     <header class="site-head wrap">
         <a class="brand" href="#top" aria-label="Bubble Tracks">
             <span class="brand-marks" aria-hidden="true">
@@ -265,32 +265,63 @@ How do you want to work on this bubble?
             </div>
         </section>
 
-        <section class="wrap section install" id="install">
-            <div class="install-steps">
+        <section class="wrap section choices" id="install">
+            <div class="choices-intro">
                 <h2>Install</h2>
+                <p>Just ask your agent, or run the commands yourself.</p>
+                <p class="note">Needs Node.js 18 or newer. No npm runtime dependencies. MIT licensed.</p>
+            </div>
+            <div class="install-steps">
+                <div class="install-step">
+                    <h3 class="install-title">Ask your agent or LLM to do it for you</h3>
+                    <div class="copy"><pre class="code"><code class="prompt"><span class="prompt-sign" aria-hidden="true">&gt; </span>Hey, can you install github.com/inflamously/bubble-tracks?</code></pre></div>
+                    <p class="note">It finds the steps and runs them. Check each command before you say yes.</p>
+                </div>
                 <div class="install-step">
                     <h3 class="install-title">Claude Code</h3>
-                    <pre class="code"><code>/plugin marketplace add inflamously/bubble-tracks
-/plugin install bubble-tracks@bubble-tracks</code></pre>
-                    <p class="note">Then add the status line by hand. Plugins cannot set it for you.</p>
+                    <div class="copy"><pre class="code"><code>claude plugin marketplace add inflamously/bubble-tracks
+claude plugin install bubble-tracks@bubble-tracks</code></pre></div>
+                    <p class="note">Then add the status line by hand. Plugins cannot set it for you. Ask your agent how.</p>
                 </div>
                 <div class="install-step">
                     <h3 class="install-title">Codex CLI, Gemini CLI, or any agent that reads AGENTS.md</h3>
-                    <pre class="code"><code>node install.js codex gemini agents-md --project /path/to/your/repo</code></pre>
+                    <div class="copy"><pre class="code"><code>node install.js codex gemini agents-md --project path/to/repo</code></pre></div>
                     <p class="note">Run it from a checkout. The installer backs up every file it changes to *.bak.</p>
                 </div>
-                <p class="note">Needs Node.js 18 or newer. No npm runtime dependencies. MIT licensed.</p>
             </div>
-            <div class="card limits">
-                <h3>Honest limits</h3>
-                <ul>
-                    <li>The fog gate blocks file-edit tools. It does not block shell writes.</li>
-                    <li>When you work as a pair, file edits aren't blocked: the agent is told to stick to its parts, but nothing forces it to. The same goes for waiting until you accept a result.</li>
-                    <li>With AGENTS.md alone, the gate is soft: the model is told to stop, but nothing forces it to.</li>
-                    <li>The live status line works in Claude Code. Codex and Gemini use <code>bubble show</code>.</li>
-                    <li>Hook paths are absolute, so teammates need to re-run the installer after cloning.</li>
-                </ul>
+        </section>
+
+        <section class="wrap section choices limits" id="limits">
+            <div class="choices-intro">
+                <h2>Honest limits</h2>
+                <p>What bubble-tracks can't guarantee, so it doesn't surprise you later.</p>
             </div>
+            <dl class="choice-list">
+                <div class="choice">
+                    <dt>shell writes</dt>
+                    <dd>The fog gate blocks the agent's file-edit tools, but not what it writes through the shell.</dd>
+                </div>
+                <div class="choice">
+                    <dt>pair bubbles</dt>
+                    <dd>File edits aren't blocked. The agent is told to stick to its parts, but nothing forces it to.</dd>
+                </div>
+                <div class="choice">
+                    <dt>your accept</dt>
+                    <dd>The agent is told to wait until you accept a result. Nothing forces it to do that either.</dd>
+                </div>
+                <div class="choice">
+                    <dt>AGENTS.md alone</dt>
+                    <dd>The gate is soft: the model is told to stop, but nothing forces it to.</dd>
+                </div>
+                <div class="choice">
+                    <dt>status line</dt>
+                    <dd>It only updates live in Claude Code. Codex and Gemini use <code>bubble show</code>.</dd>
+                </div>
+                <div class="choice">
+                    <dt>hook paths</dt>
+                    <dd>They are absolute, so teammates need to re-run the installer after cloning.</dd>
+                </div>
+            </dl>
         </section>
     </main>
 

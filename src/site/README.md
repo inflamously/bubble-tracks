@@ -7,7 +7,7 @@ tsc only type-checks them; `build.mjs` bundles them with esbuild.
 | Folder | What it is | May use |
 |---|---|---|
 | `bubble-web/` | The CLI (`src/lib/cli/main.ts`, bundled in) on an in-memory machine: fake `node:fs`, POSIX `node:path`, per-run `process` and `console` (`host.mts`) | the language only (no DOM, no Node) |
-| `landingpage/` | The landing page: plain `index.html` and `style.css`. Its one script is the hero's track card (`main.tsx`, `track-card/`), a React component | the DOM and React |
+| `landingpage/` | The landing page: plain `index.html` and `style.css`. Its one script (`main.tsx`) draws the hero's track card (`track-card/`) and the Copy buttons (`copy-button.tsx`), both React components | the DOM and React |
 | `terminal/` | The demo's page: `index.html`, `style.css` and the modules behind them (the tabs, the human's view, terminal, shell, prompt, disk files, player, header) | the DOM; imports `bubble-web/` |
 | `build/` | Node code `build.mjs` runs at build time: parses the story | Node |
 

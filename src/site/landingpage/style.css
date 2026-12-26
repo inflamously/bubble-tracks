@@ -12,12 +12,10 @@
 
   /* Everything below is one of the five, or a tint or shade of one. */
   --paper: #f4fbf6;
-  --panel: #ffffff;
   --ink: #16262c;
   --ink-soft: #33464d; /* running text under a heading */
   --muted: #51646b;
   --line: #d3e6df;
-  --line-strong: #b5d0cb;
   --accent: #1b6e84; /* sky, dark enough for text and buttons */
   --accent-ink: #ffffff;
   --sky-ink: #0f1a1e; /* text on a sky button */
@@ -411,6 +409,7 @@ h3 {
 }
 /* The human's reply, typed at a prompt: pink, because it is their turn */
 .prompt { color: var(--pink); }
+.prompt-sign { user-select: none; } /* so copying the line leaves it out */
 .prompt-cursor {
   display: inline-block;
   width: 0.6em;
@@ -498,6 +497,7 @@ h3 {
   flex: 2 1 30rem;
   flex-direction: column;
   min-width: 0;
+  container-type: inline-size;
   border-block: 1.5px solid var(--ink);
 }
 .choice {
@@ -510,15 +510,20 @@ h3 {
 }
 .choice + .choice { border-top: 1px solid var(--line); }
 .choice dt {
-  flex: 0 0 11.875rem;
+  flex: 0 0 12.5rem; /* fits "what you know so far" on one line */
   font-family: var(--font-mono);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 .choice dd {
-  flex: 1 1 16.25rem;
+  flex: 1 1 15.5rem;
   min-width: 0;
+  font-size: 1rem;
   color: var(--ink-soft);
+}
+/* Beside its description, a label ends right next to it. In a narrower list it stands above, and starts on the left. */
+@container (min-width: 29.5rem) { /* both widths and the gap */
+  .choice dt { text-align: right; }
 }
 
 /* The same list on a dark band: the replies to fog, and the review. The choices are pink, because they are the human's to make. */
@@ -549,17 +554,12 @@ h3 {
   color: var(--pink);
 }
 
-/* Install: the commands, and the limits beside them */
-.install {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 3rem;
-}
+/* Install: a short text, and the commands per agent beside it */
 .install-steps {
   display: flex;
-  flex: 1 1 28.75rem;
+  flex: 2 1 30rem;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2rem;
   min-width: 0;
 }
 .install-step {
@@ -571,20 +571,43 @@ h3 {
   font-size: inherit;
   font-weight: 600;
 }
-.limits {
-  flex: 1 1 21.25rem;
-  align-self: flex-start;
-  gap: 1rem;
-  padding: 1.75rem;
-  background: var(--panel);
-  border: 1px solid var(--line-strong);
-}
-.limits ul {
+/* One command and its Copy button. The button stands beside the command, so a long one scrolls and is never covered. */
+.copy {
   display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding-left: 1.25rem;
-  color: var(--ink-soft);
+  align-items: center;
+  border-radius: var(--r-code);
+  background: var(--term-bg);
+}
+.copy .code {
+  flex: 1;
+  min-width: 0;
+}
+.copy-button {
+  flex: none;
+  min-width: 4.5rem; /* the box keeps its size when the label changes */
+  margin-right: 0.625rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--term-line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--term-fg);
+  font-size: 0.8125rem;
+}
+.copy-button:hover { border-color: var(--sky); color: var(--sky); }
+.copy-button:focus-visible { outline-color: var(--sky); outline-offset: 1px; }
+/* With a mouse, the button shows while the pointer is on the box; the keyboard reveals it too. A touch screen has no
+   hover, so there it always shows. It keeps its place while hidden, so the command never moves. */
+@media (hover: hover) {
+  .copy-button { opacity: 0; }
+  .copy:hover .copy-button, .copy-button:focus-visible { opacity: 1; }
+}
+
+/* Limits: they follow the install section on the same background, so its space below is enough. No fade here: at the
+   end of the page, the last rows never scroll far enough up to be revealed. */
+.limits { padding-top: 0; }
+.limits .choices-intro p, .limits .choice dd {
+  animation: none;
+  mask: none;
 }
 
 /* Footer */

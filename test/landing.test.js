@@ -75,3 +75,17 @@ test("index.html ships the track card's first state as plain markup", () => {
   // The page indents its markup, the script does not: the space between two tags is not part of either.
   assert.equal(shipped[1].replace(/>\s+</g, '><').trim(), drawn);
 });
+
+test('install commands stand in copy boxes, and a box of several lines holds terminal commands: slash commands pasted at once arrive as one message', () => {
+  const page = fs.readFileSync(path.join(LANDING, 'index.html'), 'utf8');
+  const install = /<section[^>]* id="install">([\s\S]*?)<\/section>/.exec(page)[1];
+  const boxes = [...install.matchAll(/<div class="copy"><pre class="code"><code[^>]*>([\s\S]*?)<\/code><\/pre><\/div>/g)];
+  assert.ok(boxes.length > 0, 'the install section has copy boxes');
+  assert.equal(boxes.length, install.match(/<pre/g).length, 'no command stands outside a copy box');
+  for (const [, command] of boxes) {
+    const lines = command.split('\n');
+    if (lines.length > 1) {
+      assert.ok(lines.every((line) => !line.startsWith('/')), 'slash commands need a box each');
+    }
+  }
+});
