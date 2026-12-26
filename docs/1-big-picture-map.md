@@ -15,6 +15,7 @@ src/
 │   ├── near.ts      ← near-miss track names (prefix or edit distance), for switch
 │   ├── render/      ← draws the track line (line.ts) and the numbered list (list.ts)
 │   ├── ops/         ← the changes, one file each: add, move, fog, fill, done…
+│   ├── extensions/  ← built-in extension contract and registry
 │   ├── links/       ← fork/diverge links: finish, sync, tree
 │   ├── hooks/       ← hook helpers: read stdin JSON (input.ts), find target paths (paths.ts)
 │   └── cli/         ← args.ts (parsing + HELP), tracks.ts, bubbles.ts, print.ts
@@ -38,3 +39,4 @@ src/
 - **The installer is kept out of `skills/bubble/scripts/` on purpose**, because that folder gets copied into every repo the tool is installed into.
 - **The demo site runs the real CLI in the browser.** `site/bubble-web/` fakes `node:fs`, `path` and `process`, so the checked-in `bubble.js` runs unchanged.
 - **How a plan becomes a track** is its own page: [9. Planning flow](9-planning-flow.md).
+- [10. Built-in extensions](10-built-in-extensions.md) explains what handlers can read and return.
