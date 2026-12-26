@@ -176,15 +176,25 @@ bubble switch todo
 
 > human: Go. But I want to write Delete items myself.
 
+> agent: Then this track turns hybrid: you choose who does each bubble, and nothing is done until you accept it. A hybrid track stays hybrid. Go ahead?
+
+> human: Yes.
+
 ```
 bubble own 4 --force
 ```
 
-> agent: Delete items is yours now, so I keep my hands off it. A hint: remove the item from the list, then show the list again. Tell me when it is done.
+> agent: Delete items is yours now, so I keep my hands off it. Ask me if you want a hint, and tell me when it is done.
 
 > human: Done, have a look.
 
-> agent: I checked it against the bubble and the guards: deleting works, and the look stays minimal. Popping it.
+```
+bubble review
+```
+
+> agent: I read the code: it removes only the item you pick, and the look stays minimal. I have not run it. Do you accept it, or should something change?
+
+> human: I tried it, and it works. I accept it.
 
 ```
 bubble done
@@ -220,7 +230,7 @@ bubble next 5 predict
 bubble insert at 5 "Undo delete"
 ```
 
-> agent: Undo delete is on the track, before the last fog.
+> agent: Undo delete is on the track, before the last fog. How do you want to work on it: Manual, as a pair, or Agentic?
 
 > human: Hm, I can't say yet what an undo should cover. Make it fog and predict it from what the app does.
 
@@ -259,4 +269,14 @@ bubble predict 5 Undo delete from the list
 bubble fill 5
 ```
 
-> agent: Undo delete is todo now, with my proposed title.
+> agent: Undo delete is todo now, with my proposed title. Nobody owns it yet. How do you want to work on it: Manual, as a pair, or Agentic?
+
+## 17. The human chooses who does it
+
+> human: Agentic. You do this one.
+
+```
+bubble own 5 agent
+```
+
+> agent: Undo delete is mine now. I build it, show you the result, and wait until you accept it.

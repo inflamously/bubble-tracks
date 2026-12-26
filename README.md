@@ -213,27 +213,39 @@ It says who does the work of its bubbles, whether that work is code, a spreadshe
 | Mode | Who does the work |
 |---|---|
 | `agent` (default) | The agent does every bubble. |
-| `hybrid` | You do the bubbles you pick, and the agent does the rest. |
+| `hybrid` | You choose for each bubble. The agent recommends this mode for new plans. |
 | `user` | You do every bubble. |
 
-- Set the mode when the track is planned: `/bubble switch fix-generation --ownership hybrid`.
-- On a hybrid track, `own 4` takes bubble 4 and `own 4 -` hands it back, at any time before it is done.
+On a hybrid track a new bubble has no owner. When you reach it, the agent asks how you want to work on it:
 
-Your bubbles are diamonds on the line:
+| Choice | Who does this bubble | Command |
+|---|---|---|
+| Manual | You. The agent helps when you ask. | `own N user` |
+| Hybrid (pair) | You lead, and the agent does the parts you hand over. | `own N user+agent` |
+| Agentic | The agent, within the boundary. You review the result. | `own N agent` |
+
+- Set the mode when the track is planned: `/bubble switch fix-generation --ownership hybrid`.
+- On a hybrid track you can choose an owner ahead of time, and change it until the bubble is done.<br>
+  `own 4` is short for `own 4 user`, and `own 4 -` for `own 4 agent`.
+
+The bubbles you do yourself or lead are diamonds on the line:
 
 ```text
 Todo app   S ●──●──●──◈──❓ F   Item list ‹ ◈ Delete items › ???
 ```
 
-At one of your bubbles the agent does not do the work.<br>
-It hints at the steps, waits, checks your work once you say it is done, and then pops the bubble.<br>
+The hook blocks the agent's file edits on a bubble without an owner, and on one you do alone.<br>
+As a pair they are open: the agent is told to do only the parts you hand over, but nothing forces it to.
+
+On a hybrid track no bubble is done until you accept the result, whoever did the work.<br>
+On a `user` track the agent hints at the steps, waits, and checks your work once you say it is done.<br>
 Planning, fog and guards are the same in every mode.
 
 The mode is meant to be chosen once:
 
 - `agent` and `user` swap freely until the first bubble is done. After that they only move into `hybrid`.
 - A hybrid track stays hybrid for good.
-- `own` on an agent track and `own -` on a user track switch the track to hybrid.
+- On an `agent` or `user` track, giving a bubble a different owner switches the track to hybrid.
 - A different mode is a new track.
 
 ### Tracks
@@ -294,7 +306,7 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 
 | Command | Effect |
 |---|---|
-| `show` | Render the track and list its bubbles (exit 3 = active bubble is fog). Ends with a notice when the active bubble is yours to do |
+| `show` | Render the track and list its bubbles (exit 3 = active bubble is fog). Ends with a notice when the active bubble is yours to do, shared, or has no owner yet |
 | `switch [name] [title]` | Resume a track, or create it (no name: the current one). Refuses a new name close to an open track (`flow` for `flow-analysis`); `create` makes it. Names ignore case (`Dev` resumes `dev`) |
 | `create <name> [title]` | Create a new track (refuses if it exists) |
 | `create <name> [title] --draft` | Save a plan as a draft: you can change it, but no work starts on it until `approve` |
@@ -325,7 +337,7 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 | `hint N <text>` | Add a note for that bubble, three at most |
 | `hint N M <text> --force` · `hint N M - --force` · `hint N - --force` | Overwrite note M, drop it, or drop them all |
 | `boundary N <places>` · `boundary N - --force` | Set (or clear) the places that bubble's work may touch. Replacing them needs `--force` too |
-| `own [N \| N:M]` · `own [N \| N:M] -` | Take bubbles to do yourself, or hand them back to the agent (not done ones). `own` on an agent track and `own -` on a user track switch it to hybrid for good, so they need `--force` |
+| `own [N \| N:M] <OWNER>` | Set who does these bubbles (not done ones): `user` · `user+agent` · `agent`. Without an owner it means `user`, and `-` means `agent`. On an `agent` or `user` track, a different owner switches it to hybrid for good, so it needs `--force` |
 | `review` | Print the review workflow and the active bubble's context, to run once when its work is finished: the agent shows you the result and waits |
 | `done` | Pop the active bubble, after your yes to its review; the last one closes the track |
 
@@ -373,9 +385,9 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
   "goal": "Generation no longer fails on empty input",
   "guards": ["No changes to the public API"],
   "bubbles": [
-    { "title": "Repro", "state": "done", "id": 1 },
-    { "title": "???", "state": "fog", "mark": "research", "why": "the cause is unknown", "id": 2 },
-    { "title": "Patch", "state": "todo", "hints": ["Fix the cause, not the symptom"], "boundary": "src/generate/", "id": 3 }
+    { "title": "Repro", "state": "done", "owner": "agent", "id": 1 },
+    { "title": "???", "state": "fog", "owner": null, "mark": "research", "why": "the cause is unknown", "id": 2 },
+    { "title": "Patch", "state": "todo", "owner": "agent", "hints": ["Fix the cause, not the symptom"], "boundary": "src/generate/", "id": 3 }
   ],
   "nextId": 4
 }
@@ -387,7 +399,7 @@ A bubble can also carry `answer` (your words on a fog), `findings` (from researc
 `fork` and `sides` (its child and side tracks).<br>
 The track can carry a `handoff` note, a `parent` or `origin` link, and `closed`.<br>
 A track that isn't the agent's has `"ownership": "hybrid"` or `"user"`.<br>
-On a hybrid track your bubbles have `"owner": "user"`.
+A bubble's `owner` is `"user"`, `"user+agent"` or `"agent"`, and `null` until someone has it.
 
 Change tracks through the CLI, not by hand: the hook refuses edits to a track file.<br>
 A file that no longer parses is the exception, because a hand edit is its only repair.
@@ -399,7 +411,7 @@ A file that no longer parses is the exception, because a hand edit is its only r
 
 In the status line and the terminal, the track title is green, the track is blue,<br>
 and `prev ‹ active › next` is yellow.<br>
-A bubble you do yourself is a diamond (`◆` done, `◈` active, `◇` todo), in red.
+A bubble you do yourself or lead as a pair is a diamond (`◆` done, `◈` active, `◇` todo), in red.
 
 Other marks: `⚑` the goal · `¦` the guards (the status line ends with their count, `¦ 2 guards`) ·<br>
 `⑂` a bubble's fork · `↗` a side track · `🔒` a closed track · `…` a label cut to 20 characters.
