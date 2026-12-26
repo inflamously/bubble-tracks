@@ -3,6 +3,8 @@
 // No `current` file = the default track, .bubble-tracks/track.json (name "track").
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { checkNamespaces } from './extensions/validate.js';
+import { readLegacyGit } from './git/state.js';
 import { readOldFields } from './model.js';
 export const TRACK_DIR = '.bubble-tracks';
 const CURRENT_FILE = 'current';
@@ -73,14 +75,17 @@ export function clearCurrent(bubblesDir) {
     }
 }
 // Reading and writing one track file.
+/** Read a track and convert legacy fields in memory without rewriting the file. */
 export function loadTrack(file) {
     const track = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!track || !Array.isArray(track.bubbles))
         throw new Error('missing "bubbles" array');
-    return readOldFields(track);
+    checkNamespaces(track);
+    return readLegacyGit(readOldFields(track));
 }
 /** Atomic write: temp file + rename. */
 export function saveTrack(file, track) {
+    checkNamespaces(track);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(track, null, 2) + '\n', 'utf8');

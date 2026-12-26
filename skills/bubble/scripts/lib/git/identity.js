@@ -1,7 +1,7 @@
 // Opt-in Git identity. Track startup can suggest enablement. Only git enable opts in.
-import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { enableGitData } from './state.js';
 const GIT_DIR_PREFIX = 'gitdir: ';
 /** A linked worktree's .git file contains one line, e.g. "gitdir: ../main/.git/worktrees/docs". */
 function pointsToGitDirectory(marker) {
@@ -44,7 +44,7 @@ function inWorkTree(dir) {
 }
 /** A missing or unreadable Git marker must never interrupt a track command. */
 export function shouldSuggestGit(track, bubblesDir) {
-    if (track.git || track.closed || track.draft) {
+    if (track.extensions?.git || track.closed || track.draft) {
         return false;
     }
     try {
@@ -54,28 +54,10 @@ export function shouldSuggestGit(track, bubblesDir) {
         return false;
     }
 }
-function withUuid(bubble) {
-    if (bubble.uuid != null) {
-        return { ...bubble };
-    }
-    return { ...bubble, uuid: randomUUID() };
-}
-/** Prepare a new or transferred bubble without changing the source. */
-export function bubbleForTrack(track, bubble) {
-    if (track.git) {
-        return withUuid(bubble);
-    }
-    const { uuid, ...ordinary } = bubble;
-    return ordinary;
-}
 /** Return the original track when there is nothing to save. */
 export function enableGit(track, bubblesDir) {
     if (!inWorkTree(path.dirname(bubblesDir))) {
         throw new Error('git enable needs a Git working tree for this track');
     }
-    if (track.git && track.bubbles.every(bubble => bubble.uuid != null)) {
-        return track;
-    }
-    const bubbles = track.bubbles.map(withUuid);
-    return { ...track, git: true, bubbles };
+    return enableGitData(track);
 }

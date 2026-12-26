@@ -34,8 +34,45 @@ Freezing data prevents accidental edits. It cannot stop trusted JavaScript from 
 Each handler returns an `ExtensionStatus` and a nonempty `reason`.
 Use `ExtensionStatus.Success`, `ExtensionStatus.Warn` or `ExtensionStatus.Error`.
 Their string values remain `success`, `warn` and `error`.
-The registry collects those fields in a map keyed by the registered name. It ignores extra fields.
+A handler can also return `data`, a JSON object that replaces its own namespace.
+The registry copies the reply before calling the next handler. It keys the result by the registered name and ignores extra fields.
 Returning an error reports a result. Throwing or returning an invalid response stops dispatch.
 The core decides how to present the results and must reject failed operations before saving.
 
-Run `npm run build` and then `node --test test/extensions.test.js` to check the contract.
+## Track data
+
+A namespace is one extension’s key under `track.extensions`. For example, Git owns `track.extensions.git`.
+Each built-in supplies two [storage handlers](../src/lib/extensions/builtins.ts).
+Its `update` function computes replacement data from a frozen copy of its own data and the local IDs.
+For transfers it can also read its own source data and the pairs of old and new IDs.
+Its `validate` function checks that the proposed data matches the live IDs. It runs on load and before saving too.
+The [core validator](../src/lib/extensions/validate.ts) checks JSON and result fields. Unknown namespaces stay intact.
+
+The core calls [`applyExtensionData(track, results)`](../src/lib/extensions/update.ts) to build a new track from the collected replies.
+Omitting `data` leaves that namespace alone. An empty object clears its contents.
+An error result or invalid data rejects the batch. The caller still has the original track.
+Only the core decides when to save. The CLI still uses the Git helpers directly until the operation pipeline is connected.
+
+For example, the UUID of bubble 7 stays under key `"7"` even when it moves to the first position.
+
+```json
+{
+  "bubbles": [{ "id": 7, "title": "Print label", "state": "todo", "owner": "agent" }],
+  "nextId": 8,
+  "extensions": {
+    "git": {
+      "bubbles": { "7": { "uuid": "550e8400-e29b-41d4-a716-446655440000" } }
+    }
+  }
+}
+```
+
+A transfer between enabled tracks moves the UUID to the new local ID and removes the old entry.
+A plain destination keeps only the local ID. An enabled destination creates a UUID for a bubble arriving from a plain track.
+Removing the last bubble leaves an empty Git index so the next add still gets a UUID.
+
+The loader reads older `git: true` tracks with inline UUIDs. It keeps existing IDs, reserves IDs used by links
+and assigns missing IDs before indexing the UUIDs. Reading the track leaves the file untouched.
+Its next save writes the new format and preserves other namespaces.
+
+Run `npm run build` and then `node --test test/extensions.test.js test/extension-data.test.js` to check the contract and storage.

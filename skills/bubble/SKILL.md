@@ -333,7 +333,7 @@ Follow-ups (a small missing step of the same goal) still go on the current track
 Work that belongs to a track that **already exists** doesn't need a split. Suggest that track when you ask, also when a guard sends the work there. Once the human agrees, record it there with `add <title> --to <track>` (plus `hint N <text> --to <track>` and `boundary N <places> --to <track>`) and keep walking. To regroup bubbles that ended up on the wrong track, `move N:M --to <track>`.
 
 Links use the bubble's stable `id` (from the track's `nextId` counter), so `move`, `insert` and `remove` never break them.
-On Git-enabled tracks, bubbles also have a `uuid`. A move between enabled tracks keeps it.
+Git-enabled tracks store each UUID at `extensions.git.bubbles[id].uuid`. A move between enabled tracks keeps it.
 Moving to an ordinary track drops it. Moving from an ordinary track to an enabled one assigns a new UUID.
 
 A note can point at another bubble as `bubble N` (also `bubble 2:4`, `bubbles 2, 3 and 5`): in a `hint`, `boundary`, `why`, `answer`, prediction, finding, guard or the handoff note. `insert`, `move` and `remove` renumber those mentions and say how many they updated. A removed bubble is then named by its title, `"Title" (removed)`; one moved with `--to` by its title and track. Only the words `bubble`/`bubbles` before the number are followed, so write it that way, not `#4`, `bubble #4` or `step 4`.

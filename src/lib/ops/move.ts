@@ -1,6 +1,6 @@
 // Move bubbles within the track, or to another one.
 
-import { bubbleForTrack } from '../git/identity.js';
+import { syncBubbleData } from '../extensions/update.js';
 import { resolveRange, ensureId, isTrackHybrid, startingOwner, type Addr, type Bubble, type BubbleOwnership, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 
@@ -57,14 +57,15 @@ export function moveTo(source: Track, spec: Addr, target: Track, targetName: str
     throw new Error(`${linkedTitles} ${verb} a fork or side track linked to this track — it stays here`);
   }
 
-  function appendCopiesToTarget(movedBubbles: Bubble[]): Map<Bubble, Bubble> {
+  /** Pair each original with its copy so extensions can follow the new local IDs. */
+  function appendCopiesToTarget(destination: Track, movedBubbles: Bubble[]): Map<Bubble, Bubble> {
     const copyByOriginal = new Map<Bubble, Bubble>();
     for (const original of movedBubbles) {
       const { title, state, id: _sourceId, owner: _sourceOwner, ...otherFields } = original;
-      const local: Bubble = { title, state, owner: ownerAfterMove(original, target) };
-      ensureId(target, local);
-      const copy = bubbleForTrack(target, { ...local, ...otherFields });
-      target.bubbles.push(copy);
+      const local: Bubble = { title, state, owner: ownerAfterMove(original, destination) };
+      ensureId(destination, local);
+      const copy = { ...local, ...otherFields };
+      destination.bubbles.push(copy);
       copyByOriginal.set(original, copy);
     }
     return copyByOriginal;
@@ -92,14 +93,26 @@ export function moveTo(source: Track, spec: Addr, target: Track, targetName: str
   const selectedBubbles = source.bubbles.slice(from, last + 1);
   assertNoLinkedBubbles(selectedBubbles);
 
-  const originalOrder = [...source.bubbles];
-  const movedBubbles = source.bubbles.splice(from, last - from + 1);
-  const copyByOriginal = appendCopiesToTarget(movedBubbles);
+  // Validate both sets of identities before changing either track or its ID counter.
+  const originalOrder = source.bubbles;
+  const nextSource = { ...source, bubbles: [...source.bubbles] };
+  const nextTarget = { ...target, bubbles: [...target.bubbles] };
+  nextSource.bubbles.splice(from, selectedBubbles.length);
+  const copyByOriginal = appendCopiesToTarget(nextTarget, selectedBubbles);
 
+  if (nextTarget.extensions) {
+    nextTarget.extensions = syncBubbleData(nextTarget, { source, copies: copyByOriginal });
+  }
+  if (nextSource.extensions) {
+    nextSource.extensions = syncBubbleData(nextSource);
+  }
+
+  Object.assign(source, nextSource);
+  Object.assign(target, nextTarget);
   const updatesInSource = updateSourceMentions(originalOrder);
   const updatesInCopies = updateCopyMentions(originalOrder, copyByOriginal);
 
-  const movedTitles = movedBubbles.map(quoteTitle).join(', ');
+  const movedTitles = selectedBubbles.map(quoteTitle).join(', ');
   const updateNote = mentionsNote(updatesInSource + updatesInCopies);
   return `moved ${movedTitles} to track "${targetName}"${updateNote}`;
 }

@@ -1,7 +1,7 @@
 // End to end: build a development track by running every CLI command in turn, as an agent would.
 // Each command is its own test, named after it, with its output in the report.
 // BUBBLES_TRANSCRIPT=<file> also writes the rendered session there, as material for the flow analysis.
-import { describe, it, after } from 'node:test';
+import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import fs from 'fs';
 import os from 'os';
@@ -549,7 +549,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['git', 'enable'], /git enable needs a Git working tree/, 1);
     it('refusal leaves the track ordinary, even when Git appears later', () => {
       fs.mkdirSync(path.join(dir, '.git'));
-      assert.ok(!('git' in read('shipping')));
+      assert.strictEqual(read('shipping').extensions, undefined);
       assert.ok(read('shipping').bubbles.every(b => !('uuid' in b)));
     });
     step(['create', 'labels'], tip);
@@ -565,7 +565,7 @@ describe('e2e: a development track from sketch to close', () => {
     it('the tip leaves enablement to the human', () => {
       for (const name of ['labels', 'returns', 'shipping']) {
         const track = read(name);
-        assert.ok(!('git' in track));
+        assert.strictEqual(track.extensions, undefined);
         assert.ok(track.bubbles.every(b => !('uuid' in b)));
       }
     });
@@ -576,14 +576,23 @@ describe('e2e: a development track from sketch to close', () => {
     step(['fill', 'Print label'], /filled "Print label"/);
     step(['add', 'Send package'], /Send package/);
     it('done, filled and new bubbles have distinct UUIDs alongside their local ids', () => {
-      const { git, bubbles } = read('shipping');
-      assert.strictEqual(git, true);
+      const { extensions, bubbles } = read('shipping');
       assert.deepStrictEqual(bubbles.map(b => b.id), [1, 2, 3]);
-      assert.strictEqual(new Set(bubbles.map(b => b.uuid)).size, 3);
-      for (const b of bubbles) {
-        assert.match(b.uuid, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+      const uuids = bubbles.map(bubble => extensions.git.bubbles[bubble.id].uuid);
+      assert.strictEqual(new Set(uuids).size, 3);
+      for (const uuid of uuids) {
+        assert.match(uuid, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
       }
       assert.deepStrictEqual(fs.readdirSync(path.join(dir, '.git')), []);
+    });
+
+    describe('Git identities stored as an array', () => {
+      before(() => {
+        const track = { bubbles: [], extensions: { git: { bubbles: [] } } };
+        fs.writeFileSync(path.join(dir, '.bubble-tracks', 'shipping.json'), JSON.stringify(track));
+      });
+
+      step(['show'], /extensions\.git\.bubbles must be an object keyed by bubble ID/, 1);
     });
   });
 });

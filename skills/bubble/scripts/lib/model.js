@@ -51,12 +51,13 @@ function readOldOwner(track, bubble) {
 }
 /** Bring a track from an old file up to the fields the code reads. The file itself changes only when the track is saved. */
 export function readOldFields(track) {
-    track.bubbles = track.bubbles.map((bubble) => {
-        if (!bubble || typeof bubble !== 'object')
+    const bubbles = track.bubbles.map((bubble) => {
+        if (!bubble || typeof bubble !== 'object') {
             return bubble;
+        }
         return readOldOwner(track, readOldFogtype(bubble));
     });
-    return track;
+    return { ...track, bubbles };
 }
 /** What a fog waits for: its mark, or the mark an old file's fogtype stands for. */
 export function markOf(bubble) {
@@ -94,10 +95,33 @@ export function waitsForOwner(track, bubble) {
     const planned = bubble.state !== 'fog' && bubble.state !== 'done';
     return isTrackHybrid(track) && planned && bubble.owner === null;
 }
+/** Older tracks may have IDs only on linked bubbles. Reserve those before filling any gaps. */
+function nextBubbleId(track) {
+    let nextId = track.nextId || 1;
+    for (const bubble of track.bubbles) {
+        if (bubble.id !== undefined && bubble.id >= nextId) {
+            nextId = bubble.id + 1;
+        }
+    }
+    return nextId;
+}
+/** Return a copy with missing IDs assigned above all existing IDs. */
+export function withBubbleIds(track) {
+    let nextId = nextBubbleId(track);
+    const bubbles = track.bubbles.map(bubble => {
+        if (bubble.id !== undefined) {
+            return { ...bubble, id: bubble.id };
+        }
+        const id = nextId;
+        nextId += 1;
+        return { ...bubble, id };
+    });
+    return { ...track, bubbles, nextId };
+}
 /** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */
 export function ensureId(track, b) {
     if (b.id === undefined) {
-        b.id = track.nextId || 1;
+        b.id = track.nextId || nextBubbleId(track);
         track.nextId = b.id + 1;
     }
     return b.id;

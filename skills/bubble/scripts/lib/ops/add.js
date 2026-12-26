@@ -1,5 +1,5 @@
 // Add a todo or fog bubble, at the end or at a position (insert).
-import { bubbleForTrack } from '../git/identity.js';
+import { syncBubbleData } from '../extensions/update.js';
 import { ensureId, startingOwner } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
@@ -29,9 +29,9 @@ function describeAdded(track, bubble) {
     const reason = bubble.why ? `why: ${bubble.why}` : `no reason yet, say why it's unclear: why ${position} <text>`;
     return `added fog "${bubble.title}" — ${reason}`;
 }
+/** Insert or append a bubble, then update extension data using its new local ID. */
 export function add(track, title, options = {}) {
-    const created = createBubble(track, title, options);
-    const bubble = bubbleForTrack(track, created);
+    const bubble = createBubble(track, title, options);
     let mentions = '';
     if (options.at === undefined) {
         track.bubbles.push(bubble);
@@ -40,5 +40,8 @@ export function add(track, title, options = {}) {
         mentions = insertAt(track, bubble, options.at);
     }
     ensureId(track, bubble);
+    if (track.extensions) {
+        track.extensions = syncBubbleData(track);
+    }
     return describeAdded(track, bubble) + mentions;
 }

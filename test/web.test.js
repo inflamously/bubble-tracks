@@ -78,7 +78,7 @@ test('the browser CLI checks its own filesystem before requesting a Git UUID', (
   web.fs.mkdirSync('.git');
   assert.strictEqual(web.bubble(['git', 'enable']).code, 0);
   const track = JSON.parse(web.fs.readFileSync('.bubble-tracks/track.json'));
-  assert.match(track.bubbles[0].uuid, /^[a-f0-9-]{36}$/);
+  assert.match(track.extensions.git.bubbles[track.bubbles[0].id].uuid, /^[a-f0-9-]{36}$/);
 });
 
 test('parseStory: scenes with captions, commands and notes', () => {

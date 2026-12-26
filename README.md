@@ -400,8 +400,9 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 
 The active bubble is the first one that isn't done.<br>
 Each bubble keeps a stable `id`, so links survive a move.<br>
-In a Git working tree, including a linked worktree, `bubble git enable` sets `"git": true` on the current track.
-Each bubble then carries a `uuid` alongside its numeric `id`. Running the command again keeps those UUIDs.
+In a Git working tree, including a linked worktree, `bubble git enable` creates `extensions.git` on the current track.
+Git stores each UUID at `extensions.git.bubbles[id].uuid`. Running the command again keeps those UUIDs.
+Tracks with the older inline UUIDs switch to this layout on their next save.
 Moving a bubble between enabled tracks preserves its UUID while the destination assigns a local numeric ID.
 Moving into an ordinary track drops the UUID. Moving back to an enabled track assigns a new one.
 

@@ -1,5 +1,7 @@
 // The bubble model: fog types and marks, ownership, which bubble is active, and how addresses resolve to bubbles.
 
+import type { ExtensionNamespaces } from './extensions/extensions.types.js';
+
 export const TYPES = ['known-known', 'known-unknown', 'unknown-known', 'unknown-unknown'] as const;
 export type FogType = (typeof TYPES)[number];
 const TYPE_ALIASES: Record<string, FogType> = { kk: 'known-known', ku: 'known-unknown', uk: 'unknown-known', uu: 'unknown-unknown' };
@@ -34,7 +36,6 @@ export interface Bubble {
   title: string;
   state: BubbleState;
   id?: number;
-  uuid?: string; // stable across Git-enabled tracks, independent of the local numeric id
   fogtype?: FogType; // the old fog classification, called type in old files (see readOldFields): still read (see markOf), no longer written
   mark?: FogMark; // what the fog waits for: predict or research
   prediction?: string; // the agent's proposed title for this fog, stored by predict N <title> until the human fills or rewrites it
@@ -61,7 +62,7 @@ export interface Track {
   guards?: string[]; // what not to do on the way: soft rules read before acting
   ownership?: Exclude<Ownership, 'agent'>; // who does the bubbles' work; agent is the default and isn't stored
   draft?: true; // a proposal the human hasn't approved yet: nothing on it is active, and no work starts
-  git?: true; // explicit opt-in for this track only
+  extensions?: ExtensionNamespaces;
   bubbles: Bubble[];
   nextId?: number;
   handoff?: { note: string; at: string };
@@ -106,11 +107,14 @@ function readOldOwner(track: Track, bubble: Bubble): Bubble {
 
 /** Bring a track from an old file up to the fields the code reads. The file itself changes only when the track is saved. */
 export function readOldFields(track: Track): Track {
-  track.bubbles = track.bubbles.map((bubble) => {
-    if (!bubble || typeof bubble !== 'object') return bubble;
+  const bubbles = track.bubbles.map((bubble) => {
+    if (!bubble || typeof bubble !== 'object') {
+      return bubble;
+    }
+
     return readOldOwner(track, readOldFogtype(bubble));
   });
-  return track;
+  return { ...track, bubbles };
 }
 
 /** What a fog waits for: its mark, or the mark an old file's fogtype stands for. */
@@ -156,10 +160,38 @@ export function waitsForOwner(track: Track, bubble: Bubble): boolean {
   return isTrackHybrid(track) && planned && bubble.owner === null;
 }
 
+/** Older tracks may have IDs only on linked bubbles. Reserve those before filling any gaps. */
+function nextBubbleId(track: Readonly<Track>): number {
+  let nextId = track.nextId || 1;
+  for (const bubble of track.bubbles) {
+    if (bubble.id !== undefined && bubble.id >= nextId) {
+      nextId = bubble.id + 1;
+    }
+  }
+
+  return nextId;
+}
+
+/** Return a copy with missing IDs assigned above all existing IDs. */
+export function withBubbleIds(track: Readonly<Track>) {
+  let nextId = nextBubbleId(track);
+  const bubbles = track.bubbles.map(bubble => {
+    if (bubble.id !== undefined) {
+      return { ...bubble, id: bubble.id };
+    }
+
+    const id = nextId;
+    nextId += 1;
+    return { ...bubble, id };
+  });
+
+  return { ...track, bubbles, nextId };
+}
+
 /** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */
 export function ensureId(track: Track, b: Bubble): number {
   if (b.id === undefined) {
-    b.id = track.nextId || 1;
+    b.id = track.nextId || nextBubbleId(track);
     track.nextId = b.id + 1;
   }
   return b.id;

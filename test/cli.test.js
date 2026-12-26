@@ -20,6 +20,10 @@ function repo() {
 }
 const titles = (t) => t.bubbles.map((b) => b.title).join('');
 
+function gitUuids(track) {
+  return track.bubbles.map(bubble => track.extensions.git.bubbles[bubble.id].uuid);
+}
+
 test('git enable reads a worktree file and preserves ids, links and UUIDs', () => {
   const { dir, run, track } = repo();
   const marker = path.join(dir, '.git');
@@ -38,10 +42,9 @@ test('git enable reads a worktree file and preserves ids, links and UUIDs', () =
   const before = track();
   assert.strictEqual(run('git', 'enable').status, 0);
   const enabled = track();
-  const { git, bubbles, ...rest } = enabled;
-  assert.strictEqual(git, true);
-  assert.deepStrictEqual({ ...rest, bubbles: bubbles.map(({ uuid, ...b }) => b) }, before);
-  assert.ok(bubbles.every(b => b.uuid));
+  const { extensions, ...rest } = enabled;
+  assert.deepStrictEqual(rest, before);
+  assert.ok(gitUuids(enabled).every(Boolean));
   const file = path.join(dir, '.bubble-tracks', 'track.json');
   const timestamp = new Date('2020-01-01T00:00:00Z');
   fs.utimesSync(file, timestamp, timestamp);
@@ -50,11 +53,11 @@ test('git enable reads a worktree file and preserves ids, links and UUIDs', () =
   assert.deepStrictEqual(track(), enabled);
   assert.strictEqual(run('rename', '2', 'New title').status, 0);
   assert.strictEqual(run('move', '2', 'to', '1').status, 0);
-  assert.strictEqual(track().bubbles[0].uuid, bubbles[1].uuid);
+  assert.strictEqual(gitUuids(track())[0], gitUuids(enabled)[1]);
   const child = JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', 'child.json'), 'utf8'));
-  assert.strictEqual(child.parent.bubble, bubbles[1].id);
+  assert.strictEqual(child.parent.bubble, enabled.bubbles[1].id);
   assert.strictEqual(child.title, 'New title');
-  assert.ok(!('git' in child));
+  assert.strictEqual(child.extensions, undefined);
 });
 
 test('UUIDs follow moves between enabled tracks and stay off ordinary tracks', () => {
@@ -70,23 +73,24 @@ test('UUIDs follow moves between enabled tracks and stay off ordinary tracks', (
   command('git', 'enable');
   command('add', 'New item');
   command('insert', 'at', '1', '?', 'Needs input');
-  const incoming = read('other').bubbles;
-  assert.ok(incoming.every(b => b.uuid));
+  const incoming = gitUuids(read('other'));
+  assert.ok(incoming.every(Boolean));
   command('fill', 'First item');
   command('move', '1:2', '--to', 'track');
-  assert.deepStrictEqual(track().bubbles.slice(3).map(b => b.uuid), incoming.map(b => b.uuid));
+  assert.deepStrictEqual(gitUuids(track()).slice(3), incoming);
+  assert.deepStrictEqual(read('other').extensions.git.bubbles, {});
   assert.deepStrictEqual(track().bubbles.slice(3).map(b => b.id), [4, 5]);
   command('create', 'plain');
   command('add', 'Ordinary item');
   assert.ok(!('uuid' in read('plain').bubbles[0]));
   command('move', '1', '--to', 'track');
   command('insert', 'at', '1', 'Extra item', '--to', 'track');
-  const ids = track().bubbles.map(b => b.uuid);
+  const ids = gitUuids(track());
   assert.ok(ids.every(Boolean));
   assert.strictEqual(new Set(ids).size, 7);
   command('switch', 'track');
   command('move', '1:2', '--to', 'plain');
-  assert.ok(!('git' in read('plain')));
+  assert.strictEqual(read('plain').extensions, undefined);
   assert.ok(read('plain').bubbles.every(b => !('uuid' in b)));
 });
 

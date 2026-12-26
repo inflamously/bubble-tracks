@@ -4,6 +4,8 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { checkNamespaces } from './extensions/validate.js';
+import { readLegacyGit } from './git/state.js';
 import { readOldFields, type Track } from './model.js';
 
 /** What findTrack returns: where the current track is, and the track (or why it could not be read). */
@@ -88,14 +90,17 @@ export function clearCurrent(bubblesDir: string): void {
 
 // Reading and writing one track file.
 
+/** Read a track and convert legacy fields in memory without rewriting the file. */
 export function loadTrack(file: string): Track {
   const track = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!track || !Array.isArray(track.bubbles)) throw new Error('missing "bubbles" array');
-  return readOldFields(track);
+  checkNamespaces(track);
+  return readLegacyGit(readOldFields(track));
 }
 
 /** Atomic write: temp file + rename. */
 export function saveTrack(file: string, track: Track): void {
+  checkNamespaces(track);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(track, null, 2) + '\n', 'utf8');
