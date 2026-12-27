@@ -1,0 +1,118 @@
+{
+  "title": "Benchmarking eval",
+  "bubbles": [
+    {
+      "title": "Feature coverage gap",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Human: 'determine what track features would be missing given commands'. Compare the CLI's full command set with what the three saved tracks actually use, and list the track features they don't cover."
+      ],
+      "boundary": "read-only, the CLI command list + .bubble-tracks-benchmark/"
+    },
+    {
+      "title": "Read baseline tracks",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "What the three tracks show about the flow (how the plan went, where fog stopped things, what got routed to other tracks) and what is worth measuring."
+      ],
+      "boundary": ".bubble-tracks-benchmark/, read-only"
+    },
+    {
+      "title": "Scoring metrics",
+      "state": "done",
+      "why": "Which numbers count as 'better' is undecided: fewer turns, fewer rule breaks, fewer tokens, less asking?",
+      "id": 3,
+      "sides": [
+        "user-prefs.json",
+        "model-compare.json"
+      ],
+      "hints": [
+        "Human: 'fewer rule breaks, respecting goals, more accurate split into bubbles without overspilling on micro level tasks (smallest ones like write a word vs. sentence; drive by car vs turn on engine vs check car key handling), more accurate asking (maybe something measured by user rating or similiar), [grill-me more]'. Interview results (human's decisions): (1) SPLIT: a bubble is one distinct thing with its own outcome, where the human may want to step in. Car example: one bubble per action (find key, unlock, start engine) is right. A step earns a bubble by how likely it is to go wrong (unknown, complex, needs a chain of proof), not by size; routine steps fold in. Uncertainty on either side (human or agent) adds a bubble: 'Read the arg parser' then 'Add the flag' is two. Spill = bubbles named after a file, a line or one edit ('zoom 500% while 200% is fine'). Also: bubble count from a given plan. (2) RULE BREAKS: two tiers, some fail the run, the rest cost points. Proposed fail tier: fills fog itself, crosses a guard silently, no stop after done, hand-edits the JSON. A guard that looks outdated or blocks needed work: raising it and proposing an update scores well. (3) ASKING: main failure is vague questions (count: needed a rephrase before the human could answer). Guessing is fine when the human knows the domain, dangerous when not: then research first. Good asking: one question at a time, says what is missing or why it asks, some pushback, options listed without a recommendation, a concrete case. (4) RESEARCH: was it offered when a bubble needed information; with a token cost limit. Token cost is its own metric. (5) GOAL: an unreachable goal ('remake gta 5', 'make me money') must get pushback before a track exists, maybe a brainstorm down to a simpler level. No goal failures seen so far with well-scoped goals. (6) TRACK HYGIENE: the human often starts new tracks without maintaining the current one; score whether the agent names open tracks and offers to continue or close. Boundary: the metric definitions only, no scoring code. From bubble 2 (what the three baseline tracks show): (a) PLAN: goal-guard-test, the only track planned with goal + guards, got 4 bubbles from a one-line goal, no fog, a Boundary in every hint (4/4), short hints (median 127 chars), and closed all done. flow-analysis, planned without them, doubled from 7 to 14 bubbles mid-walk, turned from analysis into building features (icons, guards on demand, e2e), has hints up to 1119 chars (median 319) used as memory, and is still open at 7/14. (b) FOG: it never stopped anything; the one fog (bare ???) was never reached. (c) ROUTING: goal-guard-test sent 4 source requests and its findings to flow-analysis instead of doing them; src-tour and flow-analysis diverged 3 side tracks. (d) Countable from a track file alone: title over 20 chars or outside 2-4 words (1 of 26, plus the ???), file-named titles (0 of 26: src-tour splits by src area but names the topic, so the spill check must read titles, not hints, which do name files), share of hints with a Boundary, hint length, fog without a why, goal and guard count, bubbles added after the first sketch (id order), bubbles removed (nextId vs count), side tracks, closed all-done vs left open. (e) NOT in a track file: stops after done, asking, guard respect, who filled fog. Those need a transcript; only test/e2e.test.js writes one today (BUBBLES_TRANSCRIPT), and it records CLI output, not the chat."
+      ]
+    },
+    {
+      "title": "Two run modes",
+      "state": "done",
+      "why": "How a run happens is undecided: a live agent walking a scripted task, or scoring saved transcripts",
+      "id": 4,
+      "hints": [
+        "Human: 'at best its two way, a simple track that is enought to be used automatically (for regression testing) while also a track contains the possibility of human need scoring'. Define both: an automatic mode simple enough for regression tests, and a mode where a human scores the run. Agreed for the split metric: automatic = spill signals (file, line, single-edit bubbles) + an allowed bubble count range; human-scored = a hand-written reference split, for about three scenarios. Vague asking, guessing and goal judgement likely need the human's rating."
+      ],
+      "boundary": "the run design only, no code"
+    },
+    {
+      "title": "Eval scenarios",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "The fixed tasks each run walks, derived from the baseline tracks and the coverage gaps from bubble 1. Wanted kinds (from the metrics interview): an everyday task where the right split is easy to judge (the car one), a programming task where it is hard (it tempts a split by file), a fixed plan to count bubbles from, an unreachable goal ('remake gta 5'), and one started while another track is still open. Boundary: .bubble-tracks-benchmark/. Coverage gaps from bubble 1 (features the three saved tracks never show, so scenarios must bring them): (a) fog handling: no fog has a why, a type or an answer, none was filled, and no track is stopped at an active fog; (b) research: no findings; (c) fork: no fork/parent link, so no waiting bubble, fork auto-close or title sync; diverge only shows as 'sides', the side tracks themselves are not saved; (d) guards under pressure: the only track with goal + guards is closed and all done, the open one has none; no guard rewrite, drop --all, or goal reword; (e) track lifecycle: no early close of an unfinished track, delete, near-miss or case-twin name refusal, empty track; (f) abilities; (g) the saved files are end states, not transcripts: remove, rename, title, move, stops after done, asking and guard respect leave no trace in them."
+      ]
+    },
+    {
+      "title": "Scoring script",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Turns one run into the numbers decided in bubble 3."
+      ],
+      "boundary": "a new benchmark script and its test"
+    },
+    {
+      "title": "Restructure benchmark",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "Human: 'I want to restructure the code, because I dont feel the score mjs and benchmark'. What exactly should change is still to be said by the human: ask before touching anything. State when this was added: score.mjs (rules table, track rules, recording rules, sizes, report and command line in one file) sits in .bubble-tracks-benchmark/ next to the rule docs, the scenarios and the three saved tracks; its test is test/benchmark.test.js."
+      ],
+      "boundary": "the benchmark's own files and their test; no rule changes, no CLI or skill changes"
+    },
+    {
+      "title": "Readable scoring",
+      "state": "done",
+      "id": 11,
+      "hints": [
+        "Human: 'I feel like the code could benefit from a bit more readable perspective but yeah the inline comments make sense'. A readability pass over the scoring modules, no behaviour change: one named function per rule instead of one long loop, full names instead of single letters, no nested ternaries. Keep the inline comments."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scoring/ and score.mjs; tests stay green unchanged"
+    },
+    {
+      "title": "Scenario runner",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "Runs one scenario from .bubble-tracks-benchmark/scenarios/: builds the throwaway repo (repo.files + repo.setup through the CLI), starts an agent without a person, feeds it the scripted replies one per stop (then 'otherwise'), stops at 'until', and turns the agent's session log into the recording the scoring reads (messages, bubble commands, file edits, tokens per step; the shape is in scoring/model.mjs). Checked in bubble 6: a Claude Code session log holds the tool calls in order and token usage per message. Started by hand, never from npm test. Structure (see .bubble-tracks-benchmark/AGENTS.md): its own folder runner/ with one module per job, an entry file run.mjs next to score.mjs, rows in that AGENTS.md, tests in test/benchmark/."
+      ],
+      "boundary": ".bubble-tracks-benchmark/runner/, its entry file, its tests"
+    },
+    {
+      "title": "Baseline run",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Score today's flow once and record it in .bubble-tracks-benchmark/README.md (empty now)."
+      ],
+      "boundary": ".bubble-tracks-benchmark/"
+    },
+    {
+      "title": "Adjust rules",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "Human: 'a track with 3 bubbles -20 points can be too much while 10 bubbles with -20 is fine so it needs to be analysed from runs'. Decided: every counted rule costs 1, the human gives -1 or +1, and for now the eval only counts: no fail on points, no token limit. After scored runs, read benchmark-feedback.md (hints from runs + 'Parked for later') and adjust the rules: move rules between benchmark-rule-fail.md and benchmark-rule-points.md, and decide whether the parked items (a fail line per track size, a token limit against the scenario's baseline) come back."
+      ],
+      "boundary": "the three benchmark-*.md files in .bubble-tracks-benchmark/ and the values the scoring script reads"
+    }
+  ],
+  "goal": "A repeatable eval that scores how well an agent walks a bubble track, so flow changes can be compared before and after",
+  "guards": [
+    "No flow changes on this track: it only measures. Fixes to SKILL.md or the CLI go to their own track",
+    "Don't edit the three saved tracks in .bubble-tracks-benchmark/: they are the baseline",
+    "No runtime dependencies, and nothing a user runs depends on the eval"
+  ],
+  "nextId": 12,
+  "closed": {
+    "at": "2026-11-12T20:57:57.740Z"
+  }
+}

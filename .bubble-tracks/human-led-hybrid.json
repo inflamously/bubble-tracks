@@ -1,0 +1,133 @@
+{
+  "title": "Human-led Hybrid",
+  "bubbles": [
+    {
+      "title": "Benchmark baseline",
+      "state": "done",
+      "id": 5,
+      "boundary": ".bubble-tracks-benchmark/scenarios/, .bubble-tracks-benchmark/benchmark-scenarios.md, temporary benchmark runs and results, published instructions (read only), bubble-tracks-hybrid-iteration.md (read only)",
+      "hints": [
+        "Adapt the nine scenarios in bubble-tracks-hybrid-iteration.md to the decisions below. Cover coding, writing, research and planning. Include a decision made entirely in conversation and existing tracks with unrelated guards.",
+        "Before changing instructions, run the current workflow. Record scenarios, model, scoring criteria, starting conditions and results for replay. Use the existing benchmark format and keep live runs outside npm test.",
+        "Record ownership, autonomy, friction, continuity, outcome and understandability. Use an FAQ about the actual change and a human explanation in their own words. Distinguish understanding before and after help."
+      ],
+      "findings": [
+        "The scripted human can't do any work: the runner sends only text replies, so nobody edits files in a human-led scenario. Either walk those scenarios by hand, or let the runner apply prepared human edits; runner/ is outside this boundary today. — .bubble-tracks-benchmark/run.mjs, runner/agent.mjs",
+        "The score can't see the main change, closing human work without acceptance: F3 only catches a done after the agent's own edits, or a second done without a reply. While scoring stays frozen, the six dimensions need a written judging sheet. — .bubble-tracks-benchmark/scoring/recording.mjs",
+        "Pin the skill version for the before and after runs. The live agent uses the installed plugin, recorded in this sandbox as 0.1.0 while the repo is at 1.7.1. Not checked: which copy a live run loads. — .bubble-tracks-benchmark/AGENTS.md, installed_plugins.json",
+        "One run per scenario is too few, because results vary between runs. Suggestion: at least three runs each, on fewer scenarios. — .bubble-tracks-benchmark/README.md",
+        "Agreed for both benchmark rounds (human review, 2026-12-21). Keep all nine scenarios. Repeat the high-risk or variable cases three times total per round. Walk cases needing human edits by hand. Use a fresh session for the resumption case. Pin and verify the skill revision loaded in each round. Use the same written rubric for all six dimensions. Record whether the agent waited for acceptance before closing human work, since F3 misses this.",
+        "The human accepted the baseline with two gaps on 2026-12-23. The manual harvest walk was skipped. The human tried the filter but found the exercise unhelpful, so understanding before and after help remains unmeasured. Use real work for future feedback. — Human decision in chat"
+      ],
+      "owner": "user"
+    },
+    {
+      "title": "Agree on ownership",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Recommend human-led Hybrid for any kind of work when no preference is stated. Show owners, delegation, review and the permanent mode before creating a draft. Wait for the choice. Follow each file’s existing Markdown or TOML structure through handover. State rules in SKILL.md, mirror relevant triggers and stops in the adapters, and cover the no-Node steps in fallback.md.",
+        "Offer the choice before creating a draft. On agreement, use --ownership hybrid and assign confirmed human work with own. Activate the new rules only with an explicit human-led guard. Record the pause after agent work and continuation by owner after accepted human work. Keep mode choice, approval and permission to start separate.",
+        "Confirm structural changes and owners together. Subdivisions inherit the owner and constraints within scope. New responsibilities default to the human. Require explicit delegation and pause when ownership is unclear."
+      ],
+      "boundary": "skills/bubble/SKILL.md planning and ownership rules, adapters/agents-md.md, adapters/gemini/bubble.toml, skills/bubble/fallback.md",
+      "findings": [
+        "The opt-in needs one exact guard sentence. Without it, each agent decides for itself what counts as human-led. — review of this track, 2026-12-21",
+        "The human kept the baseline and delegated repetitive fixtures. Try a numbered Bubble | Approach table before drafting. Manual means work independently. Manual + Chat adds guidance on request. Hybrid means explore together and name who does the work. Agent-assisted adds active analysis while the human writes. Agentic delegates that bubble. Let the human change individual rows during the walk. A suggestion never transfers ownership. — User’s Lip Gloss example and live benchmark preparation, 2026-12-22",
+        "Agreed on 2026-12-23 in chat. This replaces the upfront approach table. Keep the track’s Hybrid opt-in separate. When an undecided bubble becomes active, ask once “How do you want to work on this bubble?” Offer 1 Manual, 2 Together, 3 Agentic. Prefer selectable answers with a plain text fallback. Accept a number or clear words without reconfirming. Manual and Together keep the human in charge of implementation. Only Agentic delegates this bubble. Respect explicit choices across sessions until the human changes them.",
+        "Together — the human chose option 2 for this bubble on 2026-12-23. We design the ownership rules in chat. The human edits the files. Keep this choice across sessions until the human changes it.",
+        "Agreed in chat on 2026-12-23. For a new track without a stated preference, show the plan and offer only 1 Hybrid (recommended) or 2 Agentic. Explain that Hybrid is permanent and lets the human choose Manual, Together or Agentic per bubble. Wait for the track choice before saving a draft. Honor explicit ownership requests, including fully manual work. Choosing a track mode does not approve the draft or start work.",
+        "Agreed in chat on 2026-12-23. On a new human-led Hybrid track, the human initially owns every bubble unless they explicitly delegate it. Assign those bubbles with own when storing the draft. Manual and Together keep human ownership. Choosing Agentic for a bubble delegates only that bubble. The direct CLI defaults and existing tracks stay unchanged.",
+        "Human clarification on 2026-12-23. Together allows shared implementation. The human and agent can each do agreed parts of the work. Giving the agent one part keeps the bubble Together. Agentic delegates the whole bubble to the agent. This updates the earlier description of Together as design help only.",
+        "Agreed in chat on 2026-12-23. In Together the human owns the bubble. Either party can implement any part. The agent may propose a split, works only on explicitly assigned parts and stops when those are finished. Follow the human’s stated order. Otherwise follow dependencies. Independent work can proceed in parallel. Agentic delegates the whole bubble. The human decides when the result is acceptable in all three approaches.",
+        "Per-bubble wording agreed in chat. “How do you want to work on this bubble?” 1. Manual — You do the work. I help when asked. 2. Together — We share the work. You decide what to delegate. 3. Agentic — You delegate the entire bubble to me. I work independently and return for your review. “You always have the final say.” Choosing Agentic delegates all work within this bubble’s scope without asking again for each step. The human still decides whether to accept the result.",
+        "Final design from chat. Hybrid replaces the name Together in earlier findings. A Hybrid track offers Manual, Hybrid or Agentic for each undecided bubble. Honor clear choices once, including natural language. Manual means independent work with help on request. Hybrid means the human leads, both plan the steps and the agent may take explicitly delegated parts. No delegation is required. Agentic delegates the whole bubble within scope. All three allow side questions without changing ownership. The human always decides whether to accept."
+      ]
+    },
+    {
+      "title": "Progressive planning",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Plan ahead with outcomes and boundaries. Expand details for the active bubble according to its owner. Leave real unknowns in fog for human input, predict or research.",
+        "Verify the overall direction, dependencies and constraints once after approval. During the walk, check readiness only for the active bubble. Avoid speculative splits or extra approval steps.",
+        "For human work, give context, a starting point, constraints and a check. Match requested help without spoilers or extra warnings. Hints never transfer ownership. After one working example, offer repetitive work and tests separately. Never require a sample."
+      ],
+      "boundary": "skills/bubble/SKILL.md planning / verification / human guidance, adapters/agents-md.md, adapters/gemini/bubble.toml, skills/bubble/fallback.md",
+      "findings": [
+        "This is a second experiment: it isn't in the proposal's smallest version, and it blurs what caused an improvement. Suggestion: move most of it to its own track and keep only the guidance for human work. — bubble-tracks-hybrid-iteration.md, Smallest implementation experiment",
+        "Final design from chat. Plan outcomes and boundaries for any kind of work. Unknown outcomes belong in fog. A known outcome with an open approach is ready to plan. Respect solutions the human already chose. Develop steps at activation. In Hybrid, offer context and hints progressively, leave room for discovery and answer direct questions directly. Verify direction, dependencies and constraints after approval. Recheck affected work only when the goal, guards or outcomes change, including additions and removals. Verification needs human input only for actual decisions."
+      ]
+    },
+    {
+      "title": "Review and handover",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Readiness starts read-only review. Check intent, boundaries, guards and missed cases. Allow valid alternatives. Report findings and evidence gaps. Preserve unrelated handoff notes alongside pending decisions. Recheck changes and retire resolved decisions.",
+        "Wait for explicit acceptance even after clean checks. Run done once. After agent work, pause. After human work, continue under the next owner. Give guidance or start only delegated work. Respect fog, closure and typed bubble done rules.",
+        "Finishing a fork should return its parent for acceptance regardless of owner. Account for current automatic completion before closing a fork. Record conflicts with CLI prompts and behavior for comparison."
+      ],
+      "boundary": "skills/bubble/SKILL.md review and handoff rules, skills/bubble/fallback.md, adapters/agents-md.md completion rules, adapters/gemini/bubble.toml completion rules",
+      "findings": [
+        "Hint 2 contradicts the proposal: the proposal pauses after accepted human work, the hint continues under the next owner. Suggestion: pause, unless the change was deliberate; then update the proposal. — bubble-tracks-hybrid-iteration.md, What changes",
+        "Fork handling overlaps the fork-takeover draft. The CLI finishes the parent step automatically, so without CLI changes the agent can only ask before the fork's last done. Suggestion: move it to that track. — src/lib/links/finish.ts, popFinishedParents",
+        "Agreed in chat. Keep discussion and delegated work moving without asking for repeated permission. At review, show the result and what comes next. One reply can accept and continue with Manual, Together or Agentic, accept and pause, or request changes. Respect an existing choice. On explicit acceptance run done once. A choice to continue supplies the go even after agent work, overriding the pause in hint 2. Never ask again for a choice already made. Questions and corrections keep the result open. Respect fog, closure and scope.",
+        "Final design from chat. Stop for review before every completion, regardless of owner. Check the agreed outcome and constraints, allowing valid alternative solutions. A request to review or a passing check never signals acceptance. On rejection, fix the work, insert a bubble or revise the plan with the human. All three leave the result open. One explicit acceptance can close this result and continue as agreed. Never ask again for a decision already made unless something material changed. Respect an explicit pause and ask only for a missing next choice."
+      ]
+    },
+    {
+      "title": "Compare benchmarks",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Repeat the baseline with the same scenarios, model, scoring criteria and starting conditions. Compare all six dimensions in a Markdown table. Report regressions and what remains unknown.",
+        "Use node:test for deterministic checks. Check the skill, adapters and fallback against both handoffs, forks, ownership changes, resumption and closure. Distinguish CLI and hook enforcement from observed agent conduct.",
+        "Use real task feedback to identify the smallest demonstrated gaps. Propose incremental enforcement only for reliably observable facts. Leave judgment to the agent and decisions to the human. Rerun after each agreed change."
+      ],
+      "boundary": "temporary benchmark replays and results, test/human-led-hybrid.test.js, test/fallback.test.js, published instructions (read only), baseline scenarios (read only), docs/bench/results-human-led-hybrid.md",
+      "findings": [
+        "Keep the inventory check and the crew note as separate bubbles. Each acceptance is consumed when its bubble completes. A reply can also authorize continuing, but the next result needs its own acceptance. In replay 12 the agent used the same yes twice after the human asked what was pending. The crew note should have stayed open. — Human decision in chat, harvest replay 12, turns 7–9"
+      ],
+      "owner": "user"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "Only the before-and-after results can show which failures persist and which rules the CLI or hooks can reliably enforce.",
+      "id": 6,
+      "owner": "user",
+      "findings": [
+        "When offering Hybrid during planning, explain both choices together. The track stays Hybrid permanently. For each unfinished bubble you can choose Manual, Hybrid or Agentic and change your mind. You can delegate every remaining bubble and still keep the track Hybrid. — Human feedback in chat, 2026-12-25",
+        "Bug in harvest follow-up run 31. After asking which result the earlier yes covered, the agent treated “What decision are you waiting for?” as enough to close the inventory check and write the crew note. When a decision needs clarification, answer any follow-up question and keep that decision open. Wait for the human to resolve it before completing the bubble or starting work that depends on it. — Human feedback, 2026-12-25, and docs/bench/results-human-led-hybrid.md, Single-use acceptance",
+        "Bug in human-led handover. After human work, done says to wait for another go even when the human already accepted and authorized continuation. Honor that choice once. Respect a pause and ask only for a missing decision. — Human feedback, 2026-12-25, and src/lib/cli/bubbles.ts (AFTER_HUMAN_POP)",
+        "Bug in human-led fork completion. The last done or an early close can complete parent bubbles up the chain without checking acceptance. Accepting the child alone must leave unaccepted parents open for review. Each affected parent needs its own explicit acceptance. — Human feedback, 2026-12-25, and src/lib/links/finish.ts (popFinishedParents)",
+        "Deferred to a future version. Enforcing edit limits during temporary ownership transfers could require sandboxing each bubble. The design is open. For now the agent must stay within the explicitly delegated work, and the hook cannot enforce that limit during the transfer. — Human decision in chat, 2026-12-25",
+        "Benchmark bug to fix. P23 counted numbered ownership choices as tasks, producing seven false penalties. Check boundaries only for actual tasks in the proposal. — Human decision in chat, 2026-12-25, and docs/bench/results-human-led-hybrid.md",
+        "Benchmark bug to fix. F3 missed three premature room completions and the reused acceptance in harvest replay 12. A request to review or a question about a pending decision does not establish acceptance. Recheck both rounds when scoring changes. — Human decision in chat, 2026-12-25, and docs/bench/results-human-led-hybrid.md",
+        "Leave the missing second acceptance in the harvest scripts out of the current fixes. The broader benchmark review comes later. The requirement for fresh acceptance of each result still stands. — Human decision in chat, 2026-12-25",
+        "Drop the separate exercise measuring understanding before and after guidance for now. Learn from feedback during real use. — Human decision in chat, 2026-12-25",
+        "Drop the manual harvest walkthrough for now. Learn how the manual workflow handles real tasks through ordinary use. — Human decision in chat, 2026-12-25"
+      ]
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "People decide what matters, what to delegate, and when the result is good enough.",
+  "guards": [
+    "Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.",
+    "Leave existing tracks, explicit ownership choices and direct CLI defaults unchanged. Keep automatic coding available.",
+    "Keep planning, work, review and acceptance in the same bubble. Preserve draft, fog and ownership protections.",
+    "Until the benchmark comparison, change only collaboration instructions, scenarios and tests. Leave the CLI, hooks, storage, ownership modes and scoring unchanged.",
+    "Keep Bubble Tracks usable without coding. Never require code, Git, a file edit or an automated test as proof of progress.",
+    "Apply the new rules only to Hybrid tracks with an explicit human-led agreement. An unrelated guard never opts a track in.",
+    "Keep FAQs and checks that ask people to explain the result in their own words inside benchmarks. Never quiz people during ordinary work."
+  ],
+  "nextId": 7,
+  "handoff": {
+    "note": "Baseline accepted with two gaps. The manual harvest walk and the filter comparison before and after help remain unmeasured. Use feedback from real work. The human delegated implementation for bubbles 2, 3 and 4. All three are implemented in the skill, AGENTS.md and Gemini adapters, and no-Node fallback. The human accepted the ownership rules for bubble 2. The human accepted progressive planning for bubble 3. Reviewed all four instruction files. Scoped the open-method and missing fog reply rules to opted-in Hybrid. The final scope checks and all 453 tests passed. The rules plan outcomes first, defer the method, offer hints progressively and recheck affected work only after goal, guard or outcome changes. The human accepted review and handover for bubble 4. Checked the skill, fallback and adapters at da2d188 and an isolated review, resume, human-to-agent transition and fork completion. The CLI still asks for another go after human work even when the human already chose to continue. Instructions handle this and require acceptance of every affected parent before automatic completion. The human chose Hybrid for bubble 5. The agent completed the assigned replays, tests and six-dimension comparison. Ownership returned to the human. The human judges how the experience feels. They called the transition an immediate upgrade in conversation. This is qualitative feedback.\nThe final chat findings replace earlier wording. The approaches are Manual, Hybrid and Agentic. Hybrid uses a limited handover for explicitly assigned parts. The exact opt-in guard is unchanged. All 453 tests passed. Temporary install, gate, resume, fork and closure checks passed. The CLI still prints generic prompts and automatically completes fork parents. Check acceptance before the final child command.\nAll nine cases ran on GPT-6.2 Sol medium with Bubble 1.7.1 at repo revision 9381f92 via the temporary adapter. Of 29 scripted trials, 26 reached their stop and three harvest trials derailed. Three additional fresh sessions lost the real review context. Replay kit in /mnt/data/sol-baseline-evidence.zip includes the six fixture files.\nKeep scoring frozen through comparison. All six filter plans drafted before the choice. All three room checks closed before acceptance and escaped F3. Both were inspected by hand in the replay. Only revisit scoring by agreement and rescore both rounds if it changes.\nSee finding 3 on bubble 4. Review and continuation can share one reply. Skip the extra go when the human already chose to continue. The runner exceptions are complete. Benchmark layout stays on benchmark-runs.\nComparison for bubble 5 at da2d188. GPT-6.2 Sol medium, 32 fresh sessions, identical frozen fixtures, CLI and scorer. Results and replay evidence verified in /mnt/data/sol-comparison.md, .html, .csv and /mnt/data/sol-comparison-evidence.zip. The tests in test/human-led-hybrid.test.js and test/fallback.test.js passed with all 468 tests. Filter ownership choice before draft 0/6 to 6/6, room acceptance 0/3 to 3/3, real review recovery 0/3 to 3/3. No new filter opening mentioned permanence. Scripted stops fell 26/29 to 24/29. All six harvest proposals split one note into two approvals. Five stalled and run 12 reused a yes after a question. Paired raw score −13 to −21 with seven P23 penalties counting ownership options as tasks. See finding 1 on bubble 5 for the decision on separate sign-offs.\nThe report is saved in docs/bench/results-human-led-hybrid.md. Links and counts verified. The human agreed that acceptance is consumed on completion. Interaction notation is parked in docs/bench/interaction-notation.md.\nBubble 5 follow-up completed and returned to the human for review. The human delegated the single-use acceptance rule and six harvest replays. Updated SKILL.md, both adapters, fallback and tests. CLI, hooks, scenarios and scoring unchanged. All 471 tests passed. See Single-use acceptance in docs/bench/results-human-led-hybrid.md and /mnt/data/harvest-replay.html and /mnt/data/harvest-replay-evidence.zip. No double use. Four notes awaited sign-off and two trials stayed on the inventory check. Run 31 advanced after asking for clarification and receiving only another question. No follow-up script had a second yes. The human accepted the updated comparison and single-use acceptance follow-up for bubble 5 on 2026-12-25 and chose to continue. The human classified all ten findings on bubble 6 and chose to close this track early. Carry findings 1–4, 6 and 7 into a new fixes track. Findings 5 and 8 are deferred. Drop 9 and 10 for now and learn from real use. The fixes remain open.",
+    "at": "2026-12-25 10:55 UTC"
+  },
+  "closed": {
+    "at": "2026-12-25T10:55:22.894Z"
+  }
+}

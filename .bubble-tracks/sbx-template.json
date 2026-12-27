@@ -1,0 +1,9 @@
+{
+  "title": "Sbx template",
+  "origin": {
+    "track": "plugin-deploy.json",
+    "bubble": 6,
+    "title": "Manual install steps"
+  },
+  "bubbles": []
+}

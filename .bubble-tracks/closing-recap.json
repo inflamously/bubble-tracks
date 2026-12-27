@@ -1,0 +1,59 @@
+{
+  "title": "Closing recap",
+  "bubbles": [
+    {
+      "title": "Last review recap",
+      "state": "todo",
+      "id": 1,
+      "hints": [
+        "When no step follows, review also asks for a recap of the whole track. It prints every step with its title and hints as material. The recap comes before the question and has three parts: the goal and whether it is met, what exists now, what is unchecked or left out. Six lines at most. The rule 'no summary, no still open list' stays for every other review.",
+        "Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/review.ts, test/cli.test.js, test/e2e.test.js"
+    },
+    {
+      "title": "Early close list",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "close without --force already refuses and lists the tracks it would close. It now also lists the steps that are not done, for the track and its open forks. The human sees them before they confirm.",
+        "Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/tracks.ts, src/lib/links/, test/cli.test.js, test/e2e.test.js"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "undecided where the recap goes when the human did the last step: no review runs there, only a check of their work",
+      "id": 3
+    },
+    {
+      "title": "Skill and docs",
+      "state": "todo",
+      "id": 4,
+      "hints": [
+        "Step 5 in SKILL.md describes the recap in the last review, with one short example. fallback.md, the templates and docs/ say the same where they describe the review or close. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/, docs/"
+    },
+    {
+      "title": "Benchmark rule",
+      "state": "todo",
+      "id": 5,
+      "hints": [
+        "Rule P29 costs a point when a review has a part too many or too few. It must allow the recap in the last review and expect it there. Change its row and its label together. Follow .bubble-tracks-benchmark/AGENTS.md."
+      ],
+      "boundary": ".bubble-tracks-benchmark/benchmark-rule-points.md, .bubble-tracks-benchmark/scoring/rules.mjs, test/benchmark/"
+    }
+  ],
+  "draft": true,
+  "goal": "Before a track closes, the human sees what it achieved and what is still open, while they can still add a step",
+  "guards": [
+    "The recap only informs. It adds no new refusal and no second question",
+    "The CLI prints the track's facts. The agent writes the recap. The CLI never judges whether the goal is met",
+    "Reviews before the last one stay as they are",
+    "Never hand-edit built JS: change src/ and run npm run build",
+    "Start no live benchmark run"
+  ],
+  "nextId": 6
+}

@@ -1,0 +1,121 @@
+{
+  "title": "Pre-done review",
+  "bubbles": [
+    {
+      "title": "Review shape",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Fix the review's parts and order: what changed (from the diff), critical points, goal match. Write it into step 5 as one fenced example block, like the one under 'How every reply asks', and state the fixed size there as a maximum number of lines. Use human-loop-defects.md as input."
+      ],
+      "boundary": "skills/bubble/SKILL.md, steps 3 and 5"
+    },
+    {
+      "title": "Review before pop",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Move the stop in front of done: step 3 ends with the review instead of done, step 5 becomes the review stop. Accept pops the bubble and starts the next one."
+      ],
+      "boundary": "skills/bubble/SKILL.md steps 3 and 5, skills/bubble/fallback.md done row"
+    },
+    {
+      "title": "Review's closing ask",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "The review ends with the next bubble's title and hint and one accept option, in the numbered-options format."
+      ],
+      "boundary": "skills/bubble/SKILL.md, 'How every reply asks' and step 5"
+    },
+    {
+      "title": "Done's stop line",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "Change what done prints and its help line so they no longer ask for a stop after the pop; extend the e2e story for the new output."
+      ],
+      "boundary": "src/lib/cli/bubbles.ts, src/lib/cli/args.ts, test/e2e.test.js, test/cli.test.js"
+    },
+    {
+      "title": "Plain review wording",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "Rewrite the review in step 5 so it shows the result, not the track. It starts with the result in a few words ('Created templates/welcome.md'). Then a shrunken version of the result itself: its outline, key lines, a size. Then one question about the use case, with options: yes; one or two edge cases, left-out parts or doubts; 'Unsure: ask me about it' last. Then one plain line on what a yes leads to. No tool keywords (bubble, pop, next, done) anywhere in it; a track word appears only where the human needs it to act. Rewrite the example block to match. Reword the line the CLI prints after done in the same plain way, and update its tests."
+      ],
+      "boundary": "skills/bubble/SKILL.md step 5, src/lib/cli/bubbles.ts, test/e2e.test.js, test/cli.test.js"
+    },
+    {
+      "title": "Review command",
+      "state": "done",
+      "why": "undecided whether the CLI prints the review workflow (like verify does) or the skill wording carries it alone",
+      "id": 3,
+      "answer": "cli can trigger an agent to print the post review step, but skill should also back it up.",
+      "mark": "predict",
+      "hints": [
+        "Add a command 'review' that prints the review workflow and the active bubble's context, to run once when the bubble's work is finished. The workflow is the four parts of SKILL.md step 5 (the result first, the result shrunk, one use-case question, what a yes leads to) and the rule to talk about the work, not the track. The context is the goal, the guards, the bubble with its hint, and the bubble after it. It changes nothing. It refuses on a fog bubble, a draft and a closed track. Build it like src/lib/cli/verify.ts, with the same file shape. Add its help line, a CLI test and a step in the e2e story."
+      ],
+      "boundary": "src/lib/cli/review.ts (new), src/lib/cli/main.ts, src/lib/cli/args.ts, src/cli/bubble.ts header comment, test/cli.test.js, test/e2e.test.js"
+    },
+    {
+      "title": "Skill names review",
+      "state": "done",
+      "id": 11,
+      "hints": [
+        "SKILL.md tells the agent to run 'review' when a bubble's work is finished, in steps 3 and 5. Add a 'review' row to the command table in SKILL.md and to fallback.md, in the form of the 'verify' rows. Reword the 'done' row in SKILL.md's command table: it no longer says 'then stop'. Give the review more weight above the question: the result is a headline, one sentence follows on what it gives the human, and the shrunken result marks its key words. Write that into step 5 and into the workflow the review command prints."
+      ],
+      "boundary": "skills/bubble/SKILL.md command table and steps 3 and 5, skills/bubble/fallback.md command table, src/lib/cli/review.ts, test/cli.test.js, test/e2e.test.js"
+    },
+    {
+      "title": "Fix loop limit",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Write the rule for a rejected review: one fix, then a re-check of the changed part only. If that fails too, stop and hand it to the human, with no second fix."
+      ],
+      "boundary": "skills/bubble/SKILL.md, step 5"
+    },
+    {
+      "title": "Benchmark rules",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Reword rule F3 for the stop before done, and add rules for 'reviews before done' and 'stops after one fix', in the tables' existing row format. Make the script check the reworded F3: a done after project work, or after another done, with no reply from the human in between. Update its test and its row in benchmark-runs.md, and list the new judge rules there."
+      ],
+      "boundary": ".bubble-tracks-benchmark/benchmark-rule-fail.md, .bubble-tracks-benchmark/benchmark-rule-points.md, .bubble-tracks-benchmark/benchmark-runs.md, .bubble-tracks-benchmark/scoring/rules.mjs, .bubble-tracks-benchmark/scoring/recording.mjs, test/benchmark/"
+    },
+    {
+      "title": "Review scenario",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Add one scenario with a human who rejects the review once, in the same shape as scenarios/fog-stop.json, following .bubble-tracks-benchmark/AGENTS.md (setup through bubble commands), and list it in benchmark-scenarios.md."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scenarios/, .bubble-tracks-benchmark/benchmark-scenarios.md"
+    },
+    {
+      "title": "Build and test",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Run npm run build, then npm test. Fix only drift this track caused; report anything else. Then list every file that still describes a stop after done (README.md, adapters/, docs/) for the human, without editing them."
+      ],
+      "boundary": "skills/bubble/scripts/ (built output only)"
+    }
+  ],
+  "goal": "Before a bubble pops, the human gets one short review that matches the work against their goal and can accept it in one reply.",
+  "guards": [
+    "Don't add a second stop per bubble: the review is the stop, and accept is the go for the next bubble.",
+    "Don't review the review: a correction gets one fix and a re-check of only the changed part.",
+    "Don't let the review grow past a fixed size (the size is decided in bubble 1).",
+    "Don't change the planning steps (proposal, grill me, verify) on this track.",
+    "Don't change the fog gate or the ownership rules.",
+    "Don't hand-edit built JS: change src/, then npm run build.",
+    "Ownership steps 4 and 5 keep their meaning; only their reference to the stop may be reworded."
+  ],
+  "nextId": 13,
+  "closed": {
+    "at": "2026-12-08T22:30:18.466Z"
+  }
+}

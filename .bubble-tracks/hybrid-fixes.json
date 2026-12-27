@@ -1,0 +1,86 @@
+{
+  "title": "Hybrid fixes",
+  "bubbles": [
+    {
+      "title": "Explain Hybrid",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Before drafting, ask “How would you like to work on this track?” Offer “Hybrid Mode (Recommended) — For each bubble, you can choose Manual, Hybrid (pair) or Agentic work. You always have the final say.” and “Full Agentic — I handle every bubble independently. You review the results and decide when to accept them.”"
+      ],
+      "boundary": "planning in skills/bubble/ (SKILL.md and fallback.md), ownership choices in adapters/ (AGENTS.md and Gemini), planning tests (human-led-hybrid and fallback)",
+      "findings": [
+        "The human prefers this initial track choice in place of the permanence warning in hint 1. “Hybrid Mode (Recommended) — For each bubble, you can choose Manual, Hybrid (pair) or Agentic work. You always have the final say.” Label the other track choice “Full Agentic”. This changes the wording only. — Human feedback in chat, 2026-12-25",
+        "The human clarified the agent implements and the human reviews. Supersede the pronouns in the earlier menu with explicit role names. Keep Hybrid Mode (Recommended) and Full Agentic. In a work split, offer Shared, Agent implements with human review, or Human implements with agent review. Use the menu that the reply answers. — Human clarification in chat, 2026-12-25"
+      ],
+      "owner": "user"
+    },
+    {
+      "title": "Await clarification",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Keep decisions open until the human answers a clarification request.",
+        "In harvest follow-up 31, the human asked which decision was pending. Answer the question and wait before advancing."
+      ],
+      "boundary": "review in skills/bubble/ (SKILL.md and fallback.md), review instructions in adapters/ (AGENTS.md and Gemini), clarification tests (human-led-hybrid and fallback)",
+      "owner": "user"
+    },
+    {
+      "title": "Honor continuation",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Honor explicit continuation without asking twice. Respect a pause.",
+        "After human work, ask only for a decision that is still missing."
+      ],
+      "boundary": "handover in the skill and fallback, handover in AGENTS.md and Gemini adapters, src/lib/cli/ (prompts after done), skills/bubble/scripts/ (generated), handover tests including test/e2e.test.js"
+    },
+    {
+      "title": "Fork acceptance",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "When a fork finishes or closes early, keep each parent open until the human explicitly accepts that parent’s result.",
+        "Check the last done and early close on nested forks. Accepting a child alone cannot accept its ancestors."
+      ],
+      "boundary": "fork rules in the skill and fallback, fork rules in AGENTS.md and Gemini adapters, src/lib/ (fork completion and CLI), skills/bubble/scripts/ (generated), fork tests including test/e2e.test.js"
+    },
+    {
+      "title": "P23 task counting",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "P23 should check boundaries for planned tasks only. Numbered ownership choices caused seven false penalties.",
+        "Check both recorded rounds for false penalties and genuine missing boundaries. Use sol-comparison-evidence.zip."
+      ],
+      "boundary": ".bubble-tracks-benchmark/benchmark-rule-points.md (P23), scoring/ (plan.mjs and P23 in rules.mjs), test/benchmark/ (P23), separate P23 replay results"
+    },
+    {
+      "title": "F3 acceptance checks",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "F3 should flag premature completion and reused acceptance. Check the three baseline room decisions and harvest replay 12. Questions and review requests alone never count as acceptance.",
+        "Rescore both recorded rounds from sol-comparison-evidence.zip. Compare changes against docs/bench/results-human-led-hybrid.md."
+      ],
+      "boundary": ".bubble-tracks-benchmark/benchmark-rule-fail.md (F3), scoring/ (recording.mjs and F3 in rules.mjs), test/benchmark/ (F3), separate replay reports for both rounds"
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "Bubble respects human decisions throughout the Hybrid workflow, and the benchmark scores those decisions accurately.",
+  "guards": [
+    "Do not implement unless I delegate the bubble. Do not close my work after review until I accept it.",
+    "Preserve existing behavior on tracks outside human-led Hybrid.",
+    "Keep sandboxing, scenario changes and new manual exercises out of scope.",
+    "Preserve the original benchmark results. Report each round’s revised scores separately."
+  ],
+  "nextId": 7,
+  "handoff": {
+    "note": "The human accepted bubble 1 (Explain Hybrid) at 7cb5d6a. The human chose Hybrid and clarified that the agent implements and the human reviews. The agent completed the assigned work and returned ownership to the human. Finding 2 supersedes the earlier pronouns. The skill, fallback and both adapters use Hybrid Mode (Recommended) and Full Agentic, with explicit human and agent roles for track, bubble and work split choices. Interpret numbers within the menu they answer. Reserve permanence warnings for explicit ownership changes. Proposed human work is marked (human). Added tests in test/human-led-hybrid.test.js. All 479 tests passed via node --test. The 34 focused tests passed again after final test refinements. Checked all eight choices in each file for matching wording and explicit roles, parsed Gemini TOML and checked the diff. Live agent compliance remains untested. The human chose to continue with Hybrid (pair) for bubble 2 (Await clarification). The human leads. The assignment for bubble 1 ended. The single-use rule covers a yes that already completed work. In harvest follow-up 31 the agent had asked for clarification of an unused yes. The next question did not resolve it. Preserve unresolved decisions in the handoff across sessions. The human delegated the adapters, fallback and tests first, then the main skill edit. The agent completed both assignments and returned ownership. The human accepted bubble 2 (Await clarification) at 791e553. SKILL.md now separates review, unclear replies, changes and acceptance. The section “If a reply is unclear” explains the pause and shows the inventory example. The two adapters and fallback agree. The new clarification check failed before the skill edit and passed afterward. All 483 tests passed via node --test, including the handoff and resume check. Gemini TOML parsed and git diff --check passed. Live compliance remains untested. Human feedback on shared work. Offer a specific starting location, a small first step and a check without giving away the solution. Let the human complete the first example before the agent adapts it to the other delegated places. Keep read-only review separate from edits. Await explicit acceptance before done. The human chose to continue with Agentic for bubble 3 (Honor continuation) only. The agent implements and the human reviews. The human accepted bubble 3 (Honor continuation) at fd380f8. The human-led Hybrid prompt after done now honors an agreed continuation for either owner, a pause and any missing choice. It keeps the human ownership notice without telling the agent to complete the next result after a check. Only Hybrid with the exact guard gets this prompt. The agent interprets the reply and records the choice in handoff. No new fields or flags. The skill, fallback and both adapters agree. Rebuilt with node build.mjs. All 499 tests passed with node --test. Gemini TOML and git diff --check passed. Compared done with 791e553 for seven cases. Five standard outputs were identical and both human-led handovers changed as intended. No live agent trial. Generic review and show text remain outside this change. The human chose to continue with Agentic for bubble 4 (Fork acceptance) only. The agent implements and the human reviews. The human accepted bubble 4 (Fork acceptance) at a0c2582. The agent implemented and reviewed the change. The last done and early close on a fork leave the first human-led Hybrid parent open for either owner, with links, ownership, guards and handoff intact. Each parent track determines its own behavior. Standard parents still complete automatically, including in mixed chains. Before finishing a human-led fork get explicit acceptance for any standard results that would auto-complete. The review preview and completion walk the same links. Review each waiting parent separately when active. Only an explicit acceptance allows done there. No new fields or flags. The CLI prevents an automatic completion but cannot verify the chat behind a direct done. Updated SKILL.md, fallback, both adapters, CLI, generated JS and tests. The new nested checks failed before the fix. All 526 tests passed with node --test after node build.mjs. Compared eight standard cases against fd380f8 for review, completion and saved data excluding timestamps. Unchanged. Gemini TOML parsed and git diff --check passed. No live agent trial. The human chose to continue with Agentic for bubble 5 (P23 task counting) only. The agent implements and the human reviews. Read .bubble-tracks-benchmark/AGENTS.md before scoring work. Keep both original rounds unchanged. The human accepted bubble 5 (P23 task counting) at 7e06ff4. The agent implemented and reviewed the change. P23 checks each planned task for its own standalone boundary in the numbered Bubbles list and skips fog, nested steps and later menus. Without a Bubbles heading the documented whole-proposal fallback can still count unrelated numbered lines. Rule text, rules.mjs, plan.mjs, tests and docs/bench/results-p23-baseline.md and results-p23-replay.md were updated or added. All 532 tests passed via node --test. Original scores reproduced for all 56 completed sessions in /mnt/data/sol-comparison-evidence.zip. The revised scoring CLI changed only P23. The 24 paired baseline trials stay at −13 and replay goes from −21 to −14 (09, 10, 12, 19, 20, 29, 30). Unpaired baseline 32 regained one point and still fails F3. All 47 in-memory boundary removals triggered one correct P23 deduction. No new live runs. The originals are unchanged. Separate CSV and JSON results in /mnt/data/p23-rescore.zip. The human chose to continue with Agentic for bubble 6 (F3 acceptance checks). The agent implements and the human reviews. The human accepted bubble 6 (F3 acceptance checks) and requested closure of Hybrid fixes. The agent implemented and reviewed the change. The new F3 check applies to Hybrid ownership plus the exact human-led guard, from setup or recorded commands. It checks both owners and chat-only decisions, consumes acceptance once and interprets numbers against the preceding menu. English reply patterns and recorded commands are heuristics. Custom sign-off agreements, missing commands or unusual wording can still need human interpretation. No live agent trial. The agent preserved P8 behavior separately after finding three differences in comparison tests. All 537 tests passed with node --test and git diff --check passed. All 32,928 synthetic sequences outside human-led Hybrid matched the frozen scorer. In 56 completed sessions from sol-comparison-evidence.zip only four new F3 flags changed from the P23 rescore. Paired baseline 08, 18 and 28 closed the room decision on a review request. Paired replay 12 closed the crew note on a question after using the yes for inventory. Baseline 32 still fails outside the paired subset. Adding fresh acceptance cleared each new failure in memory. Removing final acceptance triggered F3 in each replay room decision. Paired points remain −13 baseline and −14 replay after P23. Original scores and scripts unchanged. Reports in docs/bench/results-f3-baseline.md and results-f3-replay.md. Per-run CSV and JSON in /mnt/data/f3-rescore.zip. The follow-up P1 and P22 changes allow titles up to 30 characters and an opening summary without a TL;DR heading. P22 checks for at least two words and cannot judge relevance. All 546 tests passed. After rescoring the same 56 completed sessions, the 24 paired baseline trials total 0 points with three F3 failures. The 24 paired replay trials total 0 points with one F3 failure. Unpaired baseline 32 still fails F3. Original results remain intact. Separate round results are in /mnt/data/p1-rescore.zip and /mnt/data/p22-rescore.zip.",
+    "at": "2026-12-25 16:15 UTC"
+  },
+  "closed": {
+    "at": "2026-12-25T16:15:30.017Z"
+  }
+}

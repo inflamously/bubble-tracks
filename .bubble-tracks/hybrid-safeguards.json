@@ -1,0 +1,85 @@
+{
+  "title": "Hybrid safeguards",
+  "bubbles": [
+    {
+      "title": "Agreement check",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "isHumanLedHybrid in src/lib/model.ts needs the exact sentence today. Without its last full stop, the track loses the human-led handover and a finished fork completes the parent. The CLI gives no warning.",
+        "On a hybrid track, when a guard text differs from the agreement only in case, spacing or the last full stop, guard saves the exact sentence. Any other wording stays as typed, without a warning. Saved tracks stay as they are. An unrelated guard never counts as the agreement.",
+        "Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/model.ts, src/lib/ops/guard.ts, src/lib/cli/, skills/bubble/scripts/ (generated), test/",
+      "owner": "agent"
+    },
+    {
+      "title": "Owner on every bubble",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "A track keeps its three modes: user, hybrid and agent (Agentic). Every bubble stores its owner: user (Manual), user+agent (Hybrid pair, the human drives, the agent reviews and finishes) or agent (Agentic). Every hybrid track is human-led, so the code stops reading the guard sentence, and guard stops correcting it.",
+        "New and inserted bubbles start as user+agent on a hybrid track, user on a user track and agent on an agent track. Fog has no owner until it is filled. A fork starts agentic until the fork-takeover track changes that.",
+        "Old tracks need a reading rule for a missing owner: fog has none, a user track gives user, every other track gives agent. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/, skills/bubble/scripts/ (generated), test/, .bubble-tracks-benchmark/scenarios/ownership-handoff.json",
+      "owner": "agent"
+    },
+    {
+      "title": "Commands and edit hook",
+      "state": "done",
+      "id": 6,
+      "owner": "agent",
+      "boundary": "src/lib/, src/cli/fog-gate.ts, skills/bubble/scripts/ (generated), test/",
+      "hints": [
+        "A new bubble on a hybrid track has owner null until the human chooses. own N user, own N user+agent and own N agent store the choice; own N and own N - stay as short forms. --ownership keeps user, hybrid and agent. show names each owner and a missing choice, and approve lists every bubble the agent owns.",
+        "Edit hook: it blocks the agent's edits on a bubble with owner user or null, and allows them on user+agent and agent. That the human drives a pair is a rule in SKILL.md, not enforced by the CLI. An open agent bubble moved to a hybrid track gets owner null.",
+        "Drop the guard with the human-led sentence from this track once this works. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ]
+    },
+    {
+      "title": "Match the skill",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "SKILL.md, fallback.md and both adapters teach the three track modes, the three owners, the default owner and the edit hook's rule for each owner. They keep the same meaning in all four files. test/human-led-hybrid.test.js and test/fallback.test.js check them.",
+        "The guard sentence goes from all four files. The choice of Manual, Hybrid (pair) or Agentic is saved as the bubble's owner, not in the handoff note."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/, test/",
+      "owner": "agent"
+    },
+    {
+      "title": "Hybrid scenarios",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Finish the fork-takeover track first, because the human-led fork scenario depends on it. The F3 check in scoring/recording.mjs reads the track mode instead of the guard sentence. The six scenarios that save the sentence set owners instead.",
+        "New scenarios cover Manual, Hybrid (pair) and Agentic, accept and continue, accept and pause, shared work and a human-led fork. Follow .bubble-tracks-benchmark/AGENTS.md.",
+        "The two harvest scripts get one acceptance for each result. ownership-human-led.json, ownership-agent-led.json and benchmark-scenarios.md stop expecting the words that Hybrid is permanent. Note that changed scripts no longer compare one to one with the old rounds."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scenarios/, .bubble-tracks-benchmark/benchmark-scenarios.md, .bubble-tracks-benchmark/scoring/recording.mjs, test/benchmark/",
+      "owner": "agent"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "Undecided which model runs the live replay and how often. The earlier runs used GPT-6.2 Sol through a temporary adapter, but the runner in this repo drives Claude Code.",
+      "id": 5,
+      "owner": "user"
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "On a human-led track, work moves to the agent only when the human delegates it, and new recordings test this.",
+  "guards": [
+    "Never hand-edit built JS. Change src/ and run npm run build.",
+    "Leave fork ownership to the fork-takeover track.",
+    "Keep the original benchmark results unchanged. New runs get their own report.",
+    "Start no live run without the human's go.",
+    "Every existing track still opens. Never rewrite a closed track."
+  ],
+  "nextId": 7,
+  "handoff": {
+    "note": "The human accepted bubble 3 and committed it (5cad3a8). The human accepted bubble 4 and committed it (ca9d7f5). The human accepted bubble 5 on 2026-12-25 without the fork scenario, and PAUSED the track. All its changes are committed (last: 5943ffc). The human committed its first part (6830235). On the human's request two scenarios with rough replies came on top: ownership-rough-agentic and ownership-rough-pair. F3 now also reads ye, yep, yeah and yup as yes. LIVE RUN 2026-12-25 on claude-sonnet-5-6, all 33 scenarios once: all 15 ownership scenarios clean, 13 older ones stuck, 8 of them because their scripts never answered the mode question. On the human's request 13 scripts were then changed (with benchmark-scenarios.md): 10 name the mode and approve, both review-reject scripts ask for the work directly, ability-once has install facts. fog-stop, shout-flag and review-reject-twice were rerun live and finish; the other 10 changed scripts were not rerun. FOUND, outside the boundary of bubble 5 and not fixed: Sonnet reads a repeated \"go\" as a mode choice (open-tracks, research-needed) or builds without a track (shout-flag); approve right after the mode choice, then F3 (human-review-acceptance); fork without asking (fork-deeper); the skill did not load on two plain requests (agent-review-acceptance, ownership-human-led-research); SKILL.md does not say whether switch starts work. These are saved on the track flow-breaks. The false P22/P23 points are fixed on the closed track scorer-proposal (912dde0). one-line: undecided whether a one-word fix needs a track. The fork scenario is left out until the track fork-takeover is finished; then the scorer (onForkOrDiverge in scoring/recording.mjs) must take over the parent mode. Open: benchmark-runs.md line 36 still says F3 cannot catch a bubble without an edit, which is outside the boundary of bubble 5. Known limits: done accepts a bubble without an owner; on a pair only the text holds the agent back; one live run per ownership scenario shows Sonnet follows the new text. src/cli/fog-gate.ts is in the human's own 4-space style with answerRefuse names: match it. The human accepted bubble 2, and committed it (now ad13b5f). DESIGN by the human: modes user, agent (the human calls it agentic) and hybrid; owners user, user+agent, agent; an agent track always has agent, a user track always user; user+agent is a pair the human drives, the agent reviews and finishes. The agent never edits a user bubble. DECIDED by the human for bubble 3: the edit hook allows the agent's edits on a user+agent bubble, and still blocks them on a user bubble. The track records no delegated part and gets no new command for it. That the human drives a pair is a rule in the skill (bubble 4), not enforced by the CLI. This replaces the earlier rule that a pair blocks until a part is delegated. ALSO DECIDED by the human: a new bubble on a hybrid track starts with owner null, not user+agent. A selector then offers user, user+agent and agent, and the answer becomes the owner. This changes the start owner accepted in bubble 2. Also confirmed by the human: null blocks edits until the choice, the selector comes when the bubble becomes active, own N user, own N user+agent and own N agent store the answer.  OPEN plan updates, not decided: a move of the human's bubble to an agent track should say that the agent now owns it; drop the guard sentence at the end of bubble 4, not in bubble 3 (hint 3 of bubble 3 says otherwise); fallback.md into the boundary of bubble 3 if a new field is added; in bubble 5 the scorer (scoring/recording.mjs) should let a fork take over its parent's mode, and ownership-existing-track must expect waiting for acceptance. The hybrid description in src/lib/ops/ownership.ts is long and prints on every show; the agent offered to shorten it. Later: the draft fork-takeover copies the sentence and needs rewording; code-structure and command-routing now also wait for acceptance on every bubble; README and docs stay out of this track. Give problems and one pointer on the human's own code, no finished code unless asked. In the sandbox export NODE_NO_WARNINGS=1 and split the test files into parallel parts. The staged and unstaged docs changes are the human's own. Bubble 6 waits for the human's choice of model and number of runs; the agent now suggests claude-sonnet-5-6 on the 15 ownership scenarios, once or twice (before: GPT-6.2 Sol at medium effort). The human stopped for the day on 2026-12-25.",
+    "at": "2026-12-25 22:59 UTC"
+  }
+}

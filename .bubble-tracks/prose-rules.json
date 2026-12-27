@@ -1,0 +1,111 @@
+{
+  "title": "Prose rules",
+  "origin": {
+    "track": "flow-breaks.json",
+    "bubble": 7,
+    "title": "Done-count check"
+  },
+  "bubbles": [
+    {
+      "title": "Rule inventory",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "List every rule in the skill and sort it into three groups: already checked, checkable, needs judgement. The human gets the list to review. Two checkable rules found while planning: titles of 2-4 words (the CLI only cuts the label at 20 characters), and a [Boundary: …] in every hint (the CLI does not look for it). Also note whether the no-Node trigger (exit 127, 'command not found') needs Windows wording."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/, src/lib/ (read only), one list in the chat"
+    },
+    {
+      "title": "Title length",
+      "state": "done",
+      "why": "unknown which checkable rules are worth a check until the inventory exists",
+      "id": 2,
+      "answer": "I think the found rules are good enough",
+      "hints": [
+        "add, insert, fill and rename warn when a title is not 2-4 words. The command still runs."
+      ],
+      "boundary": "src/lib/ops/add.ts, src/lib/ops/fog.ts, src/lib/ops/rename.ts, test/, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Fog reason",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "add ? and fog N warn when the fog has no why. add ? already nudges; fog N says nothing today."
+      ],
+      "boundary": "src/lib/ops/add.ts, src/lib/ops/fog.ts, src/lib/cli/, test/, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Hint boundary",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "hint warns when a todo bubble's hint has no [Boundary: …] at the end. No warning on fog or done bubbles. The hint is still saved."
+      ],
+      "boundary": "src/lib/ops/hint.ts, test/, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Type on fog",
+      "state": "done",
+      "id": 7,
+      "sides": [
+        "fog-replies.json"
+      ],
+      "hints": [
+        "type refuses a bubble that is not fog, as fill and why already do."
+      ],
+      "boundary": "src/lib/ops/fog.ts, test/, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Ownership confirm",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "own refuses without --force when it turns the track hybrid: own N on an agent track, own N - on a user track. The step is permanent. The demo story's own step gets --force."
+      ],
+      "boundary": "src/lib/ops/ownership.ts, src/lib/cli/, demo/story.md, test/, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Track file gate",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "The hook refuses hand edits to .bubble-tracks/*.json and .bubble-tracks/current and names the CLI instead. Edits to .bubble-tracks/abilities/ stay open. Without Node the hook never runs, so fallback.md still works. Check in git history why the exception existed (comment: 'that's how fog gets filled')."
+      ],
+      "boundary": "src/cli/fog-gate.ts, src/lib/hooks/, test/, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "No-Node wording",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "Name the Windows messages next to exit 127: cmd.exe says 'not recognized as an internal or external command' (exit 9009), PowerShell says 'The term node is not recognized'. Verify both before writing. Also fix the stale 'step 3' in fallback.md (the fog stop is step 4) and the drift in the Gemini adapter (no 'now' choice, switch instead of create)."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/agents-md.md, adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "Move the prose",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Cut each moved rule in SKILL.md to one line that names its check, and put its full prose in fallback.md. The example track in fallback.md uses one-word titles (Repro, Patch), which now warn: give it 2-4 word titles. Also bring the docs in line with the new checks: type is fog-only (fallback.md line 74), own needs --force to turn a track hybrid (SKILL.md, adapters), and the hook refuses hand edits to track files (SKILL.md line 243, docs/3-store-and-io.md, docs/4-hooks-and-statusline.md). In fallback.md the sentence 'Edits under .bubble-tracks/ are always allowed' stays: without Node no hook runs."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/, docs/, test/"
+    }
+  ],
+  "goal": "Every skill rule that a program can check is checked by the CLI or the hook, and no longer depends on the agent reading prose.",
+  "guards": [
+    "A rule moves only when a program can decide it without judgement. Rules that need judgement stay prose.",
+    "A moved rule keeps its meaning. Its prose in SKILL.md is cut to one line only after the check exists and is tested.",
+    "No new runtime dependencies, and no hand edits to built JS.",
+    "The benchmark is not changed here.",
+    "The work of flow-breaks bubbles 5 and 7 (hold for go, done-count check) is not done here.",
+    "The skill still works without Node. Every moved rule keeps its full prose in fallback.md, and the agent loads that file only when the CLI fails.",
+    "Every check runs the same on Windows, macOS and Linux. No check depends on one shell.",
+    "A check refuses only when the command can damage the track. A style rule warns and the command still runs."
+  ],
+  "nextId": 11,
+  "closed": {
+    "at": "2026-11-24T23:17:52.122Z"
+  }
+}

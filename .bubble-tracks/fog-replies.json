@@ -1,0 +1,125 @@
+{
+  "title": "Fog replies",
+  "origin": {
+    "track": "prose-rules.json",
+    "bubble": 7,
+    "title": "Type on fog"
+  },
+  "bubbles": [
+    {
+      "title": "Fog marks",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "The track stores what a fog waits for: predict or research, in one field on the fog, instead of a level. Old files load as guard 2 says. Nothing prints yet. test/fallback.test.js checks that fallback.md names every fog type, so its fog type line changes here too (guard 4 allows it). Follow the File shape in AGENTS.md. Add one test for the new field and one for loading an old file."
+      ],
+      "boundary": "src/lib/model.ts, src/lib/ops/fog.ts, test/track.test.js, test/fallback.test.js, skills/bubble/fallback.md (the fog type line only), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Listing mark",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "The listing prints predict or research on a fog's line, next to its why. A fog without a mark prints as today. Follow the fog line format the renderer already has. Extend the story in test/e2e.test.js with one step per mark."
+      ],
+      "boundary": "src/lib/render/list.ts, src/lib/cli/print.ts, test/e2e.test.js, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Next command",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "next N predict and next N research set what fog N waits for. next is the new name for type N <TYPE>. next also accepts the old words: uk sets predict, uu sets research, kk and ku clear the mark. type keeps working and does the same as next, but the help no longer lists it. Any other word, or an N that is not fog, is refused like the existing refusals. Follow the File shape in AGENTS.md. Add one step per new output to demo/story.md and test/e2e.test.js, and keep one step that runs type. fallback.md gets one next row in its command table (guard 4 allows it)."
+      ],
+      "boundary": "src/lib/cli/ (the next and type commands), src/lib/ops/fog.ts, demo/story.md, test/e2e.test.js, skills/bubble/fallback.md (the next row only), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Fog takes mark",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "fog N predict and fog N research turn bubble N into fog and set the mark in one step. fog N alone works as today. fog still accepts the old words, read as in next: uk sets predict, uu sets research, kk and ku set no mark. The help names only the new words. Add one step per new output to demo/story.md and test/e2e.test.js. test/track.test.js checks the fog operation, so its fog assertions follow."
+      ],
+      "boundary": "src/lib/cli/ (the fog command), src/lib/ops/fog.ts, demo/story.md, test/e2e.test.js, test/track.test.js (the fog assertions), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Fogtype rename",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "The bubble field type becomes fogtype, because type is too generic. Nothing writes the field any more: the CLI only reads it from old track files. On load, a bubble's type moves to fogtype, so old files still work (guard 2). The old type command and the old words stay as they are. Rename the field everywhere the code reads it. fallback.md and docs/2-data-model.md name the new field and say how an old type loads; guard 4 gets an exception for the fallback.md field lines. Follow the File shape in AGENTS.md. Add one test for loading an old file with type."
+      ],
+      "boundary": "src/lib/model.ts, src/lib/ (every read of the field, and the load path), test/track.test.js, test/fallback.test.js, test/e2e.test.js, skills/bubble/fallback.md (the type field lines only), docs/2-data-model.md (the type field lines only), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Predict workflow",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "predict N prints a workflow and then bubble N's context, in the same layout as research N: numbered steps, the context block, a stop line. The steps: read the track and the code in reach; propose a title, a hint and a boundary for bubble N; show them to the human; stop. The last line says the fog becomes todo only when the human approves or rewrites the proposal (guard 1). The command changes nothing, and it refuses a bubble that is not fog. Follow the File shape in AGENTS.md. Add one step to demo/story.md and test/e2e.test.js."
+      ],
+      "boundary": "src/lib/cli/ (a predict command next to research.ts), demo/story.md, test/e2e.test.js, skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Skill wording",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "The four replies replace the levels in the skill. SKILL.md and fallback.md change together (guard 4). Drop N:? as the research shortcut: next N research is the way. Do not name type or the old words kk, ku, uk and uu: they still work, unnamed (guard 2). Keep each file's headings and order. The replies go in one table: reply, who writes, command."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, test/fallback.test.js"
+    },
+    {
+      "title": "Adapter wording",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "The four replies replace the levels in every adapter template, with the same table and words as SKILL.md. Keep each template's headings and placeholders. No N:? is left."
+      ],
+      "boundary": "adapters/agents-md.md, adapters/gemini/, test/install.test.js"
+    },
+    {
+      "title": "Docs wording",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "The four replies replace the levels in the README, the data model page and the landing page. docs/2-data-model.md describes the new field and how old files load (guard 2). Keep each page's sections, and use the same table as SKILL.md. No N:? is left."
+      ],
+      "boundary": "README.md, docs/2-data-model.md, src/site/landingpage/index.html, test/landing.test.js"
+    },
+    {
+      "title": "Gate wording",
+      "state": "done",
+      "id": 11,
+      "hints": [
+        "The fog gate's message and the context block of research and predict use the new words. The gate tells the agent to ask the human for one of the four replies, and names no level. The context block prints the fog's mark, read with markOf so old files work (guard 2). docs/4-hooks-and-statusline.md quotes the gate message, so the quote follows. Follow the File shape in AGENTS.md. Update the tests that pin either output."
+      ],
+      "boundary": "src/cli/fog-gate.ts, src/lib/cli/research.ts, src/lib/cli/abilities.ts (the bubble context line), docs/4-hooks-and-statusline.md (the quoted message), test/ (the assertions on these two outputs), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Update benchmarks",
+      "state": "todo",
+      "why": "undecided whether the benchmark scenarios and scoring move to the new replies, or old runs must stay comparable",
+      "id": 5,
+      "answer": "you can update benchmarks",
+      "sides": [
+        "sharp-replies.json"
+      ],
+      "hints": [
+        "The benchmark speaks the four replies. The scripted human answers with predict or research, not with a level: all fog: ku becomes all fog: research, and 2:uk becomes 2: predict. until.mjs counts a fog as replied when it has a mark or the human's words, and still reads the old type field of old runs. fills.mjs does not take predict or research as fog content, and still knows the old words, so old recordings score as before. Rule P7 keeps its id and gets the new wording in its three places. The dated notes in README.md and benchmark-feedback.md are history and stay. Follow .bubble-tracks-benchmark/AGENTS.md: one module per job, full names, the three saved tracks untouched."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scenarios/, .bubble-tracks-benchmark/runner/until.mjs, .bubble-tracks-benchmark/scoring/fills.mjs, .bubble-tracks-benchmark/scoring/rules.mjs, .bubble-tracks-benchmark/benchmark-rule-points.md, .bubble-tracks-benchmark/benchmark-scenarios.md, test/benchmark/"
+    }
+  ],
+  "goal": "The human answers every fog with one of four plain replies, and the CLI stores what the fog waits for.",
+  "guards": [
+    "A fog becomes todo only after the human writes or approves its content. A prediction never fills fog by itself.",
+    "Old track files, old words and the old type command still work. The CLI reads uk as predict and uu as research, and drops kk and ku. The help, the skill and the docs name only next and the new words.",
+    "No new runtime dependencies, and no hand edits to built JS.",
+    "fallback.md changes in the same bubble as SKILL.md. Three exceptions, because test/fallback.test.js checks fallback.md against the code: the Fog marks bubble may change the fog type line, the Next command bubble may add the next row, and the Fogtype rename bubble may rename the field on the lines that name it.",
+    "These checks stay as they are: title length, fog reason, hint boundary, type on fog only, ownership confirm, track file gate. next gets the same fog-only check as type.",
+    "The four replies to a fog: the human writes the idea (fill); the human writes what they know so far (answer, the fog stays fog); predict (the agent predicts the bubble from the track and the code, the human confirms); research (the agent researches, the human guides). Only predict and research are stored on the fog.",
+    "A fog without a mark is valid. The listing shows it as plain fog, and nothing blocks until the human picks a reply."
+  ],
+  "nextId": 12
+}

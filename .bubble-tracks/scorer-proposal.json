@@ -1,0 +1,29 @@
+{
+  "title": "Scorer reads the plan",
+  "bubbles": [
+    {
+      "title": "Read the fullest message",
+      "state": "done",
+      "owner": "agent",
+      "id": 1,
+      "hints": [
+        "findProposal in scoring/plan.mjs takes the message before create that shows the most parts of the plan (Track, Goal, Guards, Bubbles), the later one on a tie. The test and the docs that describe the last message change with it.",
+        "P23 also reads changed steps shown after the plan and before the track. A later numbered list counts only if it holds a [Boundary: ...] line or stands under a Bubbles label alone on its line. A step keeps a boundary shown earlier under the same title. Mode choices never count."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scoring/plan.mjs, .bubble-tracks-benchmark/scoring/bubble-list.mjs, test/benchmark/plan.test.js, test/benchmark/docs.test.js, the benchmark's docs (.bubble-tracks-benchmark/*.md)"
+    }
+  ],
+  "goal": "P22 and P23 judge the agent's actual plan, not a short question after it.",
+  "guards": [
+    "Don't change any other scoring rule.",
+    "Don't edit the three saved baseline tracks."
+  ],
+  "nextId": 2,
+  "handoff": {
+    "note": "PENDING: the human's acceptance of the second part of the scorer fix, uncommitted: P23 also reads steps changed after the plan (scoring/bubble-list.mjs new, plan.mjs, plan.test.js, docs.test.js, five benchmark docs). Benchmark and full test suite pass when NODE_USE_ENV_PROXY is unset; with it set, 14 unrelated tests fail on Node's proxy warning. 38 recordings: no new points; a boundary removed from the real fork-deeper message is caught. After a yes: done, then switch to hybrid-safeguards, paused at bubble 6.",
+    "at": "2026-12-25 22:50 UTC"
+  },
+  "closed": {
+    "at": "2026-12-25T22:59:24.943Z"
+  }
+}

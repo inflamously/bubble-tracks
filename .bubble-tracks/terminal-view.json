@@ -1,0 +1,46 @@
+{
+  "title": "Terminal view",
+  "origin": {
+    "track": "demo-view.json",
+    "bubble": 8,
+    "title": "Scene rail"
+  },
+  "bubbles": [
+    {
+      "title": "Human turns",
+      "state": "todo",
+      "id": 1,
+      "sides": [
+        "side-task-ask.json"
+      ],
+      "hints": [
+        "Human: 'the terminal view represents the agents view, but then it should do kinda receive and show human commands an applying commands onto that'. Each human message from the story appears in the terminal as the request the agent received, before the commands that follow it."
+      ],
+      "boundary": "src/site/terminal/ (player.mts, terminal.mts, the terminal's rules in style.css)"
+    },
+    {
+      "title": "Agent replies",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "The agent's own lines appear between the commands, visibly different from CLI output."
+      ],
+      "boundary": "src/site/terminal/ (player.mts, terminal.mts, the terminal's rules in style.css)"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "What feels off beyond the missing messages is unsaid: the look of the terminal itself, the pacing, or the free-typing prompt once messages share the screen",
+      "id": 3
+    }
+  ],
+  "goal": "The Terminal tab reads as the agent's side of the session: what the human asked, then the commands the agent ran in response",
+  "guards": [
+    "Only the terminal: nothing else on the page, no layout changes, no page changes",
+    "Don't change the CLI for the demo's sake",
+    "demo/story.md stays the one source for the story: no terminal-only text added to it",
+    "Command output stays exactly as the CLI prints it",
+    "The Chat tab stays the human's view and is not reworked"
+  ],
+  "nextId": 4
+}

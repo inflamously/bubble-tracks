@@ -1,0 +1,126 @@
+{
+  "title": "Review in docs",
+  "bubbles": [
+    {
+      "title": "Adapter rules",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Reword the rule 'After done, stop' in the two adapter templates: when a step's work is finished the agent runs review, shows the result and waits; the human's yes runs done and starts the next step. Keep each file's own format and length."
+      ],
+      "boundary": "adapters/agents-md.md, adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "README wording",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "In the command table, reword the done row: done is what the human's yes triggers after a review, not a stop. Add a review row in the same form (review: print the review workflow, to show the step's result and wait for a yes). Reword the walkthrough near the top wherever it says the agent stops after done, so it follows the order work, review, yes, done; a stop at fog stays. Follow the README's existing table and sentence style."
+      ],
+      "boundary": "README.md"
+    },
+    {
+      "title": "Flow docs",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "In the planning flow, change the Mermaid edge 'done, then stop' and the sentence under it to: review, wait for the human's yes, then done. Keep the doc's structure and Mermaid style."
+      ],
+      "boundary": "docs/9-planning-flow.md"
+    },
+    {
+      "title": "CLI entry doc",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "In the CLI entry doc, bring the walk through 'done' in line with src/lib/cli/bubbles.ts as it is now: the line 'print msg, printTrack, ⏸ STOP (done only)' becomes the go-on line done prints; 'stop = true' becomes the flag's new name popped; the last step no longer prints '⏸ stop — show this track…' but the line that starts '▶ go on'. Add the review command (src/lib/cli/review.ts) where the doc lists the commands that only print, in the same form as verify. Keep the doc's structure."
+      ],
+      "boundary": "docs/6-cli-entry.md"
+    },
+    {
+      "title": "Demo story",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Rewrite the agent's lines in the story so it shows a result and waits for a yes before each bubble done, drop 'I stop after every bubble', and add bubble review where the story finishes a step. Keep the story's format (> agent:, > human:, fenced commands); test/web.test.js must still pass."
+      ],
+      "boundary": "demo/story.md"
+    },
+    {
+      "title": "Demo intro text",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "Reword the demo's intro sentence 'After every bubble the agent stops' to say: the human sees the result and says yes before the step counts as finished. One sentence, same place and about the same length."
+      ],
+      "boundary": "src/site/terminal/text.mts"
+    },
+    {
+      "title": "Landing page text",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Reword the card 'You steer after every bubble' and any other sentence that says the agent stops after a step, so the page says: you see the result and say yes before the step counts as finished. Text only, same sections and card layout; the English page only, since the landing page has no German version."
+      ],
+      "boundary": "src/site/landingpage/index.html"
+    },
+    {
+      "title": "README logo",
+      "state": "done",
+      "why": "not said what should change in the logo: it shows two circles and the wordmark, and nothing in it describes a stop",
+      "id": 6,
+      "hints": [
+        "Redraw assets/logo.svg and assets/logo-dark.svg as the landing page logo from src/site/landingpage/index.html: the track marks S ● ◐ ○ ? F and the stacked wordmark Bubble Tracks, in the landing page's colours. Keep the SVG format, a light and a dark file, and the same height in the README."
+      ],
+      "boundary": "assets/logo.svg, assets/logo-dark.svg, README.md"
+    },
+    {
+      "title": "Demo logo",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "Put the landing page logo in the demo's header in place of the text 'bubble-tracks', with the markup and colours of the brand in src/site/landingpage/index.html and its style.css. Keep the header's layout and what header.mts writes into it."
+      ],
+      "boundary": "src/site/terminal/index.html, src/site/terminal/style.css, src/site/terminal/header.mts"
+    },
+    {
+      "title": "Legal page logos",
+      "state": "done",
+      "id": 11,
+      "hints": [
+        "Replace the text logo 'bubble-tracks' on the four legal pages with the logo from the demo's header in src/site/terminal/index.html, still linking back to the demo. Reuse the .logo styles in style.css; keep each page's other markup and text."
+      ],
+      "boundary": "src/site/terminal/data-policy.html, src/site/terminal/data-policy.de.html, src/site/terminal/impressum.html, src/site/terminal/impressum.de.html, src/site/terminal/style.css"
+    },
+    {
+      "title": "Scene track by tabs",
+      "state": "done",
+      "id": 12,
+      "hints": [
+        "Move the scene track (the ol#scenes) out of the demo's top bar into the row of the three tabs, right of the tabs. The top bar keeps the logo, the scene line and the buttons. Drop the 15.5rem column and the under-40rem rule from the overlap fix if they are no longer needed. Keep what header.mts does with the scenes."
+      ],
+      "boundary": "src/site/terminal/index.html, src/site/terminal/style.css, src/site/terminal/header.mts"
+    },
+    {
+      "title": "Build and test",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Run npm run build, npm test and npm run site. Fix only what this track broke, and only in the files the earlier bubbles named; report anything else."
+      ],
+      "boundary": "the files in the boundaries of the earlier bubbles, nothing else"
+    }
+  ],
+  "goal": "Every page that explains bubble-tracks describes the review before a step is finished, not a stop after it",
+  "guards": [
+    "Don't change the skill, the CLI or anything in src/lib and src/cli: this track only changes how they are described.",
+    "Don't hand-edit built output (skills/bubble/scripts/, skill-install/, dist/).",
+    "Don't change what the fog stop says: the agent still stops at fog.",
+    "Don't change the CLI for the demo's sake: the story's commands must give the same output on the page and on the real CLI.",
+    "Don't write personal details into any file."
+  ],
+  "nextId": 14,
+  "closed": {
+    "at": "2026-12-09T22:10:45.241Z"
+  }
+}

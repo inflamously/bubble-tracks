@@ -1,0 +1,96 @@
+{
+  "title": "Rule checks",
+  "bubbles": [
+    {
+      "title": "Track start checks",
+      "state": "todo",
+      "id": 1,
+      "hints": [
+        "Items 4 and 5 in results-track-optimizations.md. switch with an unknown name creates nothing and prints a question for the agent to ask: create a draft? The refusal for a name close to an open track stays. create without --draft warns that the plan has no approval step, and still creates. Tests that create a track through switch move to create. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/tracks.ts, src/lib/cli/args.ts, test/, demo/story.md if it shows these lines"
+    },
+    {
+      "title": "Approve needs goal",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "Item 6. approve refuses a draft without a goal and warns about a draft without guards. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/ops/draft.ts, test/"
+    },
+    {
+      "title": "Review checks",
+      "state": "todo",
+      "id": 3,
+      "hints": [
+        "Items 7 and 9. review leaves a mark on the bubble, and done warns when the mark is missing. On a bubble the human does, review refuses and says to check their work instead, and done gives no such warning. Store no checksum. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/review.ts, src/lib/cli/bubbles.ts, src/lib/model.ts, test/, skills/bubble/fallback.md"
+    },
+    {
+      "title": "Plan check mark",
+      "state": "todo",
+      "id": 4,
+      "hints": [
+        "Item 8. verify leaves a mark on the track. The first done warns when the mark is missing, and a second verify warns too. A track already under way may warn once. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/verify.ts, src/lib/cli/bubbles.ts, src/lib/model.ts, test/, skills/bubble/fallback.md"
+    },
+    {
+      "title": "Unplanned split-off",
+      "state": "todo",
+      "id": 5,
+      "hints": [
+        "Item 10. The edit hook blocks edits on a track that has a parent or an origin and no bubbles yet. A quick now task is blocked there too. An empty track of any other kind stays open. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/cli/fog-gate.ts, test/"
+    },
+    {
+      "title": "Fog work warnings",
+      "state": "todo",
+      "id": 6,
+      "hints": [
+        "Items 11, 12 and 14. predict N and research N warn when fog N isn't the active bubble. With one finding, show and the hook say the research isn't finished. research N warns about a repeat only when the research is finished, so from two findings on. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/predict.ts, src/lib/cli/research.ts, src/lib/ops/fog.ts, src/lib/cli/print.ts, src/cli/fog-gate.ts, test/"
+    },
+    {
+      "title": "Research follow-up",
+      "state": "todo",
+      "id": 7,
+      "hints": [
+        "Item 13. When answer N stores the human's words on a fog with finished research, it prints the next command: next N predict. Finished means what fogStage in src/lib/ops/fog.ts says. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/ops/fog.ts, test/"
+    },
+    {
+      "title": "Finding source, label",
+      "state": "todo",
+      "id": 8,
+      "hints": [
+        "Items 15 and 17. finding warns when no source follows the tip. The research text asks for a first word: checked: for what the agent read or ran, assumed: for what it infers, with what would confirm it. A finding without a label is still accepted, and old findings stay as they are. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/ops/finding.ts, src/lib/cli/research.ts, test/"
+    },
+    {
+      "title": "Skill and docs",
+      "state": "todo",
+      "id": 9,
+      "hints": [
+        "The skill, the templates, the README and the docs match the new messages. Step 0 and step 1 of the skill change most: after a yes to the question from switch, the draft exists before the first proposal. The Research section gets the two labels. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/, README.md, docs/"
+    }
+  ],
+  "draft": true,
+  "goal": "The program says so when a skill rule is skipped, and stops only clear mistakes",
+  "guards": [
+    "A check warns by default and the command still runs. It refuses only where results-track-optimizations.md says so: items 4, 6, 9 and 10",
+    "Build none of the seven checks listed under Decided against in results-track-optimizations.md",
+    "Never hand-edit built JS: change src/ and run npm run build",
+    "Cut no instruction from the skill or the templates unless this track replaces what it describes",
+    "In .bubble-tracks-benchmark/, change only a scenario or check that a new message breaks. Start no live run"
+  ],
+  "nextId": 10
+}

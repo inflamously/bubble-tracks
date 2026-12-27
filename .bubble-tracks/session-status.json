@@ -1,0 +1,59 @@
+{
+  "title": "Session status",
+  "bubbles": [
+    {
+      "title": "Session-start hook",
+      "state": "todo",
+      "id": 1,
+      "hints": [
+        "Human: 'opening claude which opens the bubble track instance should proactively say whate status we have'. A SessionStart hook in the plugin runs the CLI and hands the agent the current track (line, goal, active bubble, handoff note)."
+      ],
+      "boundary": ".claude-plugin/, src/cli/"
+    },
+    {
+      "title": "Skill wording",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "SKILL.md tells the agent to open with the status (depth: see 'Status depth') when the session-start context is present."
+      ],
+      "boundary": "skills/bubble/SKILL.md, fallback.md"
+    },
+    {
+      "title": "Status depth",
+      "state": "todo",
+      "why": "How much the opening status should say is undecided: one track line, or the full listing with hints and findings",
+      "id": 3,
+      "hints": [
+        "Human: 'as as in this transcript enough to continue'. The opening status says as much as the agent's first status answer in that chat: the track line, the goal, every bubble with its state, the active bubble's hint and findings, the human's words on the next fog, and the next step. Enough to continue without asking."
+      ],
+      "boundary": "src/cli/ (what the hook prints), skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Other agent CLIs",
+      "state": "todo",
+      "why": "Whether other agents (Codex, Gemini, via adapters/) get the same, or only Claude Code, is undecided",
+      "id": 4,
+      "hints": [
+        "Human: 'all agentic clis should work with this (it shouldnt be claude only), but yeah that requires more implementation'. Every agent the installer supports opens with the same status as Claude Code: a session-start hook where the agent has one, otherwise an instruction in the section the installer writes. Split into one bubble per agent if it grows."
+      ],
+      "boundary": "adapters/, src/skill-install/"
+    },
+    {
+      "title": "Tests and e2e",
+      "state": "todo",
+      "id": 5,
+      "hints": [
+        "The new output gets a step in test/e2e.test.js, per AGENTS.md."
+      ],
+      "boundary": "test/"
+    }
+  ],
+  "goal": "Opening an agent session in a repo with a current track makes the agent say where the track stands, unasked",
+  "guards": [
+    "Say nothing when the repo has no .bubble-tracks/ or no current track",
+    "Read-only: the opening status never changes a track",
+    "No runtime dependencies, same as the rest of the CLI"
+  ],
+  "nextId": 6
+}

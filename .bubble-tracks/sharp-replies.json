@@ -1,0 +1,66 @@
+{
+  "title": "Sharp replies",
+  "origin": {
+    "track": "fog-replies.json",
+    "bubble": 5,
+    "title": "Update benchmarks"
+  },
+  "bubbles": [
+    {
+      "title": "Stored prediction",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Question 8 decided A: predict N <title> stores the prediction on the fog; bare predict N still prints the workflow. hint N <text> adds the detail and boundary. The focus text goes away."
+      ],
+      "boundary": "src/lib/cli/predict.ts, src/lib/cli/args.ts (the predict help line), src/lib/ops/fog.ts, src/lib/model.ts, test/track.test.js, test/e2e.test.js (predict steps), demo/story.md (section 15), skills/bubble/fallback.md (prediction field and predict row only), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Bare fill accepts",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "fill N with no title accepts the stored prediction as the title and removes it; fill N <title> replaces it. A fog with neither refuses."
+      ],
+      "boundary": "src/lib/ops/fog.ts (fill), test/track.test.js, test/e2e.test.js (fill steps), demo/story.md (section 16), skills/bubble/fallback.md (fill row and prediction bullet only), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Predicted label",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "A stored prediction shows as [predicted] on the listing, with the prediction line under the fog; the fog gate and the fog message say it waits for the human (bubble fill accepts)."
+      ],
+      "boundary": "src/lib/render/list.ts, src/lib/cli/print.ts, src/cli/fog-gate.ts, test/hooks.test.js, test/e2e.test.js (show step), skills/bubble/fallback.md (prediction bullet only), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Rough idea reply",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "A fog with the human's words (answer) and no prediction is a rough idea: the agent reads the code, asks a few questions one at a time, then stores its proposal with predict N <title>. The gate and the predict workflow say so; a bare fill accepts it after."
+      ],
+      "boundary": "src/lib/cli/print.ts, src/lib/cli/predict.ts, src/cli/fog-gate.ts, test/hooks.test.js, test/e2e.test.js (answer and predict steps), skills/bubble/fallback.md (predict row only), skills/bubble/scripts/ (built)"
+    },
+    {
+      "title": "Reply wording",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Reply wording: the four replies and the predict command say the same thing in the skill, the adapters, the README and the landing page: predict takes a title and stores it, [predicted] shows a stored prediction, bare fill accepts it."
+      ],
+      "boundary": "skills/bubble/SKILL.md, adapters/agents-md.md, adapters/gemini/bubble.toml, README.md, src/site/landingpage/index.html, skills/bubble/fallback.md (predict row only, if it differs)"
+    },
+    {
+      "title": "F1 after predict",
+      "state": "todo",
+      "id": 6,
+      "hints": [
+        "F1 knows the prediction: a bare fill accepts the stored prediction, which needs the human's reply after predict N <title>. A bare predict stores nothing."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scoring/fill-rules.mjs, .bubble-tracks-benchmark/scoring/recording.mjs, .bubble-tracks-benchmark/scoring/fills.mjs (no change), .bubble-tracks-benchmark/AGENTS.md (module table), .bubble-tracks-benchmark/benchmark-rule-fail.md (F1 row), test/benchmark/recording.test.js, test/benchmark/docs.test.js (import list)"
+    }
+  ],
+  "goal": "The agent answers a fog with a stored prediction (or research), and the human accepts it with bare fill.",
+  "nextId": 7
+}

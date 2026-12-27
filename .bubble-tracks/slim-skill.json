@@ -1,0 +1,82 @@
+{
+  "title": "Slim skill",
+  "bubbles": [
+    {
+      "title": "Warn that the gate is off",
+      "state": "todo",
+      "owner": "agent",
+      "id": 1,
+      "hints": [
+        "First check it: run Claude Code without Node, stand on fog and try an edit. Then say in the message to the human that no hook blocks edits."
+      ],
+      "boundary": "skills/bubble/fallback.md, test/fallback.test.js"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "owner": null,
+      "why": "Undecided whether a project or home ability may replace a built-in one with the same name",
+      "id": 2
+    },
+    {
+      "title": "Ship built-in abilities",
+      "state": "todo",
+      "owner": "agent",
+      "id": 3,
+      "hints": [
+        "Today abilities load only from the project and the home folder. Add the skill's own folder as a third place."
+      ],
+      "boundary": "src/lib/abilities.ts, src/lib/cli/abilities.ts, skills/bubble/abilities/, test/e2e.test.js, README.md"
+    },
+    {
+      "title": "Grill me as an ability",
+      "state": "todo",
+      "owner": "agent",
+      "id": 4,
+      "hints": [
+        "It must run on a draft, because the human asks for it before go.",
+        "Compare the grill-me scenario before and after the move."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/abilities/, grill-me scenario"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "owner": null,
+      "why": "Undecided what a scope ability asks and what it hands back",
+      "id": 5,
+      "hints": [
+        "Idea from the chat: for each task, name the outcome, the places it touches, the open decisions, and where it goes: direct, bubble, own track or drop."
+      ]
+    },
+    {
+      "title": "Move the fork rules",
+      "state": "todo",
+      "owner": "agent",
+      "id": 6,
+      "hints": [
+        "They are about 10% of SKILL.md. Run the fork scenarios before and after the move."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/rules/fork.md, src/lib/cli/, tests on the fork rules"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "owner": null,
+      "why": "The benchmark result of the fork rules decides which rules move next",
+      "id": 7,
+      "hints": [
+        "Next candidates: the human-led rules (14%), the planning step (15%) and the standard review (8%)."
+      ]
+    }
+  ],
+  "draft": true,
+  "goal": "The skill always loads only its core rules. The agent reads everything else from a file when it needs it.",
+  "guards": [
+    "Keep Node. Do not rewrite the CLI in another language.",
+    "Every rule file must work without the CLI: the agent can open it itself.",
+    "A rule that must always hold stays in SKILL.md. It never becomes an ability.",
+    "Keep a move only if the benchmark scores stay as good as before."
+  ],
+  "nextId": 8
+}

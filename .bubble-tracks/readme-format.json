@@ -1,0 +1,80 @@
+{
+  "title": "README format",
+  "bubbles": [
+    {
+      "title": "Page header",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Make the top of the page one centred block, in this order: logo, tagline, intro paragraph, example track line, legend, demo link with the data-policy link. Structure: GitHub-flavoured Markdown, with align=\"center\" on a div or p as the only HTML added."
+      ],
+      "boundary": "README.md from the logo to the heading Overview"
+    },
+    {
+      "title": "Install section",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Cut each cell of the agent table to a few words and move anything longer into a list under the table. Write the Claude Code path as numbered steps with one code block each. Write the Codex, Gemini and AGENTS.md path as one step, with its three commands as labelled alternatives, then what the installer does as a list. Structure: GitHub-flavoured Markdown."
+      ],
+      "boundary": "README.md, the section Install"
+    },
+    {
+      "title": "Usage to Ownership",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Break the two long paragraphs (a new track, an existing track) into short lists. In Fog and Ownership, cut each table cell to a few words and move the explanation under the table. Order each part: one sentence, then the table or example, then the rules. Structure: GitHub-flavoured Markdown."
+      ],
+      "boundary": "README.md, the section Usage from its start to the end of Ownership"
+    },
+    {
+      "title": "Tracks Research Abilities",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Give Tracks, Research and Abilities the same order as Fog and Ownership: one sentence, then the table or example where there is one, then the rules as a list. Keep the ability example block unchanged. Structure: GitHub-flavoured Markdown."
+      ],
+      "boundary": "README.md, the subsections Tracks, Research and Abilities"
+    },
+    {
+      "title": "CLI reference tables",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Split the one command table into four by job, each under a #### heading inside the same details block: Tracks (with title, goal, guard, handoff), Bubbles (with own, review, done), Fog, Workflows (with abilities). Keep every command and its text, and keep the usage line above and the notes list below. Structure: GitHub-flavoured Markdown tables with the same two columns, Command and Effect."
+      ],
+      "boundary": "README.md, the details block CLI reference"
+    },
+    {
+      "title": "Fences and headings",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Give every code fence a language tag (text for track lines and slash commands; keep sh, json and markdown as they are) and use the same heading level for the same kind of section. Structure: GitHub-flavoured Markdown."
+      ],
+      "boundary": "README.md, code fences and headings only"
+    },
+    {
+      "title": "Spacing and notes",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Put one blank line before and after every list, table and details block, and write every note as a GitHub alert (> [!NOTE]). Then run npm test. Structure: GitHub-flavoured Markdown."
+      ],
+      "boundary": "README.md, blank lines and notes only"
+    }
+  ],
+  "goal": "README.md reads as one tidy page on GitHub: every section uses the same few shapes, and no table or paragraph is hard to scan",
+  "guards": [
+    "Don't change what the README says: add, remove or reword a sentence only where a new shape forces it, such as a table cell that becomes a list item.",
+    "Don't touch any file but README.md.",
+    "Don't break test/fallback.test.js: the ability example stays in a fence tagged markdown, and README.md keeps the exact strings \"abilities\" and \"bubble:<name> [text]\".",
+    "Don't use anything GitHub does not render in a README: no CSS, no scripts, only Markdown and the HTML tags GitHub allows.",
+    "Don't reshape Overview, Example, Track file format, Colors and symbols, Limits or Development: they only get the page-wide fence tags, heading levels and spacing."
+  ],
+  "nextId": 8,
+  "closed": {
+    "at": "2026-12-09T22:57:32.415Z"
+  }
+}

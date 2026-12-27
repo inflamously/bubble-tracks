@@ -1,0 +1,81 @@
+{
+  "title": "README width",
+  "bubbles": [
+    {
+      "title": "Page top and Example",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Bring the legend line, the demo link line and the sentences between the Example's track lines to about 100 characters each: shorten where the meaning stays whole, otherwise break them the Overview way. Count the text as GitHub renders it: link URLs and Markdown marks don't count, and source lines are not hard-wrapped to fit. Structure: GitHub-flavoured Markdown; the bullet style is the one in Overview, a bold line of a few words, then the detail as an indented sub-bullet."
+      ],
+      "boundary": "README.md from the logo to the heading Overview, and the section Example"
+    },
+    {
+      "title": "Install section",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Do the same for every bullet, step and loose sentence in Install; the agent table and the code blocks stay. Count the text as GitHub renders it: link URLs and Markdown marks don't count, and source lines are not hard-wrapped to fit. Structure: GitHub-flavoured Markdown; the bullet style is the one in Overview, a bold line of a few words, then the detail as an indented sub-bullet."
+      ],
+      "boundary": "README.md, the section Install"
+    },
+    {
+      "title": "Usage to Ownership",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Do the same for the Usage intro, Fog and Ownership: the numbered steps, the bullets and the loose sentences; the tables and the code blocks stay. Count the text as GitHub renders it: link URLs and Markdown marks don't count, and source lines are not hard-wrapped to fit. Structure: GitHub-flavoured Markdown; the bullet style is the one in Overview, a bold line of a few words, then the detail as an indented sub-bullet."
+      ],
+      "boundary": "README.md, the section Usage from its start to the end of Ownership"
+    },
+    {
+      "title": "Tracks Research Abilities",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Do the same for the bullets and loose sentences in Tracks, Research and Abilities; the ability example block stays unchanged. Count the text as GitHub renders it: link URLs and Markdown marks don't count, and source lines are not hard-wrapped to fit. Structure: GitHub-flavoured Markdown; the bullet style is the one in Overview, a bold line of a few words, then the detail as an indented sub-bullet."
+      ],
+      "boundary": "README.md, the subsections Tracks, Research and Abilities"
+    },
+    {
+      "title": "Reference text",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Do the same for the text in the three fold-outs: the sentence and the Notes bullets in CLI reference, the paragraphs in Track file format, and the paragraphs and bullets in Colors and symbols; the command tables and the code blocks stay. A paragraph stays a paragraph: only shorten its sentences, each to about 100 characters where the meaning stays whole. Count the text as GitHub renders it: link URLs and Markdown marks don't count, and source lines are not hard-wrapped to fit. Structure: GitHub-flavoured Markdown; the bullet style is the one in Overview, a bold line of a few words, then the detail as an indented sub-bullet."
+      ],
+      "boundary": "README.md, the section Reference, text outside tables and code blocks"
+    },
+    {
+      "title": "Limits and Development",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Do the same for the paragraphs and steps in Limits, Development and Release. A paragraph stays a paragraph: only shorten its sentences, each to about 100 characters where the meaning stays whole. Count the text as GitHub renders it: link URLs and Markdown marks don't count, and source lines are not hard-wrapped to fit. Structure: GitHub-flavoured Markdown; the bullet style is the one in Overview, a bold line of a few words, then the detail as an indented sub-bullet."
+      ],
+      "boundary": "README.md, the sections Limits and Development"
+    },
+    {
+      "title": "Final check",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "List every bullet or loose sentence in README.md that is still over 100 rendered characters, with the reason (guarded Overview, table, code block, or meaning would be lost). Change nothing and run no tests. Structure: a plain list, one line per finding: section, the first words, the length, the reason."
+      ],
+      "boundary": "README.md, read only"
+    }
+  ],
+  "goal": "In README.md, a bullet or a sentence that stands alone fits GitHub's column of about 100 characters, or breaks where the page intends it",
+  "guards": [
+    "Don't drop or change a fact: shorten a sentence only when its whole meaning stays, and otherwise give it the Overview bullet style instead.",
+    "Don't touch any file but README.md.",
+    "Don't change the tables, the content of the code blocks, or the Overview section, which the human shaped by hand.",
+    "Don't undo the human's own edits: the page top stays left-aligned.",
+    "Don't break test/fallback.test.js: the ability example stays in a fence tagged markdown, and README.md keeps the exact strings \"abilities\" and \"bubble:<name> [text]\".",
+    "Don't run the tests on this track: the human asked to avoid them."
+  ],
+  "nextId": 8,
+  "closed": {
+    "at": "2026-12-09T23:16:25.064Z"
+  }
+}

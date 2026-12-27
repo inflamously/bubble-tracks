@@ -1,0 +1,70 @@
+{
+  "title": "Landing page",
+  "bubbles": [
+    {
+      "title": "React setup",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "The human runs on the host: npm install -D react react-dom @types/react @types/react-dom (never npm install in the sandbox). The agent then adds a tsconfig with JSX for src/site/landingpage/. React is only for the hero's track card."
+      ],
+      "boundary": "package.json, package-lock.json, src/site/landingpage/tsconfig.json"
+    },
+    {
+      "title": "Page port",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Write the page as plain as it gets: index.html as semantic markup with classes, and style.css on the site's palette tokens with system font stacks. No script builds the page. The hero's track card is static markup in its first state, inside one mount element for bubble 4. Keep the mockup's sections, order and text. Fix its three wrong facts (plugin command, installer target, Node version: take them from README.md), link the demo as demo/, and add the data policy link and the Impressum slot to the footer."
+      ],
+      "boundary": "src/site/landingpage/index.html, src/site/landingpage/style.css"
+    },
+    {
+      "title": "Ownership section",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Add one plain HTML section in the style of the others. It says ownership gives control back: you choose who does each bubble's work (agent, hybrid, user; ◆ ◈ ◇ mark your bubbles). It sits right after 'How it works' and gets a link in the header. The hero and the other sections stay unchanged."
+      ],
+      "boundary": "src/site/landingpage/index.html, src/site/landingpage/style.css"
+    },
+    {
+      "title": "Step widget",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "The hero's track card is the page's only script: a React component with useState that renders from state. No jQuery-style scripting: no querySelector-and-mutate code. The track's steps and state stay pure functions in their own module, and a test covers them. The component mounts into the element from bubble 2 and replaces its static markup. It first runs in a browser after bubble 5, which bundles it."
+      ],
+      "boundary": "src/site/landingpage/*.tsx, src/site/landingpage/*.mts, test/"
+    },
+    {
+      "title": "Site build",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "The build copies the plain landing page to the root, bundles the track card's script with esbuild, and writes the demo to demo/. It fixes the links between the pages and the legal pages. React's licence notice ships in THIRD-PARTY-NOTICES.txt. The tests and the docs follow. Dark theme stays out: the mockup has no dark design."
+      ],
+      "boundary": "build.mjs, src/site/terminal/, test/, README.md, src/site/README.md, AGENTS.md"
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "The Pages site opens on the landing page from demo/demo-mockup.html, and the demo stays one click away.",
+  "guards": [
+    "Do not load anything from another server.",
+    "Do not change the CLI or the demo's behaviour for the landing page.",
+    "Do not ship the export's packed runtime (the bundler script and its copies of React). React comes from npm, and esbuild bundles it into the site.",
+    "Do not put personal details into any file.",
+    "Do not mix jobs in one file: no inline styles, no inline scripts, and every source file keeps the file shape from AGENTS.md.",
+    "Do not use an asset that someone else holds the rights to without asking the human first, even when its licence allows it. The human chose system fonts: the mockup's three typefaces stay out.",
+    "Do not build a home-made framework (no own templating, component or state layer). Write plain TypeScript against the DOM, or use an established framework the human names.",
+    "Do not edit, delete or commit demo/demo-mockup.html. Only read it: the human deletes it."
+  ],
+  "nextId": 6,
+  "handoff": {
+    "note": "Bubble 5 (Site build) is implemented and tested (npm test green), not yet popped: its done closes the track, so the human previews first (npm run site; python3 -m http.server -d dist/pages; / is the landing page, /demo/ the demo). The track card has still not run in a real browser. Built layout: landing page + legal pages + THIRD-PARTY-NOTICES.txt at the root, demo in demo/. Nothing of bubble 5 is committed (the human commits). Outside the boundary, left as is: track-card/model.mts header still says logic.mts (now state.mts), state.mts imports START unused, pages.yml comment says 'demo site'.",
+    "at": "2026-11-26 22:54 UTC"
+  },
+  "closed": {
+    "at": "2026-11-26T22:58:44.071Z"
+  }
+}

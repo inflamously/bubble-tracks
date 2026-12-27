@@ -1,0 +1,57 @@
+{
+  "title": "Fork takeover",
+  "bubbles": [
+    {
+      "title": "Fork takes over",
+      "state": "todo",
+      "id": 1,
+      "hints": [
+        "Item 16 in results-track-optimizations.md holds the rules, a code sketch and the test list. On a human-led Hybrid parent, the fork starts as human-led Hybrid too: hybrid ownership, the copied agreement, and the forked bubble's owner for its new bubbles. This replaces item 16's user fork there. On other parents the forked bubble decides the owner: the human's gives a user fork, the agent's gives an agent fork. All guards are copied once, in order. A copied guard that mentions a bubble names its title and the parent track. fork prints the owner, the number of guards and the guards. Scene 7 of the demo story changes with it. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/tracks.ts, src/lib/ops/mentions.ts, test/, demo/story.md"
+    },
+    {
+      "title": "Diverge says what's left",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "Item 16. diverge prints what didn't carry over, when the bubble was the human's or its track had guards. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/cli/tracks.ts, test/, demo/story.md if it shows these lines"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "undecided what a fork from a closed track takes over. The proposal is owner and guards as usual, with the closed track left unchanged",
+      "id": 3
+    },
+    {
+      "title": "Skill and docs",
+      "state": "todo",
+      "id": 4,
+      "hints": [
+        "Before the human picks fork or diverge, the agent explains what carries over, in one or two sentences. The text that calls every fork fresh changes. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules."
+      ],
+      "boundary": "skills/bubble/SKILL.md, adapters/, README.md, docs/"
+    },
+    {
+      "title": "Fork scenario",
+      "state": "todo",
+      "id": 5,
+      "hints": [
+        "The expectation says the fork is planned fresh. It now starts with the parent's guard and owner, and only its bubbles are new. Follow .bubble-tracks-benchmark/AGENTS.md."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scenarios/fork-deeper.json, test/benchmark/"
+    }
+  ],
+  "draft": true,
+  "goal": "A fork starts with its step's owner and its parent track's guards, so the work keeps the same limits",
+  "guards": [
+    "diverge still starts with the agent as owner and no guards",
+    "Keep the completion rules in src/lib/links/finish.ts as they are: a finished fork completes a standard parent step, and a human-led Hybrid parent waits for its own acceptance",
+    "Never hand-edit built JS: change src/ and run npm run build",
+    "Cut no instruction from the skill or the templates unless this track replaces what it describes",
+    "In .bubble-tracks-benchmark/, change only scenarios/fork-deeper.json. Start no live run"
+  ],
+  "nextId": 6
+}

@@ -1,0 +1,97 @@
+{
+  "title": "Plan sharpening",
+  "bubbles": [
+    {
+      "title": "Draft state",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "create <name> --draft stores a track as a draft. show prints it as the proposal, with goal, guards, hints and boundaries. The gate blocks project edits on a draft, and done refuses. A new approve command turns the draft into a normal track. An abandoned draft is removed with delete."
+      ],
+      "boundary": "src/lib/, src/cli/, test/e2e.test.js"
+    },
+    {
+      "title": "Draft planning",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "The skill's step 1 creates a draft after the first proposal. Each change is one CLI edit, and the agent shows only the changed lines plus the track line. The human's go runs approve. fallback.md also needs a row for create --draft, approve and the draft field: two tests in test/fallback.test.js fail until it has one."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md"
+    },
+    {
+      "title": "Optional grill",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "During planning, the human can say \"grill me\" at any point before go. The agent then asks questions, one at a time, while an answer could still change the goal, a guard or a bubble. The agent may offer the grill once and never starts it alone."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md"
+    },
+    {
+      "title": "Verify command",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "verify prints a workflow and the whole track, for a subagent with no chat context to run once, like research does. The subagent reports gaps: a vague boundary, a missing guard, a bubble that is too big, a hint that needs the chat to make sense."
+      ],
+      "boundary": "src/lib/cli/, src/cli/bubble.ts, test/e2e.test.js"
+    },
+    {
+      "title": "Verifier wording",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "The skill runs verify once, right after the human's go and approve, when the plan becomes a track. It shows the gaps as proposed changes to the track, and the human can add changes of their own before work starts."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md"
+    },
+    {
+      "title": "Review-size study",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "The agent reads this repo's Claude Code session transcripts and the benchmark runs. It reports how much each bubble changed and how the human reacted at the stop, as data for the human to reason about. It changes no other project file."
+      ],
+      "boundary": "this repo's session transcripts, .bubble-tracks-benchmark/ runs (read only), docs/review-size-study.md"
+    },
+    {
+      "title": "Verify split",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "The verify workflow looks for bubbles to split or to give a structure, for any kind of work, and proposes the change. Four checks: several jobs in one hint; a wide boundary (more than about five places, or a place too broad to point at); mixed kinds of work; no structure named (the hint does not say which format and ruleset the result follows)."
+      ],
+      "boundary": "src/lib/cli/verify.ts, test/e2e.test.js, skills/bubble/SKILL.md, skills/bubble/fallback.md"
+    },
+    {
+      "title": "Benchmark scenarios",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "The benchmark gets scenarios for the grill and the verifier, and scores them."
+      ],
+      "boundary": ".bubble-tracks-benchmark/, test/benchmark/"
+    },
+    {
+      "title": "Flow diagram",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "A new page shows the flow Plan + Grill me (draft) => Go (approve) => Track => Verify once (subagent) => Bubble as a Mermaid diagram, with one short paragraph per step."
+      ],
+      "boundary": "docs/9-planning-flow.md, docs/1-big-picture-map.md (one link to the new page)"
+    }
+  ],
+  "goal": "The skill sharpens a plan before, at and after track creation, so each bubble is clear to build and small to review.",
+  "guards": [
+    "Don't add sub-bubbles or any nesting: the track stays linear.",
+    "The verifier and the grill only propose: the human still approves every change and fills all fog.",
+    "Don't add a runtime dependency.",
+    "Don't change the CLI for the demo's sake."
+  ],
+  "nextId": 11,
+  "closed": {
+    "at": "2026-11-27T22:59:31.395Z"
+  }
+}

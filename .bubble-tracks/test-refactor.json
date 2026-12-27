@@ -1,0 +1,123 @@
+{
+  "title": "Test suite refactor",
+  "bubbles": [
+    {
+      "title": "Map existing checks",
+      "state": "todo",
+      "owner": "user+agent",
+      "id": 1,
+      "hints": [
+        "Map every case to a level and domain, including mixed files and benchmark tests. Record expected behaviors and baseline failures. Save the original CLI transcript with BUBBLES_TRANSCRIPT.",
+        "Look for ops, links, render, store, hooks, cli, skill-install, site, scoring and runner. Group ops cases by operation. Add other domains where cases need them."
+      ],
+      "boundary": "test/ (read only)"
+    },
+    {
+      "title": "Organize unit tests",
+      "state": "todo",
+      "owner": null,
+      "id": 2,
+      "hints": [
+        "Group isolated cases in test/unit/<domain>/. Use tests like ops/move.test.js and render/line.test.js for individual operations. Show the inputs that explain each expected result."
+      ],
+      "boundary": "unit cases in test/, test/unit/, shared/ folders used by these tests"
+    },
+    {
+      "title": "Organize integration tests",
+      "state": "todo",
+      "owner": null,
+      "id": 3,
+      "hints": [
+        "Group component interactions in test/integration/<domain>/. Keep each interaction visible, such as closing linked tracks. Isolate temporary files and state."
+      ],
+      "boundary": "integration cases in test/, test/integration/, shared/ folders used by these tests"
+    },
+    {
+      "title": "Organize system tests",
+      "state": "todo",
+      "owner": null,
+      "id": 4,
+      "hints": [
+        "Group checks of the whole application in test/system/<domain>/. Test a single observable behavior through a public interface, such as a CLI command."
+      ],
+      "boundary": "system cases in test/, test/system/, shared/ folders used by these tests"
+    },
+    {
+      "title": "Organize end-to-end tests",
+      "state": "todo",
+      "owner": null,
+      "id": 5,
+      "hints": [
+        "Group complete user journeys in test/e2e/<domain>/. Keep the CLI story in test/e2e/cli/ and preserve its transcript. Preserve the demo comparison between the browser and the CLI."
+      ],
+      "boundary": "end-to-end cases in test/, test/e2e/, shared/ folders used by these tests"
+    },
+    {
+      "title": "Move benchmark tests",
+      "state": "todo",
+      "owner": null,
+      "id": 6,
+      "hints": [
+        "Move test/benchmark/ cases and their test fixtures to .bubble-tracks-benchmark/tests/. Group cases by level and domain, including scoring and runner. Fix relative imports and fixture paths.",
+        "Keep the three benchmark baselines, scoring rules and recorded scenarios unchanged."
+      ],
+      "boundary": "test/benchmark/, .bubble-tracks-benchmark/tests/, benchmark cases in mixed suites"
+    },
+    {
+      "title": "Run selected tests",
+      "state": "todo",
+      "owner": null,
+      "id": 7,
+      "hints": [
+        "Select by level, domain, file or case name. Support both test roots together and either root alone. Report empty selections clearly.",
+        "Use file paths and --test-name-pattern where possible. Keep npm test running the complete suite. Check commands on Linux, macOS and Windows.",
+        "Select *.test.js files explicitly so Node skips shared helpers during test discovery. A helper must never count as a matching test."
+      ],
+      "boundary": "package.json scripts, test runner helpers, runner tests"
+    },
+    {
+      "title": "Update test references",
+      "state": "todo",
+      "owner": null,
+      "id": 8,
+      "hints": [
+        "Fix test paths and links. Document commands for one case, file, domain, level, benchmark suite and the complete suite.",
+        "Proposed shortcuts include npm run test:unit, test:integration, test:system, test:e2e and test:benchmark. Show domain and file examples like npm run test:unit -- ops and npm run test:unit -- ops/move."
+      ],
+      "boundary": "test commands, AGENTS.md, .bubble-tracks-benchmark/AGENTS.md, test references in docs and comments"
+    },
+    {
+      "title": "Verify all levels",
+      "state": "todo",
+      "owner": null,
+      "id": 9,
+      "hints": [
+        "Run each level and both roots separately, then npm test. Compare results and the CLI transcript with the baseline. Account for every original check exactly once.",
+        "Check selection by case, file, domain and level. Verify that system and e2e run separately. Confirm that unmatched selections produce a clear message.",
+        "Check file order and readable cases. Verify that shared helpers stay close to their callers. Confirm no helper runs as a standalone test."
+      ],
+      "boundary": "test/ (read only), .bubble-tracks-benchmark/tests/ (read only), test commands"
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "Organize readable tests by level and domain so developers can run any case, file, domain or level independently.",
+  "guards": [
+    "Preserve every existing behavioral check.",
+    "Keep production behavior unchanged.",
+    "Preserve the CLI story, its order and transcript.",
+    "Keep node:test and the existing JavaScript setup.",
+    "Name the condition and expected result in each test.",
+    "Make setup, action and assertions easy to distinguish.",
+    "Group tests by level, then domain. Keep unit, integration, system and e2e in separate folders.",
+    "Keep benchmark tests inside .bubble-tracks-benchmark/tests/.",
+    "Keep npm test running the complete suite without live agents.",
+    "Leave caching out of scope.",
+    "Follow AGENTS.md file order. Start with a header, imports, types if present, constants, then module variables. Put helper functions before their callers, then classes, test suites and any default export.",
+    "Prefer const. Use let only for reassignment. Keep mutable state local to each test.",
+    "Give each test one behavior. Keep the inputs, action and expected result visible in the case.",
+    "Keep one-file helpers local. Move reused helpers and utilities into shared/ inside the nearest common domain.",
+    "Move shared/ helpers up to a level or test root only when callers span domains or levels. Keep benchmark helpers within the benchmark test root.",
+    "Name helper files by purpose, such as track-fixtures.js or run-cli.js. Avoid catch-all utils.js files."
+  ],
+  "nextId": 10
+}

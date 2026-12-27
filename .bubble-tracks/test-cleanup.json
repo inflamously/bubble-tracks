@@ -1,0 +1,145 @@
+{
+  "title": "Test cleanup",
+  "bubbles": [
+    {
+      "title": "Import TypeScript directly",
+      "state": "todo",
+      "why": "undecided what the .ts tests import: src/*.ts directly, or the built JS as today. The imports in src/ end in .js, and Node's type stripping does not map those to .ts files.",
+      "id": 1,
+      "findings": [
+        "The sandbox's Node cannot run .ts: Ubuntu's nodejs package (22.22.1+dfsg) is built without TypeScript support, process.features.typescript is false and --experimental-strip-types throws ERR_NO_TYPESCRIPT. The official v22.22.1 build from nodejs.org reports 'strip' and runs .ts with no flag — measured in the sandbox, 2026-12-13",
+        "An official Node can live outside the repo: unpack node-v22.22.1-linux-x64.tar.gz (use .tar.gz, the sandbox has no xz) from nodejs.org/dist into a folder outside the project and call its bin/node. nodejs.org is reachable, the checksum matched SHASUMS256.txt, and node_modules/ is not touched. test/track.test.js passes 26 of 26 on it — measured in the sandbox, 2026-12-13",
+        "The resolve hook works with src/ unchanged: module.registerHooks with a resolve that swaps a relative .js specifier for the .ts file next to it, loaded with node --import, loads all 45 files of src/lib on official Node 22.22.1. Without the hook the first import fails with ERR_MODULE_NOT_FOUND on src/lib/cli/args.js. src/lib and src/cli hold no enum, namespace or parameter property, so type stripping is enough — measured in the sandbox, 2026-12-13"
+      ],
+      "hints": [
+        "The .ts tests import src/*.ts directly, and src/ stays unchanged. A resolve hook in test/support/ maps a relative .js import to the .ts file next to it when the .js file is missing. Prove it with one probe test that imports src/lib through the hook. The .js test files are deleted as their suites are converted, not here. The CLI and e2e suites keep running the committed JS. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/support/",
+      "owner": "agent"
+    },
+    {
+      "title": "TypeScript test setup",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "Make one pilot suite run as a .ts file with node --test, and type-check the tests in npm run check without emitting JS. Load the resolve hook from bubble 1 with --import in the test script. Raise the Node version for working on the repo to the lowest one that runs .ts with no flag (22.18): engines in package.json, and .nvmrc, which CI reads. The shipped JS in skills/bubble/scripts and skill-install keeps Node 18, so the README line 'Requires Node.js 18 or newer' stays. Tests are .ts only and Node runs them directly: no .js twin and no compile step. The .js suites keep running in npm test until they are converted. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "package.json scripts and engines, .nvmrc, a tsconfig for test/, build.mjs check, test/install.test.js as the pilot",
+      "owner": "agent"
+    },
+    {
+      "title": "Node 18 smoke check",
+      "state": "todo",
+      "id": 12,
+      "hints": [
+        "Add a second job to the test workflow that runs on Node 18, pinned in the workflow and not read from .nvmrc. It runs one plain-JS smoke script with no test runner and no .ts: the script runs the committed CLI in a temp repo (init, add, show, done) and node install.js, and exits non-zero when a command fails. The main test job keeps reading .nvmrc. Add no assertion that the .ts suites already hold. Format: the existing job in .github/workflows/test.yml, and the File shape rules in AGENTS.md for the script."
+      ],
+      "boundary": ".github/workflows/test.yml, test/support/node18-smoke.js",
+      "owner": "agent"
+    },
+    {
+      "title": "Shared test helpers",
+      "state": "todo",
+      "id": 3,
+      "hints": [
+        "Move the temp repo and the CLI runner into typed helpers, and make test/cli.test.js import them. Other suites pick them up when they are converted. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/support/, test/cli.test.js",
+      "owner": "agent"
+    },
+    {
+      "title": "E2e session helper",
+      "state": "todo",
+      "id": 11,
+      "hints": [
+        "Move the e2e session with its step function into a typed helper, and make test/e2e.test.js import it. No step changes. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/support/, test/e2e.test.js",
+      "owner": "agent"
+    },
+    {
+      "title": "Split e2e chapters",
+      "state": "todo",
+      "id": 4,
+      "hints": [
+        "Move each of the 17 describe blocks of test/e2e.test.js into its own .ts chapter file under test/e2e/, named NN-<chapter>.ts in today's order. A chapter is a function that takes the session and registers its steps. test/e2e/story.test.ts runs all chapters in today's order on one session and replaces test/e2e.test.js. No step, pattern or state changes. Format: the File shape rules in AGENTS.md. One exported chapter function per file."
+      ],
+      "boundary": "test/e2e.test.js, test/e2e/, test/support/",
+      "owner": "agent"
+    },
+    {
+      "title": "Standalone e2e chapters",
+      "state": "todo",
+      "id": 9,
+      "hints": [
+        "Make one chapter file run alone with node --test <file>. It first replays the chapters before it on a fresh session, commands only and without assertions, then runs its own steps with assertions. The replay lives in one helper in test/support/. Each chapter file has the same shape: the exported chapter function, then one line that runs it standalone. npm test runs only the full story, once on one session. No hand-written setup and no stored track fixtures. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/e2e/, test/support/",
+      "owner": "agent"
+    },
+    {
+      "title": "Split CLI suite",
+      "state": "todo",
+      "id": 5,
+      "hints": [
+        "Split test/cli.test.js into .ts files under test/cli/, grouped by command family and named <family>.test.ts. Start by listing the planned files and which tests go where. Each file runs alone. Assertions move unchanged. Delete test/cli.test.js at the end. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/cli.test.js, test/cli/",
+      "owner": "agent"
+    },
+    {
+      "title": "Split library suite",
+      "state": "todo",
+      "id": 6,
+      "hints": [
+        "Split test/track.test.js into .ts files under test/lib/, grouped by job and named <job>.test.ts. Start by listing the planned files and which tests go where. Each file runs alone. Assertions move unchanged. The files import src/lib directly through the resolve hook, as the first real suite to do so. Delete test/track.test.js at the end, and the temporary probe test/support/resolve-ts.test.ts with it: the hook file stays. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/track.test.js, test/lib/, test/support/resolve-ts.test.ts",
+      "owner": "agent"
+    },
+    {
+      "title": "Convert remaining suites",
+      "state": "todo",
+      "id": 7,
+      "hints": [
+        "Rename the suites that already cover one use case to .ts and type them: build, fallback, hooks, landing, manifest and web. The install suite is already done as the pilot. They keep their content. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/build.test.js, test/fallback.test.js, test/hooks.test.js, test/landing.test.js, test/manifest.test.js, test/web.test.js",
+      "owner": "agent"
+    },
+    {
+      "title": "Convert benchmark suites",
+      "state": "todo",
+      "id": 10,
+      "hints": [
+        "Rename the suites in test/benchmark/ to .ts and type them. They keep their content. Format: the File shape rules in AGENTS.md."
+      ],
+      "boundary": "test/benchmark/",
+      "owner": "agent"
+    },
+    {
+      "title": "Run commands and docs",
+      "state": "todo",
+      "id": 8,
+      "hints": [
+        "Add one npm script per suite group: test:e2e, test:cli, test:lib, test:site (landing and web) and test:benchmark. npm test still runs every suite. The suites build, fallback, hooks, install and manifest are in no group: each runs with node --test <file>. Then update the Layout, Rules and Commands sections of AGENTS.md to the new test paths and scripts, and add how to run one file. Format: the scripts block of package.json and the existing sections of AGENTS.md, no new sections."
+      ],
+      "boundary": "package.json scripts, AGENTS.md, .bubble-tracks-benchmark/AGENTS.md",
+      "owner": "agent"
+    }
+  ],
+  "goal": "Every test suite is a TypeScript file for one use case, and one command runs one suite.",
+  "guards": [
+    "Tests move, the product does not: no change to src/ behaviour or to what the CLI prints.",
+    "No check is lost: every assertion and every e2e step of today still runs after each step.",
+    "No new dependencies: Node's own test runner and type stripping run the tests.",
+    "The CLI and e2e suites keep running the committed JS in skills/bubble/scripts, as users do.",
+    "BUBBLES_TRANSCRIPT still writes one transcript that covers the whole bubble language.",
+    "The e2e transcript stays the same as before the track: no step, pattern or state changes.",
+    "Only the full story writes the BUBBLES_TRANSCRIPT file: a chapter run alone writes none."
+  ],
+  "nextId": 13,
+  "closed": {
+    "at": "2026-12-25T23:18:56.970Z"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "User prefs",
+  "origin": {
+    "track": "benchmarking-eval.json",
+    "bubble": 3,
+    "title": "Scoring metrics"
+  },
+  "bubbles": [],
+  "goal": "A .bubble-tracks/user.json that holds the human's preferences (such as answer level), so the agent asks in a way that fits them"
+}

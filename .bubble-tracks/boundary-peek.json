@@ -1,0 +1,13 @@
+{
+  "title": "Boundary peek",
+  "origin": {
+    "track": "plan-shape.json",
+    "bubble": 3,
+    "title": "Boundary line"
+  },
+  "bubbles": [],
+  "handoff": {
+    "note": "Not planned yet: no goal, guards or bubbles. Human, on plan-shape: 'the only annoying thing atm is how boundary is sometime presented, maybe its worth to show in plan and elsewhere I can peek like guard'. Idea: the CLI knows a bubble's boundary as its own field and has a command to print it, like guard show. Start with step 1 (goal, guards, use cases) and wait for the human's go before adding bubbles.",
+    "at": "2026-11-19 22:58 UTC"
+  }
+}

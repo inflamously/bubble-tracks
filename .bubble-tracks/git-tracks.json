@@ -1,0 +1,17 @@
+{
+  "title": "Git tracks",
+  "bubbles": [
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "An experiment for another day: nothing is decided yet about how a track maps to a branch, or what the first step is",
+      "id": 1,
+      "answer": "I want to go really crazy by making it later on in a git parallel implementation way basically having feature branches as tracks xD but yeah this will be another day and time but cool experiment tbh",
+      "hints": [
+        "Agent's ideas from the chat (2026-11-16), not decisions: a fork already behaves like a feature branch (the child builds on a bubble, the parent waits, finishing the fork pops the parent = merge), so start from fork -> branch. A git worktree per track would let several agents walk different tracks at once. Open questions: what a diverge track is in git when it never merges; who resolves conflicts when two tracks touched the same file; whether overlapping 'Boundary:' hints can warn about conflicts before they happen; where .bubble-tracks/ itself lives when every branch carries its own copy; whether done should commit, and close should merge or open a PR."
+      ]
+    }
+  ],
+  "goal": "Tracks map to git feature branches, so several tracks can be implemented in parallel",
+  "nextId": 2
+}

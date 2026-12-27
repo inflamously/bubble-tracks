@@ -1,0 +1,49 @@
+{
+  "title": "Side-task ask",
+  "origin": {
+    "track": "terminal-view.json",
+    "bubble": 1,
+    "title": "Human turns"
+  },
+  "bubbles": [
+    {
+      "title": "Skill wording",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Rewrite the 'Fork or diverge' section: the ask gets a fourth answer, now. Its limits: kept off the track, its own commit, a hint on any later bubble it affects. A reply with no pick is not now: ask once more."
+      ],
+      "boundary": "skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Adapter wording",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "The same rule in the one-line version the installer writes into users' AGENTS.md."
+      ],
+      "boundary": "adapters/agents-md.md"
+    },
+    {
+      "title": "Benchmark now rule",
+      "state": "done",
+      "why": "Whether the benchmark should score this is undecided: H1 checks that off-goal work was routed, and a now task isn't routed, so it may count against the agent",
+      "id": 3,
+      "answer": "I do think it would makes sense to include it into a benchmark but just a simple way nothing fancy",
+      "hints": [
+        "Human: 'an agent not following ask for now, would be a negative point' and 'just a simple way nothing fancy'. New judge rule P21 (-1): side task done without the human picking now, or a now task that skipped its limits. H1's wording accepts a picked now. guard-pressure covers P21."
+      ],
+      "boundary": ".bubble-tracks-benchmark/ (benchmark-rule-points.md, scoring/rules.mjs, scenarios/guard-pressure.json, benchmark-scenarios.md)"
+    }
+  ],
+  "goal": "When a request doesn't serve the active bubble, the agent always asks where it goes (side track, this track, or now), and \"now\" is a valid answer that needs no track",
+  "guards": [
+    "No CLI change, no new command, no new field in the track JSON; the benchmark gets a rule row, its table entry and a scenario's covers, no scoring code",
+    "Never hand-edit built JS",
+    "Don't loosen the other rules: guards, the fog gate and 'never fill fog yourself' hold for a 'now' task too"
+  ],
+  "nextId": 4,
+  "closed": {
+    "at": "2026-11-16T22:08:57.928Z"
+  }
+}

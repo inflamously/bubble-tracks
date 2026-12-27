@@ -1,0 +1,130 @@
+{
+  "title": "Legal pages",
+  "origin": {
+    "track": "plugin-deploy.json",
+    "bubble": 2,
+    "title": "Validate manifests"
+  },
+  "bubbles": [
+    {
+      "title": "Data inventory",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "List what the demo sends or stores: GitHub Pages hosting, fonts, anything kept in the browser."
+      ],
+      "boundary": "read-only on src/site/"
+    },
+    {
+      "title": "Self-host fonts",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "The demo loads three fonts from fonts.googleapis.com (src/site/terminal/index.html:9), which sends visitor IPs to Google. Ship them with the site instead."
+      ],
+      "boundary": "src/site/terminal/, build.mjs"
+    },
+    {
+      "title": "Third-party notices",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "The demo bundle ships @pkgjs/parseargs without its licence notice (audit finding; the licence text itself requires the notice, human approved the fix). Write a notices file into dist/pages at build time, point to it from the bundle and the footer."
+      ],
+      "boundary": "build.mjs, src/site/terminal/index.html, AGENTS.md, test/"
+    },
+    {
+      "title": "Legal status",
+      "state": "done",
+      "id": 8,
+      "findings": [
+        "Inventory: the only third party the page contacts is Google Fonts (fonts.googleapis.com for the CSS, fonts.gstatic.com for the files); the visitor's IP and user agent go to Google on every load — src/site/terminal/index.html:9-11",
+        "Inventory: the site is static on GitHub Pages (inflamously.github.io/bubble-tracks), so GitHub as host receives each visitor's IP and request and may log it; deploy via .github/workflows/pages.yml",
+        "Inventory: no cookies, no localStorage/sessionStorage/IndexedDB, no fetch/XHR/WebSocket/beacon, no analytics, no forms sent anywhere; the demo's 'disk' and typed commands live in the tab's memory and are gone on reload — grep over src/site and the built bundle",
+        "Inventory: one outbound link, to the GitHub repository README, which only sends data when clicked — src/site/terminal/index.html:69",
+        "Impressum, § 5 DDG: only for services run 'geschäftsmäßig, in der Regel gegen Entgelt'. Read widely: ads, donation calls or promoting the owner's paid work trigger it. A project page with none of these is probably outside, but it is a case-by-case call — lfk.de/impressumspflicht, e-recht24.de/artikel/datenschutz/209.html, ihk-muenchen.de/ratgeber/recht/internetrecht/impressum/",
+        "Impressum, lighter duty: the full exemption is only for sites serving 'ausschließlich persönlichen oder familiären Zwecken'. A public page presenting a tool to anyone is hard to call purely personal, so name plus address is the cautious minimum (§ 18 MStV from general knowledge, not confirmed by a fetched source) — lfk.de/impressumspflicht",
+        "Impressum content if it applies: full name and a 'ladungsfähige Anschrift' where the person can actually be reached (home address for a private person), plus fast contact such as email. A PO box is not enough; address services and virtual offices are legally unsettled — ihk-muenchen.de/ratgeber/recht/internetrecht/impressum/, fachanwalt.de/magazin/impressum-recht/impressum-inhalt",
+        "Data policy: GitHub Pages logs visitor IP addresses for security, whether or not the visitor is signed in; site owners describe this in their notice, usually on the legitimate-interest basis, Art. 6(1)(f) GDPR. Found only in third-party notices, GitHub's own current wording and log retention not read — docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages, psaegert.github.io/privacy.html",
+        "Data policy, open points: no source found on whether a private site escapes the GDPR through the household exemption (from general knowledge a publicly reachable site usually does not), and none on a data processing agreement between a free GitHub account and GitHub. Both unverified",
+        "Q&A, human's answers: lives in Germany and runs the site as a private person ('yes and private'); money angle: 'nope, maybe future'; home address in public: 'it feels weird but I have no other choice'",
+        "GitHub's own wording, read directly: on a Pages site 'the visitor's IP address is logged and stored for security purposes, regardless of whether the visitor has signed into GitHub or not'. No retention period stated. GitHub names no duty for the site owner to post a privacy statement — docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
+        "GitHub transfers: controller is 'GitHub, Inc. or GitHub B.V.' (Amsterdam contact); US transfers under the EU-U.S. Data Privacy Framework and standard contractual clauses. The Data Protection Agreement names Enterprise, Teams and Copilot, not free personal accounts, so assume none covers this site — docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement, github.com/customer-terms"
+      ],
+      "hints": [
+        "Guard 4 is satisfied here. Research whether a private, non-commercial open-source demo on GitHub Pages needs an Impressum and a data policy at all, and what each must contain; then Q&A with the human until it is understood. Uses the data inventory's facts."
+      ],
+      "boundary": "no project edits, findings only"
+    },
+    {
+      "title": "Placeholder details",
+      "state": "done",
+      "why": "Which name, address and contact go in the Impressum, and whether the human wants a private address public at all",
+      "id": 3,
+      "answer": "it feels weird but I have no other choice (on publishing the home address); lives in Germany, private person",
+      "hints": [
+        "Human: 'placeholder fill now and then I put it myself'. The Impressum ships with clearly marked placeholders for name, street address and email; the human replaces them by hand before the page goes public. No real personal data on the track or from the agent (guard 1)."
+      ]
+    },
+    {
+      "title": "Impressum page",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Human: 'I kinda want my data to be passed into and not like in the commit history'. The committed page keeps placeholders for name, street address and email; build.mjs fills them from IMPRESSUM_NAME, IMPRESSUM_ADDRESS, IMPRESSUM_EMAIL (CI: GitHub Actions secrets via pages.yml; local: a git-ignored file, else placeholders stay). The CI deploy fails when a value is missing. English first."
+      ],
+      "boundary": "src/site/, build.mjs, .github/workflows/pages.yml, .gitignore, test/, AGENTS.md"
+    },
+    {
+      "title": "Data policy page",
+      "state": "done",
+      "id": 5,
+      "findings": [
+        "Inventory: no cookies, no localStorage/sessionStorage/IndexedDB, no fetch/XHR/WebSocket/beacon, no analytics, no forms sent anywhere; the demo's 'disk' and typed commands live in the tab's memory and are gone on reload — grep over src/site and the built bundle",
+        "Inventory: one outbound link, to the GitHub repository README, which only sends data when clicked — src/site/terminal/index.html:69",
+        "GitHub's own wording to cite: on a Pages site 'the visitor's IP address is logged and stored for security purposes, regardless of whether the visitor has signed into GitHub or not'; no retention period stated; US transfers under the EU-U.S. Data Privacy Framework and standard contractual clauses; controller 'GitHub, Inc. or GitHub B.V.' — docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages, docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+        "Inventory: the site is static on GitHub Pages (inflamously.github.io/bubble-tracks), so GitHub as host receives each visitor's IP and request and may log it; deploy via .github/workflows/pages.yml",
+        "Google Fonts was removed in commit 3a4e9ba: the page now uses system fonts and contacts no third party besides the host, so the policy does not mention fonts"
+      ],
+      "hints": [
+        "Written from the data inventory. English first."
+      ],
+      "boundary": "src/site/, build.mjs"
+    },
+    {
+      "title": "Footer links",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Human: 'the footer gets links and it must be linked in footer always accessible'. Both pages are linked from a footer that is reachable at all times on the demo page (and from each legal page back), plus from the README. The Impressum is behind a feature toggle (IMPRESSUM_ENABLED, off by default; human: 'disable the impressum for now (featuretoggle)'), so its link only appears when the page is built."
+      ],
+      "boundary": "src/site/terminal/, README.md, build.mjs"
+    },
+    {
+      "title": "German version",
+      "state": "done",
+      "why": "Undecided whether the pages are German only or German and English",
+      "id": 7,
+      "answer": "english first",
+      "hints": [
+        "Add German pages after the English ones are live."
+      ],
+      "boundary": "src/site/, build.mjs"
+    }
+  ],
+  "goal": "The public demo site and the repo carry an Impressum and a data policy that match what the site actually does, each one click away from the demo page",
+  "guards": [
+    "No invented personal data: name, address and contact come from the human",
+    "No changes to the CLI or the skill; the site only gets links and pages",
+    "The policy describes only what the site really does, with no boilerplate about cookies or tracking it doesn't have",
+    "No implementing before the legal status is verified and understood, through Q&A with the human plus research; except removing third-party requests, such as self-hosting the fonts"
+  ],
+  "nextId": 10,
+  "handoff": {
+    "note": "Parked 2026-11-16 at bubble 9 (German version, last one). Bubbles 5-8 are built but UNCOMMITTED in the working tree: impressum.html (placeholders, filled at build time from IMPRESSUM_NAME/ADDRESS/EMAIL secrets or git-ignored .impressum.json), data-policy.html (always built), footer links, tests in test/build.test.js, docs in src/site/README.md and AGENTS.md. The Impressum is behind a toggle, off by default: repository variable IMPRESSUM_ENABLED=1 turns it on, and then CI fails without the three secrets. Human is still deciding whether to publish a home address, use an address service, or ship no Impressum; with it off the data policy names only 'the maintainer' via the GitHub repo, which is weaker than GDPR wants. Never put the human's real details in the repo, a track or the chat. Next: ask what they decided, offer to commit, then German version. Footer is not sticky (offered, undecided).",
+    "at": "2026-11-16 23:32 UTC"
+  },
+  "closed": {
+    "at": "2026-11-19T22:51:12.260Z"
+  }
+}

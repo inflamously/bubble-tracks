@@ -1,0 +1,92 @@
+{
+  "title": "Human loop",
+  "bubbles": [
+    {
+      "title": "Read the transcripts",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Read these 10 Claude sessions under ~/.claude/projects/-i-Programming-PythonDev-Python310-bubble-tracks: 91c8e17c-7f47-481a-9f08-e62ab328d2ea, f556b2ef-e405-4214-b732-cbcdd44e6bb8, b2a9b6c0-cba3-473f-a3ee-2dac4ae161d9, 5e4c9781-a83c-4a1e-878b-18e300767aaa, 486df829-1d31-4ee2-8b00-f6a8739a9988, 4412facf-ef9e-4a1f-86c5-aaaff1f69044, 4a38cf86-4bd2-409a-b663-54d2846f1019, 15ba595b-f769-4c5c-ad2d-b6834bdb415a, 453abda0-6358-41fc-b207-acc89cab3170, 5be2593b-a34b-4f0c-b268-e2b5c4a5d7f0. Mark each stall on a bare ok and each place the agent misread the human. Note the session id for each. Save the marks to human-loop-marks.md at the repo root, one line per mark: session id, kind-free description. Use session ids only, no names or personal details."
+      ],
+      "boundary": "those 10 session files, read only; human-loop-marks.md"
+    },
+    {
+      "title": "Group the stalls",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Group the marks in human-loop-marks.md into kinds: a bare ok with no pick, a go that was really a question, and a reply the agent misread. Count each kind. Report the counts in chat. Do not change the marks file."
+      ],
+      "boundary": "human-loop-marks.md, no edits"
+    },
+    {
+      "title": "Decide the rules",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "With the human, decide the rules that the counts in step 2 raise: what a bare ok means, how hard the agent should push, and what a resume reply must answer. Write each decision as one sentence."
+      ],
+      "boundary": "this track's fog bubbles 4 and 6, the decisions in human-loop-marks.md"
+    },
+    {
+      "title": "Chat reply rules",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "Use the counts and marks from steps 1 and 2 to write rules for agent replies. Every question lists numbered options, with 'other: type it' last. The reply is a number or your own words. A bare ok never answers a question with options. When the human says 'where are we', reply with the active bubble, the next step, and what it waits for. Keep each reply to one question, short lines, and name the next step at the end."
+      ],
+      "boundary": "skills/bubble/SKILL.md, the reply rules in the walk and proposal steps"
+    },
+    {
+      "title": "Owned-bubble hints",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Rewrite the hint for an owned bubble as steps and pointers, not generic advice. Name the file and the step for each hint."
+      ],
+      "boundary": "the ownership section of skills/bubble/SKILL.md, src/lib/cli/print.ts, src/cli/fog-gate.ts"
+    },
+    {
+      "title": "Review at done",
+      "state": "done",
+      "why": "undecided how hard the agent should push the human, and on which bubbles",
+      "id": 5,
+      "answer": "The check at done is a review: test the bubble against the track goal and the human real use case. Predict only what the next step needs, not far outside the goal. Otherwise it only slows the run.",
+      "hints": [
+        "At done, the agent reviews the bubble against the track goal and the human's real use case, in one short line. It predicts only what the next step needs, nothing far outside the goal. When a guard or boundary is at risk, it stops, names the guard or boundary, and waits."
+      ],
+      "boundary": "skills/bubble/SKILL.md, the walk step and the ⏸ stop after done"
+    },
+    {
+      "title": "E2E and demo",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Add the e2e and demo/story.md steps for any new CLI output, as AGENTS.md says."
+      ],
+      "boundary": "test/e2e.test.js, demo/story.md"
+    },
+    {
+      "title": "Build and test",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Run npm run build, then npm test."
+      ],
+      "boundary": "skills/bubble/, test/"
+    }
+  ],
+  "goal": "Bubble tracks never stall on a bare ok, owned bubbles get useful hints, and human and agent read each other the same way.",
+  "guards": [
+    "Never hand-edit the files in .bubble-tracks/; use the CLI.",
+    "Never hand-edit built JS in skills/bubble/scripts/ or skill-install/; change src/ and run npm run build.",
+    "Keep names, paths and personal details from the transcripts out of repo files, tests and the demo.",
+    "Never send transcript content to an outside service.",
+    "Never run npm install or npm ci in the sandbox.",
+    "Keep SKILL.md growth small: replace rules instead of stacking new ones."
+  ],
+  "nextId": 11,
+  "closed": {
+    "at": "2026-12-06T23:27:57.624Z"
+  }
+}

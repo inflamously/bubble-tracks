@@ -1,0 +1,43 @@
+{
+  "title": "Codex status bar",
+  "bubbles": [
+    {
+      "title": "Verify the Codex footer interface",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Check the installed Codex CLI version and supported footer interface. In this sandbox, verify which workspace the provider receives and what triggers a refresh. Record the observed behavior for the next bubble."
+      ],
+      "boundary": "sandbox Codex session, track handoff"
+    },
+    {
+      "title": "Follow the active track",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Use the interface verified in bubble 1. Show the track title, the full S-to-F line with every bubble state, and the current bubble title. Refresh after switching tracks or completing a bubble. Handle fog, finished tracks and workspaces without a track."
+      ],
+      "boundary": "Codex provider, track lookup and rendering, provider tests"
+    },
+    {
+      "title": "Enable the footer in this sandbox",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "Enable the Codex footer only in this sandbox. Check whether the project installer can offer Codex the same opt-in footer setup it offers Claude Code. If that path fits, use it for the sandbox install. Keep machine-specific settings outside shared project files. Verify the footer here and record how to restore the previous one."
+      ],
+      "boundary": "project installer Codex support, installer tests, sandbox-local Codex configuration"
+    }
+  ],
+  "goal": "Show the active bubble-tracks track and current bubble in the Codex CLI status bar.",
+  "guards": [
+    "The status bar only reads track data.",
+    "The installer must preserve unrelated Codex settings.",
+    "Install and enable the footer only inside this sandbox."
+  ],
+  "nextId": 4,
+  "handoff": {
+    "note": "Verified the installed provider in a fresh Codex CLI 0.177.1 sandbox session. The live footer showed the track, S ●──●──◐ F, and the full active title. The sandbox-local installer copy is under ~/.local/share/bubble-tracks. To restore the original footer while preserving later edits, remove tui.status_line_provider, features.tui_extensions_statusline, and the mcp_servers.bubble-tracks-statusline table from ~/.codex/config.toml, then restart Codex. The original settings are saved in ~/.local/share/bubble-tracks/config.before-footer.toml.",
+    "at": "2026-12-13 20:33 UTC"
+  }
+}

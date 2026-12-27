@@ -1,0 +1,77 @@
+{
+  "title": "Demo view",
+  "bubbles": [
+    {
+      "title": "Trim the story",
+      "state": "done",
+      "why": "What is weak about the demo today is unsaid: the look, the story it tells, what a visitor understands in the first seconds, or what it leaves out",
+      "id": 1,
+      "answer": "terminal is what the agent sees, human is the driver, the demo gets the technical point across but doesnt feel visually, storywise its a bit bloated, it needs simplicity, readability without throwing out the purpose of bubble tracks. Also the README.md on the github is catastrophic feels some ai sloped documentation instead of a professional minimal proper written document around bubble tracks.",
+      "hints": [
+        "Human: 'storywise its a bit bloated, it needs simplicity, readability without throwing out the purpose of bubble tracks'. A shorter demo story that still shows the point: fog stops the agent, the human plans it."
+      ],
+      "boundary": "demo/story.md (test/web.test.js and test/e2e replay it)"
+    },
+    {
+      "title": "Rework the story",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Human: 'we need to reiterate the story because it doesnt make sense' and their outline: human 'lets make a todo app' => agent plans out a first plan => human 'also include a list for items' => agent extends plan => human 'lets start' => agent builds out the bubble track with a goal, while also asking for guards around the goal => human 'I just want a minimalistic mvp style basic design nothing fancy todo app' => agent adds these guards, while also adds some fog elements => agent continues to fog (app functions) and showcase why around the fog => human explains (add, delete, show list) => ..."
+      ],
+      "boundary": "demo/story.md"
+    },
+    {
+      "title": "Human's view",
+      "state": "done",
+      "id": 2,
+      "findings": [
+        "The agent colour #4f46e5 is exactly Tailwind indigo-600, the stock SaaS / AI-generated-UI purple: it reads as a default, not a choice. Replace it — v3.tailwindcss.com/docs/colors, chaiovercode.substack.com/p/why-does-ai-make-everything-blue",
+        "Clay #b83a0a on cream #fbf7f2 with a chat UI sits next to Claude's look (terracotta ~#D97757 on ivory #FAF9F5, per third-party extractions; no official guide found). Move the warm accent and the cream paper away from it — designpieces.com/palette/claude-color-palette-hex-and-rgb",
+        "Polish comes from systems, not values: one spacing scale (multiples of 4px), hierarchy by weight and colour before size, borders replaced by spacing or a background step, and shadows that differ by elevation. The page now has ad-hoc gaps (0.55/0.6/0.65/0.7rem), border plus shadow on the same panel, and one shadow for tabs and panels — Refactoring UI, via secondhand summaries (sglavoie-github-io.pages.dev/posts/2023/09/09/book-summary-refactoring-ui)",
+        "Developer-tool pages that work lead with the product running in the browser and plain, unsalesy wording; every element should shorten the way from pitch to trying it — evilmartians.com/chronicles/we-studied-100-devtool-landing-pages-here-is-what-actually-works-in-2025, vezadigital.com/post/best-devtool-website-design-examples"
+      ],
+      "hints": [
+        "Human: 'terminal is what the agent sees, human is the driver, the demo gets the technical point across but doesnt feel visually'. The page shows what the human sees and steers (the track, their messages); the terminal becomes the side view."
+      ],
+      "boundary": "src/site/terminal/"
+    },
+    {
+      "title": "Repo logo",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Human: 'the repo needs a logo'. The logo picked in bubble 3, as files the README and the demo page can use."
+      ],
+      "boundary": "a new assets folder"
+    },
+    {
+      "title": "Rewrite README",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Human: 'the README.md on the github is catastrophic feels some ai sloped documentation instead of a professional minimal proper written document around bubble tracks' and 'a logo, an introduction in the readme, an overview, an example and further descriptions as in the big repos'. Short and professional, in that order: logo, introduction, overview, one example, then the details."
+      ],
+      "boundary": "README.md"
+    },
+    {
+      "title": "Scene rail",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "Human: 'only thing I would like to have later on in time would be vertical bubbles allowing to jump to a scene with a minor notification like count that showcases commands an agent ran'. The scenes as a vertical line of bubbles, each a jump to its scene, with a small count of the commands the agent runs in it. For later, not now."
+      ],
+      "boundary": "src/site/terminal/ (header.mts, markup, style)"
+    }
+  ],
+  "goal": "bubble-tracks presents itself well: a logo, a README and a demo page that a first-time visitor understands and trusts",
+  "guards": [
+    "Don't change the CLI for the demo's sake: the demo runs the CLI's own code and test/web.test.js keeps them equal",
+    "demo/story.md stays the one source for the demo story and its test",
+    "No runtime dependencies: the page is bundled by esbuild from src/site/"
+  ],
+  "nextId": 9,
+  "closed": {
+    "at": "2026-11-15T21:15:12.974Z"
+  }
+}

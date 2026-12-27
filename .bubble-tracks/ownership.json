@@ -1,0 +1,72 @@
+{
+  "title": "Ownership switch",
+  "bubbles": [
+    {
+      "title": "Ownership mode",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "switch <track> --ownership <agent|hybrid|user> (and create) stores the mode; show and switch print it. agent is the default and is not stored."
+      ],
+      "boundary": "src/lib/model.ts, src/lib/ops/, src/lib/cli/, test/cli.test.js, test/e2e.test.js"
+    },
+    {
+      "title": "Ownership lock",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Before the first done any mode changes to any other. After it only agent → hybrid and user → hybrid pass; agent ↔ user and leaving hybrid are refused, with no --force: a different mode is a new track (diverge)."
+      ],
+      "boundary": "src/lib/ops/ownership.ts, src/lib/cli/tracks.ts, test/cli.test.js, test/e2e.test.js"
+    },
+    {
+      "title": "Own bubbles",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "own N | own N:M | own N - set or clear the owner field on any bubble that isn't done, at any time, also mid-walk. Shortcuts, at any time: own N on an agent track and own N - on a user track switch it to hybrid and say so. When a user track becomes hybrid, every bubble that isn't done keeps the human as owner (the field is set); nothing silently moves to the agent. The listing shows the owner; the track line draws the human's bubbles with their own shape, in the site's red (the human's turn) when color is on. help gets the own and lock lines."
+      ],
+      "boundary": "src/lib/ops/, src/lib/cli/bubbles.ts, src/lib/cli/args.ts, src/lib/render/, src/site/terminal/style.css, test/"
+    },
+    {
+      "title": "Ownership gate",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Hard gate: the hook blocks the agent's edits while the active bubble is the human's; own N - hands it back. show prints a 'this one is yours' line: hint at the steps, don't edit."
+      ],
+      "boundary": "src/cli/fog-gate.ts, src/lib/cli/print.ts, test/hooks.test.js"
+    },
+    {
+      "title": "Skill wording",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "The plan proposal gets an Ownership line and asks for the mode, because after the first done it only moves into hybrid; say what can still change later. How to work says how the agent hints, checks and pops in each mode: on the human's bubble it checks the work once they say done, then runs done. 'I'll do 4 and 5 myself' mid-bubble means own 4:5. Ownership picks who does the work; planning, fog and track commands stay as they are."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/"
+    },
+    {
+      "title": "Docs and demo",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "The README reference, the data model doc and one step in the demo story."
+      ],
+      "boundary": "README.md, docs/2-data-model.md, demo/story.md"
+    }
+  ],
+  "goal": "The human sets per track who does each bubble's work, and the agent hints and reviews instead of editing on the human's bubbles.",
+  "guards": [
+    "A track without an ownership mode prints and behaves exactly as today.",
+    "Ownership never loosens the fog gate or a guard.",
+    "Don't touch .bubble-tracks-benchmark/.",
+    "On a bubble, ownership is one optional field, like hint, and no new bubble state. The track line and the gate only read that field.",
+    "Ownership is about who does the work, not who codes: every word the CLI and the skill print fits non-coding work too.",
+    "A hybrid track stays hybrid for good. After the first done, agent and user only move into hybrid: no other change and no --force."
+  ],
+  "nextId": 7,
+  "closed": {
+    "at": "2026-11-23T21:49:21.914Z"
+  }
+}

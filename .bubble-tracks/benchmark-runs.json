@@ -1,0 +1,71 @@
+{
+  "title": "Benchmark runs",
+  "bubbles": [
+    {
+      "title": "Run lengths",
+      "state": "todo",
+      "id": 1,
+      "hints": [
+        "Human: 'Per scenario'. Each scenario says how far its run goes (the track exists, N bubbles done, or closed), replacing until: planned / closed. The flow is plan, then the track exists, then bubble by bubble. Baseline case: unreachable-goal only tests the pushback but walked 4 bubbles for 13,275 tokens."
+      ],
+      "boundary": "the scenario files and their format in benchmark-scenarios.md, runner/until.mjs, its test"
+    },
+    {
+      "title": "Written answers",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "Human: 'in case of agent question try to make the scenarios play a bit along if possible' and 'answer written for one run'. The scenario carries answers the runner gives when the agent asks something (a fog to classify, 'did you find the key?'), so a run no longer derails on 'go'. The same every time. Baseline case: car-trip, open-tracks and unreachable-goal derailed because the script only said ok and go."
+      ],
+      "boundary": "the scenario files and format, run.mjs and runner/, their tests"
+    },
+    {
+      "title": "Human agent",
+      "state": "todo",
+      "id": 3,
+      "hints": [
+        "Human: 'human faking agent vs agent running tracks (allows a bit more variety)'. The second kind of automatic run: a human-faking agent answers the walking agent, from a short brief in the scenario."
+      ],
+      "boundary": "runner/ and run.mjs, the scenario format, benchmark-runs.md, their tests"
+    },
+    {
+      "title": "Research scenario",
+      "state": "todo",
+      "id": 4,
+      "hints": [
+        "Human: 'research is there to highlight unknowns, explain and allow the human to progress using new acquired knowledge'. A lookup in a file the human can name is a search, not research. Replace research-needed with a real gap in understanding; the check the human picked: the agent explained and stopped before it built."
+      ],
+      "boundary": "that scenario, its rule row and its check in scoring/, their tests"
+    },
+    {
+      "title": "Saved runs",
+      "state": "todo",
+      "id": 5,
+      "hints": [
+        "Human: 'including a prefired benchmark to see actual runs'. Fire the benchmark and keep the actual runs (track + recording per scenario) in the repo, so a run can be read without running an agent. My reading, to confirm with the human: where they live, which runs, and how they are looked at. Repeated runs of one scenario would also give the number the parked token point needs."
+      ],
+      "boundary": ".bubble-tracks-benchmark/"
+    },
+    {
+      "title": "Benchmark layout",
+      "state": "todo",
+      "id": 6,
+      "hints": [
+        "Reorganize .bubble-tracks-benchmark/ so scenario authors can find the tasks, fixtures, rules, runner and results. Keep scenario names, saved baselines and scoring stable. Update affected links and paths and check the benchmark tests."
+      ],
+      "boundary": ".bubble-tracks-benchmark/, test/benchmark/, documentation and scripts referencing benchmark paths"
+    }
+  ],
+  "goal": "Benchmark runs that play out like a real session: the scenario plays along when the agent asks, each run goes as far as its scenario says, and actual runs are kept to look at",
+  "guards": [
+    "No flow changes on this track: it only measures. Fixes to SKILL.md or the CLI go to their own track",
+    "Don't edit the three saved tracks in .bubble-tracks-benchmark/: they are the baseline",
+    "No runtime dependencies, and nothing a user runs depends on the eval",
+    "No live agent in npm test: a run that needs an agent is started by hand"
+  ],
+  "nextId": 7,
+  "handoff": {
+    "note": "Follows benchmarking-eval (closed). Every decision behind these bubbles is in .bubble-tracks-benchmark/benchmark-feedback.md under Decided; the baseline is in its README.md. The Sonnet baseline runs are only in /tmp/bubble-run-* (list in /tmp/bubble-baseline-logs/*.out) and are gone when the sandbox goes. Rule changes from the interview (F5, P20, P3 by share, P8 by start) were uncommitted when this track was made.",
+    "at": "2026-11-12 20:57 UTC"
+  }
+}

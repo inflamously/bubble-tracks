@@ -1,0 +1,103 @@
+{
+  "title": "Plugin deploy",
+  "bubbles": [
+    {
+      "title": "Repo name fix",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "The manifests and the README point at inflamously/bubble-coding, but the git remote is inflamously/bubble-tracks. Make them agree."
+      ],
+      "boundary": ".claude-plugin/, README.md"
+    },
+    {
+      "title": "Validate manifests",
+      "state": "done",
+      "id": 2,
+      "sides": [
+        "legal-pages.json"
+      ],
+      "findings": [
+        "A pinned version in plugin.json keeps every user on the cached copy until the string changes: pushes without a bump never reach them. Docs offer two ways: bump on every release, or omit version so the commit SHA counts — code.claude.com/docs/en/plugins/publish.md, plugins/loading.md",
+        "source './' is the documented form for a plugin at the root of its own marketplace repo. It resolves for a GitHub marketplace, not for a URL to marketplace.json. The whole repo is likely copied to the cache (inference) — code.claude.com/docs/en/plugins/publish.md, plugins/marketplace-reference.md",
+        "network.hosts is optional: shape is \"network\": { \"hosts\": [\"api.example.com\"] }, and it allows or blocks nothing. How to declare 'no network' is undocumented; validate --profile directory passes without it — code.claude.com/docs/en/plugins/manifest-reference.md",
+        "Root CLAUDE.md is never loaded from a plugin; the only cost is the warning, which makes validate --strict exit 1 — code.claude.com/docs/en/plugins/manifest-reference.md",
+        "Picking up a release: claude plugin update bubble-tracks@bubble-tracks, then /reload-plugins. marketplace update alone leaves installed plugins as they are. Auto-update is off by default for third-party marketplaces — code.claude.com/docs/en/plugins/install.md"
+      ],
+      "hints": [
+        "Check plugin.json and marketplace.json against what Claude Code expects, including the version."
+      ],
+      "boundary": ".claude-plugin/"
+    },
+    {
+      "title": "Minimal plugin tree",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "Make skills/ the plugin root, so an install copies only the skill and its scripts: plugin.json moves to skills/.claude-plugin/, gains \"skills\": \"./\", the hook path loses its skills/ prefix, and marketplace.json points at ./skills. Small scale: no other files move."
+      ],
+      "boundary": ".claude-plugin/, skills/.claude-plugin/, README.md, AGENTS.md, test/"
+    },
+    {
+      "title": "GitHub marketplace",
+      "state": "done",
+      "why": "'The marketplace' could mean the human's own GitHub repo used as a marketplace, or a listing in a public plugin directory: different amounts of work",
+      "id": 3,
+      "answer": "I would have it as easy to use in different environments so if github works ok else anthropics marketplace",
+      "hints": [
+        "The repo itself is the marketplace: /plugin marketplace add inflamously/bubble-tracks. The repo is public. A listing in Anthropic's marketplace is only the fallback if the clean install test from GitHub fails."
+      ]
+    },
+    {
+      "title": "Clean install test",
+      "state": "done",
+      "id": 4,
+      "findings": [
+        "Install from GitHub into an empty CLAUDE_CONFIG_DIR works at commit 23376fd: 46 files, 300K, session init lists skill bubble-tracks:bubble, and the cached fog-gate.js blocks an Edit on fog (exit 2) when run by hand. Not shown: the hook firing inside a live session, because the empty config is not logged in — this chat, 2026-11-25"
+      ],
+      "hints": [
+        "Add the marketplace from GitHub and install the plugin into an empty Claude config, then check that the skill and the fog-gate hook load."
+      ],
+      "boundary": "read-only on the repo"
+    },
+    {
+      "title": "Status line step",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Plugins can't set the status line themselves. The plugin's SessionStart hook writes a launcher, statusline.js, into its data folder (same path for every version), and the README gives one settings entry that points at it. No checkout and no install.js needed."
+      ],
+      "boundary": "README.md, src/skill-install/, src/cli/statusline-launcher.ts, skills/.claude-plugin/plugin.json, test/"
+    },
+    {
+      "title": "Manual install steps",
+      "state": "done",
+      "why": "Unknown how a new sbx instance should get the plugin: typed by hand each time, or set up automatically when the sandbox is created. Also depends on whether the repo is public",
+      "id": 6,
+      "answer": "at best it would be automatic but that requires a template to be used (which wouuld be fine but another track)",
+      "sides": [
+        "sbx-template.json"
+      ],
+      "hints": [
+        "A new sbx instance gets the plugin by typing a short documented list of commands; the repo is public, so no token step. The automatic route (a sandbox template) lives on the side track sbx-template. Human asked for this track 'for me to reuse on different sbx instances'."
+      ],
+      "boundary": "README.md"
+    },
+    {
+      "title": "Release steps",
+      "state": "todo",
+      "id": 7,
+      "hints": [
+        "How a change here reaches the other sandboxes: npm run bump raises the version in package.json, package-lock.json and plugin.json together, a test fails when they differ, then push and claude plugin update bubble-tracks@bubble-tracks."
+      ],
+      "boundary": "README.md, AGENTS.md, skills/.claude-plugin/, package.json, package-lock.json, build.mjs, test/"
+    }
+  ],
+  "goal": "A fresh sbx sandbox gets the bubble-tracks plugin (skill, fog-gate hook, status line) from a marketplace on GitHub with a few commands, without a local checkout of this repo",
+  "guards": [
+    "No changes to the flow: the skill's wording and the CLI's behaviour stay as they are",
+    "No tokens or other secrets in the repo or in any setup script",
+    "This sandbox's working install (the local-directory marketplace) stays untouched until the GitHub install is proven elsewhere"
+  ],
+  "nextId": 9
+}

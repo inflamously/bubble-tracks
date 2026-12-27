@@ -1,0 +1,101 @@
+{
+  "title": "Command routing",
+  "parent": {
+    "track": "code-structure.json",
+    "bubble": 34,
+    "title": "Command routing"
+  },
+  "bubbles": [
+    {
+      "title": "Inspect current routing",
+      "state": "todo",
+      "id": 1,
+      "boundary": "src/lib/cli/main.ts and its first four runner entry points (read only), routing table in code-busts.md",
+      "hints": [
+        "Trace the first four runners in main.ts call order. Note accepted names, when each returns undefined and work before declining.",
+        "Add one table under the routing discussion in code-busts.md. Follow its plain Markdown style. Use columns for runner, accepted input, work before matching and fallback."
+      ]
+    },
+    {
+      "title": "Inspect remaining runners",
+      "state": "todo",
+      "id": 8,
+      "hints": [
+        "Trace runners five through seven in main.ts call order. Append rows to the same Markdown table using runner, accepted input, work before matching and fallback. Include when each returns undefined."
+      ],
+      "boundary": "src/lib/cli/main.ts and its last three runner entry points (read only), routing table in code-busts.md"
+    },
+    {
+      "title": "Identify routing requirements",
+      "state": "todo",
+      "id": 2,
+      "boundary": "Routing table and checklist in code-busts.md, src/lib/cli/args.ts and test/fallback.test.js command reader (read only)",
+      "hints": [
+        "Use the routing table to identify behavior a replacement must preserve. Include help, aliases, ability names, unknown commands and option errors.",
+        "Add one Markdown checklist under the routing table in code-busts.md. Give each input, expected handler or error and source location. Include how the fallback test discovers commands."
+      ]
+    },
+    {
+      "title": "Choose architecture",
+      "state": "todo",
+      "id": 3,
+      "boundary": "Routing decision section in code-busts.md",
+      "hints": [
+        "The human chooses how main.ts finds a handler. Compare options against the checklist and the existing command decisions in code-busts.md. A command table remains an option.",
+        "Follow the decision sections in code-busts.md. State the choice, reasoning and example route."
+      ],
+      "owner": "user"
+    },
+    {
+      "title": "Agree on implementation steps",
+      "state": "todo",
+      "id": 7,
+      "hints": [
+        "Use the agreed routing decision to propose a numbered list of small implementation steps, each with a result and file boundary. Obtain human agreement before changing the plan or coding."
+      ],
+      "boundary": "Routing decision in code-busts.md and the command-routing track’s fog"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "The human has yet to choose how commands reach handlers. That choice determines the implementation steps and files.",
+      "id": 4
+    },
+    {
+      "title": "Verify routing",
+      "state": "todo",
+      "id": 5,
+      "boundary": "Original and revised skills/bubble/scripts/cli/bubble.js, temporary track directories, routing checklist in code-busts.md",
+      "hints": [
+        "Compare the original and revised CLI against the routing checklist. Check stdout, stderr, exit codes and saved state in temporary directories.",
+        "Report a Markdown table with input, stdout, stderr, exit code and saved-state differences. Keep tests unchanged."
+      ]
+    },
+    {
+      "title": "Build and test",
+      "state": "todo",
+      "id": 6,
+      "hints": [
+        "Follow AGENTS.md. Run npm run build and npm test. Report each command, result and any failures, including fallback command coverage. Keep tests unchanged."
+      ],
+      "boundary": "AGENTS.md build and test commands, test/fallback.test.js coverage, build and test output"
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "A maintainer can identify how a command reaches its handler without tracing seven chained runners.",
+  "guards": [
+    "Don't change what the CLI or the fog gate does or prints. The same command gives the same text and exit code as before.",
+    "Keep the test structure and all assertions. Only adjust references to moved source files or the command-name reader in test/fallback.test.js when the names move.",
+    "Don't move src/lib/index.ts, src/lib/cli/main.ts or the files directly in src/cli/. The tests, the demo and the hooks load them by path.",
+    "Don't touch src/site/ or src/skill-install/, and add no dependency.",
+    "Don't hand-edit built JS. Change src/ and run npm run build.",
+    "The human chooses the architecture. Wait for agreement on plan changes before applying them or starting the refactor.",
+    "Keep public exports and stored track fields stable. Limit naming cleanup to local variables and parameters.",
+    "For move --to, save the target track before the source track.",
+    "On other tracks, only update moved paths in unfinished hints and boundaries. Show the replacements and get agreement before overwriting them.",
+    "Preserve validation order, aliases and both forms of ability invocation, bubble:<name> and /bubble:<name>.",
+    "Leave individual command implementations unchanged. Each handler still selects its own use case.",
+    "Limit this fork to routing. Leave command definitions and option consolidation for the next parent step."
+  ],
+  "nextId": 9
+}

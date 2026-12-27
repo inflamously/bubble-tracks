@@ -1,0 +1,71 @@
+{
+  "title": "Hints and boundary",
+  "bubbles": [
+    {
+      "title": "Boundary command",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Item 2 in results-track-optimizations.md. A bubble stores its boundary in a field of its own. boundary N <places> sets it and boundary N - clears it. The bracketed boundary in an old hint is read as the boundary. Mentions of other bubbles in it are renumbered as in a hint. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/model.ts, src/lib/ops/, src/lib/cli/bubbles.ts and args.ts, test/, skills/bubble/fallback.md"
+    },
+    {
+      "title": "Boundary display",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Item 2. show prints the active bubble's boundary right under the goal, with the bubble's number. The list prints every other boundary in brackets after the title. review, research, predict and the abilities print it with the bubble's context. The verify and predict texts name the new command. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/render/list.ts, src/lib/cli/, test/, demo/story.md if it shows these lines"
+    },
+    {
+      "title": "Three hints",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Item 1. hint N <text> adds a hint, and all hints show numbered. A fourth is refused and the three are listed. hint N M <text> --force overwrites hint M, also when there are fewer than three. hint N M - drops one and hint N - drops all. A new hint can't start with a number, as with guards. An old single hint loads as hint 1. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/model.ts, src/lib/ops/, src/lib/cli/, src/lib/render/list.ts, test/ and skills/bubble/fallback.md"
+    },
+    {
+      "title": "Boundary warnings",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Item 3. approve, fill and review warn about a planned bubble without a boundary. boundary warns when it names more than five places. The old warning on hint goes away. Format: the file shape in AGENTS.md and the existing message style. Every new message gets a step in test/e2e.test.js. Run npm run build, then NODE_NO_WARNINGS=1 npm test."
+      ],
+      "boundary": "src/lib/ops/draft.ts, src/lib/ops/fog.ts, src/lib/cli/review.ts, the boundary code in src/lib/ops/, test/"
+    },
+    {
+      "title": "Skill and docs",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "The skill, the templates, the README and the docs describe three hints and the boundary command. The rule to repeat a hint's old text goes away, because adding no longer wipes it. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules."
+      ],
+      "boundary": "skills/bubble/SKILL.md, skills/bubble/fallback.md, adapters/, README.md, docs/"
+    },
+    {
+      "title": "Benchmark new format",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "The scorer reads the boundary from its own field only. Rule P3 in scoring/track.mjs looks at the old hint today. The three saved baseline tracks are converted once, as this repo's tracks were, and their scores must stay the same. The scenarios set the boundary with the new command. Follow .bubble-tracks-benchmark/AGENTS.md."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scoring/, .bubble-tracks-benchmark/scenarios/, the three saved baseline tracks in .bubble-tracks-benchmark/, .bubble-tracks-benchmark/benchmark-rule-points.md, test/benchmark/"
+    }
+  ],
+  "goal": "A step keeps up to three hints and a boundary of its own, and adding one never wipes another",
+  "guards": [
+    "Write no code that reads the old hint format. This repo's tracks, closed ones too, were converted once",
+    "A new check only warns. The only refusals are a fourth hint, and on an approved track without --force: overwriting or dropping a hint, replacing or clearing a boundary",
+    "Never hand-edit built JS: change src/ and run npm run build",
+    "Cut no instruction from the skill or the templates unless this track replaces what it describes",
+    "In .bubble-tracks-benchmark/, change only what reads or sets a hint or a boundary. Start no live run"
+  ],
+  "nextId": 7,
+  "closed": {
+    "at": "2026-12-17T14:27:26.467Z"
+  }
+}

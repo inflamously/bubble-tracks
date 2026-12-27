@@ -1,0 +1,22 @@
+{
+  "title": "Simulate ability",
+  "origin": {
+    "track": "visible-choices.json",
+    "bubble": 1,
+    "title": "Answer or demand"
+  },
+  "bubbles": [
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "The human has not said yet what a simulation covers and where its result goes",
+      "id": 1,
+      "answer": "this simulation is also a cheap way to test different designs without commiting to a final code"
+    }
+  ],
+  "nextId": 2,
+  "handoff": {
+    "note": "Idea from 2026-12-14, not planned yet. diagram.md at the repo root is the first example: a rule walked through four concrete cases as a table, which showed a hole in a fixed list of categories before any wording was written. Claude's sketch, not agreed: an ability file in .bubble-tracks/abilities/ that takes the rule or design of one step, invents three or four cases (one that should slip through, one that should not trigger), walks each as a table and names where the design breaks. Known limit: it tests the rule's logic, not whether an agent follows it; the benchmark does that. Next: ask the human for the goal.",
+    "at": "2026-12-14 00:42 UTC"
+  }
+}

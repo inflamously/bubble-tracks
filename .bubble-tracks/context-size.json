@@ -1,0 +1,93 @@
+{
+  "title": "Context size",
+  "bubbles": [
+    {
+      "title": "Measure sessions",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Read the four largest recent session logs in ~/.claude/projects/<this repo>/ (*.jsonl): 03600bef, 93b0003e, be3c8f5e and 6ae01864. They peaked at 281k, 270k, 219k and 200k tokens. Per session and per finished step, show in tokens what filled the context: files read, program output, the skill text, the agent's own writing. Count what was printed or read twice. Separate the bubble program's own output from files read in the same command.",
+        "Format: in results-context-size.md, a table per session, then the three biggest causes, each with its number."
+      ],
+      "boundary": "results-context-size.md"
+    },
+    {
+      "title": "Trace edit reminder",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Find the Claude Code reminder about scoped edits or reading parts instead of whole files. The human remembers it roughly, not word for word. Name its wording and what triggers it. Format: one short section in results-context-size.md with the trigger and the place it was found."
+      ],
+      "boundary": "results-context-size.md"
+    },
+    {
+      "title": "Missed handoff offer",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Step 6 in skills/bubble/SKILL.md tells the agent to offer a fresh chat after a compaction or about three finished steps. In session log 03600bef (branch hints-boundary) both were true and no offer came. Find each stop where it was due, and why it was skipped: where the rule stands, what the review and done commands print then, whether the agent can see its own context size. Format: one short section in results-context-size.md with the place of each finding."
+      ],
+      "boundary": "results-context-size.md"
+    },
+    {
+      "title": "Check savings",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "For each way to shrink the context, work out from the seven measured sessions what it would have saved, what it could break, and whether this repo can change it at all. Ways to check: print only what changed after a command, not the whole list with all hints; a shorter or split skill text; a skill rule to read parts of files instead of whole ones; a separate agent for large reads; smaller scripts and edits; a fresh chat after some steps.",
+        "Format: one section in results-context-size.md with a table, one row per way: tokens saved, what it risks, who can change it. Then a ranked recommendation."
+      ],
+      "boundary": "results-context-size.md"
+    },
+    {
+      "title": "Read parts rule",
+      "state": "done",
+      "why": "undecided what to shrink: file reads, program output or the skill text. The measurement shows which one matters",
+      "id": 4,
+      "answer": "after we analyzed enough we can better determine",
+      "hints": [
+        "Add a short rule to step 3 (Walk) in skills/bubble/SKILL.md: search first, then read only the part the work needs, and never print several whole files in one command. Add it in the same words to adapters/agents-md.md. No existing instruction is cut."
+      ],
+      "boundary": "skills/bubble/SKILL.md, adapters/agents-md.md"
+    },
+    {
+      "title": "Shorter change output",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "After a command that changes the track, the list prints hints, why lines, the human's words and findings only for the active bubble and the changed bubble. The other bubbles keep their title line. The handoff note prints only when it changed. show, switch, verify and drafts still print everything.",
+        "Format: TypeScript in src/, built with npm run build. Tests cover the short and the full list, and test/e2e.test.js gets a step for it, as AGENTS.md asks. Measure the output of one change on this track before and after."
+      ],
+      "boundary": "src/lib/cli/, src/lib/render/list.ts, test/, skills/bubble/scripts/ (built), skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Heavy chat warning",
+      "state": "done",
+      "why": "undecided what triggers the warning and who gives it: the program, a hook or the agent. It depends on who can see the context size",
+      "id": 3,
+      "answer": "if cli exists and supported then hook like or programmatically; if not then agent",
+      "hints": [
+        "In Claude Code, review and done print one line once the chat is past 120k tokens: its size, and the advice to run /clear and then /bubble switch <name>. At review the line says it goes below the review, and that /compact fits when the step itself is not finished. The program reads the size from the chat's own log, found by CLAUDE_CODE_SESSION_ID. It reads only the end of the log.",
+        "When the size can't be read (another tool, no log, a changed format), the program prints nothing and never fails. Then the agent's rule in step 6 of the skill holds as today: after a compaction, after about three finished steps, or when the human says so.",
+        "Format: TypeScript in src/, built with npm run build, no new hook. Tests use a made-up log, never a real one. test/e2e.test.js gets a step for the line."
+      ],
+      "boundary": "src/lib/cli/, skills/bubble/SKILL.md, adapters/agents-md.md, test/, skills/bubble/scripts/ (built)"
+    }
+  ],
+  "goal": "Walking a track fills the chat's context slowly, and the human hears in the chat when it gets heavy",
+  "guards": [
+    "Every claim about what fills the context comes from a measured session, not from a guess",
+    "Session logs stay local: no log text and no personal details in the repo",
+    "Cut no instruction from the skill without the human's yes to that cut",
+    "The four analysis steps change no code and no skill text",
+    "An optimization keeps every command, rule and gate working: it only makes them cheaper"
+  ],
+  "nextId": 8,
+  "handoff": {
+    "note": "Steps 1 to 6 are finished and committed as dd9a472 (check whether it is pushed). Bubble 7 is built, not committed, and waits for the human's yes to its review. src/lib/cli/bubble-usage/ holds it: source.ts (abstract base class), claude.ts, codex.ts, index.ts (limit and warning line). The Codex format comes from Codex's source code (Dec 2026), never tried in a real Codex chat. Gemini has no source. Run tests with NODE_NO_WARNINGS=1 npm test (without it, the sandbox proxy warning fails 10).",
+    "at": "2026-12-17 20:45 UTC"
+  },
+  "closed": {
+    "at": "2026-12-17T21:21:18.902Z"
+  }
+}

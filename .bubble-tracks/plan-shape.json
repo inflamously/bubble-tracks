@@ -1,0 +1,87 @@
+{
+  "title": "Plan shape",
+  "bubbles": [
+    {
+      "title": "Writing rules",
+      "state": "done",
+      "id": 1,
+      "hints": [
+        "Pick the few STE-style rules the plan must follow (short sentences, one instruction per sentence, active voice, one word for one thing)."
+      ],
+      "boundary": "step 1 of skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Proposal shape",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Fix the order: TL;DR, then goal, guards, bubbles."
+      ],
+      "boundary": "step 1 of skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Refine until go",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Human: 'I wonder why a track gets instantly added in plan mode instead of refined until user say go'. An edit to the proposal gives a revised proposal; the track is created only when the human says go."
+      ],
+      "boundary": "step 1 of skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Boundary line",
+      "state": "done",
+      "why": "Undecided whether 'targeted places' is a new line in the proposal or the existing Boundary: hint, reworded to be generic",
+      "id": 3,
+      "sides": [
+        "boundary-peek.json"
+      ],
+      "hints": [
+        "Human: 'boundary is the same, the only annoying thing atm is how boundary is sometime presented, maybe its worth to show in plan and elsewhere I can peek like guard'. Places are the existing Boundary, no new block. In the proposal each bubble shows its boundary on its own line, not buried at the end of the hint, and the rule is worded for files, domains or document sections. The peek command is a CLI change (guard 3) and is not part of this bubble."
+      ],
+      "boundary": "step 1 of skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Diagram form",
+      "state": "done",
+      "why": "Undecided when a diagram counts as needed, and what form it takes in a terminal chat (ASCII, Mermaid, a published page)",
+      "id": 4,
+      "hints": [
+        "Human: 'ascii if within terminal or mermaid (but mermaid is often used by antigravity due to the possibility to open an implementation.md)'. ASCII when the plan is read in a terminal; Mermaid where the agent can open a markdown file. Still to draft and confirm with the human: when a diagram counts as needed."
+      ],
+      "boundary": "step 1 of skills/bubble/SKILL.md"
+    },
+    {
+      "title": "Mirrors",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Carry the new wording into the copies of the plan step."
+      ],
+      "boundary": "skills/bubble/fallback.md, adapters/agents-md.md, adapters/gemini/bubble.toml, README.md"
+    },
+    {
+      "title": "Benchmark plan shape",
+      "state": "done",
+      "why": "Unclear whether the benchmark should score the plan shape (.bubble-tracks-benchmark/scoring/rules.mjs) or leave it unscored",
+      "id": 6,
+      "hints": [
+        "Human: 'benchmark should include a track with a plan shape and benchmark a bad vs. good plan'."
+      ],
+      "boundary": ".bubble-tracks-benchmark/, test/benchmark/"
+    }
+  ],
+  "goal": "The step-1 proposal an agent writes has one short, fixed shape that also works for non-code work: TL;DR first, plain sentences in the style of Simplified Technical English, the places the change lands, and a diagram only when it helps. Goal, guards and use cases stay in it",
+  "guards": [
+    "Goal, guards, use cases and the seams rule stay. The new shape is added around them and replaces none of them",
+    "No code-only wording in the shape: a place can be a file, a domain or a document section",
+    "Skill wording only, no CLI change on this track",
+    "Do not copy the STE100 specification text or its dictionary. Take a few of its rules, written in our own words",
+    "The plan stays short, not a plan-mode wall of text",
+    "The plan is easier to read, but not simplified to avoid complexity: if an explanation cannot be made without complexity, the complexity stays"
+  ],
+  "nextId": 8,
+  "closed": {
+    "at": "2026-11-19T23:30:11.294Z"
+  }
+}

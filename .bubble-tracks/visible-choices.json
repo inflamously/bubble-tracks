@@ -1,0 +1,162 @@
+{
+  "title": "Visible choices",
+  "bubbles": [
+    {
+      "title": "Answer or demand",
+      "state": "done",
+      "id": 1,
+      "sides": [
+        "simulate-ability.json"
+      ],
+      "hints": [
+        "Section A of results.md. Step 0 gets a case for a question, critique, discussion or short read-only look: answer with evidence, stop, create no draft and no track. The side-task section gets one sentence: an outright demand (\"write it now\") is the human's pick of now, a plain request still gets the ask. Keep now work separate from the bubble. If the work is being committed, give the now task its own commit. Otherwise no commit is needed. At a bubble the human does, the agent matches the help asked for: \"one hint\" gets one pointer and a wait, \"review my attempt\" starts with the attempt. Format: the existing bullets and bold lead-ins of SKILL.md, in its plain-sentence rules."
+      ],
+      "boundary": "skills/bubble/SKILL.md step 0, its section 'Fork or diverge', its list 'At a bubble the human does'"
+    },
+    {
+      "title": "Costly-choice stop",
+      "state": "done",
+      "id": 2,
+      "hints": [
+        "Section B of results.md, the part before editing, as the human reworded it on 2026-12-14. Before editing, inspect the relevant material so the review can distinguish existing work from new changes. Step 3 keeps the stop at a guard or boundary and adds a second stop. Its reason is the unknown, not a category: when the bubble leaves a choice open and a wrong guess is costly to undo, the agent stops instead of guessing. Three signs reliably mark such a choice: a new dependency, a change to stored data, new behaviour on failure. They are signs, not the whole list: a change to what other callers rely on counts too. A choice the human already made is not open, so it causes no stop. A choice that is cheap to undo, such as sorting a copy for display, goes ahead and is named at the review. At the stop the agent names the concrete thing (which package, which field in which file, which failure case) and what the simpler way looks like here, with what it gives up, then waits. A stop that would fit any case is not enough. It skips work that only serves a possible future need. See diagram.md at the repo root for a generic and a specific stop. Format: added bullets under 'Guards come before acting', in SKILL.md's plain-sentence rules."
+      ],
+      "boundary": "skills/bubble/SKILL.md step 3"
+    },
+    {
+      "title": "Review shows choices",
+      "state": "done",
+      "id": 3,
+      "hints": [
+        "Section B of results.md, the part at review, in the text the review command prints. Change the WORKFLOW lines in review.ts. Part 3 ends with how the result was checked: the command and its result, a concrete inspection and its outcome, or \"not run\" and what stays unchecked. Part 4 keeps Yes first and Unsure last, and the one or two options between them may now be a choice the agent made, with the simpler way next to it. Extend the review step of the e2e story to assert the new wording, then run npm run build and npm test. Format: the wording in final-changes-diff-grill-me-claude.md, change B."
+      ],
+      "boundary": "src/lib/cli/review.ts, test/e2e.test.js, skills/bubble/scripts/ by build only"
+    },
+    {
+      "title": "Review wording skill",
+      "state": "done",
+      "id": 7,
+      "hints": [
+        "Section B of results.md, the part at review, in the skill. The sentences and the example in SKILL.md step 5 say the same as review.ts prints after bubble 3. Add one rule: before the review the agent compares the changes with the request, the boundary and the guards. Compare the result with what the agent observed before editing. Distinguish the agent’s changes from existing work. Use version control as additional evidence when available. Flag surprises and say what cannot be attributed or verified. The review must also work in a plain folder. Format: the existing bullets and example block of step 5, with the wording in final-changes-diff-grill-me-claude.md, change B."
+      ],
+      "boundary": "skills/bubble/SKILL.md step 5"
+    },
+    {
+      "title": "Grill order",
+      "state": "done",
+      "id": 4,
+      "hints": [
+        "Section H of results.md. The grill starts with the open decision that settles the most. Before a question the agent pictures two plausible answers and skips the question if the plan stays the same under both. Each question has a few numbered options and room for another answer. An answer drops the questions it already settles. A follow-up comes only when it changes the goal, a guard, ownership or a bubble's scope. The existing rules stay: one question at a time, only on the human's ask, no fog filled, no go implied. Format: the existing bullet list under 'Grill me'."
+      ],
+      "boundary": "skills/bubble/SKILL.md, the 'Grill me' paragraph in step 1"
+    },
+    {
+      "title": "Installer wording",
+      "state": "done",
+      "id": 5,
+      "hints": [
+        "Section F of results.md, the two templates. The AGENTS.md template and the Gemini template describe planning as the skill does: store the first proposal with create --draft, show only changed lines while refining, run approve on an explicit go, verify once, then ask about fog. Both also get the rules that bubbles 1 and 2 added to SKILL.md, each shortened to one line from the sentences that are in SKILL.md by then. In both templates, keep now work separate and require a separate commit only when committing changes. Check that the instructions work in a plain folder without version control. Run npm test, because test/fallback.test.js reads the templates. Format: each template's existing rule list."
+      ],
+      "boundary": "adapters/agents-md.md, adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "README planning wording",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "Section F of results.md, the README. Its section on a new track describes the same planning order as the templates: the first proposal is stored as a draft, a change shows only the changed lines, an explicit go approves it, one check of the plan follows, then the fog questions. Format: that section's existing numbered list and its tone for human readers."
+      ],
+      "boundary": "README.md, the section on a new track"
+    },
+    {
+      "title": "Resolve skill conflicts",
+      "state": "done",
+      "id": 9,
+      "hints": [
+        "The human picked 'fix everything' after a read of the whole skill on 2026-12-15. Resolve five contradictions: a now task and the boundary; the reply shape and the review shape; the review's no-extra-part rule and the fresh-chat offer and track line; done after a review yes and done after the agent's check of the human's work; a request that fits the goal and a side task. Fix three smaller problems: the dead reference to Closed tracks, the hint that is only optional in step 2, the two rules for a yes with a change, which both stay and get their reason. The grill rule names ownership too. Cut no instruction. Mirror what applies in both templates. Run npm test. Format: the existing sentences and bullets, in SKILL.md's plain-sentence rules."
+      ],
+      "boundary": "skills/bubble/SKILL.md, adapters/agents-md.md, adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "Keep existing hints",
+      "state": "done",
+      "id": 10,
+      "hints": [
+        "The hint command replaces the whole text (src/lib/ops/hint.ts). So 'leave a hint' on a later bubble wipes the human's steer and its boundary. Say this at the hint command, at the now task and at the handoff step: repeat the old text, add to it, and keep the boundary last. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules. Mirror what applies in both templates. Cut no instruction. Run npm test."
+      ],
+      "boundary": "skills/bubble/SKILL.md command table, step 6 and the now-task list; adapters/agents-md.md; adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "Fog reply handling",
+      "state": "done",
+      "id": 11,
+      "hints": [
+        "Three fixes. A fog with the human's words and no mark already has its reply: ask a few questions one at a time, then store a prediction, instead of asking for a reply again. A fog marked research that already has findings: show them and ask for a reply, don't research again. The replies predict and research are stored now and done when the fog becomes active, unless the human asks sooner. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules. Mirror what applies in both templates. Cut no instruction. Run npm test."
+      ],
+      "boundary": "skills/bubble/SKILL.md steps 2 and 4 and its section Research; adapters/agents-md.md; adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "Typed command exceptions",
+      "state": "done",
+      "id": 12,
+      "hints": [
+        "Say which rule wins. A typed switch follows step 0, so the agent checks the name first. A typed 'bubble done' before a review counts as the human's yes. The two misleading printed lines after done and approve need no wording here: bubble 13 fixes them in the CLI. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules. Mirror what applies in both templates. Cut no instruction. Run npm test."
+      ],
+      "boundary": "skills/bubble/SKILL.md section The human's commands; adapters/agents-md.md; adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "Side task routes",
+      "state": "done",
+      "id": 13,
+      "hints": [
+        "Three fixes. After fork or diverge the track exists and is no draft: refine the proposal in chat, store it only on the human's go, skip create and approve, then run verify. A side task that fits an existing track: suggest that track when asking, and record it there once the human agrees. Number the options in the side-task example and in the costly-guess example. Format: the existing bullets and sentences, in SKILL.md's plain-sentence rules. Mirror what applies in both templates. Cut no instruction. Run npm test."
+      ],
+      "boundary": "skills/bubble/SKILL.md section Fork or diverge and the example in step 3; adapters/agents-md.md; adapters/gemini/bubble.toml"
+    },
+    {
+      "title": "Next step messages",
+      "state": "done",
+      "id": 14,
+      "hints": [
+        "Two printed lines send the agent the wrong way. After done on a bubble the human did, AFTER_POP in bubbles.ts says go on: read the owner with ownedByHuman before lib.done runs, and print a stop that waits for a fresh go instead. This is the message part of decision C in results.md. After approve, ops/draft.ts says start at the active bubble: say to run verify once, ask about the fog, then wait for a go. Every new message gets a step in test/e2e.test.js. Run npm run build and npm test. Format: the file shape in AGENTS.md and the existing message style."
+      ],
+      "boundary": "src/lib/cli/bubbles.ts, src/lib/ops/draft.ts, test/, demo/story.md if it shows these lines, skills/bubble/scripts/ by build only"
+    },
+    {
+      "title": "Fog state display",
+      "state": "done",
+      "id": 15,
+      "hints": [
+        "Three fixes. show in print.ts reads the mark of an active fog: predict says run predict N; research without findings says run research N; research with findings says show them and ask for a reply. The order of mark, answer and prediction matches SKILL.md step 4. setFogMark in ops/fog.ts clears an old prediction, so a rejected one no longer shows as predicted. The Rough idea line in predict.ts says below, not above. Every new message gets a step in test/e2e.test.js. Run npm run build and npm test. Format: the file shape in AGENTS.md and the existing message style. The human added on 2026-12-15: the fog message of the edit hook in src/cli/fog-gate.ts follows the same order and the same three cases as show, so it no longer says research when findings exist. What the hook blocks stays the same."
+      ],
+      "boundary": "src/lib/cli/print.ts, src/cli/fog-gate.ts, src/lib/ops/fog.ts, src/lib/cli/predict.ts, test/, demo/story.md if it shows these lines, skills/bubble/scripts/ by build only"
+    },
+    {
+      "title": "Checkable rules audit",
+      "state": "done",
+      "id": 6,
+      "hints": [
+        "Human: 'inspecting skill, determine rules that could become deterministic allowing to programmatically catch the rule break or decision'. Read the whole of SKILL.md as it stands after bubbles 1 to 14. List each rule that the CLI or the hook could check by itself, without judging meaning. Build no check: each one is a proposal for the CLI plan. Write the result to checkable-rules.md at the repo root. Format: one table with the columns SKILL.md line, rule, what breaks it, what the program can see at that moment (the track file, the command, the edited path), where the check would live. Then a second table, 'Only looks checkable', with the columns SKILL.md line, rule, why not."
+      ],
+      "boundary": "checkable-rules.md; skills/bubble/SKILL.md, src/cli/fog-gate.ts and src/lib/ read only"
+    }
+  ],
+  "goal": "The skill, the review text and the installer templates carry the wording decisions A, B, F and H from results.md, and checkable-rules.md lists the skill rules a program could check",
+  "guards": [
+    "Change no CLI or hook behaviour, with three exceptions: the text that review prints, the five fixes in bubbles 13 and 14, and the fog message of the edit hook in bubble 14. The human allowed the last two on 2026-12-15. D and G from results.md, and the rest of C, belong to the next plan",
+    "Don't touch .bubble-tracks-benchmark/: section E and rule P21 belong to the third plan",
+    "Never hand-edit built JS: change src/ and run npm run build",
+    "Cut no existing instruction to make room: SKILL.md may grow",
+    "No new wording lets a demand override a guard, the fog gate or ownership",
+    "The review keeps its five parts and its six-line limit",
+    "Sources, read only: results.md and final-changes-diff-grill-me-claude.md at the repo root",
+    "No workflow may require version control. Use it as additional evidence when available."
+  ],
+  "nextId": 16,
+  "handoff": {
+    "note": "The human put the five CLI fixes from the fresh read of 2026-12-15 on this track, as bubbles 13 and 14, and guard 1 allows exactly those. Bubbles 9 to 12 fix wording only. Plain npm test shows 6 false failures in this sandbox: use NODE_NO_WARNINGS=1 npm test.",
+    "at": "2026-12-15 22:29 UTC"
+  },
+  "closed": {
+    "at": "2026-12-15T23:50:30.812Z"
+  }
+}

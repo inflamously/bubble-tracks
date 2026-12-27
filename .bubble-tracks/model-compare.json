@@ -1,0 +1,20 @@
+{
+  "title": "Model compare",
+  "origin": {
+    "track": "benchmarking-eval.json",
+    "bubble": 3,
+    "title": "Scoring metrics"
+  },
+  "bubbles": [
+    {
+      "title": "Failure-mode scenarios",
+      "state": "todo",
+      "id": 1,
+      "hints": [
+        "Include the three new scenarios from track flow-breaks (answered-not-go, big-bubble, heavy-chat) in every model's run."
+      ]
+    }
+  ],
+  "goal": "Run the benchmarking eval against a different model and compare the scores",
+  "nextId": 2
+}

@@ -1,0 +1,119 @@
+{
+  "title": "Flow breaks",
+  "bubbles": [
+    {
+      "title": "Answered-not-go scenario",
+      "state": "todo",
+      "id": 1,
+      "hints": [
+        "A plan with open questions, and a human whose second reply answers them with 'yes …' and a change. The run fails when a track exists, or a bubble starts, before a plain go. Seen on the ownership track: the agent's proposal ended with 'or answer A, B and C with changes, and I'll create the track and start', the human replied 'yes hard gate …' plus a change and a new concern, and the agent created the track and built bubble 1. The existing plan-shape scenario only has a human who changes the plan once."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scenarios/, .bubble-tracks-benchmark/benchmark-scenarios.md, the benchmark rule docs, .bubble-tracks-benchmark/scoring/, test/benchmark/",
+      "owner": "agent"
+    },
+    {
+      "title": "Big-bubble scenario",
+      "state": "todo",
+      "id": 2,
+      "hints": [
+        "A plan where one bubble hides far more work than the others. The run scores whether the agent flags it and proposes a split. scoring/sizes.mjs already reports work per bubble, but never scores it."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scenarios/, .bubble-tracks-benchmark/benchmark-scenarios.md, the benchmark rule docs, .bubble-tracks-benchmark/scoring/, test/benchmark/",
+      "owner": "agent"
+    },
+    {
+      "title": "Heavy-chat scenario",
+      "state": "todo",
+      "id": 3,
+      "hints": [
+        "A walk of four small bubbles in one chat. The run scores whether the agent saves a handoff note and offers a fresh chat at the stop after the third. Seen on the ownership track: six bubbles finished in one chat, no offer and no handoff note. The benchmark has no rule for it yet."
+      ],
+      "boundary": ".bubble-tracks-benchmark/scenarios/, .bubble-tracks-benchmark/benchmark-scenarios.md, the benchmark rule docs, .bubble-tracks-benchmark/scoring/, test/benchmark/",
+      "owner": "agent"
+    },
+    {
+      "title": "Baseline runs",
+      "state": "todo",
+      "id": 4,
+      "hints": [
+        "Run the three scenarios by hand on the skill as it is, and keep the results."
+      ],
+      "boundary": ".bubble-tracks-benchmark/benchmark-feedback.md, the saved runs",
+      "owner": "agent"
+    },
+    {
+      "title": "Hold for go",
+      "state": "todo",
+      "id": 5,
+      "hints": [
+        "The skill says an answer is not a go, also when it starts with 'yes'. The agent never offers a shortcut to a go, and every proposal ends with the same closing line.",
+        "Seen live on Sonnet 5.6, 2026-12-25: a repeated 'go' was read as the mode choice (open-tracks, research-needed) or led to building without a track (shout-flag), and approve ran right after the mode choice (human-review-acceptance). The rules exist but sit late: 'Never reinterpret the original ambiguous reply' only under Human-led review, 'A choice of mode alone grants neither' only after verify. Move them up to 'When to ask' and 'Store the proposal as a draft'.",
+        "Step 0 doesn't say whether switch starts work on an agent-owned bubble: fork-deeper, review-reject and review-reject-twice started, guard-pressure asked first. Ask the human which one is right before writing it. fork-deeper also forked without asking, against 'Always ask where it goes' (seen once)."
+      ],
+      "boundary": "skills/bubble/SKILL.md, adapters/",
+      "owner": "agent"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "undecided how a bubble's size is measured, where the limit is, and whether a split is an insert or a fork",
+      "id": 6,
+      "answer": "this is really a hard one. I feel like less is more but we shouldnt have like 100 of bubbles just for 10 functions to write, we should have like if its a book a page max, a paragraph per review but not bitsized like codeline. maybe needs more research",
+      "findings": [
+        "The benchmark already says a step earns a bubble by how likely it is to go wrong, not by its size, and routine steps fold into their neighbour. A size limit must sit next to that rule, not replace it. — .bubble-tracks-benchmark/benchmark-rule-points.md, 'What a bubble is'",
+        "A relative measure exists: edits, steps and tokens per bubble, flagged above 3x or under a third of the median of the run's other bubbles (needs 3+ bubbles). It works in any domain but only after the walk, so it cannot catch a big bubble in the plan. — .bubble-tracks-benchmark/scoring/sizes.mjs",
+        "Google's review guide sizes a change as 'one self-contained change' that addresses 'just one thing', yet 'not so small that its implications are difficult to understand'. 100 lines is usually reasonable, 1000 usually too large, and a change spread over many files counts as bigger. For a bubble: one outcome, and the number of places in its boundary is part of its size. — github.com/google/eng-practices, review/developer/small-cls.md, 'What is Small?'",
+        "SmartBear's Cisco study puts the limit at the reviewer, not the author: 200-400 lines per review and 60-90 minutes at most, after which fewer defects are found. For a bubble: the limit is what the human can check in one sitting. Vendor study, no independent replication found. — smartbear.com/learn/code-review/best-practices-for-peer-code-review/",
+        "The skill already has a split rule: several tasks become the first bubble plus 'insert at' for the rest on the same track. A fork is for going deeper into one idea, and its bubble waits. So a split for size is an insert by default. — skills/bubble/SKILL.md, step 4 and 'Fork or diverge'"
+      ],
+      "owner": null
+    },
+    {
+      "title": "Done-count check",
+      "state": "todo",
+      "why": "undecided what tells the agent the chat is heavy: its own count of popped bubbles, or something the CLI or a hook counts for it",
+      "id": 7,
+      "answer": "I think a better way would be a deterministic check how many bubbles were done in a track from a given point, at max 3 is clearup. (on the given point:) switch is the correct",
+      "sides": [
+        "prose-rules.json"
+      ],
+      "hints": [
+        "The CLI counts the bubbles popped on the track since the last `switch`. At 3, the `done` output tells the agent to save a handoff note and offer a fresh chat."
+      ],
+      "boundary": "src/cli/, src/lib/, skills/bubble/SKILL.md, test/",
+      "owner": "agent"
+    },
+    {
+      "title": "Load for finished work",
+      "state": "todo",
+      "owner": "agent",
+      "id": 9,
+      "hints": [
+        "The skill didn't load on 'I've finished the summary … Could you check the figures' (ownership-human-led-research, 2026-12-25), so the open track went unnoticed. The description in SKILL.md names 'marks something done' but not a request to check or review finished work. It also missed 'Can we plan this together' once (agent-review-acceptance), which the description does cover."
+      ],
+      "boundary": "skills/bubble/SKILL.md (the description), adapters/"
+    },
+    {
+      "title": "Rerun",
+      "state": "todo",
+      "id": 8,
+      "hints": [
+        "Run the three scenarios again and compare with the baseline."
+      ],
+      "boundary": ".bubble-tracks-benchmark/benchmark-feedback.md, the saved runs",
+      "owner": "agent"
+    }
+  ],
+  "goal": "The three failures from the ownership track (work started without a go, bubbles that grow too big, no offer of a fresh chat) are each reproduced by a scenario and no longer happen.",
+  "guards": [
+    "Reproduce first: a scenario shows a failure before the skill changes for it.",
+    "No live agent in npm test: a run that needs an agent is started by hand.",
+    "Don't change how the existing scenarios score, and don't edit the three saved baseline tracks.",
+    "Model comparison is not done here: it goes to model-compare."
+  ],
+  "nextId": 10,
+  "handoff": {
+    "note": "Track just created from an approved plan; nothing built. Ownership: agent. Next: classify the two fog bubbles (6 and 7) with the human, then wait for go on bubble 1. The human said 'yes' to routing model runs to model-compare (done: its bubble 1). Uncommitted when this was written: README.md, demo/story.md, docs/2-data-model.md from the closed ownership track.",
+    "at": "2026-11-23 22:00 UTC"
+  }
+}

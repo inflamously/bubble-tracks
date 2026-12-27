@@ -1,0 +1,165 @@
+{
+  "title": "Code structure",
+  "bubbles": [
+    {
+      "title": "Choose first change",
+      "state": "done",
+      "id": 10,
+      "owner": "user",
+      "boundary": "Architecture discussion and the code-structure plan only",
+      "hints": [
+        "The human chooses one example and what should be easier to read. Start with the proposal in code-busts.md or pick another. Leave the wider design for the architecture pass.",
+        "Record the choice and reason in hint 3. If the example changes, agree on the new readability scope before coding.",
+        "Start with move() in src/lib/ops/move.ts. Naming the steps that update references and format the result will make an in-track move easier to follow without changing behavior or committing to a wider layout."
+      ]
+    },
+    {
+      "title": "Pass 1 (readability)",
+      "state": "done",
+      "id": 29,
+      "boundary": "src/lib/ops/move.ts",
+      "hints": [
+        "Start with move() within one track. Give the reference updates and result formatting clear names. Keep moveTo(), file locations and routing unchanged. See “A small first review” in code-busts.md.",
+        "Follow the file shape in AGENTS.md. Rebuild and check moves, invalid positions, updated references and exact CLI output. Review what is still hard to read before choosing another example."
+      ]
+    },
+    {
+      "title": "Pass 2 (use cases)",
+      "state": "done",
+      "id": 30,
+      "boundary": "code-busts.md, code-structure plan",
+      "hints": [
+        "Compare the two move use cases after the first pass. Identify the rules unique to each and any actual duplication. Agree on the next small change and its file boundary before inserting implementation work."
+      ]
+    },
+    {
+      "title": "Clean up moveTo",
+      "state": "done",
+      "id": 32,
+      "boundary": "src/lib/ops/move.ts",
+      "hints": [
+        "Clean up moveTo() in place following the move() example in code-busts.md. Name the linked bubbles, target copies, both mention counts and output. Leave move(), file locations and routing unchanged.",
+        "Preserve link refusals, target IDs, field order, ownership, cross-track references and existing target notes. Rebuild and compare saved data, output and exit codes. Run the full tests."
+      ]
+    },
+    {
+      "title": "Pass 3 (architecture)",
+      "state": "done",
+      "id": 31,
+      "boundary": "code-busts.md, code-structure plan",
+      "hints": [
+        "Compare a second command with move. Use the results to help the human choose how to route commands, save changes and write output. Record the decision and add only agreed implementation steps with specific boundaries."
+      ]
+    },
+    {
+      "title": "Extract move transfer",
+      "state": "done",
+      "id": 33,
+      "boundary": "src/lib/cli/bubbles.ts, src/lib/cli/move/between-tracks.ts, src/lib/cli/current-track.ts, src/lib/cli/print.ts",
+      "hints": [
+        "Keep move and mv argument checks in bubbles.ts. Return directly for transfers and remove saveFirst. Share track lookup and closed-track errors through current-track.ts.",
+        "In move/between-tracks.ts, check the target, call moveTo() and check the source. Save the target first, then the source. Use shared printers for the message, target line and source listing.",
+        "Keep within-track moves unchanged. Compare refusals, both save failures, saved tracks, exact output and exit codes with the previous CLI. Rebuild and run the full suite."
+      ]
+    },
+    {
+      "title": "Update open tracks",
+      "state": "done",
+      "id": 8,
+      "hints": [
+        "Check unfinished bubbles on rule-checks, closing-recap and fork-takeover for paths to files that actually moved or split, such as src/lib/cli/tracks.ts. Change those paths to the new files with hint and boundary --to <track>. Change only the paths, and show the human the list before overwriting a hint on a track that isn't a draft.",
+        "List each replacement on one line with track, bubble number, hint number or boundary, and old path → new path. Keep the surrounding text.",
+        "Only move --to and track access left src/lib/cli/bubbles.ts. Check references against src/lib/cli/move/between-tracks.ts and src/lib/cli/current-track.ts. The old file still handles arguments and moves within a track."
+      ],
+      "boundary": "the hints and boundaries of rule-checks, closing-recap and fork-takeover"
+    },
+    {
+      "title": "Command routing",
+      "state": "todo",
+      "id": 34,
+      "boundary": "src/lib/cli/main.ts, command selection in src/lib/cli/, code-busts.md",
+      "hints": [
+        "Open the command-routing fork when this becomes active. Replace the seven-runner chain. Trace help, aliases, abilities and unknown commands first. Agree on the lookup mechanism with the human. Keep use case selection in each handler."
+      ],
+      "fork": "command-routing.json"
+    },
+    {
+      "title": "Command definitions",
+      "state": "todo",
+      "id": 35,
+      "boundary": "command names and option checks in src/lib/cli/, test/fallback.test.js command reader, code-busts.md",
+      "hints": [
+        "Open the command-definitions fork when this becomes active. Make names, aliases and accepted options easy to find. Check --to, --ownership and --draft against the chosen routing. Preserve validation order and command coverage."
+      ]
+    },
+    {
+      "title": "Bubble commands",
+      "state": "todo",
+      "id": 36,
+      "boundary": "src/lib/cli/bubbles.ts, bubble command handlers in src/lib/cli/, code-busts.md",
+      "hints": [
+        "Open the bubble-commands fork when this becomes active. Split runBubbleCommand by use case. Compare add --to, move within a track and the extracted transfer. Keep each use case in control of saves and output."
+      ]
+    },
+    {
+      "title": "Track commands",
+      "state": "todo",
+      "id": 37,
+      "boundary": "src/lib/cli/tracks.ts, track command handlers in src/lib/cli/, code-busts.md",
+      "hints": [
+        "Open the track-commands fork when this becomes active. Split runTrackCommand by use case. Trace how switch resumes or creates, fork and diverge link tracks, and close interacts with done. Agree on shared rules before extracting them."
+      ]
+    },
+    {
+      "title": "Operations layout",
+      "state": "todo",
+      "id": 38,
+      "boundary": "src/lib/ops/, imports of moved operations, code-busts.md",
+      "hints": [
+        "Open the operations-layout fork when this becomes active. Group in-memory operations by command. Start with move and moveTo. Keep helpers at the ops level only when multiple commands use them. Preserve public exports."
+      ]
+    },
+    {
+      "title": "Output and wording",
+      "state": "todo",
+      "id": 39,
+      "boundary": "CLI messages and printers in src/lib/cli/, shared fog guidance in src/lib/, code-busts.md",
+      "hints": [
+        "Open the output-wording fork when this becomes active. Separate wording and formatting from command decisions. Compare TypeScript and JSON with the human before choosing storage. Check installed copies and preserve exact output and fog guidance."
+      ]
+    },
+    {
+      "title": "Model responsibilities",
+      "state": "todo",
+      "id": 40,
+      "boundary": "src/lib/model.ts, model helpers in src/lib/, imports of moved helpers, code-busts.md",
+      "hints": [
+        "Open the model-responsibilities fork when this becomes active. Review legacy fields, ownership and address resolution separately. Split only where it helps callers. Keep the interfaces and BubbleState available to the fallback test."
+      ]
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "undecided whether the track test-cleanup gets new hints or is replaced by a new track. It depends on how the code looks after the split.",
+      "id": 9
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "A maintainer can find, add or change a CLI command in a few predictable places without editing unrelated commands.",
+  "guards": [
+    "Don't change what the CLI or the fog gate does or prints. The same command gives the same text and exit code as before.",
+    "Keep the test structure and all assertions. Only adjust references to moved source files or the command-name reader in test/fallback.test.js when the names move.",
+    "Don't move src/lib/index.ts, src/lib/cli/main.ts or the files directly in src/cli/. The tests, the demo and the hooks load them by path.",
+    "Don't touch src/site/ or src/skill-install/, and add no dependency.",
+    "Don't hand-edit built JS. Change src/ and run npm run build.",
+    "The human chooses the architecture. Wait for agreement on plan changes before applying them or starting the refactor.",
+    "Keep public exports and stored track fields stable. Limit naming cleanup to local variables and parameters.",
+    "For move --to, save the target track before the source track.",
+    "On other tracks, only update moved paths in unfinished hints and boundaries. Show the replacements and get agreement before overwriting them."
+  ],
+  "nextId": 41,
+  "handoff": {
+    "note": "The move prototype is complete. Open one fork per architecture area when reached. Carry the parent guards into each proposal. Inspect src/ and record findings in code-busts.md. Work from readability through use cases to a design the human chooses. Implement in small reviewed steps. Verify output, saved data and exit codes. Recheck paths after moves. Defer a reusable ability until the process matures. Revisit test-cleanup after the architecture settles.",
+    "at": "2026-12-20 21:41 UTC"
+  }
+}
