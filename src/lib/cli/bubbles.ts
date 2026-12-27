@@ -95,7 +95,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   }
 
   /** Check the loaded track before dispatch. Only a validated proposal reaches the writer. */
-  function writerFor(message: string) {
+  function handleTrackWriter(message: string) {
     if (track.closed) {
       throw closedError(found.name);
     }
@@ -132,7 +132,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       }
 
       const result = addBubble(track, args, opts.fog, at);
-      registry.onAdd(result, writerFor(result.message));
+      registry.onAdd(result, handleTrackWriter(result.message));
       return 0;
     }
     case 'remove':
@@ -140,7 +140,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       if (!isRange(args[0])) throw new Error('usage: remove N | remove N:M');
       links.checkLinksClosed(file, picked(track, args[0]), { sides: true });
       const result = lib.remove(track, args[0]);
-      registry.onRemove(result, writerFor(result.message));
+      registry.onRemove(result, handleTrackWriter(result.message));
       return 0;
     }
     case 'move':
@@ -155,7 +155,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
       const to = words[0] === 'to' ? words[1] : words[0];
       if (!isAddr(to)) throw new Error(usage);
       const result = lib.move(track, spec, to);
-      registry.onMove(result, writerFor(result.message));
+      registry.onMove(result, handleTrackWriter(result.message));
       return 0;
     }
     case 'rename': {
