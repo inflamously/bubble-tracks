@@ -1,0 +1,8 @@
+/skills/bubble/scripts/
+/skill-install/
+/dist/
+/package-lock.json
+/.bubble-tracks/
+/.bubble-tracks-benchmark/fixtures/
+/.bubble-tracks-benchmark/scenarios/
+/.bubble-tracks-benchmark/*.json
