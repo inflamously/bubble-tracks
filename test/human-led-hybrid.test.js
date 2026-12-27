@@ -111,6 +111,12 @@ for (const file of [...INSTRUCTIONS, 'skills/bubble/fallback.md']) {
 for (const file of INSTRUCTIONS) {
   const text = instructions(file);
   const rules = text.split(HYBRID_RULES)[1];
+
+  test(`${file} introduces the active bubble before asking who will do the work`, () => {
+    assert.match(text, /When a planned bubble becomes active or you resume it, .*?before asking who will do the work or suggesting a solution/);
+    assert.match(text, /three short lines.*?why .*?goal\..*?what happens today with one concrete example.*?what it waits for/i);
+  });
+
   test(`${file} stores each choice with own`, () => {
     for (const owner of OWNERS) assert.ok(text.includes('`own N ' + owner + '`'), owner);
     assert.doesNotMatch(text, /2\.? (?:\*\*)?Together\b/);

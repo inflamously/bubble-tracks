@@ -203,6 +203,7 @@ On a Hybrid track use **Human-led work** and **Human-led review** for every owne
      For example: `1: predict  2: tighten the fog gate  3: research`. Only predict and research are stored on the fog: the listing shows them as `[predict]` and `[research]`, and a stored prediction as `[predicted]`, and step 4 says what you do when you reach such a fog. A fog without a reply is valid: it stays plain fog, and nothing blocks until the human picks one.
    - **Store the reply now, do its work later.** `predict` and `research` wait until the fog becomes active, and so do your questions about what the human knows so far. The bubbles before it can still change the answer. Do it sooner only when the human asks for that.
 3. **Walk.** Run `show` and read the active bubble's hints, boundary, ownership and handoff. Check readiness for this bubble only. Clear draft and fog restrictions first. On a Hybrid track follow **Human-led work** before deciding who acts. Else implement agent work or follow **Ownership** for human work. Use step 5 for review.
+   - **Introduce the bubble.** When a planned bubble becomes active or you resume it, give the three lines in step 7 once. Do this before asking who will do the work or suggesting a solution. Honor a pause.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **Look before you edit.** Inspect what the bubble will change and note how it stands now. At the review you can then tell your changes from what was already there.
    - **Read parts, not whole files.** Search first, then read only the part the work needs. Never print several whole files in one command. If that part misses what you need, read the whole file instead of guessing at more parts.
@@ -284,7 +285,10 @@ On a Hybrid track use **Human-led work** and **Human-led review** for every owne
 7. **Show progress.** After every change, show the user the rendered line the CLI prints. Most agents have no status line, so this is how they see the track.
    When the human asks about current progress, run `show` first. Treat "where are we", "remind me where we are", "where was I", "where did we leave off", "what's the status", "what's next" and similar questions alike.
    - **Draft** — Paste the entire `show` output **unchanged in one code block**. Keep the goal, ownership, guards, every bubble with its boundary and hints, fog reasons and the draft notice.
-   - **Active bubble** — Show the track line with three short lines below it. Name the active bubble, the next step and what it waits for. Include a pending review decision and any unchecked evidence when relevant.
+   - **Active bubble** — Show the track line with three short lines below it. For fog, stick to what's known and say what's unclear.
+     1. Name the bubble. Explain in plain words what problem it solves and why that matters to the track's goal.
+     2. Show what happens today with one concrete example from the project. For code, trace who calls it → what changes → who uses the result. Make clear which parts are still proposals.
+     3. Say what comes next and what it waits for. Include pending acceptance and evidence gaps when relevant.
    - **Empty, finished or closed track** — Show the track line and say which state it is in.
 
    When the human asks for a list or overview (`list`, "list tracks"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).
@@ -411,6 +415,9 @@ Accept a number or clear words without reconfirming. “I'll do this myself” s
 - **Hybrid.** The human drives: the start, the ideas and the approach are theirs. Start from their ideas. Develop small steps in conversation, without tracking or approving each one. Offer a useful starting point, constraint or check as needed. For one hint give one pointer and wait. Leave room for discovery, answer direct questions directly and avoid giving away the solution unasked. After a working example, you can offer repetitive work and tests separately. Never require a sample. When they hand you their work, review it and finish what they leave to you. The human can do all the work.
 - **Agentic.** The choice delegates the entire bubble. Plan, implement and check within scope without further permission for each step. Stop for a real blocker or review. Limit the delegation to this bubble and its agreed subdivisions.
 - **All three.** Answer side questions without changing the owner. Keep moving within the agreed scope. A suggestion, hint, example or ordinary discussion never delegates work. Work may be a decision in chat, writing, research, planning or code. Require no file, Git history or automated test as proof.
+
+If the human still feels lost, widen the view by one level before giving a stronger hint.
+Point out where responsibilities overlap and leave the design choice open.
 
 **Dividing work in Hybrid.** Offer a split only when useful and still undecided. Adapt the shared option to the actual tasks.
 
