@@ -1,0 +1,58 @@
+{
+  "title": "Plugin template",
+  "origin": {
+    "track": "review-skim.json",
+    "bubble": 7,
+    "title": "Plugin template repo"
+  },
+  "bubbles": [
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "build tool not picked (rollup, tsup, plain esbuild, tsc only); depends on whether committed skill scripts may become one bundled file",
+      "id": 1
+    },
+    {
+      "title": "Plugin packaging",
+      "state": "todo",
+      "id": 2,
+      "hint": "Boundary: .claude-plugin/ manifest, marketplace, an example hook"
+    },
+    {
+      "title": "Installer and adapters",
+      "state": "todo",
+      "id": 3,
+      "hint": "Boundary: install.js plus adapter templates for other agents"
+    },
+    {
+      "title": "Test scaffold",
+      "state": "todo",
+      "id": 4,
+      "hint": "Boundary: build-drift test plus a generic e2e transcript runner"
+    },
+    {
+      "title": "Repo docs",
+      "state": "todo",
+      "id": 5,
+      "hint": "Boundary: AGENTS.md (layout, rules, file shape) and sandbox notes"
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "why": "unclear whether a Pages demo is generic enough to ship in every plugin",
+      "id": 6
+    }
+  ],
+  "goal": "A GitHub template repo, generalized from bubble-tracks, that turns a skill with scripts into a plugin installable on every agent; review-skim is its first instance",
+  "guards": [
+    "Extract what already works from bubble-tracks; only the build gets replaced",
+    "Nothing bubble-specific: no fog gate, tracks or demo story",
+    "No runtime dependencies: users run committed JS with plain Node",
+    "Don't change bubble-tracks itself; moving it onto the template is its own track later"
+  ],
+  "nextId": 7,
+  "handoff": {
+    "note": "Parked right after planning. Fog 1 and 6 not classified yet: ask the human first. User thinks build.mjs is stupid and wants rollup or similar; template = GitHub template repo (assumed, not confirmed).",
+    "at": "2026-10-28 21:26 UTC"
+  }
+}

@@ -50,7 +50,8 @@ bubble-tracks section the installer writes into *users'* AGENTS.md.)
   (repository secrets in CI, a git-ignored `.impressum.json` locally; see `src/site/README.md`). The committed page
   keeps placeholders; never write real details into a file, a test or a track.
 - **LF line endings** (`.gitattributes`), so built output matches on every OS.
-- **Planning lives in `.bubble-tracks/`** (committed; only `current` is git-ignored). Change it only through the CLI:
+- **Planning lives in `.bubble-tracks/`**. Tracks can be committed. Git ignores `current` and `.private/`.
+  Change tracks only through the CLI:
   `node skills/bubble/scripts/cli/bubble.js <command>`, never by editing the JSON.
 - For "where are we" or any equivalent question about current progress, run `node skills/bubble/scripts/cli/bubble.js show`
   and follow **Show progress** in `skills/bubble/SKILL.md`. Paste a draft's full output unchanged in one code block.

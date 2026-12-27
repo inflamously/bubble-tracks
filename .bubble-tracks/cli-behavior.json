@@ -1,0 +1,81 @@
+{
+  "title": "CLI behavior",
+  "bubbles": [
+    {
+      "title": "Guard linked remove",
+      "state": "done",
+      "id": 1,
+      "hint": "Decided (human): remove refuses a bubble with a fork or side track until that child track is deleted or closed; fog on a forked bubble (any state, --force or not) refuses the same way. No --force bypass. The refusal lists the linked tracks."
+    },
+    {
+      "title": "CLI oddities",
+      "state": "done",
+      "id": 2,
+      "hint": "Done: (1) switch resume returns 0, the fog warning still prints, exit 3 is show's alone (human: a); (2) already fixed by add ? <why>; (3) switch <existing> <title> says the title stays and how to rename; (4) unknown command named before the track lookup. e2e step for each."
+    },
+    {
+      "title": "Gate shell writes",
+      "state": "done",
+      "id": 3,
+      "hint": "Dropped (human): shell write detection can't be cross-platform (PowerShell/cmd) and no gate stops an agent 100%; the gate stays on edit tools as a nudge. Built, then reverted (never committed); README + docs/4 say why."
+    },
+    {
+      "title": "Empty track not done",
+      "state": "done",
+      "id": 4,
+      "hint": "Done: an empty track renders 'empty' (not 'all done'); done and resolve on one say 'the track is empty'. e2e step on the empty fork. docs/5 + fallback.md updated."
+    },
+    {
+      "title": "Dangling side link",
+      "state": "done",
+      "id": 5,
+      "hint": "delete of a side track leaves ↗ <name>.json on the parent bubble; drop the link or mark it missing."
+    },
+    {
+      "title": "Move-to spacing",
+      "state": "done",
+      "id": 6,
+      "hint": "Done: move --to puts a blank line between the moved message and the other track's line, so each track line is its own block. cli + e2e tests pin it."
+    },
+    {
+      "title": "Silent option swallow",
+      "state": "done",
+      "id": 7,
+      "hint": "Done: a repeated option with a different value ('--to given twice') and an option between text words ('--to splits the text') are refused before anything is written; same-value repeats and options before/after the text still work. cli + e2e tests, help + SKILL.md line."
+    },
+    {
+      "title": "Near-miss switch refusal",
+      "state": "done",
+      "why": "min length undecided; a prefix-match refusal on switch may cover the flow → flow-analysis slip better",
+      "id": 8,
+      "hint": "Human: 'add some sort of min chars for track name maybe'. From flow-analysis 15: 'switch flow' created a new track instead of resuming flow-analysis. Then human: 'the levenstein option seems be good fit here' (option C, over min length). Built (uncommitted): src/lib/near.ts; switch on a missing name refuses when an open track starts with it or is within Levenshtein 0/1/2 (≤3 / 4 / 5+ chars), ignoring case, names the matches, writes nothing; create skips the check. Closed tracks skipped, no substring match (human ok'd). Tests: track, cli, e2e; help/README/SKILL/adapter/fallback/docs 1+6. Open: siblings like idea-a/idea-b now need create.",
+      "findings": [
+        "git switch never creates from a bare unknown name: 'git switch nope' fails with 'fatal: invalid reference: nope' (exit 128, git 2.53); creating needs -c/-C, or --guess when exactly one remote has that branch — git-switch(1) https://man7.org/linux/man-pages/man1/git-switch.1.html + local run",
+        "tmux keeps attach-or-create opt-in: new-session creates; only -A makes it behave like attach-session when the name already exists — tmux(1) https://man7.org/linux/man-pages/man1/tmux.1.html",
+        "git's 'did you mean' is the model for this: a prefix match scores best (0, for common commands), everything else is weighted Damerau-Levenshtein (swap 0, substitution 2, insertion 1, deletion 3) +1, kept when < 7 (SIMILARITY_FLOOR); it auto-runs only when exactly one name ties for best, and never by default — git help.c (master) https://github.com/git/git/blob/master/help.c, cutoff added in commit 06500a0",
+        "No runtime deps, so a plain Levenshtein (two-row DP) in src/lib, plus a prefix check; git's weights show deletions can cost more than insertions, so 'flow' vs 'flow-analysis' (9 inserts) is caught by the prefix rule, not the distance — git help.c",
+        "Code: switch creates on a miss at src/lib/cli/tracks.ts:46 (if !exists → create); create already refuses an existing name (tracks.ts:34), so create stays the way to force a new near-miss name. Candidates: lib.listTracks — codebase"
+      ]
+    },
+    {
+      "title": "Auto-close done tracks",
+      "state": "done",
+      "id": 9,
+      "hint": "Done (uncommitted): src/lib/links/close.ts — closeIfDone closes an all-done (non-empty) track + its open forks on done, no ask; closeForks shared with close. popFinishedParents also closes a parent whose last bubble pops (up the chain). STOP line replaced by 'all done — closed track …'. Tests: cli (new auto-close test, 3 adjusted), e2e fork section, web parity normalizes close times. help/SKILL/adapter/README/fallback/demo story/docs 3,5,6."
+    },
+    {
+      "title": "Case-only near miss",
+      "state": "done",
+      "id": 10,
+      "hint": "Done (uncommitted): lib.sameName (near.ts) maps a case-only name to the stored track; switch resumes it under the stored name and says so, create refuses the twin. Tests: track, cli, e2e; help/SKILL/README/fallback/docs 6."
+    }
+  ],
+  "nextId": 11,
+  "handoff": {
+    "note": "Bubbles 1-7 done; 7 (option refusals in src/lib/cli/args.ts checkOptions) is uncommitted. Bubble 8 is fog waiting on the human (min track-name length vs prefix-match refusal on switch). Then bubble 9, Auto-close done tracks.",
+    "at": "2026-10-25 21:11 UTC"
+  },
+  "closed": {
+    "at": "2026-10-28T22:01:43.572Z"
+  }
+}

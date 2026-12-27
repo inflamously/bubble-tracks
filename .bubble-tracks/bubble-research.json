@@ -1,0 +1,21 @@
+{
+  "title": "Bubble research",
+  "origin": {
+    "track": "antigravity-target.json",
+    "bubble": 2,
+    "title": "Register agent"
+  },
+  "bubbles": [
+    {
+      "title": "Research ability",
+      "state": "todo",
+      "id": 1,
+      "hint": "A research ability, applied when fog is too unknown for the user to reason about: it breaks the fog into bubbles, or a fork when the thing gets too complex in itself. The trigger rule comes from benchmark-basics bubble 7."
+    }
+  ],
+  "handoff": {
+    "note": "Idea (unsketched): we should add a new track bubble research which is being applied on an active track (maybe even a secondary skill idk) which allows to claude use the current snapshot of the track to further use google or other documented systems to further break down a track into more smaller steps given the steps contain\n  valuable actions or implementations that add to the finishing of the actual goal, (needs to be planned the track tho)",
+    "at": "2026-10-18 21:30 UTC"
+  },
+  "nextId": 2
+}

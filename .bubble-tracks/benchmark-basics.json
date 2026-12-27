@@ -1,0 +1,62 @@
+{
+  "title": "Benchmark basics",
+  "bubbles": [
+    {
+      "title": "Eval landscape",
+      "state": "todo",
+      "id": 1,
+      "hint": "One hour: how others evaluate a skill or an LLM (evals, rubrics, pass/fail cases, skill-creator benchmarks). Bring back 3-5 ideas that could fit a track, not a survey."
+    },
+    {
+      "title": "Track metrics",
+      "state": "todo",
+      "id": 3,
+      "hint": "Candidate numbers for 'a feel about average track size, track splits, bottlenecks': bubbles per track, forks/diverges, fog share and types, fog with no why, bubbles moved/inserted after the sketch. Pick a few, drop the rest."
+    },
+    {
+      "title": "A/B plan round",
+      "state": "todo",
+      "id": 2,
+      "hint": "Take the tracks in .bubble-tracks-benchmark/ as given (plan A). From the same request, generate a new track with the user (plan B): same goal, different plan. The user judges whether A or B is better; the better plan is stored as a new benchmark track."
+    },
+    {
+      "title": "Judge the pick",
+      "state": "todo",
+      "id": 8,
+      "hint": "The LLM lists the changes between A and B and judges whether the user picked the worse plan. So the tracks must measure accuracy, e.g. actions done to fully finish the goal or task, not taste."
+    },
+    {
+      "title": "Measure samples",
+      "state": "todo",
+      "id": 4,
+      "hint": "Apply the metrics to the tracks in .bubble-tracks-benchmark/ (flow-analysis, goal-guard-test, src-tour). By hand or a throwaway script there; compare with how each run felt."
+    },
+    {
+      "title": "???",
+      "state": "fog",
+      "id": 5,
+      "type": "unknown-unknown",
+      "why": "where a narrow domain ends is unclear: maybe the scope size determines it",
+      "answer": "this can be different per track and the boundaries must be developed, maybe from the benchmark"
+    },
+    {
+      "title": "Research trigger",
+      "state": "todo",
+      "id": 6,
+      "hint": "Only the rule: when research must step in (fog too unknown for the user to reason about), taken from what the benchmark runs show. The ability itself is built in bubble-research."
+    },
+    {
+      "title": "Benchmark README",
+      "state": "todo",
+      "id": 7,
+      "hint": "Write .bubble-tracks-benchmark/README.md (empty now): what a benchmark run is, the metrics, how to add a track, the samples' results."
+    }
+  ],
+  "goal": "Get the benchmarking basics down: a way to judge a track run that isn't just personal taste",
+  "guards": [
+    "No src/ or skill changes: benchmark work lives in .bubble-tracks-benchmark/",
+    "Keep it small: no eval harness or tooling the human would be too lazy to run",
+    "The human's judgment stays the verdict: metrics inform it, never replace it"
+  ],
+  "nextId": 9
+}

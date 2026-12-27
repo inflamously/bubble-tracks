@@ -1,0 +1,79 @@
+{
+  "title": "Plugin tests",
+  "bubbles": [
+    {
+      "title": "Run unit tests",
+      "state": "done",
+      "id": 1
+    },
+    {
+      "title": "CLI end to end",
+      "state": "done",
+      "hint": "every command in a scratch repo",
+      "id": 2
+    },
+    {
+      "title": "Live fog gate",
+      "state": "done",
+      "hint": "hook blocks edits in a real Claude Code session",
+      "id": 3
+    },
+    {
+      "title": "Remove nesting",
+      "state": "done",
+      "type": "known-known",
+      "hint": "nest, --into, dotted addresses, children: CLI, lib, statusline, skill, tests",
+      "id": 4
+    },
+    {
+      "title": "Bubble language",
+      "state": "done",
+      "hint": "insert/remove/move/rename/hint, fog ranges, fog-only fill, stop after done",
+      "id": 5
+    },
+    {
+      "title": "Where am I",
+      "state": "done",
+      "hint": "prev ‹ active › next in the track line; short titles, details in hints",
+      "id": 6
+    },
+    {
+      "title": "Track title",
+      "state": "done",
+      "hint": "bubble title <text> renames the current track; bubble rename N <text> already renames bubbles",
+      "id": 7
+    },
+    {
+      "title": "Colors",
+      "state": "done",
+      "hint": "title dark green, track blue, prev‹active›next dark yellow; status line + TTY only",
+      "id": 8
+    },
+    {
+      "title": "Multiple tracks",
+      "state": "done",
+      "hint": "switch resumes or creates; tracks; delete; one .json per track",
+      "id": 9
+    },
+    {
+      "title": "Fresh-chat handoff",
+      "state": "done",
+      "hint": "at a stop, if context is heavy: suggest /clear + /bubble switch <track>; track carries a handoff note so the fresh chat resumes cold",
+      "id": 10
+    },
+    {
+      "title": "Fix & re-run",
+      "state": "done",
+      "hint": "full npm test + live smoke in a fresh chat: /bubble switch track, bubble language, ⏸ stops, fog gate, colors via BUBBLES_COLOR=1",
+      "id": 11
+    }
+  ],
+  "handoff": {
+    "note": "Bubbles 1-10 built in one chat: nesting removed; bubble language (insert/remove/move/rename/hint/title/handoff, fog N:M, --force guards); prev‹active›next line, 20-char labels; ANSI colors (status line + TTY only); multi-track (.bubbles/<name>.json + current; legacy track.json = 'track'). 27 tests pass. Open: status line not configured yet (node install.js claude --apply-statusline); no command to rename a track's file; heaviness heuristic is skill-only (a PreCompact hook could nudge). Next: bubble 11 — verify everything live from a fresh chat.",
+    "at": "2026-10-15 20:42 UTC"
+  },
+  "nextId": 12,
+  "closed": {
+    "at": "2026-10-17T22:28:21.790Z"
+  }
+}

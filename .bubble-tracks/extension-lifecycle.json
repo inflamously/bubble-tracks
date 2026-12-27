@@ -1,0 +1,95 @@
+{
+  "title": "Built-in Git extension",
+  "parent": {
+    "track": "git-mode.json",
+    "bubble": 11,
+    "title": "Built-in Git extension"
+  },
+  "bubbles": [
+    {
+      "title": "Extension contract",
+      "state": "done",
+      "owner": "agent",
+      "id": 1,
+      "hints": [
+        "Define the built-in extension interface, registration rules and lifecycle events. Use Git as the first use case.",
+        "Pass read-only context to each extension. Keep dispatch and persistence under core control."
+      ],
+      "boundary": "src/lib/extensions/, extension contract tests, docs"
+    },
+    {
+      "title": "Isolated extension state",
+      "state": "done",
+      "owner": "agent",
+      "id": 2,
+      "hints": [
+        "Store each extension’s data under its own track namespace. Only the core applies validated updates.",
+        "Keep old tracks readable. Preserve numeric IDs, Git UUIDs and links across edits and transfers."
+      ],
+      "boundary": "track model and storage, extension data, Git identity, tests, docs"
+    },
+    {
+      "title": "Operation pipeline",
+      "state": "todo",
+      "owner": "user+agent",
+      "id": 3,
+      "hints": [
+        "Start with add and move. Validate the command and compute the proposed state without changing the inputs.",
+        "Run extensions in explicit order against the same snapshot. Validate the combined result before saving or rendering.",
+        "Test with frozen nested inputs. An extension failure must leave both tracks unchanged on a transfer."
+      ],
+      "boundary": "core operations, extension lifecycle, CLI and browser integration, tests, docs"
+    },
+    {
+      "title": "Extension results",
+      "state": "todo",
+      "owner": null,
+      "id": 4,
+      "hints": [
+        "Return an ExtensionResult with status success, warn or error and a reason. Show the reason to the human or agent.",
+        "A warning allows continuation. An error or thrown exception rejects the whole operation before any write."
+      ],
+      "boundary": "extension results, pipeline validation, CLI and browser output, tests, docs"
+    },
+    {
+      "title": "Change proposals",
+      "state": "todo",
+      "owner": null,
+      "id": 5,
+      "hints": [
+        "Extensions suggest core operations with reasons. Present suggestions for review without applying them automatically.",
+        "Fix small issues within delegated scope or propose a follow-up bubble for larger work. Respect ownership and approval.",
+        "Run accepted changes through the normal command lifecycle. Revalidate each proposal against the current track."
+      ],
+      "boundary": "extension proposals, core operations, CLI and skill, tests, docs"
+    },
+    {
+      "title": "Concurrency protection",
+      "state": "todo",
+      "owner": null,
+      "id": 6,
+      "hints": [
+        "Reject stale writes when another process changes a track between reading and saving. Protect the check and write together.",
+        "Test competing writers and interrupted transfers. Keep both tracks consistent and prevent lost or duplicate bubbles."
+      ],
+      "boundary": "track storage, cross-track transfers, CLI conflict reporting, tests, docs"
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "Build an immutable extension lifecycle that lets extensions participate in operations without modifying core state directly.",
+  "guards": [
+    "Never mutate input data, including nested objects.",
+    "Keep extension data isolated by namespace.",
+    "Give every extension the same immutable snapshot.",
+    "Route proposed core changes through existing operations and approval rules.",
+    "Reject failed operations without persisting partial results.",
+    "Keep execution order explicit and readable.",
+    "Preserve existing CLI behaviour and browser compatibility.",
+    "Defer third-party plugin loading."
+  ],
+  "nextId": 7,
+  "handoff": {
+    "note": "Extension contract and Isolated extension state accepted. User found the previous review overwhelming. Keep each review short and focused on one operation, starting with add. Agree on any structural split first. Parent git-mode waits for separate review. User prefers simple Go-style control flow, multiline braces, clear names, short JSDoc, immutable inputs and one observable goal per test. Name files <domain>.types.ts and <domain>.const.ts. Use string enums. Registry handlers receive one frozen snapshot keyed by existing operations add, move and moveTo. See extensions/validate.ts, update.ts and builtins.ts, git/validate.ts and git/update.ts, docs/10-built-in-extensions.md and test/extension-data.test.js. Storage callbacks receive frozen copies of their own data and local IDs. Optional result data replaces only the registered key under track.extensions. Git UUIDs live under extensions.git.bubbles by numeric ID. Legacy Git migrates on next save. A UUID collision rejects transfers before changing either track. Successful ops still use their existing in-place API and syncBubbleData. Build, site type check and 698 tests on Node 18 and 24 passed before final validation edits. Focused tests passed after. Manual legacy CLI transfer passed before the split. Browser CLI tested via bundled demo harness, no live browser run. Older data.ts and generated JS remain staged but deleted in the working tree. Index left untouched.",
+    "at": "2026-12-26 23:51 UTC"
+  }
+}

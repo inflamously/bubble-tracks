@@ -1,0 +1,149 @@
+{
+  "title": "Git mode",
+  "bubbles": [
+    {
+      "title": "Git-only bubble UUIDs",
+      "state": "done",
+      "owner": "agent",
+      "id": 1,
+      "hints": [
+        "The agent runs bubble git enable at the human’s request. The CLI assigns each existing and new bubble a UUID once.",
+        "Support .git directories and worktree files. Preserve UUIDs across edits and moves between enabled tracks.",
+        "Keep this first step limited to identity. Leave branches and commits untouched."
+      ],
+      "boundary": "Git identity, track model, add and move operations, CLI and demo, tests and docs"
+    },
+    {
+      "title": "Built-in Git extension",
+      "state": "todo",
+      "owner": "user+agent",
+      "id": 11,
+      "hints": [
+        "Register Git as the first built-in extension. Route bubble ext git commands to the existing bubble git handlers.",
+        "Keep Git imports out of core operations. Use immutable hooks for creation and transfers. Add completion and resume hooks when needed.",
+        "Preserve opt-in, UUIDs and the browser demo. Defer third-party loading, manifests, installation and a public plugin API."
+      ],
+      "boundary": "src/lib/extensions/ and src/lib/git/, core operations, CLI and demo, tests, skill and docs",
+      "fork": "extension-lifecycle.json"
+    },
+    {
+      "title": "Track branches",
+      "state": "todo",
+      "owner": null,
+      "id": 2,
+      "hints": [
+        "Start one branch from the current branch for an approved Git track. Record its base and verify it on resume.",
+        "Leave drafts alone. Let forks share their parent branch. Stop safely on conflicts or unrelated local edits."
+      ],
+      "boundary": "Git branches, track lifecycle, CLI, tests and docs"
+    },
+    {
+      "title": "Commit each bubble",
+      "state": "todo",
+      "owner": null,
+      "id": 3,
+      "hints": [
+        "Have done create one commit for the accepted changes of each bubble. Record the full commit hash separately.",
+        "Include the bubble UUID in a commit trailer. Keep the original commit reachable through a dedicated local Git ref.",
+        "Skip empty commits. A failed commit must leave the bubble open. Make retries safe after an interrupted save."
+      ],
+      "boundary": "Git checkpoints, done and fork completion, track storage, tests and docs"
+    },
+    {
+      "title": "Lock completed bubbles",
+      "state": "todo",
+      "owner": null,
+      "id": 4,
+      "hints": [
+        "Reject edits, moves, deletion and reopening of checkpointed bubbles before writing any affected track.",
+        "Cover indirect edits through title sync, renumbering and cross-track commands. Allow later bubbles to change the same files."
+      ],
+      "boundary": "Git integrity, track storage, operations and links, CLI, tests and docs"
+    },
+    {
+      "title": "Detect rewritten history",
+      "state": "todo",
+      "owner": null,
+      "id": 5,
+      "hints": [
+        "Have bubble git verify detect missing or rewritten commits after an amend, reset or rebase.",
+        "Check ancestry and saved refs. A matching UUID trailer alone cannot prove the content stayed the same.",
+        "Pause further work on the affected track. Keep inspection and recovery available."
+      ],
+      "boundary": "Git integrity, CLI and hooks, tests and docs"
+    },
+    {
+      "title": "Reconcile changed commits",
+      "state": "todo",
+      "owner": null,
+      "id": 6,
+      "hints": [
+        "Let the user compare a replacement commit with the original and explicitly accept or reject the new mapping.",
+        "Keep the original checkpoint intact. Never guess when a squash, missing trailer or duplicate UUID makes the match unclear."
+      ],
+      "boundary": "Git reconciliation, track storage, CLI, tests and docs"
+    },
+    {
+      "title": "Resolve bubble commits",
+      "state": "todo",
+      "owner": null,
+      "id": 7,
+      "hints": [
+        "bubble git resolve N prints only the full checkpoint hash. Fail clearly if the bubble has no checkpoint.",
+        "The agent uses git show, git log and git diff for read-only inspection. Leave the active bubble and checkout unchanged."
+      ],
+      "boundary": "Checkpoint lookup, CLI, skill, tests and docs"
+    },
+    {
+      "title": "Diverge from history",
+      "state": "todo",
+      "owner": null,
+      "id": 8,
+      "hints": [
+        "The agent resolves the checkpoint and uses git switch -c to branch from it. Link the new branch to the side track.",
+        "Reuse diverge. Store the origin on the new track so starting an alternative never edits the sealed source bubble."
+      ],
+      "boundary": "Branch coordination, diverge and origin links, track storage, skill, tests and docs"
+    },
+    {
+      "title": "Manual merge review",
+      "state": "todo",
+      "owner": null,
+      "id": 9,
+      "hints": [
+        "At completion, show the base and track branch. Keep these and the checkpoint mappings available after closure.",
+        "The agent uses git log and git diff to summarize commits and cumulative changes. The human reviews and merges."
+      ],
+      "boundary": "Track completion, track display, skill, tests and docs"
+    },
+    {
+      "title": "Optional final-only review",
+      "state": "todo",
+      "owner": null,
+      "id": 10,
+      "hints": [
+        "Let users opt into autonomous work through planned agent bubbles with one human review before merge.",
+        "Keep per-bubble acceptance as the default. Limit final-only review to explicitly opted-in agent tracks.",
+        "Stop at fog, failed checks or history mismatches. Keep a separate commit for each bubble that changes files."
+      ],
+      "boundary": "Review policy, review and done commands, skill and gates, tests and docs"
+    }
+  ],
+  "ownership": "hybrid",
+  "goal": "Let users revisit immutable bubble commits on a track branch and review the whole branch before merging it themselves.",
+  "guards": [
+    "Keep Git mode opt-in. Leave ordinary tracks and projects without Git unchanged.",
+    "Keep Git logic in src/lib/git/ behind bubble git commands. Reuse existing CLI, track and link helpers.",
+    "Preserve numeric IDs and links. Give UUIDs only to bubbles on Git-enabled tracks.",
+    "Never include unrelated staged, unstaged or untracked changes in a bubble commit.",
+    "Never rewrite a sealed bubble or replace its original commit, even with --force.",
+    "Never push, merge, rebase or delete branches automatically. The user controls the merge.",
+    "Keep fog, ownership, guards and boundaries in force. Hybrid tracks always require human acceptance.",
+    "Keep the browser demo working. Add no runtime dependencies. Cover CLI changes in test/e2e.test.js."
+  ],
+  "nextId": 12,
+  "handoff": {
+    "note": "Bubble 1 accepted. User prefers simple Go-style control flow, multiline braces, clear names and immutable inputs. Git identity helpers return new values on change. Repeated enable skips saving. Existing add and move still update track lists in place. Git tips appear on creation, approval and resume. Moving to an ordinary track drops the UUID. Moving back assigns a new one. All 656 tests passed on Node 18 and 24. Verified a real repository and linked worktree on Linux. Bubble 2 plans the built-in Git extension before branch work. Test audit deferred to its own track. Agreed on an explicit engine pipeline for bubble 2. Validate the command, run the operation, apply extensions in order, then validate the result. Keep persistence and rendering outside. Start with add and move. The human leads the pair. No implementation assigned yet. For bubble 2, the human proposed isolated extension data, core edits by proposal only and ExtensionResult with status success, warn or error plus a reason. Show results to the agent or human. Fix within scope or propose follow-up work by complexity. Discussed giving all extensions the same immutable snapshot and checking for stale writes. Bubble 2 waits for the Hybrid extension-lifecycle fork. Review the parent separately after the fork finishes.",
+    "at": "2026-12-26 20:08 UTC"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Bubble fork",
+  "bubbles": [
+    {
+      "title": "Fork bubble to track",
+      "state": "done",
+      "hint": "fork [N] <name>: parent bubble gets a stable id (track nextId counter, lazy, never reused) + fork (relative path to child); child gets parent {track, bubble: id, title}; child title = bubble title; parent state stays as is",
+      "id": 1
+    },
+    {
+      "title": "When to fork",
+      "state": "done",
+      "hint": "forks build upon a bubble and keep other domains out of the parent so they don't poison its workflow. If, inside a bubble, the human asks for something completely different: fork, either building on the active bubble (fork) or in a different direction. Then treat the child as a fresh track: ask what to do around the new goal, sketch n bubbles, classify all fog (N: text / N:kk..uu)",
+      "id": 2
+    },
+    {
+      "title": "Parent tracks fork",
+      "state": "done",
+      "hint": "child updates flow back to the parent bubble: retitle -> parent renamed, child all done -> parent bubble done. An empty child renders 'all done': only count it finished with >=1 bubble",
+      "id": 3
+    }
+  ],
+  "nextId": 4,
+  "closed": {
+    "at": "2026-10-17T22:28:21.558Z"
+  }
+}

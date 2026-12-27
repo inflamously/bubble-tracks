@@ -1,5 +1,4 @@
-.bubble-tracks/*.json
-!.bubble-tracks/abilities
+.bubble-tracks/.private/
 .bubble-tracks/current
 node_modules/
 *.bak

@@ -1,0 +1,60 @@
+{
+  "title": "Review skim",
+  "bubbles": [
+    {
+      "title": "Reading path",
+      "state": "todo",
+      "id": 1,
+      "hint": "Find the entry point (where the behavior starts), follow the calls, group into domain stops, mark echo (same rule restated in docs) and generated stops as skip. Order by reading, not by risk. Pain: many files, no start, domain switches - like opening a random library book."
+    },
+    {
+      "title": "Rule sources",
+      "state": "todo",
+      "id": 2,
+      "hint": "Written rules: AGENTS.md, tests (assertions), doc comments, fix commits, plus .agents/rules/<group>.md. Load only the groups the diff's stops touch."
+    },
+    {
+      "title": "Rule lifting",
+      "state": "todo",
+      "id": 3,
+      "hint": "Finding -> general rule (e.g. 'every string match is validated at min 3 chars', not 'near-miss prefix needs 3') -> human approves wording -> appended to .agents/rules/<group>.md (several rules per file, grouped like Antigravity). AGENTS.md holds one pointer line so agents follow the rules while writing."
+    },
+    {
+      "title": "Map format",
+      "state": "todo",
+      "id": 4,
+      "hint": "One screen: numbered stops (Entry, Core, Proof, Echo, Generated), each with flags: x rule broken (cites source), ? rule question, blast radius only when wide. The human reads the code themselves in that order."
+    },
+    {
+      "title": "Counting script",
+      "state": "todo",
+      "id": 5,
+      "hint": "Computed, not judged: changed symbols, usage counts, generated/echo detection, tests touched or not. Claude adds the one-line judgment per stop."
+    },
+    {
+      "title": "Test usage",
+      "state": "todo",
+      "id": 6,
+      "hint": "Acceptance example: commit 8e0c302 (near-miss switch). Expected: entry switch in tracks.ts, core near.ts, proof tests, echo HELP/SKILL/fallback/adapters/docs, generated scripts/*.js skipped. Must catch: case-only names slip through isNearMiss (a !== b on lowercased); questions on prefix min length, fork/diverge skipping the check, idea-a/idea-b siblings."
+    },
+    {
+      "title": "Plugin template repo",
+      "state": "todo",
+      "why": "New repo name, packaging and marketplace undecided until the skill works; lives here only because the sandbox mounts just bubble-tracks",
+      "id": 7,
+      "hint": "The skill's home: a repo generalized from bubble-tracks with nearly everything a plugin needs - build.mjs (tsc src -> committed scripts), drift/e2e tests, installer + adapters for other agents, .claude-plugin manifest + marketplace, AGENTS.md rules, sandbox notes. review-skim is its first instance.",
+      "sides": [
+        "plugin-template.json"
+      ]
+    }
+  ],
+  "goal": "A review skill that maps Claude's diff as a reading path (entry point, domain stops, skippable echo/generated stops), flags rule breaks and rule questions per stop, and lifts answers into general rules in .agents/rules/<group>.md that AGENTS.md points to",
+  "guards": [
+    "Sibling tool: don't change the bubble-tracks CLI or skill for it",
+    "A map, not a walk: one screen, no stop-by-stop narration",
+    "A rule is a general principle, never an instance fix; the skill proposes the wording, the human approves",
+    "Domain rules are asked, never assumed",
+    "The script counts, Claude judges: no flag without the evidence it came from"
+  ],
+  "nextId": 8
+}

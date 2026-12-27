@@ -1,0 +1,88 @@
+{
+  "title": "Close track",
+  "origin": {
+    "track": "single-commit.json",
+    "bubble": 1,
+    "title": "Squash everything down to one starting commit (clean history)"
+  },
+  "bubbles": [
+    {
+      "title": "close command",
+      "state": "done",
+      "hint": "close <track>: sets closed {at} on any track, current included (stays current); refuses if already closed; open bubbles keep their state",
+      "id": 1
+    },
+    {
+      "title": "Read-only guard",
+      "state": "done",
+      "hint": "every mutating command (add/insert/remove/move/rename/title/hint/fog/type/fill/done/handoff) refuses: track \"<name>\" is closed (read-only) — fork, diverge or switch to keep working",
+      "id": 2
+    },
+    {
+      "title": "Closed rendering",
+      "state": "done",
+      "hint": "show / tracks / status line mark it 🔒 closed (ascii fallback) instead of prev ‹ active › next",
+      "id": 3
+    },
+    {
+      "title": "Read-only show",
+      "state": "done",
+      "hint": "closed track: show prints what it does today (track line + numbered bubbles with labels and ↳ hints) — no new history",
+      "id": 4
+    },
+    {
+      "title": "Branch off closed",
+      "state": "done",
+      "hint": "fork/diverge from a closed track still work but never write to it (no fork/sides marker); fog gate ignores a closed track",
+      "id": 5
+    },
+    {
+      "title": "Always bubble ids",
+      "state": "done",
+      "hint": "every bubble gets its stable id when created (add/insert); older tracks get ids on load, saved on the next write; close ids everything before it freezes",
+      "id": 6
+    },
+    {
+      "title": "Closed-parent links",
+      "state": "done",
+      "hint": "child of a closed track runs on: done-pop chain and title sync skip the closed parent",
+      "id": 7
+    },
+    {
+      "title": "Close pops parent",
+      "state": "done",
+      "id": 11,
+      "hint": "closing a fork counts as finished: close pops its parent bubble (and on up the chain, like done); done on the parent no longer waits for a closed fork; a closed parent is still skipped"
+    },
+    {
+      "title": "Cascade-close forks",
+      "state": "done",
+      "type": "known-unknown",
+      "hint": "closing a track closes ALL its fork descendants (any state), top down; diverged side tracks stay open; no --force -> refuse and list every track it would close; already closed or missing child -> note, keep cascading; a failing child doesn't stop the rest; re-running close on a closed track cascades to still-open forks; only the top pops its own parent; no --only flag",
+      "id": 8
+    },
+    {
+      "title": "Position in link label",
+      "state": "done",
+      "id": 10,
+      "hint": "fork of / diverged from label: show the linked bubble's current position (looked up by id in the other track), not \"#id\"; fall back to the title when the track or bubble is gone"
+    },
+    {
+      "title": "Tests, help and docs",
+      "state": "done",
+      "hint": "HELP text (src/lib/cli/args.ts close line: cascades to forks, pops parent), SKILL.md command table + fork section (closed fork = finished, close cascades), README CLI block; rebuild JS; tests for #8-#10 already written",
+      "id": 9,
+      "sides": [
+        "command-demo.json"
+      ]
+    }
+  ],
+  "nextId": 12,
+  "handoff": {
+    "note": "#8-#10 done, uncommitted (src/lib/links.ts, src/lib/cli/{tracks,print,bubbles}.ts, rebuilt JS, test/cli.test.js; 43 tests pass). Decisions: closed track counts as finished (isFinished); close pops the top's own parent; close cascades top down to ALL forks (forkTree), side tracks stay open, per-fork failure keeps going + exit 1, re-run close on a closed track picks up open forks; printTrack(file, track, opts) + linkLabel show the linked bubble's live position. Next: #11 docs only (tests already in), then ask the human to commit.",
+    "at": "2026-10-17 10:00 UTC"
+  },
+  "closed": {
+    "at": "2026-10-17T22:28:21.646Z"
+  }
+}
