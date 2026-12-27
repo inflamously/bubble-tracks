@@ -1,10 +1,11 @@
 # 3. Store and IO
 
-Three modules handle everything that touches the disk or another track:
+These modules handle track files and links between tracks.
 
 | File | Job | Used by |
 |---|---|---|
 | `src/lib/store.ts` | find, name, load and save one track | everything |
+| [`src/lib/journaler/`](../src/lib/journaler/transfer.ts) | finish interrupted cross-track moves | CLI startup and `move --to` |
 | `src/lib/hooks/` | read a hook's stdin payload, work out the workspace, pull out target paths | `fog-gate.ts`, `statusline.ts` |
 | `src/lib/links/` | follow fork links between tracks and push changes along them (`finish.ts`, `sync.ts`, `tree.ts`; `follow.ts` is shared) | `cli/*` |
 
@@ -20,10 +21,32 @@ Three modules handle everything that touches the disk or another track:
 - **`findBubblesDir(dir)`** walks up from `dir` until it finds `.bubble-tracks/`, the way git looks for `.git/`. You can run the CLI from any subfolder.
 - **`currentName`** reads `current`. If the file is missing or holds a bad name, it falls back to `track`, the default `track.json`.
 - **`checkName`** only allows `[A-Za-z0-9_-]`. Since a track name becomes a filename, this also prevents path traversal.
-- **`loadTrack`** is `JSON.parse` plus one check that a `bubbles` array exists. That's all the validation there is.
+- **`readTrack`** checks the bubbles array and extension namespaces. It keeps the original file text alongside the track because reading legacy fields can assign IDs in memory. **`loadTrack`** returns just the track.
 - **`findTrack(dir)`** returns one of three results: `null` (no tracks), `{ error }` (the file exists but is unreadable) or `{ track }`. The hooks rely on telling these apart.
 - **`saveTrack`** writes a temp file and then renames it. Readers see either the old file or the new one, never half of each. It doesn't call fsync and doesn't take a lock.
 - **`setCurrent`** is a plain `writeFileSync`, not a temp-file write followed by a rename.
+
+## Recovering a cross-track move
+
+After both tracks pass validation, `move --to` records one pending move in
+`.bubble-tracks/.private/transfer.json`. It writes a temporary file and renames it into place
+before saving the target and then the source. The record holds each track's name, original file
+text and proposed track, including its assigned IDs and extension data. A local process lock
+keeps another transfer or recovery from taking over while the writer is running.
+
+If the process stops, run `bubble show`. The CLI checks both files against the record before
+loading tracks. It skips any completed save, finishes the remaining ones and removes the journal.
+This also works if recovery itself stopped. The CLI never reruns the move or its extensions.
+Only `show`, `status` and `tracks` continue after recovery. Other commands stop so a retry
+cannot silently act on a different bubble at the same position.
+
+If either file has unexpected contents, the CLI preserves both files and the journal. Keep copies
+of all three and compare the conflicting file with the recorded versions before resolving the edit.
+Once both files match their original or proposed versions, `bubble show` can finish recovery.
+
+The two renames are still separate. A direct file reader can see both copies until recovery.
+The journal handles process interruptions. It does not lock unrelated edits or guarantee
+durability across power loss.
 
 ## hooks/: talking to agent hooks
 
@@ -55,4 +78,4 @@ A link is a path relative to the linking file, plus the stable `id` of the bubbl
 - **`linkLabel`** shows where a link points right now (`#3 "Title"`). If the target is gone, it falls back to the title stored in the link.
 - **`closeIfDone`** (`links/close.ts`) closes a track whose bubbles are all done (never an empty one), plus its open forks via `closeForks`, which `close` uses too. `done` calls it on the current track before `popFinishedParents`, so the last `done` closes the track without asking.
 - **`forkTree`** collects every fork below a track, depth-first, and uses a `seen` set to protect against loops. `close` and `closeIfDone` use it to find every track they will close. Side tracks aren't forks, so they're never included.
-- **A change that touches several tracks writes several files**, one `saveTrack` each. Each write is safe on its own, but a crash between two writes can leave one track updated and the other not.
+- **Link updates** still use separate calls to `saveTrack`. Only `move --to` uses the journal.

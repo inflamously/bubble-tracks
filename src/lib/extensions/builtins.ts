@@ -1,9 +1,6 @@
-// Built-in storage handlers in the order the core calls them.
+// The CLI and standalone track storage share the same built-in extensions.
 
-import { updateGitData } from '../git/update.js';
-import { validateGitData } from '../git/validate.js';
-import type { StorageHandlers } from './extensions.types.js';
+import { gitExtension } from '../git/extension.js';
+import type { Extension } from './extensions.types.js';
 
-export const builtInStorage: StorageHandlers = new Map([
-  ['git', { validate: validateGitData, update: updateGitData }],
-]);
+export const builtInExtensions: readonly Extension[] = [gitExtension];

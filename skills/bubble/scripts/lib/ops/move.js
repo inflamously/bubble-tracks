@@ -1,24 +1,25 @@
 // Move bubbles within the track, or to another one.
-import { syncBubbleData } from '../extensions/update.js';
 import { resolveRange, ensureId, isTrackHybrid, startingOwner } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 /** Move a bubble (or N:M block) so it starts at position `to` in the resulting track. The notes that mention a shifted bubble by number follow. */
-export function move(track, spec, to) {
-    const [from, last] = resolveRange(track, spec);
-    const originalOrder = [...track.bubbles];
-    const movedBubbles = track.bubbles.splice(from, last - from + 1);
+export function move(original, spec, to) {
+    const [from, last] = resolveRange(original, spec);
+    const count = last - from + 1;
     const destinationIndex = Number(to) - 1;
-    if (!Number.isInteger(destinationIndex) || destinationIndex < 0 || destinationIndex > track.bubbles.length) {
-        track.bubbles.splice(from, 0, ...movedBubbles); // undo
+    if (!Number.isInteger(destinationIndex) || destinationIndex < 0 || destinationIndex > original.bubbles.length - count) {
         throw new Error(`bad position "${to}"`);
     }
+    const track = structuredClone(original);
+    const originalOrder = [...track.bubbles];
+    const movedBubbles = track.bubbles.splice(from, count);
     track.bubbles.splice(destinationIndex, 0, ...movedBubbles);
     const quoteTitle = (bubble) => `"${bubble.title}"`;
     const newPositionOf = placeAmong(track.bubbles, quoteTitle);
     const updatedMentionCount = renumberMentions(originalOrder, newPositionOf, track.bubbles, track);
     const movedTitles = movedBubbles.map(quoteTitle).join(', ');
     const updateNote = mentionsNote(updatedMentionCount);
-    return `moved ${movedTitles} to ${destinationIndex + 1}${updateNote}`;
+    const message = `moved ${movedTitles} to ${destinationIndex + 1}${updateNote}`;
+    return { track, bubbles: movedBubbles, message };
 }
 /**
  * Who owns a bubble on the track it moves to. A fog nobody has taken stays that way. A user or agent track decides
@@ -38,7 +39,7 @@ function ownerAfterMove(bubble, target) {
  * Bubbles with a fork or side track are refused: those tracks link back here by id.
  * Notes that mention a bubble by number follow it; a bubble that ends up on the other track is named by title and track.
  */
-export function moveTo(source, spec, target, targetName, sourceName) {
+export function moveTo(originalSource, spec, originalTarget, targetName, sourceName) {
     const quoteTitle = (bubble) => `"${bubble.title}"`;
     function assertNoLinkedBubbles(selectedBubbles) {
         const linkedBubbles = selectedBubbles.filter((bubble) => bubble.fork || bubble.sides?.length);
@@ -78,26 +79,18 @@ export function moveTo(source, spec, target, targetName, sourceName) {
         const targetCopies = [...copyByOriginal.values()];
         return renumberMentions(originalOrder, placeOnTarget, targetCopies);
     }
-    const [from, last] = resolveRange(source, spec);
-    const selectedBubbles = source.bubbles.slice(from, last + 1);
-    assertNoLinkedBubbles(selectedBubbles);
-    // Validate both sets of identities before changing either track or its ID counter.
-    const originalOrder = source.bubbles;
-    const nextSource = { ...source, bubbles: [...source.bubbles] };
-    const nextTarget = { ...target, bubbles: [...target.bubbles] };
-    nextSource.bubbles.splice(from, selectedBubbles.length);
-    const copyByOriginal = appendCopiesToTarget(nextTarget, selectedBubbles);
-    if (nextTarget.extensions) {
-        nextTarget.extensions = syncBubbleData(nextTarget, { source, copies: copyByOriginal });
-    }
-    if (nextSource.extensions) {
-        nextSource.extensions = syncBubbleData(nextSource);
-    }
-    Object.assign(source, nextSource);
-    Object.assign(target, nextTarget);
+    const [from, last] = resolveRange(originalSource, spec);
+    assertNoLinkedBubbles(originalSource.bubbles.slice(from, last + 1));
+    const source = structuredClone(originalSource);
+    const target = structuredClone(originalTarget);
+    const originalOrder = [...source.bubbles];
+    const selectedBubbles = source.bubbles.splice(from, last - from + 1);
+    const copyByOriginal = appendCopiesToTarget(target, selectedBubbles);
     const updatesInSource = updateSourceMentions(originalOrder);
     const updatesInCopies = updateCopyMentions(originalOrder, copyByOriginal);
     const movedTitles = selectedBubbles.map(quoteTitle).join(', ');
     const updateNote = mentionsNote(updatesInSource + updatesInCopies);
-    return `moved ${movedTitles} to track "${targetName}"${updateNote}`;
+    const message = `moved ${movedTitles} to track "${targetName}"${updateNote}`;
+    const transfers = Array.from(copyByOriginal, ([original, copy]) => ({ original, copy }));
+    return { source, target, transfers, message };
 }

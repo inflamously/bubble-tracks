@@ -13,7 +13,7 @@ Both are pure in the sense that matters: they never read or write files and neve
 
 ### The contract
 
-Every op has the same shape:
+Most operations follow this pattern.
 
 ```ts
 export function fill(track: Track, addr: Addr, title: string): string
@@ -25,6 +25,16 @@ export function fill(track: Track, addr: Addr, title: string): string
 - **Failure:** `throw new Error(...)` with a message written for the agent to read and act on, like `"X" is done — confirm with the human, then re-run with --force`.
 
 Addresses come from `model.ts`: `resolve(track, addr)` turns `"3"` into index `2`, and `undefined` into the active bubble (the first one that isn't done). `resolveRange` does the same for `N:M`. So "omitted = the active bubble" from SKILL.md is implemented in exactly one place.
+
+The operations that change bubble membership or order use [registry hooks](10-built-in-extensions.md#operations).
+They return proposed changes on deep copies. The original stays unchanged even if an extension rejects the update.
+The CLI passes the result and a writer to the matching hook. The registry calls the writer only after validation.
+
+| Operation | Return value |
+|---|---|
+| `add` (including `insert`) | `{ track, bubble, message }` |
+| `move`, `remove` | `{ track, bubbles, message }` |
+| `moveTo` | `{ source, target, transfers, message }` |
 
 ### The ops
 

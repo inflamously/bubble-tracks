@@ -1,4 +1,4 @@
-// Track mutations: each changes the track in place and returns a short message for the CLI.
+// add, move, moveTo and remove return proposals for the registry. Other operations edit in place.
 // One file per operation; ops that belong together share one.
 export * from './add.js';
 export * from './fog.js';

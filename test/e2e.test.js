@@ -13,6 +13,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(__dirname, '..', 'skills', 'bubble', 'scripts', 'cli', 'bubble.js');
 const CODEX_FOOTER = path.join(path.dirname(CLI), 'codex-statusline.js');
 
+// Stop a real CLI process immediately after one replacement, bypassing its cleanup.
+const INTERRUPT = `
+  const fs = require('node:fs');
+  const stopAfter = process.argv.pop();
+  const rename = fs.renameSync;
+  fs.renameSync = (from, to) => {
+    rename(from, to);
+    if (require('node:path').basename(to) === stopAfter) process.exit(77);
+  };
+  import(require('node:url').pathToFileURL(process.argv[1]));
+`;
+
 /** A temp repo and an empty home, so the user's own abilities never leak in. */
 function session() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-e2e-'));
@@ -20,10 +32,11 @@ function session() {
   const env = { ...process.env, HOME: home, USERPROFILE: home, BUBBLES_ASCII: '', CLAUDE_CODE_SESSION_ID: 'e2e-chat', CODEX_THREAD_ID: '', CLAUDE_CONFIG_DIR: '' };
   const transcript = [];
   /** A test that runs one command, reports its output, and checks the exit code and every pattern. */
-  const step = (args, patterns = [], status = 0) => {
+  const step = (args, patterns = [], status = 0, stopAfter) => {
     const cmd = `bubble ${args.join(' ')}`;
     it(status ? `${cmd} → exit ${status}` : cmd, (t) => {
-      const r = spawnSync(process.execPath, [CLI, '--dir', dir, ...args], { encoding: 'utf8', env });
+      const argv = [CLI, '--dir', dir, ...args];
+      const r = spawnSync(process.execPath, stopAfter ? ['-e', INTERRUPT, ...argv, stopAfter] : argv, { encoding: 'utf8', env });
       const out = (r.stdout + r.stderr).trimEnd();
       transcript.push(`$ ${cmd}\n${out}\n[exit ${r.status}]`);
       for (const line of out.split('\n')) t.diagnostic(line);
@@ -584,6 +597,57 @@ describe('e2e: a development track from sketch to close', () => {
         assert.match(uuid, /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
       }
       assert.deepStrictEqual(fs.readdirSync(path.join(dir, '.git')), []);
+    });
+
+    step(['add', 'Check address', '--at', '2'], [/added bubble "Check address"/, /→ 2 {3}◐ todo {3}Check address/]);
+    it('saves the new bubble at the requested position with its own Git identity', () => {
+      const { bubbles, extensions } = read('shipping');
+      assert.deepStrictEqual(bubbles.map(bubble => bubble.id), [1, 4, 2, 3]);
+      assert.strictEqual(bubbles[1].title, 'Check address');
+      assert.ok(extensions.git.bubbles[4].uuid);
+    });
+
+    step(['move', '2', 'to', '4'], /moved "Check address" to 4/);
+    step(['remove', '4'], /removed "Check address"/);
+    it('drops the removed Git identity without reusing its local ID', () => {
+      const { extensions, nextId } = read('shipping');
+      assert.deepStrictEqual(Object.keys(extensions.git.bubbles), ['1', '2', '3']);
+      assert.strictEqual(nextId, 5);
+    });
+
+    describe('move --to survives an interrupted save and an interrupted recovery', () => {
+      const file = path.join(dir, '.bubble-tracks', 'shipping.json');
+      let original;
+      let uuid;
+      before(() => {
+        original = fs.readFileSync(file, 'utf8');
+        uuid = read('shipping').extensions.git.bubbles[2].uuid;
+      });
+      step(['switch', 'returns'], /resumed track "returns"/);
+      step(['git', 'enable'], /Git mode enabled/);
+      step(['switch', 'shipping'], /resumed track "shipping"/);
+      step(['move', '2', '--to', 'returns'], [], 77, 'transfer.json');
+      step(['show'], [], 77, 'returns.json');
+      it('simulates a separate edit after the destination save', () => {
+        fs.appendFileSync(file, ' ');
+      });
+      step(['show'], /cannot recover .*transfer\.json — track "shipping" changed during the move/, 1);
+      it('preserves the edit until the original is restored', () => {
+        assert.strictEqual(fs.readFileSync(file, 'utf8'), original + ' ');
+        fs.writeFileSync(file, original);
+      });
+      step(['move', '2', '--to', 'returns'], /recovered interrupted move from "shipping" to "returns" — skipped "move"/, 1);
+      it('finishes the first move once and leaves the new bubble 2 in place', () => {
+        assert.deepStrictEqual(read('shipping').bubbles.map(b => b.title), ['Pack order', 'Send package']);
+        assert.deepStrictEqual(read('returns').bubbles.map(b => b.title), ['Check receipt', 'Print label']);
+        assert.strictEqual(read('returns').extensions.git.bubbles[2].uuid, uuid);
+        assert.deepStrictEqual(fs.readdirSync(path.join(dir, '.bubble-tracks', '.private')), []);
+      });
+      step(['move', '2', '--to', 'returns'], [], 77, 'shipping.json');
+      step(['show'], [/recovered interrupted move from "shipping" to "returns"/, /Pack order/]);
+      it('cleans up a completed move without appending another copy', () => {
+        assert.deepStrictEqual(read('returns').bubbles.map(b => b.title), ['Check receipt', 'Print label', 'Send package']);
+      });
     });
 
     describe('Git identities stored as an array', () => {

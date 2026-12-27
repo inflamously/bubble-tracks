@@ -1,9 +1,9 @@
 // Check result fields and JSON before asking each built-in to validate its own data.
 
 import type { Track } from '../model.js';
-import { builtInStorage } from './builtins.js';
+import { builtInExtensions } from './builtins.js';
 import { EXTENSION_NAME, ExtensionStatus } from './extensions.const.js';
-import type { ExtensionResult, StorageHandlers } from './extensions.types.js';
+import type { Extension, ExtensionResult } from './extensions.types.js';
 import { snapshot } from './snapshot.js';
 
 /** Accept plain objects, including those created with a null prototype. */
@@ -65,13 +65,15 @@ export function checkExtensionResult(name: string, result: ExtensionResult): voi
     throw new Error(`Invalid result from extension "${name}" — missing reason`);
   }
 
-  if (result.data !== undefined) {
-    checkExtensionData(name, result.data);
+  for (const data of [result.data, result.sourceData, result.targetData]) {
+    if (data !== undefined) {
+      checkExtensionData(name, data);
+    }
   }
 }
 
 /** Check each entry in track.extensions.<domain>.<fields>, then run the registered validators. */
-export function checkNamespaces(track: Track, handlers: StorageHandlers = builtInStorage): void {
+export function checkNamespaces(track: Track, registered: readonly Extension[] = []): void {
   if (track.extensions === undefined) {
     return;
   }
@@ -80,15 +82,12 @@ export function checkNamespaces(track: Track, handlers: StorageHandlers = builtI
     throw new Error('Invalid track extensions — expected an object');
   }
 
+  const ids = Object.freeze(track.bubbles.map(bubble => bubble.id));
   for (const [name, data] of Object.entries(track.extensions)) {
     checkExtensionData(name, data);
-  }
-
-  for (const [name, storage] of handlers) {
-    const data = track.extensions[name];
-    if (data !== undefined) {
-      const ids = track.bubbles.map(bubble => bubble.id);
-      storage.validate(snapshot(data), Object.freeze(ids));
-    }
+    // Standalone loads and saves have no registry. A missing hook still needs its built-in checks.
+    const validate = registered.find(extension => extension.name === name)?.validate
+      ?? builtInExtensions.find(extension => extension.name === name)?.validate;
+    validate?.(snapshot(data), ids);
   }
 }

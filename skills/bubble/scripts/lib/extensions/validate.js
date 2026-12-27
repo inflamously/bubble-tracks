@@ -1,5 +1,5 @@
 // Check result fields and JSON before asking each built-in to validate its own data.
-import { builtInStorage } from './builtins.js';
+import { builtInExtensions } from './builtins.js';
 import { EXTENSION_NAME, ExtensionStatus } from './extensions.const.js';
 import { snapshot } from './snapshot.js';
 /** Accept plain objects, including those created with a null prototype. */
@@ -54,26 +54,26 @@ export function checkExtensionResult(name, result) {
     if (typeof result.reason !== 'string' || result.reason.trim() === '') {
         throw new Error(`Invalid result from extension "${name}" — missing reason`);
     }
-    if (result.data !== undefined) {
-        checkExtensionData(name, result.data);
+    for (const data of [result.data, result.sourceData, result.targetData]) {
+        if (data !== undefined) {
+            checkExtensionData(name, data);
+        }
     }
 }
 /** Check each entry in track.extensions.<domain>.<fields>, then run the registered validators. */
-export function checkNamespaces(track, handlers = builtInStorage) {
+export function checkNamespaces(track, registered = []) {
     if (track.extensions === undefined) {
         return;
     }
     if (!isObject(track.extensions)) {
         throw new Error('Invalid track extensions — expected an object');
     }
+    const ids = Object.freeze(track.bubbles.map(bubble => bubble.id));
     for (const [name, data] of Object.entries(track.extensions)) {
         checkExtensionData(name, data);
-    }
-    for (const [name, storage] of handlers) {
-        const data = track.extensions[name];
-        if (data !== undefined) {
-            const ids = track.bubbles.map(bubble => bubble.id);
-            storage.validate(snapshot(data), Object.freeze(ids));
-        }
+        // Standalone loads and saves have no registry. A missing hook still needs its built-in checks.
+        const validate = registered.find(extension => extension.name === name)?.validate
+            ?? builtInExtensions.find(extension => extension.name === name)?.validate;
+        validate?.(snapshot(data), ids);
     }
 }

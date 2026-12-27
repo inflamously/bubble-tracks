@@ -52,11 +52,10 @@ test('the skill, fallback and adapters give agents the same title limits as the 
 
 test('fallback.md layout matches the store', () => {
   assert.deepStrictEqual(missing([T.TRACK_DIR + '/', 'current', T.DEFAULT_NAME, 'track.json', '???']), []);
-  const empty = { bubbles: [] };
-  T.add(empty, undefined, { fog: true });
-  assert.deepStrictEqual(empty.bubbles[0], { title: '???', state: 'fog', owner: null, id: 1 });
-  T.setHandoff(empty, 'x');
-  assert.match(empty.handoff.at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/);
+  const { track } = T.add({ bubbles: [] }, undefined, { fog: true });
+  assert.deepStrictEqual(track.bubbles[0], { title: '???', state: 'fog', owner: null, id: 1 });
+  T.setHandoff(track, 'x');
+  assert.match(track.handoff.at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/);
   assert.ok(fallback.includes('`YYYY-MM-DD HH:MM UTC`'));
 });
 
@@ -93,8 +92,7 @@ test('fallback.md teaches the owners as the store writes and reads them', () => 
 
   const started = (ownership) => {
     const track = { ...(ownership && { ownership }), bubbles: [] };
-    T.add(track, 'Check counts');
-    return track.bubbles[0].owner;
+    return T.add(track, 'Check counts').bubble.owner;
   };
   assert.deepStrictEqual([started('user'), started(undefined), started('hybrid')], ['user', 'agent', null]);
   assert.match(field, /`user` on a `user` track, `agent` on a track with no `ownership`, and `null` on a `hybrid` track/);

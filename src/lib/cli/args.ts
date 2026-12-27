@@ -5,14 +5,16 @@ import { parseArgs as parseFlags } from 'node:util';
 import { OWNERSHIPS } from '../model.js';
 import { TITLE_GUIDANCE } from '../ops/rename.js';
 import type { RenderOpts } from '../render/index.js';
+import type { ExtensionRegistry } from '../extensions/index.js';
 
 export type CliOpts = ReturnType<typeof flags>['values'];
 
-/** What every command gets: the repo dir, the parsed options, and how to render. */
+/** The shared registry and the CLI settings for one invocation. */
 export interface Ctx {
   dir: string;
   opts: CliOpts;
   renderOpts: RenderOpts;
+  registry: ExtensionRegistry;
 }
 
 const OPTIONS = {

@@ -53,7 +53,7 @@ function guardWords(track, args, { all, force }) {
     return n === null ? lib.addGuard(track, text) : lib.rewriteGuard(track, n, text);
 }
 /** Run a bubble-level command on the current track (or the --to track); returns an exit code. */
-export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
+export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry }) {
     if (!COMMANDS.includes(cmd))
         throw new Error(`unknown command "${cmd}" — try: help`);
     if (opts.to !== undefined && !TO_COMMANDS.includes(cmd))
@@ -68,6 +68,29 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
     let after; // cross-track follow-up (fork links), run once this track is saved
     let afterPop = ''; // what to do next, when a bubble was popped
     const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
+    function saveAndPrint(track, msg) {
+        if (into)
+            msg += ` — on track "${found.name}"; the current track stays "${lib.currentName(found.bubblesDir)}"`;
+        lib.saveTrack(file, track);
+        const linked = after ? after() : '';
+        printMessage(msg, linked);
+        const starting = cmd === 'approve';
+        printTrack(file, track, { ...renderOpts, humanLedHandover, starting }, cmd === 'guard' || starting, before);
+        if (afterPop && lib.activeBubble(track)) {
+            console.log('');
+            const usageWarning = bubbleUsageWarning(found.name, 'done');
+            if (usageWarning)
+                console.log(usageWarning);
+            console.log(afterPop);
+        }
+    }
+    /** Check the loaded track before dispatch. Only a validated proposal reaches the writer. */
+    function writerFor(message) {
+        if (track.closed) {
+            throw closedError(found.name);
+        }
+        return (updated) => saveAndPrint(updated, message);
+    }
     switch (cmd) {
         case 'show':
         case 'status':
@@ -91,40 +114,42 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
             return 0;
         }
         case 'add':
-            msg = addBubble(track, args, opts.fog, opts.at);
-            break;
         case 'insert': {
-            if (args[0] === 'at')
-                args.shift();
-            const at = needAddr(args, 'insert at N <title> | insert at N ? [why]');
-            msg = addBubble(track, args, opts.fog, at);
-            break;
+            let at = opts.at;
+            if (cmd === 'insert') {
+                args = args.slice(args[0] === 'at' ? 1 : 0);
+                at = needAddr(args, 'insert at N <title> | insert at N ? [why]');
+            }
+            const result = addBubble(track, args, opts.fog, at);
+            registry.onAdd(result, writerFor(result.message));
+            return 0;
         }
         case 'remove':
-        case 'rm':
+        case 'rm': {
             if (!isRange(args[0]))
                 throw new Error('usage: remove N | remove N:M');
             links.checkLinksClosed(file, picked(track, args[0]), { sides: true });
-            msg = lib.remove(track, args[0]);
-            break;
+            const result = lib.remove(track, args[0]);
+            registry.onRemove(result, writerFor(result.message));
+            return 0;
+        }
         case 'move':
         case 'mv': {
             const usage = 'usage: move N to M | move N:M to M | move N:M --to <track>';
-            const spec = args[0];
+            const [spec, ...words] = args;
             if (!isRange(spec))
                 throw new Error(usage);
-            args.shift();
             if (opts.to !== undefined) {
-                if (args.length)
+                if (words.length)
                     throw new Error(usage);
-                return moveBetweenTracks({ dir, source: found, before, spec, targetName: opts.to, renderOpts });
+                return moveBetweenTracks({ dir, source: found, before, spec, targetName: opts.to, renderOpts, registry });
             }
-            if (args[0] === 'to')
-                args.shift();
-            if (!isAddr(args[0]))
+            const to = words[0] === 'to' ? words[1] : words[0];
+            if (!isAddr(to))
                 throw new Error(usage);
-            msg = lib.move(track, spec, args[0]);
-            break;
+            const result = lib.move(track, spec, to);
+            registry.onMove(result, writerFor(result.message));
+            return 0;
         }
         case 'rename': {
             const addr = needAddr(args, 'rename N <title>');
@@ -232,22 +257,8 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts }) {
         default:
             throw new Error(`unknown command "${cmd}" — try: help`);
     }
-    // A closed track is archived: every change above is refused before anything is written.
     if (track.closed)
         throw closedError(found.name);
-    if (into)
-        msg += ` — on track "${found.name}"; the current track stays "${lib.currentName(found.bubblesDir)}"`;
-    lib.saveTrack(file, track);
-    const linked = after ? after() : '';
-    printMessage(msg, linked);
-    const starting = cmd === 'approve';
-    printTrack(file, track, { ...renderOpts, humanLedHandover, starting }, cmd === 'guard' || starting, before);
-    if (afterPop && lib.activeBubble(track)) {
-        console.log('');
-        const usageWarning = bubbleUsageWarning(found.name, 'done');
-        if (usageWarning)
-            console.log(usageWarning);
-        console.log(afterPop);
-    }
+    saveAndPrint(track, msg);
     return 0; // exit 3 is reserved for `show`, so a successful mutation never looks like an error
 }

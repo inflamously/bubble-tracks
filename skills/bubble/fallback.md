@@ -4,6 +4,9 @@ Read this only when the CLI can't run because `node` is missing (exit 127, 9009 
 
 Tell the human once: *"Node isn't available here, so I'm editing the track by hand. Fork, diverge, close, delete and move --to need Node."*
 
+If `.bubble-tracks/.private/transfer.json` exists, a cross-track move is pending. Leave both tracks
+and the journal untouched until `bubble show` can recover the move with Node.
+
 ## The fog gate is on you
 
 Without Node, no hook blocks your edits. Before editing a project file, read the current track, guards and handoff. A draft blocks edits until approval. Active fog blocks edits until the human supplies or approves the outcome (SKILL.md step 4). Track bookkeeping still follows the command rules below.

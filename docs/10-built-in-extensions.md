@@ -1,25 +1,30 @@
 # 10. Built-in extensions
 
 The [extension contract](../src/lib/extensions/extensions.types.ts) gives trusted built-ins a read-only view of a proposed operation.
-The registry is internal. The CLI still calls the Git identity helpers directly.
+The registry is internal. Only an explicit `git enable` adds a Git namespace to a track.
 
 ## Registration
 
-The core creates an [`ExtensionRegistry`](../src/lib/extensions/registry.ts) with an ordered list of built-ins.
+[`main.ts`](../src/lib/cli/main.ts) creates the [registry](../src/lib/extensions/registry.ts) from
+[one list of built-ins](../src/lib/extensions/builtins.ts) and passes it to commands through `Ctx`.
+Standalone loads and saves use the same list to find each extension's optional `validate` function.
+They can check [Git identities](../src/lib/git/extension.ts) without running an operation.
 Each name starts with a lowercase ASCII letter and contains only lowercase letters, digits and hyphens.
 The registry rejects duplicates and requires a synchronous `main(context)` function.
 Each registry keeps its own names and functions. Changing the original list has no effect on dispatch.
 
 ## Operations
 
-Use `context.operation` to identify the function in [ops](../src/lib/ops/index.ts).
-The context contains the proposed state after that function runs and before saving.
+Each [operation](../src/lib/ops/index.ts) below prepares a copy of the input and returns a message with the proposed state.
+The command passes that result and a writer to the matching hook. The hook builds the
+[operation context](../src/lib/extensions/extension-ops.types.ts) and dispatches once.
 
-| Core operation | Context | Example |
-|---|---|---|
-| [`add`](../src/lib/ops/add.ts) | `track`, `bubble` | Both `add` and `insert` call this operation. |
-| [`move`](../src/lib/ops/move.ts) | `track`, `bubbles` | Reorder a range within one track. Local IDs stay the same. |
-| [`moveTo`](../src/lib/ops/move.ts) | `source`, `target`, `transfers` | `move --to` moves a range across tracks. Each pair links an `original` to its destination `copy`. |
+| Core operation | Hook | Context fields | What handlers see |
+|---|---|---|---|
+| [`add`](../src/lib/ops/add.ts) | `onAdd` | `track`, `bubble` | The new bubble from either `add` or `insert`. |
+| [`move`](../src/lib/ops/move.ts) | `onMove` | `track`, `bubbles` | The reordered range with its existing IDs. |
+| [`remove`](../src/lib/ops/remove.ts) | `onRemove` | `track`, `bubbles` | The remaining track and the removed bubbles. |
+| [`moveTo`](../src/lib/ops/move.ts) | `onMoveTo` | `source`, `target`, `transfers` | Both proposed tracks and each `original` paired with its destination `copy`. |
 
 For example, the source may lose bubble 5 while the target gains bubble 12.
 Git can follow the pair across the transfer even when several bubbles have the same title.
@@ -35,23 +40,28 @@ Each handler returns an `ExtensionStatus` and a nonempty `reason`.
 Use `ExtensionStatus.Success`, `ExtensionStatus.Warn` or `ExtensionStatus.Error`.
 Their string values remain `success`, `warn` and `error`.
 A handler can also return `data`, a JSON object that replaces its own namespace.
+For `moveTo`, use `sourceData` and `targetData` to replace the namespace on either or both tracks.
+Omitting a field keeps that side unchanged. The registry rejects an ambiguous `data` field on a transfer.
 The registry copies the reply before calling the next handler. It keys the result by the registered name and ignores extra fields.
-Returning an error reports a result. Throwing or returning an invalid response stops dispatch.
-The core decides how to present the results and must reject failed operations before saving.
+The registry collects error replies and rejects the operation before writing. A thrown exception or an invalid reply stops dispatch immediately.
+A warning allows the operation to continue.
 
 ## Track data
 
 A namespace is one extension’s key under `track.extensions`. For example, Git owns `track.extensions.git`.
-Each built-in supplies two [storage handlers](../src/lib/extensions/builtins.ts).
+The [storage adapter](../src/lib/extensions/storage.ts) runs a built-in's update only where its namespace already exists.
 Its `update` function computes replacement data from a frozen copy of its own data and the local IDs.
 For transfers it can also read its own source data and the pairs of old and new IDs.
 Its `validate` function checks that the proposed data matches the live IDs. It runs on load and before saving too.
 The [core validator](../src/lib/extensions/validate.ts) checks JSON and result fields. Unknown namespaces stay intact.
 
-The core calls [`applyExtensionData(track, results)`](../src/lib/extensions/update.ts) to build a new track from the collected replies.
+The registry calls [`applyExtensionData`](../src/lib/extensions/update.ts) to build each track from the collected replies.
 Omitting `data` leaves that namespace alone. An empty object clears its contents.
 An error result or invalid data rejects the batch. The caller still has the original track.
-Only the core decides when to save. The CLI still uses the Git helpers directly until the operation pipeline is connected.
+The registry checks the final namespaces even when no extension supplied data. For transfers it validates both tracks
+before calling the [writer](../src/lib/cli/move/between-tracks.ts) once. The writer hands the validated tracks
+to the [transfer journaler](3-store-and-io.md#recovering-a-cross-track-move). Recovery reuses those exact
+results so the extension handlers run once and the Git UUIDs stay the same.
 
 For example, the UUID of bubble 7 stays under key `"7"` even when it moves to the first position.
 
@@ -75,4 +85,4 @@ The loader reads older `git: true` tracks with inline UUIDs. It keeps existing I
 and assigns missing IDs before indexing the UUIDs. Reading the track leaves the file untouched.
 Its next save writes the new format and preserves other namespaces.
 
-Run `npm run build` and then `node --test test/extensions.test.js test/extension-data.test.js` to check the contract and storage.
+Run `npm run build` and then `node --test test/extensions.test.js test/extension-data.test.js test/extension-pipeline.test.js` to check the contract, storage and command hooks.

@@ -75,20 +75,28 @@ export function clearCurrent(bubblesDir) {
     }
 }
 // Reading and writing one track file.
-/** Read a track and convert legacy fields in memory without rewriting the file. */
-export function loadTrack(file) {
-    const track = JSON.parse(fs.readFileSync(file, 'utf8'));
+/** Keep the exact input alongside the track. Legacy conversion can assign IDs in memory. */
+export function readTrack(file) {
+    const contents = fs.readFileSync(file, 'utf8');
+    const track = JSON.parse(contents);
     if (!track || !Array.isArray(track.bubbles))
         throw new Error('missing "bubbles" array');
     checkNamespaces(track);
-    return readLegacyGit(readOldFields(track));
+    return { track: readLegacyGit(readOldFields(track)), contents };
+}
+export function loadTrack(file) {
+    return readTrack(file).track;
+}
+export function serializeTrack(track) {
+    checkNamespaces(track);
+    return JSON.stringify(track, null, 2) + '\n';
 }
 /** Atomic write: temp file + rename. */
 export function saveTrack(file, track) {
-    checkNamespaces(track);
+    const contents = serializeTrack(track);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(track, null, 2) + '\n', 'utf8');
+    fs.writeFileSync(tmp, contents, 'utf8');
     fs.renameSync(tmp, file);
 }
 // All of it together: the current track, loaded.
@@ -102,7 +110,7 @@ export function findTrack(dir) {
     if (!fs.existsSync(file))
         return null;
     try {
-        return { file, name, bubblesDir, track: loadTrack(file) };
+        return { file, name, bubblesDir, ...readTrack(file) };
     }
     catch (err) {
         return { file, name, bubblesDir, error: err.message };

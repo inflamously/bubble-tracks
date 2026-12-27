@@ -22,7 +22,7 @@ export function namedTrack(dir, name) {
     if (!bubblesDir || !file || !fs.existsSync(file))
         throw new Error(`no track "${name}" — create it first: create ${name}`);
     try {
-        return { file, name, bubblesDir, track: lib.loadTrack(file) };
+        return { file, name, bubblesDir, ...lib.readTrack(file) };
     }
     catch (err) {
         throw new Error(`invalid ${file}: ${err.message}`);

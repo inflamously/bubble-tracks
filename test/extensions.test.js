@@ -63,6 +63,21 @@ test('replacing a handler after registration leaves the registered function inta
   assert.deepEqual(registry.dispatch(mockBubbleTrack()).get('git'), success);
 });
 
+test('the registry captures the validator and runs it once for its namespace', () => {
+  const calls = [];
+  const extension = {
+    name: 'audit',
+    main: () => ({ ...success, data: { count: 1 } }),
+    validate: data => calls.push(data.count),
+  };
+  const registry = new ExtensionRegistry([extension]);
+  extension.validate = assert.fail;
+
+  registry.onAdd(mockBubbleTrack(), () => calls.push('write'));
+
+  assert.deepEqual(calls, [1, 'write']);
+});
+
 test('dispatch preserves registration order even if the caller reorders the list', () => {
   const calls = [];
   const extensions = ['git', 'audit'].map(name => ({

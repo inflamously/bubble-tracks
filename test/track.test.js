@@ -4,6 +4,9 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as T from '../skills/bubble/scripts/lib/index.js';
+import { ExtensionRegistry } from '../skills/bubble/scripts/lib/extensions/index.js';
+import { gitExtension } from '../skills/bubble/scripts/lib/git/extension.js';
+import { snapshot } from '../skills/bubble/scripts/lib/extensions/snapshot.js';
 import { enableGit } from '../skills/bubble/scripts/lib/git/identity.js';
 
 const sample = () => ({
@@ -84,23 +87,73 @@ test('addressing: N, active, errors', () => {
 });
 
 test('add at end, at position, fog, errors', () => {
-  const t = { title: 'P', bubbles: [] };
-  T.add(t, 'A');
-  T.add(t, undefined, { fog: true });
-  T.add(t, 'Zero', { at: 1 });
+  const first = T.add({ title: 'P', bubbles: [] }, 'A');
+  const fog = T.add(first.track, undefined, { fog: true });
+  const { track: t } = T.add(fog.track, 'Zero', { at: 1 });
   assert.deepStrictEqual(t.bubbles.map((b) => b.title), ['Zero', 'A', '???']);
   assert.throws(() => T.add(t, ''), /needs a title/);
   assert.throws(() => T.add(t, 'x', { at: 9 }), /bad position/);
+});
+
+test('add updates Git identities only on the returned track', () => {
+  const original = snapshot({ bubbles: [], extensions: { git: { bubbles: {} } } });
+
+  const proposal = T.add(original, 'Check input');
+  const registry = new ExtensionRegistry([gitExtension]);
+  let saved;
+  registry.onAdd(proposal, updated => { saved = updated; });
+
+  assert.ok(saved.extensions.git.bubbles[proposal.bubble.id].uuid);
+  assert.deepStrictEqual(proposal.track.extensions.git.bubbles, {});
+  assert.deepStrictEqual(original.extensions.git.bubbles, {});
+});
+
+test('add returns the inserted bubble with its new local ID even when titles match', () => {
+  const original = { bubbles: [{ id: 1, title: 'Check input', state: 'todo', owner: 'agent' }], nextId: 7 };
+  const { track, bubble } = T.add(original, 'Check input', { at: 1 });
+
+  assert.strictEqual(bubble, track.bubbles[0]);
+  assert.strictEqual(bubble.id, 7);
+  assert.strictEqual(track.nextId, 8);
+  assert.strictEqual(original.nextId, 7);
+});
+
+test('insert renumbers nested notes only on the proposed track', () => {
+  const original = snapshot({
+    bubbles: [{ id: 1, title: 'Check input', state: 'todo', owner: 'agent', hints: ['see bubble 1'] }],
+    handoff: { note: 'resume bubble 1', at: 'now' },
+  });
+
+  const { track } = T.add(original, 'Read input', { at: 1 });
+
+  assert.deepStrictEqual(track.bubbles[1].hints, ['see bubble 2']);
+  assert.strictEqual(track.handoff.note, 'resume bubble 2');
+  assert.deepStrictEqual(original.bubbles[0].hints, ['see bubble 1']);
+  assert.strictEqual(original.handoff.note, 'resume bubble 1');
+});
+
+test('a failed extension update leaves the original track unchanged', () => {
+  const original = {
+    bubbles: [{ id: 1, title: 'Check input', state: 'todo', owner: 'agent', hints: ['see bubble 1'] }],
+    nextId: 2,
+    extensions: { git: { bubbles: [] } },
+  };
+  const before = structuredClone(original);
+
+  const proposal = T.add(original, 'Read input', { at: 1 });
+  const registry = new ExtensionRegistry([gitExtension]);
+  assert.throws(() => registry.onAdd(proposal, assert.fail), /extensions\.git\.bubbles must be an object/);
+  assert.deepStrictEqual(original, before);
 });
 
 const five = () => ({ title: 'P', bubbles: ['A', 'B', 'C', 'D', 'E'].map((title) => ({ title, state: 'todo' })) });
 const titles = (t) => t.bubbles.map((b) => b.title).join('');
 
 test('move: single bubble and block, position in the resulting track', () => {
-  const t = five();
-  T.move(t, '2', '5');
+  let t = five();
+  t = T.move(t, '2', '5').track;
   assert.strictEqual(titles(t), 'ACDEB');
-  T.move(t, '1:2', '3');
+  t = T.move(t, '1:2', '3').track;
   assert.strictEqual(titles(t), 'DEACB');
   assert.throws(() => T.move(t, '1', '9'), /bad position/);
   assert.strictEqual(titles(t), 'DEACB', 'failed move leaves the track untouched');
@@ -108,11 +161,12 @@ test('move: single bubble and block, position in the resulting track', () => {
 });
 
 test('moveTo: block goes to the end of the target with new ids; linked bubbles stay', () => {
-  const t = five();
-  t.bubbles[1].hints = ['b note'];
-  t.bubbles[2].state = 'done';
-  const target = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1 }], nextId: 2 };
-  assert.strictEqual(T.moveTo(t, '2:3', target, 'other'), 'moved "B", "C" to track "other"');
+  const original = five();
+  original.bubbles[1].hints = ['b note'];
+  original.bubbles[2].state = 'done';
+  const other = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1 }], nextId: 2 };
+  const { source: t, target, message } = T.moveTo(original, '2:3', other, 'other');
+  assert.strictEqual(message, 'moved "B", "C" to track "other"');
   assert.strictEqual(titles(t), 'ADE');
   assert.deepStrictEqual(target.bubbles.slice(1), [
     { title: 'B', state: 'todo', owner: 'agent', id: 2, hints: ['b note'] },
@@ -126,56 +180,64 @@ test('moveTo: block goes to the end of the target with new ids; linked bubbles s
 });
 
 test('mentions: "bubble N" in the notes follows its bubble through insert, move and remove', () => {
-  const t = five();
+  let t = five();
   t.bubbles[0].hints = ['feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9'];
   t.bubbles[4].why = 'bubble 4 and 2 tests decide it';
   t.bubbles[4].findings = ['bubble 1 has the parser — src/parse.ts'];
   t.guards = ['no edits before bubble 3 is done'];
   t.handoff = { note: 'next: ask about bubble 2', at: 'now' };
-  assert.strictEqual(T.add(t, 'New one', { at: 2 }), 'added bubble "New one"\nupdated 9 "bubble N" mentions in the notes');
+  const inserted = T.add(t, 'New one', { at: 2 });
+  assert.strictEqual(inserted.message, 'added bubble "New one"\nupdated 9 "bubble N" mentions in the notes');
+  t = inserted.track;
   assert.deepStrictEqual(t.bubbles[0].hints, ['feeds bubble 5; see Bubbles 3, 4 and 6, bubble 3:4 and bubble 9']); // 9 names no bubble
   assert.strictEqual(t.bubbles[5].why, 'bubble 5 and 2 tests decide it'); // after the singular, "and 2" counts something else
   assert.deepStrictEqual(t.bubbles[5].findings, ['bubble 1 has the parser — src/parse.ts']);
   assert.deepStrictEqual(t.guards, ['no edits before bubble 4 is done']);
   assert.strictEqual(t.handoff.note, 'next: ask about bubble 3');
-  assert.strictEqual(T.add(t, 'Last one'), 'added bubble "Last one"', 'an add at the end shifts nothing');
-  T.remove(t, '7');
-  T.remove(t, '2');
+  const appended = T.add(t, 'Last one');
+  assert.strictEqual(appended.message, 'added bubble "Last one"', 'an add at the end shifts nothing');
+  t = appended.track;
+  t = T.remove(t, '7').track;
+  t = T.remove(t, '2').track;
   assert.deepStrictEqual(t.bubbles[0].hints, ['feeds bubble 4; see Bubbles 2, 3 and 5, bubble 2:3 and bubble 9']);
 
-  assert.match(T.move(t, '4', '1'), /^moved "D" to 1\nupdated 9 "bubble N" mentions in the notes$/);
+  const moved = T.move(t, '4', '1');
+  t = moved.track;
+  assert.match(moved.message, /^moved "D" to 1\nupdated 9 "bubble N" mentions in the notes$/);
   assert.deepStrictEqual(t.bubbles[1].hints, ['feeds bubble 1; see Bubbles 3, 4 and 5, bubble 3:4 and bubble 9']);
   assert.strictEqual(t.handoff.note, 'next: ask about bubble 3');
   assert.throws(() => T.move(t, '1', '9'), /bad position/);
   assert.strictEqual(t.handoff.note, 'next: ask about bubble 3', 'a refused move rewrites nothing');
 
-  assert.strictEqual(T.remove(t, '3'), 'removed "B"\nupdated 7 "bubble N" mentions in the notes');
+  const removed = T.remove(t, '3');
+  t = removed.track;
+  assert.strictEqual(removed.message, 'removed "B"\nupdated 7 "bubble N" mentions in the notes');
   assert.deepStrictEqual(t.bubbles[1].hints, ['feeds bubble 1; see Bubbles "B" (removed), 3 and 4, bubble "B" (removed):3 and bubble 9']);
   assert.strictEqual(t.handoff.note, 'next: ask about bubble "B" (removed)');
   assert.deepStrictEqual(t.guards, ['no edits before bubble 3 is done']);
-  T.move(t, '1', '4');
+  t = T.move(t, '1', '4').track;
   assert.strictEqual(t.handoff.note, 'next: ask about bubble "B" (removed)', 'a named bubble is no mention any more');
 });
 
 test('mentions: moveTo names a bubble that ends up on the other track by title and track', () => {
-  const t = five();
-  t.bubbles[0].hints = ['after bubble 2, before bubble 4'];
-  t.bubbles[1].hints = ['needs bubble 1 and bubble 3'];
-  t.bubbles[2].hints = ['plain'];
-  const target = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1, hints: ['bubble 1 is this one'] }], nextId: 2 };
-  assert.strictEqual(T.moveTo(t, '2:3', target, 'other', 'main'), 'moved "B", "C" to track "other"\nupdated 3 "bubble N" mentions in the notes');
+  const original = five();
+  original.bubbles[0].hints = ['after bubble 2, before bubble 4'];
+  original.bubbles[1].hints = ['needs bubble 1 and bubble 3'];
+  original.bubbles[2].hints = ['plain'];
+  const other = { title: 'O', bubbles: [{ title: 'X', state: 'todo', id: 1, hints: ['bubble 1 is this one'] }], nextId: 2 };
+  const { source: t, target, message } = T.moveTo(original, '2:3', other, 'other', 'main');
+  assert.strictEqual(message, 'moved "B", "C" to track "other"\nupdated 3 "bubble N" mentions in the notes');
   assert.deepStrictEqual(t.bubbles[0].hints, ['after bubble "B" (now on track "other"), before bubble 2']);
   assert.deepStrictEqual(target.bubbles[1].hints, ['needs bubble "A" (on track "main") and bubble 3']);
   assert.deepStrictEqual(target.bubbles[0].hints, ['bubble 1 is this one'], 'the target\'s own notes stay');
   t.bubbles[1].hints = ['after bubble 1'];
-  T.moveTo(t, '2', target, 'other');
-  assert.deepStrictEqual(target.bubbles[3].hints, ['after bubble "A" (on the track it came from)']);
+  const next = T.moveTo(t, '2', target, 'other');
+  assert.deepStrictEqual(next.target.bubbles[3].hints, ['after bubble "A" (on the track it came from)']);
 });
 
 test('remove: single and range', () => {
-  const t = five();
-  T.remove(t, '2');
-  T.remove(t, '2:3');
+  let t = T.remove(five(), '2').track;
+  t = T.remove(t, '2:3').track;
   assert.strictEqual(titles(t), 'AE');
   assert.throws(() => T.remove(t, '3:2'), /bad bubble range/);
 });
@@ -283,16 +345,21 @@ test('fill is fog-only; rename is for planned bubbles', () => {
 });
 
 test('a title that is not 2–4 words warns, and the command still runs', () => {
-  const t = { title: 'T', bubbles: [] };
+  const empty = { title: 'T', bubbles: [] };
   const note = (n) => new RegExp(`\\(⚠ ${n} words? — a title is 2–4 words; details go in a hint\\)$`);
-  assert.strictEqual(T.add(t, 'Parse input'), 'added bubble "Parse input"');
-  assert.strictEqual(T.add(t, 'Parse the input file'), 'added bubble "Parse the input file"');
-  assert.match(T.add(t, 'Parse'), note(1));
-  assert.match(T.add(t, 'Parse the whole input file'), note(5));
-  assert.strictEqual(t.bubbles.length, 4);
-  assert.match(T.rename(t, '1', 'Parser'), note(1));
-  assert.strictEqual(t.bubbles[0].title, 'Parser');
-  assert.strictEqual(T.add(t, undefined, { fog: true, why: 'unsaid' }), 'added fog "???" — why: unsaid'); // fog has no title yet
+  const twoWords = T.add(empty, 'Parse input');
+  const fourWords = T.add(twoWords.track, 'Parse the input file');
+  const tooShort = T.add(fourWords.track, 'Parse');
+  const tooLong = T.add(tooShort.track, 'Parse the whole input file');
+  assert.strictEqual(twoWords.message, 'added bubble "Parse input"');
+  assert.strictEqual(fourWords.message, 'added bubble "Parse the input file"');
+  assert.match(tooShort.message, note(1));
+  assert.match(tooLong.message, note(5));
+  assert.strictEqual(tooLong.track.bubbles.length, 4);
+  assert.match(T.rename(tooLong.track, '1', 'Parser'), note(1));
+  assert.strictEqual(tooLong.track.bubbles[0].title, 'Parser');
+  const { track: t, message } = T.add(tooLong.track, undefined, { fog: true, why: 'unsaid' });
+  assert.strictEqual(message, 'added fog "???" — why: unsaid'); // fog has no title yet
   T.setBoundary(t, '5', 'src/a.ts');
   assert.match(T.fill(t, '5', 'Pick one of the two formats'), note(6));
   assert.strictEqual(t.bubbles[4].state, 'todo');
@@ -300,17 +367,20 @@ test('a title that is not 2–4 words warns, and the command still runs', () => 
 });
 
 test('bubble titles allow 30 characters and keep the full text when the CLI warns', () => {
-  const track = { bubbles: [] };
   const limit = 'Validate configuration setting';
   const longer = limit + 's';
   const warning = /⚠ 31 characters — use 2–4 words and at most 30 characters/;
-  assert.strictEqual(T.add(track, limit), `added bubble "${limit}"`);
-  assert.match(T.add(track, longer), warning);
-  assert.match(T.add(track, longer, { at: '1' }), warning);
+  const allowed = T.add({ bubbles: [] }, limit);
+  const appended = T.add(allowed.track, longer);
+  const inserted = T.add(appended.track, longer, { at: '1' });
+  assert.strictEqual(allowed.message, `added bubble "${limit}"`);
+  assert.match(appended.message, warning);
+  assert.match(inserted.message, warning);
+  let track = inserted.track;
   assert.match(T.rename(track, '2', longer), warning);
-  T.add(track, undefined, { fog: true });
+  track = T.add(track, undefined, { fog: true }).track;
   assert.match(T.fill(track, '4', longer), warning);
-  T.add(track, undefined, { fog: true });
+  track = T.add(track, undefined, { fog: true }).track;
   assert.match(T.setPrediction(track, '5', longer), warning);
   assert.match(T.fill(track, '5'), warning);
   assert.ok(track.bubbles.every(bubble => bubble.title === longer));
@@ -416,11 +486,10 @@ test('list: a bubble whose notes are left out keeps its head line', () => {
 });
 
 test('boundary: follows "bubble N" mentions, and moves to another track', () => {
-  const t = { title: 'T', bubbles: [{ title: 'A', state: 'todo', boundary: 'the files of bubble 2' }, { title: 'B', state: 'todo' }] };
-  T.add(t, 'New one', { at: 1 });
+  const original = { title: 'T', bubbles: [{ title: 'A', state: 'todo', boundary: 'the files of bubble 2' }, { title: 'B', state: 'todo' }] };
+  const { track: t } = T.add(original, 'New one', { at: 1 });
   assert.strictEqual(t.bubbles[1].boundary, 'the files of bubble 3');
-  const target = { title: 'O', bubbles: [] };
-  T.moveTo(t, '2:3', target, 'other');
+  const { target } = T.moveTo(t, '2:3', { title: 'O', bubbles: [] }, 'other');
   assert.strictEqual(target.bubbles[0].boundary, 'the files of bubble 2');
 });
 

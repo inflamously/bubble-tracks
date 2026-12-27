@@ -3,7 +3,7 @@
 import * as fs from 'node:fs';
 import * as lib from '../index.js';
 
-export type LoadedTrack = lib.Found & { track: lib.Track };
+export type LoadedTrack = lib.Found & { track: lib.Track; contents: string };
 
 export function currentTrack(dir: string): LoadedTrack {
   const found = lib.findTrack(dir);
@@ -24,7 +24,7 @@ export function namedTrack(dir: string, name: string): LoadedTrack {
   const file = bubblesDir && lib.trackPath(bubblesDir, name);
   if (!bubblesDir || !file || !fs.existsSync(file)) throw new Error(`no track "${name}" — create it first: create ${name}`);
   try {
-    return { file, name, bubblesDir, track: lib.loadTrack(file) };
+    return { file, name, bubblesDir, ...lib.readTrack(file) };
   } catch (err) {
     throw new Error(`invalid ${file}: ${(err as Error).message}`);
   }

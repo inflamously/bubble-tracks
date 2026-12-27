@@ -1,6 +1,8 @@
 // Move a range from the current track to the end of another track with move --to.
 
 import * as lib from '../../index.js';
+import { saveTransfer } from '../../journaler/transfer.js';
+import type { Ctx } from '../args.js';
 import { closedError, namedTrack, type LoadedTrack } from '../current-track.js';
 import { printMessage, printTrack, printTrackLine, type TrackSnapshot } from '../print.js';
 
@@ -11,24 +13,30 @@ interface Transfer {
   spec: string;
   targetName: string;
   renderOpts: lib.RenderOpts;
+  registry: Ctx['registry'];
 }
 
-export function moveBetweenTracks({ dir, source, before, spec, targetName, renderOpts }: Transfer): number {
+export function moveBetweenTracks({ dir, source, before, spec, targetName, renderOpts, registry }: Transfer): number {
   const target = namedTrack(dir, targetName);
-  if (target.file === source.file) throw new Error(`"${target.name}" is the current track — use: move N to M`);
+  if (target.name.toLowerCase() === source.name.toLowerCase()) {
+    throw new Error(`"${target.name}" is the current track — use: move N to M`);
+  }
   if (target.track.closed) throw closedError(target.name);
-
-  const message = lib.moveTo(source.track, spec, target.track, target.name, source.name);
-  // A malformed target can fail to render. Check it before writing either file.
-  const targetLine = lib.render(target.track, renderOpts);
   if (source.track.closed) throw closedError(source.name);
 
-  // An interruption between saves can duplicate bubbles but must never lose them.
-  lib.saveTrack(target.file, target.track);
-  lib.saveTrack(source.file, source.track);
+  const result = lib.moveTo(source.track, spec, target.track, target.name, source.name);
+  registry.onMoveTo(result, (nextSource, nextTarget) => {
+    // A malformed target can fail to render. Check it before writing either file.
+    const targetLine = lib.render(nextTarget, renderOpts);
 
-  printMessage(message);
-  printTrackLine(targetLine, 'standalone');
-  printTrack(source.file, source.track, renderOpts, false, before);
+    saveTransfer(source.bubblesDir, {
+      source: { name: source.name, before: source.contents, after: nextSource },
+      target: { name: target.name, before: target.contents, after: nextTarget },
+    });
+
+    printMessage(result.message);
+    printTrackLine(targetLine, 'standalone');
+    printTrack(source.file, nextSource, renderOpts, false, before);
+  });
   return 0;
 }

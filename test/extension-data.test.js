@@ -6,8 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { applyExtensionData, ExtensionRegistry, ExtensionStatus } from '../skills/bubble/scripts/lib/extensions/index.js';
-import { syncBubbleData } from '../skills/bubble/scripts/lib/extensions/update.js';
+import { storageExtension } from '../skills/bubble/scripts/lib/extensions/storage.js';
 import { checkNamespaces } from '../skills/bubble/scripts/lib/extensions/validate.js';
+import { gitExtension } from '../skills/bubble/scripts/lib/git/extension.js';
 import { loadTrack, saveTrack, remove, moveTo } from '../skills/bubble/scripts/lib/index.js';
 
 const success = { status: ExtensionStatus.Success, reason: 'Recorded' };
@@ -142,9 +143,12 @@ test('removing a bubble clears its identity without editing the old namespace', 
   const identities = Object.freeze({ 1: Object.freeze({ uuid }) });
   const track = { bubbles: [bubble], extensions: { git: Object.freeze({ bubbles: identities }) } };
 
-  remove(track, 1);
+  const removed = remove(track, 1);
+  const registry = new ExtensionRegistry([gitExtension]);
+  let saved;
+  registry.onRemove(removed, updated => { saved = updated; });
 
-  assert.deepEqual(track.extensions.git.bubbles, {});
+  assert.deepEqual(saved.extensions.git.bubbles, {});
   assert.deepEqual(identities, { 1: { uuid } });
 });
 
@@ -152,10 +156,13 @@ test('a transfer leaves unrelated namespaces on their own tracks', () => {
   const source = { bubbles: [bubble], extensions: { git: { bubbles: { 1: { uuid } } }, labels: { size: 'A4' } } };
   const target = { nextId: 5, bubbles: [], extensions: { git: { bubbles: {} }, labels: { size: 'A3' } } };
 
-  moveTo(source, 1, target, 'other');
+  const proposal = moveTo(source, 1, target, 'other');
+  const registry = new ExtensionRegistry([gitExtension]);
+  let saved;
+  registry.onMoveTo(proposal, (source, target) => { saved = { source, target }; });
 
-  assert.deepEqual(source.extensions.labels, { size: 'A4' });
-  assert.deepEqual(target.extensions.labels, { size: 'A3' });
+  assert.deepEqual(saved.source.extensions.labels, { size: 'A4' });
+  assert.deepEqual(saved.target.extensions.labels, { size: 'A3' });
 });
 
 test('the core refuses an identity indexed by position instead of local ID', () => {
@@ -164,6 +171,12 @@ test('the core refuses an identity indexed by position instead of local ID', () 
   const results = dispatch(track, [{ name: 'git', main: () => ({ ...success, data }) }]);
 
   assert.throws(() => applyExtensionData(track, results), /identity for bubble ID 7/);
+});
+
+test('standalone loading checks the Git namespace without a registry', t => {
+  const file = trackFile(t, { bubbles: [bubble], extensions: { git: { bubbles: {} } } });
+
+  assert.throws(() => loadTrack(file), /identity for bubble ID 1/);
 });
 
 test('two bubbles cannot share a stored Git UUID', t => {
@@ -179,7 +192,9 @@ test('a UUID collision on transfer leaves both tracks unchanged', () => {
   const target = structuredClone({ ...source, nextId: 2 });
   const before = structuredClone({ source, target });
 
-  assert.throws(() => moveTo(source, 1, target, 'other'), /Duplicate Git UUID/);
+  const proposal = moveTo(source, 1, target, 'other');
+  const registry = new ExtensionRegistry([gitExtension]);
+  assert.throws(() => registry.onMoveTo(proposal, assert.fail), /Duplicate Git UUID/);
   assert.deepEqual({ source, target }, before);
 });
 
@@ -199,7 +214,7 @@ test('validation only reads the registered extension’s data and live IDs', () 
     received = { data, ids };
   }
 
-  checkNamespaces(track, new Map([['labels', { validate }]]));
+  checkNamespaces(track, [{ name: 'labels', main: assert.fail, validate }]);
 
   assert.deepEqual(received, { data: { sizes: ['A4'] }, ids: [1] });
 });
@@ -210,21 +225,22 @@ test('a validator cannot change nested data', () => {
     data.sizes.push('A3');
   }
 
-  assert.throws(() => checkNamespaces(track, new Map([['labels', { validate }]])), TypeError);
+  assert.throws(() => checkNamespaces(track, [{ name: 'labels', main: assert.fail, validate }]), TypeError);
 });
 
 test('transfer updates only see their own data from each track', () => {
   const copy = { ...bubble, id: 8 };
-  const source = { bubbles: [bubble], extensions: { labels: { size: 'A4' }, audit: { count: 1 } } };
+  const source = { bubbles: [], extensions: { labels: { size: 'A4' }, audit: { count: 1 } } };
   const target = { bubbles: [copy], extensions: { labels: { size: 'A3' }, audit: { count: 2 } } };
-  const transfer = { source, copies: new Map([[bubble, copy]]) };
+  const transfers = [{ original: bubble, copy }];
   let received;
   function update(input) {
     received = input;
     return input.data;
   }
 
-  syncBubbleData(target, transfer, new Map([['labels', { update, validate() {} }]]));
+  const registry = new ExtensionRegistry([storageExtension('labels', { update, validate() {} })]);
+  registry.dispatch({ operation: 'moveTo', source, target, transfers });
 
   assert.deepEqual(received, {
     data: { size: 'A3' },
@@ -237,14 +253,16 @@ test('transfer updates only see their own data from each track', () => {
 test('an update cannot change the source data of a transfer', () => {
   const source = { bubbles: [bubble], extensions: { labels: { sizes: ['A4'] } } };
   const target = { bubbles: [bubble], extensions: { labels: {} } };
-  const transfer = { source, copies: new Map([[bubble, bubble]]) };
+  const transfers = [{ original: bubble, copy: bubble }];
   function update(input) {
-    input.source.sizes.push('A3');
+    if (input.source) {
+      input.source.sizes.push('A3');
+    }
     return input.data;
   }
 
-  const handlers = new Map([['labels', { update, validate() {} }]]);
-  assert.throws(() => syncBubbleData(target, transfer, handlers), TypeError);
+  const registry = new ExtensionRegistry([storageExtension('labels', { update, validate() {} })]);
+  assert.throws(() => registry.dispatch({ operation: 'moveTo', source, target, transfers }), TypeError);
 });
 
 test('a rejected replacement leaves the original data intact', () => {
@@ -254,8 +272,8 @@ test('a rejected replacement leaves the original data intact', () => {
       throw new Error('Unsupported size');
     }
   }
-  const handlers = new Map([['labels', { update: () => ({ size: 'A3' }), validate }]]);
+  const registry = new ExtensionRegistry([storageExtension('labels', { update: () => ({ size: 'A3' }), validate })]);
 
-  assert.throws(() => syncBubbleData(track, undefined, handlers), /Unsupported size/);
+  assert.throws(() => registry.onAdd({ track, bubble, message: 'added' }, assert.fail), /Unsupported size/);
   assert.deepEqual(track.extensions.labels, { size: 'A4' });
 });

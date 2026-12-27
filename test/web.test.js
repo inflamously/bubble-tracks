@@ -81,6 +81,28 @@ test('the browser CLI checks its own filesystem before requesting a Git UUID', (
   assert.match(track.extensions.git.bubbles[track.bubbles[0].id].uuid, /^[a-f0-9-]{36}$/);
 });
 
+test('the browser CLI finishes a move interrupted after the destination save', () => {
+  const web = bubbleWeb.createMachine();
+  for (const command of [['create', 'other'], ['init', 'Demo'], ['add', 'Print label']]) {
+    assert.strictEqual(web.bubble(command).code, 0);
+  }
+  const rename = web.fs.renameSync;
+  web.fs.renameSync = (from, to) => {
+    rename(from, to);
+    if (to.endsWith('/other.json')) throw new Error('interrupted');
+  };
+  const interrupted = web.bubble(['move', '1', '--to', 'other']);
+  assert.strictEqual(interrupted.code, 1);
+  assert.match(interrupted.out[0].text, /interrupted/);
+  web.fs.renameSync = rename;
+
+  const recovered = web.bubble(['show']);
+  assert.strictEqual(recovered.code, 0);
+  assert.match(recovered.out[0].text, /recovered interrupted move/);
+  const titles = name => JSON.parse(web.fs.readFileSync(`.bubble-tracks/${name}.json`)).bubbles.map(b => b.title);
+  assert.deepStrictEqual([titles('track'), titles('other')], [[], ['Print label']]);
+});
+
 test('parseStory: scenes with captions, commands and notes', () => {
   const { parseStory } = story;
   const scenes = parseStory('# Demo\n\nintro\n\n## 1. Sketch\n\n> human: plan `it`\n\n```\nbubble add A\nls\n```\n\nA note\nthat wraps.\n');
