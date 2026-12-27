@@ -32,15 +32,18 @@ interface RemoveContext extends OperationContext {
   bubbles: Bubble[];
 }
 
-/** moveTo() assigns new local IDs, so keep each original paired with its copy. */
+/** The proposed tracks contain the bubble data. Transfers map old IDs to new ones. */
 export interface MoveToContext extends OperationContext {
   operation: 'moveTo';
   source: Track;
   target: Track;
-  transfers: { original: Bubble; copy: Bubble }[];
+  transfers: ops.BubbleTransfer[];
 }
 
 export type TrackOperation = AddContext | MoveContext | RemoveContext;
 export type TrackSnapshot = DeepReadonly<Track>;
+export type AddSnapshot = DeepReadonly<AddContext>;
+export type MoveSnapshot = DeepReadonly<MoveContext>;
+export type RemoveSnapshot = DeepReadonly<RemoveContext>;
 export type TransferSnapshot = DeepReadonly<MoveToContext>;
-export type ExtensionContext = DeepReadonly<TrackOperation> | TransferSnapshot;
+export type ExtensionContext = AddSnapshot | MoveSnapshot | RemoveSnapshot | TransferSnapshot;

@@ -1,6 +1,7 @@
 // Bubble-level commands: act on the current track (show, add, insert, remove, move, own, fog, fill, done, approve, ...),
 // or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
 
+import type { ExtensionResults } from '../extensions/index.js';
 import * as lib from '../index.js';
 import { enableGit } from '../git/identity.js';
 import * as links from '../links/index.js';
@@ -8,7 +9,7 @@ import { isAddr, isRange, needAddr, type Ctx } from './args.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
 import { closedError, currentTrack, namedTrack } from './current-track.js';
 import { moveBetweenTracks } from './move/between-tracks.js';
-import { printGuards, printMessage, printTrack, snapshotTrack } from './print.js';
+import { printGuards, printMessage, printTrack, renderExtensionMessages, snapshotTrack } from './print.js';
 
 export { currentTrack };
 
@@ -79,11 +80,11 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
   let afterPop = ''; // what to do next, when a bubble was popped
   const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
 
-  function saveAndPrint(track: lib.Track, msg: string): void {
+  function saveAndPrint(track: lib.Track, msg: string, extensionMessages = ''): void {
     if (into) msg += ` — on track "${found.name}"; the current track stays "${lib.currentName(found.bubblesDir)}"`;
     lib.saveTrack(file, track);
     const linked = after ? after() : '';
-    printMessage(msg, linked);
+    printMessage(msg, [linked, extensionMessages].filter(Boolean).join('\n'));
     const starting = cmd === 'approve';
     printTrack(file, track, { ...renderOpts, humanLedHandover, starting }, cmd === 'guard' || starting, before);
     if (afterPop && lib.activeBubble(track)) {
@@ -99,7 +100,9 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
     if (track.closed) {
       throw closedError(found.name);
     }
-    return (updated: lib.Track) => saveAndPrint(updated, message);
+    return (updated: lib.Track, results: ExtensionResults) => {
+      saveAndPrint(updated, message, renderExtensionMessages(results));
+    };
   }
 
   switch (cmd) {

@@ -15,3 +15,14 @@ export function snapshot(input) {
     freezeSnapshot(copy);
     return copy;
 }
+/** Read one namespace and its local IDs. Only the destination receives incoming IDs. */
+export function snapshotExtensionData(name, track, incoming) {
+    const data = track.extensions?.[name];
+    if (data === undefined) {
+        return undefined;
+    }
+    const ids = track.bubbles.map(bubble => bubble.id);
+    const source = incoming?.source.extensions?.[name];
+    const transfers = incoming?.transfers ?? [];
+    return snapshot({ data, ids, source, transfers });
+}

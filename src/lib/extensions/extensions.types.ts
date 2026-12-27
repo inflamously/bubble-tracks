@@ -1,6 +1,6 @@
-// Built-in extension handlers, results and storage contracts.
+// Built-in extension hooks, results and namespace data.
 
-import type { ExtensionContext } from './extension-ops.types.js';
+import type { AddSnapshot, ExtensionContext, MoveSnapshot, RemoveSnapshot, TransferSnapshot } from './extension-ops.types.js';
 import type { ExtensionStatus } from './extensions.const.js';
 
 export type { ExtensionContext };
@@ -19,14 +19,7 @@ export interface ExtensionUpdate {
   readonly data: ExtensionData;
   readonly ids: BubbleIds;
   readonly source?: ExtensionData;
-  readonly copies: readonly { readonly original?: number; readonly copy?: number }[];
-}
-
-export interface ExtensionStorage {
-  /** Throw if this extension’s data is invalid for the current bubble IDs. */
-  readonly validate: (data: ExtensionData, ids: BubbleIds) => void;
-  /** Return replacement data for this extension using the frozen input. */
-  readonly update: (input: ExtensionUpdate) => ExtensionData;
+  readonly transfers: TransferSnapshot['transfers'];
 }
 
 export interface ExtensionResult {
@@ -39,9 +32,17 @@ export interface ExtensionResult {
   readonly targetData?: ExtensionData;
 }
 
-export interface Extension {
+export type ExtensionResults = ReadonlyMap<string, ExtensionResult>;
+export type ExtensionHook<T extends ExtensionContext> = (context: T) => ExtensionResult;
+
+export interface BaseExtension {
   readonly name: string;
-  readonly validate?: ExtensionStorage['validate'];
-  /** Review the proposed operation and return a result for the core to apply. */
-  readonly main: (context: ExtensionContext) => ExtensionResult;
+  /** Only run hooks when a participating track has this extension's namespace. */
+  readonly requiresNamespace?: boolean;
+  /** Throw if this extension's data is invalid for the current bubble IDs. */
+  readonly validate?: (data: ExtensionData, ids: BubbleIds) => void;
+  readonly onAdd?: ExtensionHook<AddSnapshot>;
+  readonly onMove?: ExtensionHook<MoveSnapshot>;
+  readonly onRemove?: ExtensionHook<RemoveSnapshot>;
+  readonly onMoveTo?: ExtensionHook<TransferSnapshot>;
 }

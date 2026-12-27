@@ -8,31 +8,57 @@ The registry is internal. Only an explicit `git enable` adds a Git namespace to 
 [`main.ts`](../src/lib/cli/main.ts) creates the [registry](../src/lib/extensions/registry.ts) from
 [one list of built-ins](../src/lib/extensions/builtins.ts) and passes it to commands through `Ctx`.
 Standalone loads and saves use the same list to find each extension's optional `validate` function.
-They can check [Git identities](../src/lib/git/extension.ts) without running an operation.
+They can check [Git identities](../src/lib/git/validate.ts) without running an operation.
 Each name starts with a lowercase ASCII letter and contains only lowercase letters, digits and hyphens.
-The registry rejects duplicates and requires a synchronous `main(context)` function.
-Each registry keeps its own names and functions. Changing the original list has no effect on dispatch.
+The registry rejects duplicates and requires at least one synchronous operation hook.
+It captures the methods at registration and binds them to the extension instance. Replacing a method
+or reordering the original list later leaves the registered hooks intact.
 
 ## Operations
 
 Each [operation](../src/lib/ops/index.ts) below prepares a copy of the input and returns a message with the proposed state.
-The command passes that result and a writer to the matching hook. The hook builds the
-[operation context](../src/lib/extensions/extension-ops.types.ts) and dispatches once.
+The command passes that result and a writer to the registry. The registry builds one frozen
+[operation context](../src/lib/extensions/extension-ops.types.ts) and calls the matching hook on each extension.
 
 | Core operation | Hook | Context fields | What handlers see |
 |---|---|---|---|
 | [`add`](../src/lib/ops/add.ts) | `onAdd` | `track`, `bubble` | The new bubble from either `add` or `insert`. |
 | [`move`](../src/lib/ops/move.ts) | `onMove` | `track`, `bubbles` | The reordered range with its existing IDs. |
 | [`remove`](../src/lib/ops/remove.ts) | `onRemove` | `track`, `bubbles` | The remaining track and the removed bubbles. |
-| [`moveTo`](../src/lib/ops/move.ts) | `onMoveTo` | `source`, `target`, `transfers` | Both proposed tracks and each `original` paired with its destination `copy`. |
+| [`moveTo`](../src/lib/ops/move.ts) | `onMoveTo` | `source`, `target`, `transfers` | Both proposed tracks and one `{ sourceId, targetId }` pair per moved bubble, in move order. |
 
-For example, the source may lose bubble 5 while the target gains bubble 12.
-Git can follow the pair across the transfer even when several bubbles have the same title.
+Any extension can implement just the hooks it needs. For example, a reviewer can check titles on
+both `add` and `insert` without storing data.
+
+```ts
+const review: BaseExtension = {
+  name: 'review',
+  onAdd({ bubble }) {
+    if (bubble.title.length > 30) {
+      return { status: ExtensionStatus.Warn, reason: 'Check the title length' };
+    }
+    return { status: ExtensionStatus.Success, reason: 'Checked title length' };
+  },
+};
+```
+
+The registry skips extensions that omit the matching hook. Every hook that runs must return a result.
+
+[`GitExtension`](../src/lib/git/extension.ts) uses one handler for `onAdd`, `onMove` and `onRemove`.
+All three rebuild the Git index from the track's current bubble IDs. The separate `onMoveTo` hook
+uses the ID pairs to carry UUIDs across tracks and warns when a move drops UUIDs.
+
+For example, `transfers: [{ sourceId: 5, targetId: 9 }]` means the moved bubble now has ID 9.
+Read its current fields from `target.bubbles` and its previous Git identity from
+`source.extensions.git.bubbles[5]`. The bubble has already left `source.bubbles`.
+On older tracks a bubble can lack an ID, in which case `sourceId` is `undefined`.
 
 ## Dispatch
 
 The registry clones the operation context once and freezes every nested object and array in that copy.
-All handlers see that same snapshot in registration order. The caller retains its original objects.
+All participating handlers see that same snapshot in registration order. The caller retains its original objects.
+`GitExtension` sets `requiresNamespace`, so the registry skips Git when the track lacks its namespace.
+For a transfer, a namespace on either track is enough.
 Use plain track data in the context. Keep file handles, command dispatch and persistence in the core.
 Freezing data prevents accidental edits. It cannot stop trusted JavaScript from calling other APIs.
 
@@ -46,13 +72,37 @@ The registry copies the reply before calling the next handler. It keys the resul
 The registry collects error replies and rejects the operation before writing. A thrown exception or an invalid reply stops dispatch immediately.
 A warning allows the operation to continue.
 
+## What the caller sees
+
+The registry passes the validated track and the ordered results to the command's writer.
+For a transfer, it passes both tracks and one set of results.
+The [extension reporter](../src/lib/extensions/messages.ts) sends each status and reason to a
+fresh [CommunicationService](../src/lib/communication-service/communication-service.ts) through
+the `MessageWriter` interface. The registry supplies the name. Namespace data stays out of the report.
+
+The CLI and demo print the report after a successful save, just below the command message.
+For example, moving a bubble from a Git-enabled track to a plain track succeeds with a warning.
+
+```text
+moved "Keep receipt" to track "archive"
+warning: [git] Git is disabled on the destination track. Moved bubbles lose their UUIDs.
+```
+
+An error reply rejects the operation before the writer runs. The CLI reports the rejecting
+extension's name and reason on stderr and exits with code 1. A thrown exception follows the
+existing error path. Neither case prints a success message. The service can also render JSON
+for callers that need structured messages. CLI output remains text.
+
 ## Track data
 
 A namespace is one extension’s key under `track.extensions`. For example, Git owns `track.extensions.git`.
-The [storage adapter](../src/lib/extensions/storage.ts) runs a built-in's update only where its namespace already exists.
-Its `update` function computes replacement data from a frozen copy of its own data and the local IDs.
-For transfers it can also read its own source data and the pairs of old and new IDs.
-Its `validate` function checks that the proposed data matches the live IDs. It runs on load and before saving too.
+An extension can use [`snapshotExtensionData`](../src/lib/extensions/snapshot.ts) to read a frozen copy
+of its own data and local IDs. The Git hooks pass this input directly to [`updateGitData`](../src/lib/git/update.ts).
+For the destination, the update input also includes the source's Git data when available and the same
+`transfers` ID pairs that the hook received.
+Git exposes [`validateGitData`](../src/lib/git/validate.ts) as its `validate` method.
+After all hooks run, the core calls `validate` on the proposed data and live IDs before handing the track to the writer.
+Standalone loads and saves also run `validate`.
 The [core validator](../src/lib/extensions/validate.ts) checks JSON and result fields. Unknown namespaces stay intact.
 
 The registry calls [`applyExtensionData`](../src/lib/extensions/update.ts) to build each track from the collected replies.

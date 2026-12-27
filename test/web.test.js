@@ -63,6 +63,14 @@ test('the browser CLI prints what the real CLI prints, for every line of the dem
   }
 });
 
+// Node 18 provides Web Crypto as a module. Browsers expose it globally.
+function enableWebCrypto(t) {
+  if (!globalThis.crypto) {
+    globalThis.crypto = webcrypto;
+    t.after(() => { delete globalThis.crypto; });
+  }
+}
+
 test('the browser CLI checks its own filesystem before requesting a Git UUID', (t) => {
   const web = bubbleWeb.createMachine();
   assert.strictEqual(web.bubble(['init', 'Demo']).code, 0);
@@ -70,20 +78,35 @@ test('the browser CLI checks its own filesystem before requesting a Git UUID', (
   const refused = web.bubble(['git', 'enable']);
   assert.strictEqual(refused.code, 1);
   assert.match(refused.out[0].text, /needs a Git working tree/);
-  // Node 18 provides Web Crypto as a module. Browsers expose it globally.
-  if (!globalThis.crypto) {
-    globalThis.crypto = webcrypto;
-    t.after(() => { delete globalThis.crypto; });
-  }
+  enableWebCrypto(t);
   web.fs.mkdirSync('.git');
   assert.strictEqual(web.bubble(['git', 'enable']).code, 0);
   const track = JSON.parse(web.fs.readFileSync('.bubble-tracks/track.json'));
   assert.match(track.extensions.git.bubbles[track.bubbles[0].id].uuid, /^[a-f0-9-]{36}$/);
 });
 
-test('the browser CLI finishes a move interrupted after the destination save', () => {
+test('the demo reports a Git transfer warning once and keeps it out of the next command', t => {
+  enableWebCrypto(t);
   const web = bubbleWeb.createMachine();
-  for (const command of [['create', 'other'], ['init', 'Demo'], ['add', 'Print label']]) {
+  web.fs.mkdirSync('.git');
+  for (const command of [['create', 'plain'], ['init', 'Demo'], ['git', 'enable'], ['add', 'Check label']]) {
+    assert.strictEqual(web.bubble(command).code, 0);
+  }
+
+  const moved = web.bubble(['move', '1', '--to', 'plain']);
+  assert.strictEqual(moved.code, 0);
+  const warnings = moved.out.flatMap(line => line.text.split('\n')).filter(line => line.startsWith('warning:'));
+  assert.deepStrictEqual(warnings, ['warning: [git] Git is disabled on the destination track. Moved bubbles lose their UUIDs.']);
+  const next = web.bubble(['add', 'Print label']);
+  assert.match(next.out[0].text, /success: \[git\] Checked track data/);
+  assert.ok(next.out.every(line => !line.text.includes('warning:')));
+});
+
+test('the browser CLI finishes a move interrupted after the destination save', t => {
+  enableWebCrypto(t);
+  const web = bubbleWeb.createMachine();
+  web.fs.mkdirSync('.git');
+  for (const command of [['create', 'other'], ['init', 'Demo'], ['git', 'enable'], ['add', 'Print label']]) {
     assert.strictEqual(web.bubble(command).code, 0);
   }
   const rename = web.fs.renameSync;
@@ -93,6 +116,7 @@ test('the browser CLI finishes a move interrupted after the destination save', (
   };
   const interrupted = web.bubble(['move', '1', '--to', 'other']);
   assert.strictEqual(interrupted.code, 1);
+  assert.deepStrictEqual(interrupted.out.map(line => line.stream), ['stderr']);
   assert.match(interrupted.out[0].text, /interrupted/);
   web.fs.renameSync = rename;
 

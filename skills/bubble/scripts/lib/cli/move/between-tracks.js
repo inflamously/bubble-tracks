@@ -2,7 +2,7 @@
 import * as lib from '../../index.js';
 import { saveTransfer } from '../../journaler/transfer.js';
 import { closedError, namedTrack } from '../current-track.js';
-import { printMessage, printTrack, printTrackLine } from '../print.js';
+import { printMessage, printTrack, printTrackLine, renderExtensionMessages } from '../print.js';
 export function moveBetweenTracks({ dir, source, before, spec, targetName, renderOpts, registry }) {
     const target = namedTrack(dir, targetName);
     if (target.name.toLowerCase() === source.name.toLowerCase()) {
@@ -13,14 +13,15 @@ export function moveBetweenTracks({ dir, source, before, spec, targetName, rende
     if (source.track.closed)
         throw closedError(source.name);
     const result = lib.moveTo(source.track, spec, target.track, target.name, source.name);
-    registry.onMoveTo(result, (nextSource, nextTarget) => {
+    registry.onMoveTo(result, (nextSource, nextTarget, results) => {
         // A malformed target can fail to render. Check it before writing either file.
         const targetLine = lib.render(nextTarget, renderOpts);
+        const extensionMessages = renderExtensionMessages(results);
         saveTransfer(source.bubblesDir, {
             source: { name: source.name, before: source.contents, after: nextSource },
             target: { name: target.name, before: target.contents, after: nextTarget },
         });
-        printMessage(result.message);
+        printMessage(result.message, extensionMessages);
         printTrackLine(targetLine, 'standalone');
         printTrack(source.file, nextSource, renderOpts, false, before);
     });

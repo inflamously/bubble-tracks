@@ -12,14 +12,14 @@ import { runPredictCommand } from './predict.js';
 import { runVerifyCommand } from './verify.js';
 import { runReviewCommand } from './review.js';
 import { ExtensionRegistry } from '../extensions/index.js';
-import { builtInExtensions } from '../extensions/builtins.js';
+import { BUILTIN_EXTENSIONS } from '../extensions/builtins.js';
 import { recoverTransfer } from '../journaler/transfer.js';
 import { findBubblesDir } from '../store.js';
 
 /** Commands that take --ownership <mode>: they set who does the bubbles' work on the track. */
 const OWNERSHIP_COMMANDS = ['switch', 'create', 'init'];
 
-const registry = new ExtensionRegistry(builtInExtensions);
+const registry = new ExtensionRegistry(BUILTIN_EXTENSIONS);
 
 function main(): number {
   const { cmd, args, opts } = parseArgs(process.argv.slice(2));

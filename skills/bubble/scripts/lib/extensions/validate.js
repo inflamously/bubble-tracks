@@ -1,5 +1,5 @@
 // Check result fields and JSON before asking each built-in to validate its own data.
-import { builtInExtensions } from './builtins.js';
+import { BUILTIN_EXTENSIONS } from './builtins.js';
 import { EXTENSION_NAME, ExtensionStatus } from './extensions.const.js';
 import { snapshot } from './snapshot.js';
 /** Accept plain objects, including those created with a null prototype. */
@@ -72,8 +72,8 @@ export function checkNamespaces(track, registered = []) {
     for (const [name, data] of Object.entries(track.extensions)) {
         checkExtensionData(name, data);
         // Standalone loads and saves have no registry. A missing hook still needs its built-in checks.
-        const validate = registered.find(extension => extension.name === name)?.validate
-            ?? builtInExtensions.find(extension => extension.name === name)?.validate;
-        validate?.(snapshot(data), ids);
+        const owner = registered.find(extension => extension.name === name && extension.validate)
+            ?? BUILTIN_EXTENSIONS.find(extension => extension.name === name);
+        owner?.validate?.(snapshot(data), ids);
     }
 }

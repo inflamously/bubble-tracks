@@ -4,7 +4,7 @@ import * as lib from '../../index.js';
 import { saveTransfer } from '../../journaler/transfer.js';
 import type { Ctx } from '../args.js';
 import { closedError, namedTrack, type LoadedTrack } from '../current-track.js';
-import { printMessage, printTrack, printTrackLine, type TrackSnapshot } from '../print.js';
+import { printMessage, printTrack, printTrackLine, renderExtensionMessages, type TrackSnapshot } from '../print.js';
 
 interface Transfer {
   dir: string;
@@ -25,16 +25,17 @@ export function moveBetweenTracks({ dir, source, before, spec, targetName, rende
   if (source.track.closed) throw closedError(source.name);
 
   const result = lib.moveTo(source.track, spec, target.track, target.name, source.name);
-  registry.onMoveTo(result, (nextSource, nextTarget) => {
+  registry.onMoveTo(result, (nextSource, nextTarget, results) => {
     // A malformed target can fail to render. Check it before writing either file.
     const targetLine = lib.render(nextTarget, renderOpts);
+    const extensionMessages = renderExtensionMessages(results);
 
     saveTransfer(source.bubblesDir, {
       source: { name: source.name, before: source.contents, after: nextSource },
       target: { name: target.name, before: target.contents, after: nextTarget },
     });
 
-    printMessage(result.message);
+    printMessage(result.message, extensionMessages);
     printTrackLine(targetLine, 'standalone');
     printTrack(source.file, nextSource, renderOpts, false, before);
   });

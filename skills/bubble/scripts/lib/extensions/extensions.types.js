@@ -1,2 +1,2 @@
-// Built-in extension handlers, results and storage contracts.
+// Built-in extension hooks, results and namespace data.
 export {};

@@ -1,10 +1,18 @@
 // What `show` and every mutation print: the track line, the goal, the active bubble's boundary, the ownership (unless it is the agent's; and guards on switch, guard or a draft), the listing, the handoff note or closed line, the draft notice, the fog warning, the choice of an owner, or the notice on the human's or a shared bubble.
 // After a mutation the listing is short: the notes of untouched bubbles are already in the chat, so one line names `show` instead.
 import * as path from 'node:path';
+import { CommunicationService } from '../communication-service/index.js';
+import { writeExtensionMessages } from '../extensions/index.js';
 import * as lib from '../index.js';
 import { shouldSuggestGit } from '../git/identity.js';
 import * as links from '../links/index.js';
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
+/** Each operation gets a fresh writer, including consecutive commands in the demo. */
+export function renderExtensionMessages(results) {
+    const messages = new CommunicationService();
+    writeExtensionMessages(results, messages);
+    return messages.render();
+}
 /** Keep any follow-up on the next line, then leave a blank line before the track. */
 export function printMessage(message, followUp) {
     console.log(followUp ? `${message}\n${followUp}` : message);

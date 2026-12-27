@@ -30,17 +30,17 @@ export function identitiesFor(
 }
 
 /** Rebuild Git data after an edit, mapping transferred UUIDs to their new local IDs. */
-export function updateGitData({ data, ids, source, copies }: ExtensionUpdate): GitData {
+export function updateGitData({ data, ids, source, transfers }: ExtensionUpdate): GitData {
   checkGitData(data);
   const incoming = new Map<number, GitIdentity>();
   if (source) {
     checkGitData(source);
-    for (const { original, copy } of copies) {
-      if (original === undefined || copy === undefined) {
+    for (const { sourceId, targetId } of transfers) {
+      if (sourceId === undefined || targetId === undefined) {
         throw new Error('A Git transfer needs both local IDs');
       }
 
-      incoming.set(copy, source.bubbles[original]);
+      incoming.set(targetId, source.bubbles[sourceId]);
     }
   }
 

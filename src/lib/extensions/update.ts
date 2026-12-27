@@ -2,15 +2,16 @@
 
 import type { Track } from '../model.js';
 import { ExtensionStatus } from './extensions.const.js';
-import type { Extension, ExtensionResult } from './extensions.types.js';
+import type { BaseExtension, ExtensionResults } from './extensions.types.js';
+import { extensionReason } from './messages.js';
 import { checkExtensionResult, checkNamespaces } from './validate.js';
 
 /** Validate the final state even when no extension supplied data. */
 export function applyExtensionData(
   track: Track,
-  results: ReadonlyMap<string, ExtensionResult>,
+  results: ExtensionResults,
   field: 'data' | 'sourceData' | 'targetData' = 'data',
-  registered?: readonly Extension[],
+  registered?: readonly BaseExtension[],
 ): Track {
   const extensions = { ...track.extensions };
   let changed = false;
@@ -18,7 +19,7 @@ export function applyExtensionData(
   for (const [name, result] of results) {
     checkExtensionResult(name, result);
     if (result.status === ExtensionStatus.Error) {
-      throw new Error(result.reason);
+      throw new Error(extensionReason(name, result.reason));
     }
 
     const data = result[field];

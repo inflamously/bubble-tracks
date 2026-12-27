@@ -2,6 +2,8 @@
 // After a mutation the listing is short: the notes of untouched bubbles are already in the chat, so one line names `show` instead.
 
 import * as path from 'node:path';
+import { CommunicationService } from '../communication-service/index.js';
+import { writeExtensionMessages, type ExtensionResults } from '../extensions/index.js';
 import * as lib from '../index.js';
 import { shouldSuggestGit } from '../git/identity.js';
 import * as links from '../links/index.js';
@@ -18,6 +20,13 @@ export interface TrackSnapshot {
 }
 
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
+
+/** Each operation gets a fresh writer, including consecutive commands in the demo. */
+export function renderExtensionMessages(results: ExtensionResults): string {
+  const messages = new CommunicationService();
+  writeExtensionMessages(results, messages);
+  return messages.render();
+}
 
 /** Keep any follow-up on the next line, then leave a blank line before the track. */
 export function printMessage(message: string, followUp?: string): void {

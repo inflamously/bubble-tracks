@@ -7,7 +7,7 @@ import { isAddr, isRange, needAddr } from './args.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
 import { closedError, currentTrack, namedTrack } from './current-track.js';
 import { moveBetweenTracks } from './move/between-tracks.js';
-import { printGuards, printMessage, printTrack, snapshotTrack } from './print.js';
+import { printGuards, printMessage, printTrack, renderExtensionMessages, snapshotTrack } from './print.js';
 export { currentTrack };
 /** Human-led Hybrid uses the same handover for either owner. Only the agent sees the human's reply. */
 const AFTER_HUMAN_LED_POP = 'Human-led Hybrid — Honor a pause. Otherwise continue as agreed without asking again. ' +
@@ -68,12 +68,12 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
     let after; // cross-track follow-up (fork links), run once this track is saved
     let afterPop = ''; // what to do next, when a bubble was popped
     const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
-    function saveAndPrint(track, msg) {
+    function saveAndPrint(track, msg, extensionMessages = '') {
         if (into)
             msg += ` — on track "${found.name}"; the current track stays "${lib.currentName(found.bubblesDir)}"`;
         lib.saveTrack(file, track);
         const linked = after ? after() : '';
-        printMessage(msg, linked);
+        printMessage(msg, [linked, extensionMessages].filter(Boolean).join('\n'));
         const starting = cmd === 'approve';
         printTrack(file, track, { ...renderOpts, humanLedHandover, starting }, cmd === 'guard' || starting, before);
         if (afterPop && lib.activeBubble(track)) {
@@ -89,7 +89,9 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         if (track.closed) {
             throw closedError(found.name);
         }
-        return (updated) => saveAndPrint(updated, message);
+        return (updated, results) => {
+            saveAndPrint(updated, message, renderExtensionMessages(results));
+        };
     }
     switch (cmd) {
         case 'show':

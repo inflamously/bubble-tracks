@@ -3,6 +3,12 @@
 import { resolveRange, ensureId, isTrackHybrid, startingOwner, type Addr, type Bubble, type BubbleOwnership, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 
+/** Older tracks can have bubbles without a local ID. The destination always assigns one. */
+export interface BubbleTransfer {
+  readonly sourceId: number | undefined;
+  readonly targetId: number;
+}
+
 /** Move a bubble (or N:M block) so it starts at position `to` in the resulting track. The notes that mention a shifted bubble by number follow. */
 export function move(original: Readonly<Track>, spec: Addr, to: string | number) {
   const [from, last] = resolveRange(original, spec);
@@ -58,18 +64,20 @@ export function moveTo(originalSource: Readonly<Track>, spec: Addr, originalTarg
     throw new Error(`${linkedTitles} ${verb} a fork or side track linked to this track — it stays here`);
   }
 
-  /** Pair each original with its copy so extensions can follow the new local IDs. */
-  function appendCopiesToTarget(destination: Track, movedBubbles: Bubble[]): Map<Bubble, Bubble> {
+  /** Keep bubble references local to note rewriting. Hooks receive only the ID pairs. */
+  function appendCopiesToTarget(destination: Track, movedBubbles: Bubble[]) {
     const copyByOriginal = new Map<Bubble, Bubble>();
+    const transfers: BubbleTransfer[] = [];
     for (const original of movedBubbles) {
-      const { title, state, id: _sourceId, owner: _sourceOwner, ...otherFields } = original;
+      const { title, state, id: sourceId, owner: _sourceOwner, ...otherFields } = original;
       const local: Bubble = { title, state, owner: ownerAfterMove(original, destination) };
-      ensureId(destination, local);
+      const targetId = ensureId(destination, local);
       const copy = { ...local, ...otherFields };
       destination.bubbles.push(copy);
       copyByOriginal.set(original, copy);
+      transfers.push({ sourceId, targetId });
     }
-    return copyByOriginal;
+    return { copyByOriginal, transfers };
   }
 
   function updateSourceMentions(originalOrder: Bubble[]): number {
@@ -97,13 +105,12 @@ export function moveTo(originalSource: Readonly<Track>, spec: Addr, originalTarg
   const target = structuredClone<Track>(originalTarget);
   const originalOrder = [...source.bubbles];
   const selectedBubbles = source.bubbles.splice(from, last - from + 1);
-  const copyByOriginal = appendCopiesToTarget(target, selectedBubbles);
+  const { copyByOriginal, transfers } = appendCopiesToTarget(target, selectedBubbles);
   const updatesInSource = updateSourceMentions(originalOrder);
   const updatesInCopies = updateCopyMentions(originalOrder, copyByOriginal);
 
   const movedTitles = selectedBubbles.map(quoteTitle).join(', ');
   const updateNote = mentionsNote(updatesInSource + updatesInCopies);
   const message = `moved ${movedTitles} to track "${targetName}"${updateNote}`;
-  const transfers = Array.from(copyByOriginal, ([original, copy]) => ({ original, copy }));
   return { source, target, transfers, message };
 }

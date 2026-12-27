@@ -5,10 +5,11 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as T from '../skills/bubble/scripts/lib/index.js';
 import { ExtensionRegistry } from '../skills/bubble/scripts/lib/extensions/index.js';
-import { gitExtension } from '../skills/bubble/scripts/lib/git/extension.js';
 import { snapshot } from '../skills/bubble/scripts/lib/extensions/snapshot.js';
+import { GitExtension } from '../skills/bubble/scripts/lib/git/extension.js';
 import { enableGit } from '../skills/bubble/scripts/lib/git/identity.js';
 
+const gitExtension = new GitExtension();
 const sample = () => ({
   title: 'Fix generation',
   bubbles: [
@@ -177,6 +178,12 @@ test('moveTo: block goes to the end of the target with new ids; linked bubbles s
   assert.throws(() => T.moveTo(t, '1:2', target, 'other'), /"D" has a fork or side track/);
   assert.strictEqual(titles(t), 'ADE', 'refused move leaves both tracks untouched');
   assert.strictEqual(target.bubbles.length, 3);
+});
+
+test('moveTo records the new ID when a legacy bubble has no source ID', () => {
+  const { transfers } = T.moveTo(five(), 2, { bubbles: [], nextId: 7 }, 'other');
+
+  assert.deepStrictEqual(transfers, [{ sourceId: undefined, targetId: 7 }]);
 });
 
 test('mentions: "bubble N" in the notes follows its bubble through insert, move and remove', () => {

@@ -1,6 +1,6 @@
 // The CLI and standalone track storage share the same built-in extensions.
 
-import { gitExtension } from '../git/extension.js';
-import type { Extension } from './extensions.types.js';
+import { GitExtension } from '../git/extension.js';
+import type { BaseExtension } from './extensions.types.js';
 
-export const builtInExtensions: readonly Extension[] = [gitExtension];
+export const BUILTIN_EXTENSIONS: readonly BaseExtension[] = [new GitExtension()];

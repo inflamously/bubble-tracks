@@ -553,7 +553,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['help'], /git enable +give existing and future bubbles/);
     step(['git', 'enable'], /track "report" is closed/, 1);
     step(['create', 'shipping'], [/created track "shipping"/, quiet]);
-    step(['add', 'Pack order'], /Pack order/);
+    step(['add', 'Pack order'], [/Pack order/, /^(?![\s\S]*\[git\])/]);
     step(['add', '?', 'Destination unknown'], /Destination unknown/);
     step(['done'], /popped "Pack order"/);
     step(['git'], /usage: git enable/, 1);
@@ -587,7 +587,7 @@ describe('e2e: a development track from sketch to close', () => {
     step(['show'], /Destination unknown/, 3);
     step(['git', 'enable'], /Git mode already enabled on track "shipping"/);
     step(['fill', 'Print label'], /filled "Print label"/);
-    step(['add', 'Send package'], /Send package/);
+    step(['add', 'Send package'], /added bubble "Send package"\nsuccess: \[git\] Checked track data/);
     it('done, filled and new bubbles have distinct UUIDs alongside their local ids', () => {
       const { extensions, bubbles } = read('shipping');
       assert.deepStrictEqual(bubbles.map(b => b.id), [1, 2, 3]);
@@ -647,6 +647,18 @@ describe('e2e: a development track from sketch to close', () => {
       step(['show'], [/recovered interrupted move from "shipping" to "returns"/, /Pack order/]);
       it('cleans up a completed move without appending another copy', () => {
         assert.deepStrictEqual(read('returns').bubbles.map(b => b.title), ['Check receipt', 'Print label', 'Send package']);
+      });
+    });
+
+    describe('moving between tracks with different Git settings', () => {
+      step(['create', 'archive'], /created track "archive"/);
+      step(['add', 'Keep receipt'], /added bubble "Keep receipt"/);
+      step(['move', '1', '--to', 'shipping'], /success: \[git\] Checked transfer data/);
+      step(['switch', 'shipping'], /resumed track "shipping"/);
+      step(['move', '2', '--to', 'archive'], /warning: \[git\] Git is disabled on the destination track\. Moved bubbles lose their UUIDs\./);
+      it('keeps the move and leaves Git disabled on the destination', () => {
+        assert.strictEqual(read('archive').bubbles[0].title, 'Keep receipt');
+        assert.strictEqual(read('archive').extensions, undefined);
       });
     });
 

@@ -2,7 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ExtensionRegistry, ExtensionStatus } from '../skills/bubble/scripts/lib/extensions/index.js';
+import { CommunicationService } from '../skills/bubble/scripts/lib/communication-service/index.js';
+import { ExtensionRegistry, ExtensionStatus, writeExtensionMessages } from '../skills/bubble/scripts/lib/extensions/index.js';
 
 const success = { status: ExtensionStatus.Success, reason: 'Checked' };
 
@@ -13,39 +14,110 @@ function mockBubbleTrack() {
 }
 
 function mockMoveTo() {
-  const originals = [2, 5].map(id => ({ ...mockBubbleTrack().bubble, id }));
-  const copies = originals.map((bubble, index) => ({ ...bubble, id: index + 10 }));
-  const transfers = originals.map((original, index) => ({ original, copy: copies[index] }));
+  const transfers = [{ sourceId: 2, targetId: 10 }, { sourceId: 5, targetId: 11 }];
   const source = { bubbles: [] };
-  const target = { bubbles: copies };
+  const target = { bubbles: [10, 11].map(id => ({ ...mockBubbleTrack().bubble, id })) };
   return { operation: 'moveTo', source, target, transfers };
 }
 
 function snapshotOf(input) {
   let snapshot;
+  function observe(context) {
+    snapshot = context;
+    return success;
+  }
   const registry = new ExtensionRegistry([{
     name: 'observer',
-    main(context) {
-      snapshot = context;
-      return success;
-    },
+    onAdd: observe,
+    onMove: observe,
+    onRemove: observe,
+    onMoveTo: observe,
   }]);
   registry.dispatch(input);
   return snapshot;
 }
 
 test('registration rejects duplicate extension names', () => {
-  const git = { name: 'git', main: () => success };
+  const git = { name: 'git', onAdd: () => success };
   assert.throws(() => new ExtensionRegistry([git, git]), /Duplicate extension "git"/);
 });
 
-test('registration requires a main function', () => {
-  assert.throws(() => new ExtensionRegistry([{ name: 'git' }]), /needs a main function/);
+test('registration requires at least one operation hook', () => {
+  assert.throws(() => new ExtensionRegistry([{ name: 'git' }]), /needs at least one operation hook/);
+});
+
+test('registration rejects an extension that only defines main', () => {
+  const extension = { name: 'review', main: () => success };
+  assert.throws(() => new ExtensionRegistry([extension]), /needs at least one operation hook/);
+});
+
+test('registration rejects a malformed hook even with another valid hook', () => {
+  const extension = { name: 'review', onMove: () => success, onAdd: true };
+  assert.throws(() => new ExtensionRegistry([extension]), /review.*onAdd/);
+});
+
+test('a non-storage extension can subscribe to just one operation', () => {
+  const registry = new ExtensionRegistry([{ name: 'review', onAdd: () => success }]);
+  assert.deepEqual([...registry.dispatch(mockBubbleTrack())], [['review', success]]);
+  assert.equal(registry.dispatch(mockMoveTo()).size, 0);
+});
+
+test('each operation runs only its matching hook', () => {
+  const { track } = mockBubbleTrack();
+  const calls = [];
+  function record(hook) {
+    return context => {
+      calls.push([hook, context.operation]);
+      return success;
+    };
+  }
+  const registry = new ExtensionRegistry([{
+    name: 'review',
+    onAdd: record('add'),
+    onMove: record('move'),
+    onMoveTo: record('moveTo'),
+    onRemove: record('remove'),
+  }]);
+
+  registry.dispatch(mockBubbleTrack());
+  registry.dispatch({ operation: 'move', track, bubbles: track.bubbles });
+  registry.dispatch(mockMoveTo());
+  registry.dispatch({ operation: 'remove', track, bubbles: [] });
+
+  assert.deepEqual(calls, [['add', 'add'], ['move', 'move'], ['moveTo', 'moveTo'], ['remove', 'remove']]);
+});
+
+test('class hooks and validators keep the registered instance and original methods', () => {
+  const calls = [];
+  class Audit {
+    name = 'audit';
+    #count = 7;
+
+    onAdd() {
+      return { ...success, data: { count: this.#count } };
+    }
+
+    validate(data) {
+      calls.push([this.#count, data.count]);
+    }
+  }
+  const audit = new Audit();
+  const registry = new ExtensionRegistry([audit]);
+  audit.onAdd = assert.fail;
+  audit.validate = assert.fail;
+
+  registry.onAdd(mockBubbleTrack(), () => calls.push('write'));
+  assert.deepEqual(calls, [[7, 7], 'write']);
+});
+
+test('an unrelated main method never runs for an unhandled operation', () => {
+  const registry = new ExtensionRegistry([{ name: 'audit', onAdd: () => success, main: assert.fail }]);
+  assert.equal(registry.dispatch(mockMoveTo()).size, 0);
 });
 
 test('registration rejects invalid extension names', () => {
   for (const name of ['', 'Git', 'git status', '../git', '__proto__']) {
-    const extension = { name, main: () => success };
+    const extension = { name, onAdd: () => success };
     assert.throws(() => new ExtensionRegistry([extension]), /Invalid extension name/);
   }
 });
@@ -55,10 +127,27 @@ test('an empty registry returns no results', () => {
   assert.equal(registry.dispatch(mockBubbleTrack()).size, 0);
 });
 
+test('a structured report exposes the reasons and leaves out extension data', () => {
+  const registry = new ExtensionRegistry([
+    { name: 'audit', onAdd: () => ({ ...success, data: { count: 1 } }) },
+    { name: 'review', onAdd: () => ({ status: ExtensionStatus.Warn, reason: 'Check the title' }) },
+    { name: 'guard', onAdd: () => ({ status: ExtensionStatus.Error, reason: 'Missing address' }) },
+  ]);
+  const messages = new CommunicationService();
+
+  writeExtensionMessages(registry.dispatch(mockBubbleTrack()), messages);
+
+  assert.deepEqual(messages.toJSON(), {
+    success: '[audit] Checked',
+    warning: '[review] Check the title',
+    error: '[guard] Missing address',
+  });
+});
+
 test('replacing a handler after registration leaves the registered function intact', () => {
-  const extension = { name: 'git', main: () => success };
+  const extension = { name: 'git', onAdd: () => success };
   const registry = new ExtensionRegistry([extension]);
-  extension.main = () => ({ status: 'error', reason: 'Replacement' });
+  extension.onAdd = () => ({ status: 'error', reason: 'Replacement' });
 
   assert.deepEqual(registry.dispatch(mockBubbleTrack()).get('git'), success);
 });
@@ -67,7 +156,7 @@ test('the registry captures the validator and runs it once for its namespace', (
   const calls = [];
   const extension = {
     name: 'audit',
-    main: () => ({ ...success, data: { count: 1 } }),
+    onAdd: () => ({ ...success, data: { count: 1 } }),
     validate: data => calls.push(data.count),
   };
   const registry = new ExtensionRegistry([extension]);
@@ -82,7 +171,7 @@ test('dispatch preserves registration order even if the caller reorders the list
   const calls = [];
   const extensions = ['git', 'audit'].map(name => ({
     name,
-    main() {
+    onAdd() {
       calls.push(name);
       return success;
     },
@@ -103,8 +192,8 @@ test('all handlers receive the same snapshot', () => {
     return success;
   }
   const registry = new ExtensionRegistry([
-    { name: 'git', main: observe },
-    { name: 'audit', main: observe },
+    { name: 'git', onAdd: observe },
+    { name: 'audit', onAdd: observe },
   ]);
 
   registry.dispatch(mockBubbleTrack());
@@ -143,28 +232,28 @@ test('move references the reordered bubbles in the track snapshot', () => {
   assert.equal(snapshot.bubbles[0], snapshot.track.bubbles[0]);
 });
 
-test('moveTo pairs each original bubble with its destination copy', () => {
+test('moveTo exposes local ID pairs in move order', () => {
   const snapshot = snapshotOf(mockMoveTo());
-  const ids = snapshot.transfers.map(pair => [pair.original.id, pair.copy.id]);
 
-  assert.deepEqual(ids, [[2, 10], [5, 11]]);
-  assert.equal(snapshot.transfers[1].copy, snapshot.target.bubbles[1]);
+  assert.deepEqual(snapshot.transfers, [{ sourceId: 2, targetId: 10 }, { sourceId: 5, targetId: 11 }]);
 });
 
-test('moveTo blocks writes to the source and transferred originals', () => {
+test('moveTo blocks writes to the proposed tracks and ID pairs', () => {
   const snapshot = snapshotOf(mockMoveTo());
 
-  assert.throws(() => snapshot.source.bubbles.push(snapshot.transfers[0].original), TypeError);
-  assert.throws(() => { snapshot.transfers[0].original.id = 99; }, TypeError);
+  assert.throws(() => snapshot.source.bubbles.push(snapshot.target.bubbles[0]), TypeError);
+  assert.throws(() => { snapshot.target.bubbles[0].title = 'Changed'; }, TypeError);
+  assert.throws(() => snapshot.transfers.pop(), TypeError);
+  assert.throws(() => { snapshot.transfers[0].targetId = 99; }, TypeError);
 });
 
 test('editing a reply during or after dispatch leaves the recorded result unchanged', () => {
   const reply = { status: ExtensionStatus.Warn, reason: 'Review order' };
   const registry = new ExtensionRegistry([
-    { name: 'first', main: () => reply },
+    { name: 'first', onAdd: () => reply },
     {
       name: 'second',
-      main() {
+      onAdd() {
         reply.status = ExtensionStatus.Error;
         reply.reason = 'Conflict';
         return reply;
@@ -181,7 +270,7 @@ test('editing a reply during or after dispatch leaves the recorded result unchan
 
 test('the registry filters out unexpected result fields', () => {
   const reply = { ...success, extra: 'ignored' };
-  const registry = new ExtensionRegistry([{ name: 'audit', main: () => reply }]);
+  const registry = new ExtensionRegistry([{ name: 'audit', onAdd: () => reply }]);
 
   const results = registry.dispatch(mockBubbleTrack());
 
@@ -190,9 +279,9 @@ test('the registry filters out unexpected result fields', () => {
 
 test('a thrown error stops dispatch before the next handler runs', () => {
   const registry = new ExtensionRegistry([
-    { name: 'first', main: () => success },
-    { name: 'second', main: () => { throw new Error('Conflict'); } },
-    { name: 'last', main: () => assert.fail('ran after a throw') },
+    { name: 'first', onAdd: () => success },
+    { name: 'second', onAdd: () => { throw new Error('Conflict'); } },
+    { name: 'last', onAdd: () => assert.fail('ran after a throw') },
   ]);
 
   assert.throws(() => registry.dispatch(mockBubbleTrack()), /Conflict/);
@@ -200,31 +289,31 @@ test('a thrown error stops dispatch before the next handler runs', () => {
 
 test('a failed mutation in a handler leaves the caller’s input unchanged', () => {
   const input = mockBubbleTrack();
-  const registry = new ExtensionRegistry([{ name: 'audit', main: context => context.track.bubbles.pop() }]);
+  const registry = new ExtensionRegistry([{ name: 'audit', onAdd: context => context.track.bubbles.pop() }]);
 
   assert.throws(() => registry.dispatch(input), TypeError);
   assert.deepEqual(input, mockBubbleTrack());
 });
 
 test('dispatch rejects a missing result', () => {
-  const registry = new ExtensionRegistry([{ name: 'git', main: () => undefined }]);
+  const registry = new ExtensionRegistry([{ name: 'git', onAdd: () => undefined }]);
   assert.throws(() => registry.dispatch(mockBubbleTrack()), /Invalid result from extension "git"/);
 });
 
 test('dispatch rejects asynchronous results', () => {
-  const registry = new ExtensionRegistry([{ name: 'git', main: async () => success }]);
+  const registry = new ExtensionRegistry([{ name: 'git', onAdd: async () => success }]);
   assert.throws(() => registry.dispatch(mockBubbleTrack()), /Invalid result from extension "git"/);
 });
 
 test('dispatch rejects an unknown status', () => {
   const reply = { status: 'unknown', reason: 'Bad status' };
-  const registry = new ExtensionRegistry([{ name: 'git', main: () => reply }]);
+  const registry = new ExtensionRegistry([{ name: 'git', onAdd: () => reply }]);
   assert.throws(() => registry.dispatch(mockBubbleTrack()), /expected success, warn or error/);
 });
 
 test('dispatch requires a nonempty reason', () => {
   for (const reply of [{ status: 'warn' }, { status: 'warn', reason: '  ' }]) {
-    const registry = new ExtensionRegistry([{ name: 'git', main: () => reply }]);
+    const registry = new ExtensionRegistry([{ name: 'git', onAdd: () => reply }]);
     assert.throws(() => registry.dispatch(mockBubbleTrack()), /missing reason/);
   }
 });

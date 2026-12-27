@@ -49,18 +49,20 @@ export function moveTo(originalSource, spec, originalTarget, targetName, sourceN
         const verb = linkedBubbles.length === 1 ? 'has' : 'have';
         throw new Error(`${linkedTitles} ${verb} a fork or side track linked to this track — it stays here`);
     }
-    /** Pair each original with its copy so extensions can follow the new local IDs. */
+    /** Keep bubble references local to note rewriting. Hooks receive only the ID pairs. */
     function appendCopiesToTarget(destination, movedBubbles) {
         const copyByOriginal = new Map();
+        const transfers = [];
         for (const original of movedBubbles) {
-            const { title, state, id: _sourceId, owner: _sourceOwner, ...otherFields } = original;
+            const { title, state, id: sourceId, owner: _sourceOwner, ...otherFields } = original;
             const local = { title, state, owner: ownerAfterMove(original, destination) };
-            ensureId(destination, local);
+            const targetId = ensureId(destination, local);
             const copy = { ...local, ...otherFields };
             destination.bubbles.push(copy);
             copyByOriginal.set(original, copy);
+            transfers.push({ sourceId, targetId });
         }
-        return copyByOriginal;
+        return { copyByOriginal, transfers };
     }
     function updateSourceMentions(originalOrder) {
         const describeMovedBubble = (bubble) => `${quoteTitle(bubble)} (now on track "${targetName}")`;
@@ -85,12 +87,11 @@ export function moveTo(originalSource, spec, originalTarget, targetName, sourceN
     const target = structuredClone(originalTarget);
     const originalOrder = [...source.bubbles];
     const selectedBubbles = source.bubbles.splice(from, last - from + 1);
-    const copyByOriginal = appendCopiesToTarget(target, selectedBubbles);
+    const { copyByOriginal, transfers } = appendCopiesToTarget(target, selectedBubbles);
     const updatesInSource = updateSourceMentions(originalOrder);
     const updatesInCopies = updateCopyMentions(originalOrder, copyByOriginal);
     const movedTitles = selectedBubbles.map(quoteTitle).join(', ');
     const updateNote = mentionsNote(updatesInSource + updatesInCopies);
     const message = `moved ${movedTitles} to track "${targetName}"${updateNote}`;
-    const transfers = Array.from(copyByOriginal, ([original, copy]) => ({ original, copy }));
     return { source, target, transfers, message };
 }
