@@ -3,29 +3,6 @@ import { EXTENSION_NAME } from './extensions.const.js';
 import { snapshot } from './snapshot.js';
 import { applyExtensionData } from './update.js';
 import { checkExtensionResult } from './validate.js';
-/** Capture the response before the next handler runs. The registry supplies the name. */
-function handleExtensionResult(name, result, operation) {
-    checkExtensionResult(name, result);
-    const { status, reason, data, sourceData, targetData } = result;
-    if (operation === 'moveTo') {
-        if (data !== undefined) {
-            throw new Error(`Extension "${name}" must use sourceData or targetData for moveTo`);
-        }
-        return {
-            status,
-            reason,
-            ...(sourceData !== undefined && { sourceData: structuredClone(sourceData) }),
-            ...(targetData !== undefined && { targetData: structuredClone(targetData) }),
-        };
-    }
-    if (sourceData !== undefined || targetData !== undefined) {
-        throw new Error(`Extension "${name}" can only use sourceData or targetData for moveTo`);
-    }
-    if (data !== undefined) {
-        return { status, reason, data: structuredClone(data) };
-    }
-    return { status, reason };
-}
 /** Keep a local copy of each extension's functions in registration order. */
 export class ExtensionRegistry {
     #extensions = [];
@@ -44,6 +21,29 @@ export class ExtensionRegistry {
             this.#extensions.push({ name, main, validate });
         }
     }
+    /** Capture the response before the next handler runs. The registry supplies the name. */
+    static #handleExtensionResult(name, result, operation) {
+        checkExtensionResult(name, result);
+        const { status, reason, data, sourceData, targetData } = result;
+        if (operation === 'moveTo') {
+            if (data !== undefined) {
+                throw new Error(`Extension "${name}" must use sourceData or targetData for moveTo`);
+            }
+            return {
+                status,
+                reason,
+                ...(sourceData !== undefined && { sourceData: structuredClone(sourceData) }),
+                ...(targetData !== undefined && { targetData: structuredClone(targetData) }),
+            };
+        }
+        if (sourceData !== undefined || targetData !== undefined) {
+            throw new Error(`Extension "${name}" can only use sourceData or targetData for moveTo`);
+        }
+        if (data !== undefined) {
+            return { status, reason, data: structuredClone(data) };
+        }
+        return { status, reason };
+    }
     /** Run every handler on the same frozen snapshot and collect replies by name. */
     dispatch(context) {
         const results = new Map();
@@ -53,7 +53,7 @@ export class ExtensionRegistry {
         const contextSnapshot = snapshot(context);
         for (const { name, main } of this.#extensions) {
             const result = main(contextSnapshot);
-            results.set(name, handleExtensionResult(name, result, context.operation));
+            results.set(name, ExtensionRegistry.#handleExtensionResult(name, result, context.operation));
         }
         return results;
     }
