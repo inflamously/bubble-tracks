@@ -65,7 +65,7 @@ The [live demo](https://inflamously.github.io/bubble-tracks/demo/) plays this se
 
 ## Install
 
-Requires Node.js 18 or newer.<br>
+Requires Node.js 20.x (20.15 or later) or Node.js 22.2+.<br>
 Nothing to `npm install`: the skill, the hooks and the installer use only Node built-ins.
 
 | Agent | Command | Fog gate | Status line |
