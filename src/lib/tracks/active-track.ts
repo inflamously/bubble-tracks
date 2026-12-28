@@ -5,7 +5,7 @@ import * as lib from '../index.js';
 
 export type LoadedTrack = lib.Found & { track: lib.Track; contents: string };
 
-export function currentTrack(dir: string): LoadedTrack {
+export function activeTrack(dir: string): LoadedTrack {
   const found = lib.findTrack(dir);
   if (!found) {
     const bubblesDir = lib.findBubblesDir(dir);

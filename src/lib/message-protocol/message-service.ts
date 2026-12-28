@@ -1,8 +1,9 @@
 // Collect messages and render them as text or JSON. The caller handles output.
 
-import type { CommandMessage, MessageField, MessageWriter } from './communication.types.js';
+import type { CommandMessage, MessageField, MessageWriter } from './types.js';
 
-export class CommunicationService implements MessageWriter {
+export class MessageService implements MessageWriter {
+
   readonly #entries: Array<[MessageField, string]> = [];
 
   writeSuccess(message: string): void {
@@ -39,7 +40,7 @@ export class CommunicationService implements MessageWriter {
     return output;
   }
 
-  /** Text follows the order in which the operation reported each message. */
+  // Outputs a list of message with their field and message data attached.
   render(format: 'text' | 'json' = 'text'): string {
     if (format === 'json') {
       return JSON.stringify(this.toJSON());

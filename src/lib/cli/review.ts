@@ -5,7 +5,7 @@
 import * as lib from '../index.js';
 import { parentReviewAfterFork } from '../links/index.js';
 import type { Ctx } from './args.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
 import { printContext } from './research.js';
 
@@ -58,7 +58,7 @@ function describeWhatFollows(file: string, track: lib.Track, activeIndex: number
 export function runReviewCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'review') return undefined;
   if (args.length) throw new Error('usage: review (it reviews the active bubble and takes nothing else)');
-  const found = currentTrack(dir);
+  const found = activeTrack(dir);
   const { name, track } = found;
   if (track.closed) throw new Error(`track "${name}" is closed (read-only) — nothing left to review`);
   if (track.draft) throw new Error(`track "${name}" is a draft — no work to review before the human approves it: approve`);

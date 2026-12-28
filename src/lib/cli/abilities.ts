@@ -4,7 +4,7 @@
 import * as path from 'node:path';
 import * as lib from '../index.js';
 import type { Ctx } from './args.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
 
 const INVOKE_RE = /^\/?bubble:(.*)$/;
@@ -37,7 +37,7 @@ function printAbilities(dir: string): number {
 
 /** The ability's context, checked before anything prints: the current track, and for type: bubble its active bubble. */
 function loadContext(ability: lib.Ability, dir: string): { found: lib.Found & { track: lib.Track }; index: number } {
-  const found = currentTrack(dir);
+  const found = activeTrack(dir);
   const { name, track } = found;
   const index = track.closed ? -1 : lib.activeIndex(track);
   if (ability.type === 'bubble' && index === -1) {

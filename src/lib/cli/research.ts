@@ -4,7 +4,7 @@
 
 import * as lib from '../index.js';
 import { isAddr, type Ctx } from './args.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { printGuards, printHints } from './print.js';
 
 /** The workflow for bubble n: extend the human's intent, never overrule it. */
@@ -45,7 +45,7 @@ export function printContext({ name, track }: lib.Found & { track: lib.Track }, 
 /** Run the research command; returns an exit code, or undefined if `cmd` isn't it. */
 export function runResearchCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'research') return undefined;
-  const found = currentTrack(dir);
+  const found = activeTrack(dir);
   if (found.track.closed) throw new Error(`track "${found.name}" is closed (read-only) — its bubbles can't take findings`);
   const i = lib.resolve(found.track, isAddr(args[0]) ? args.shift() : undefined);
   console.log(`research #${i + 1} "${found.track.bubbles[i].title}" — run this once; extend the human's intent, never overrule it`);

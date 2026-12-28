@@ -77,7 +77,7 @@ A warning allows the operation to continue.
 The registry passes the validated track and the ordered results to the command's writer.
 For a transfer, it passes both tracks and one set of results.
 The [extension reporter](../src/lib/extensions/messages.ts) sends each status and reason to a
-fresh [CommunicationService](../src/lib/communication-service/communication-service.ts) through
+fresh [CommunicationService](../src/lib/message-protocol/message-service.ts) through
 the `MessageWriter` interface. The registry supplies the name. Namespace data stays out of the report.
 
 The CLI and demo print the report after a successful save, just below the command message.

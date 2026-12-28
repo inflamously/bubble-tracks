@@ -4,7 +4,7 @@
 
 import * as lib from '../index.js';
 import { isAddr, type Ctx } from './args.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { printContext } from './research.js';
 
 /** The workflow for fog bubble n: propose what it is, store the proposal on the fog, and leave the decision to the human. */
@@ -24,7 +24,7 @@ const STOP = (n: number) =>
 /** Run the predict command; returns an exit code, or undefined if `cmd` isn't it. With a title it stores the prediction; bare, it prints the workflow. */
 export function runPredictCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'predict') return undefined;
-  const found = currentTrack(dir);
+  const found = activeTrack(dir);
   const index = lib.resolve(found.track, isAddr(args[0]) ? args.shift() : undefined);
   const bubble = found.track.bubbles[index];
   if (bubble.state !== 'fog') throw new Error(`"${bubble.title}" isn't fog — only fog is predicted; fog it first: fog N`);
