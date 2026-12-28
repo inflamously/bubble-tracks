@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { MessageService } from '../message-protocol/index.js';
 import { writeExtensionMessages, type ExtensionResults } from '../extensions/index.js';
 import * as lib from '../index.js';
-import { shouldSuggestGit } from '../git/identity.js';
+import { shouldSuggestGit } from '../extensions/git/identity.js';
 import * as links from '../links/index.js';
 
 interface PrintOpts extends lib.RenderOpts {

@@ -1,6 +1,6 @@
 // Enable Git and convert the old inline UUID format on read.
 
-import { withBubbleIds, type Track } from '../model.js';
+import { withBubbleIds, type Track } from '../../model.js';
 import type { GitIdentity, LegacyGitTrack } from './git.types.js';
 import { identitiesFor } from './update.js';
 import { checkGitData } from './validate.js';

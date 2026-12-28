@@ -8,7 +8,7 @@ The registry is internal. Only an explicit `git enable` adds a Git namespace to 
 [`main.ts`](../src/lib/cli/main.ts) creates the [registry](../src/lib/extensions/registry.ts) from
 [one list of built-ins](../src/lib/extensions/builtins.ts) and passes it to commands through `Ctx`.
 Standalone loads and saves use the same list to find each extension's optional `validate` function.
-They can check [Git identities](../src/lib/git/validate.ts) without running an operation.
+They can check [Git identities](../src/lib/extensions/git/validate.ts) without running an operation.
 Each name starts with a lowercase ASCII letter and contains only lowercase letters, digits and hyphens.
 The registry rejects duplicates and requires at least one synchronous operation hook.
 It captures the methods at registration and binds them to the extension instance. Replacing a method
@@ -44,7 +44,7 @@ const review: BaseExtension = {
 
 The registry skips extensions that omit the matching hook. Every hook that runs must return a result.
 
-[`GitExtension`](../src/lib/git/extension.ts) uses one handler for `onAdd`, `onMove` and `onRemove`.
+[`GitExtension`](../src/lib/extensions/git/extension.ts) uses one handler for `onAdd`, `onMove` and `onRemove`.
 All three rebuild the Git index from the track's current bubble IDs. The separate `onMoveTo` hook
 uses the ID pairs to carry UUIDs across tracks and warns when a move drops UUIDs.
 
@@ -97,10 +97,10 @@ for callers that need structured messages. CLI output remains text.
 
 A namespace is one extension’s key under `track.extensions`. For example, Git owns `track.extensions.git`.
 An extension can use [`snapshotExtensionData`](../src/lib/extensions/snapshot.ts) to read a frozen copy
-of its own data and local IDs. The Git hooks pass this input directly to [`updateGitData`](../src/lib/git/update.ts).
+of its own data and local IDs. The Git hooks pass this input directly to [`updateGitData`](../src/lib/extensions/git/update.ts).
 For the destination, the update input also includes the source's Git data when available and the same
 `transfers` ID pairs that the hook received.
-Git exposes [`validateGitData`](../src/lib/git/validate.ts) as its `validate` method.
+Git exposes [`validateGitData`](../src/lib/extensions/git/validate.ts) as its `validate` method.
 After all hooks run, the core calls `validate` on the proposed data and live IDs before handing the track to the writer.
 Standalone loads and saves also run `validate`.
 The [core validator](../src/lib/extensions/validate.ts) checks JSON and result fields. Unknown namespaces stay intact.

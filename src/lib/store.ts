@@ -5,7 +5,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { checkNamespaces } from './extensions/validate.js';
-import { readLegacyGit } from './git/state.js';
+import { readLegacyGit } from './extensions/git/state.js';
 import { readOldFields, type Track } from './model.js';
 
 /** What findTrack returns: where the current track is, and the track (or why it could not be read). */

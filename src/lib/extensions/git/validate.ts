@@ -1,6 +1,6 @@
 // Check the shape of the Git index and its correspondence to live IDs.
 
-import type { BubbleIds, ExtensionData } from '../extensions/extensions.types.js';
+import type { BubbleIds, ExtensionData } from '../extensions.types.js';
 import type { GitData, GitIdentity } from './git.types.js';
 
 /** Require a positive integer written exactly as its local ID, so "01" cannot alias "1". */

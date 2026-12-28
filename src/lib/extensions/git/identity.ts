@@ -2,7 +2,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { Track } from '../model.js';
+import type { Track } from '../../model.js';
 import { enableGitData } from './state.js';
 
 const GIT_DIR_PREFIX = 'gitdir: ';

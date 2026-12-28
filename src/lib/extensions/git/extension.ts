@@ -1,9 +1,9 @@
 // Keep Git identities in sync and warn when a transfer drops UUIDs.
 
-import type { AddSnapshot, MoveSnapshot, RemoveSnapshot, TransferSnapshot } from '../extensions/extension-ops.types.js';
-import { ExtensionStatus } from '../extensions/extensions.const.js';
-import type { BaseExtension, ExtensionHook, ExtensionResult } from '../extensions/extensions.types.js';
-import { snapshotExtensionData } from '../extensions/snapshot.js';
+import type { AddSnapshot, MoveSnapshot, RemoveSnapshot, TransferSnapshot } from '../extension-ops.types.js';
+import { ExtensionStatus } from '../extensions.const.js';
+import type { BaseExtension, ExtensionHook, ExtensionResult } from '../extensions.types.js';
+import { snapshotExtensionData } from '../snapshot.js';
 import { updateGitData } from './update.js';
 import { validateGitData } from './validate.js';
 

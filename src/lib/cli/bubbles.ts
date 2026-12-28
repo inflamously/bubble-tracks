@@ -2,7 +2,7 @@
 // or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
 
 import * as lib from '../index.js';
-import {enableGit} from '../git/identity.js';
+import {enableGit} from '../extensions/git/identity.js';
 import * as links from '../links/index.js';
 import {isAddr, isRange, needAddr, type Ctx} from './args.js';
 import {bubbleUsageWarning} from './bubble-usage/index.js';

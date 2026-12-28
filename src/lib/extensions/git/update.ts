@@ -1,7 +1,7 @@
 // Rebuild the Git index from local IDs, carrying UUIDs across enabled tracks.
 
 import { randomUUID } from 'node:crypto';
-import type { BubbleIds, ExtensionUpdate } from '../extensions/extensions.types.js';
+import type { BubbleIds, ExtensionUpdate } from '../extensions.types.js';
 import type { GitData, GitIdentity } from './git.types.js';
 import { checkGitData } from './validate.js';
 
