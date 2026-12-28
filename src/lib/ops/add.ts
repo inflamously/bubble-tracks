@@ -1,6 +1,5 @@
 // Add a todo or fog bubble, at the end or at a position (insert).
 
-import { syncBubbleData } from '../extensions/update.js';
 import { ensureId, startingOwner, type Addr, type Bubble, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
@@ -9,6 +8,12 @@ interface AddOptions {
   fog?: boolean;
   at?: Addr; // the position to insert at; without it the bubble goes to the end
   why?: string; // fog only: the one-line reason the fog exists
+}
+
+export interface AddResult {
+  track: Track;
+  bubble: Bubble;
+  message: string;
 }
 
 /** A fog has no owner yet: fill gives it the one its track starts with. */
@@ -39,8 +44,9 @@ function describeAdded(track: Track, bubble: Bubble): string {
   return `added fog "${bubble.title}" — ${reason}`;
 }
 
-/** Insert or append a bubble, then update extension data using its new local ID. */
-export function add(track: Track, title: string | undefined, options: AddOptions = {}): string {
+/** Return the proposed track and its new bubble without changing the original. */
+export function add(original: Readonly<Track>, title: string | undefined, options: AddOptions = {}): AddResult {
+  const track: Track = structuredClone(original);
   const bubble = createBubble(track, title, options);
   let mentions = '';
 
@@ -51,9 +57,7 @@ export function add(track: Track, title: string | undefined, options: AddOptions
   }
 
   ensureId(track, bubble);
-  if (track.extensions) {
-    track.extensions = syncBubbleData(track);
-  }
 
-  return describeAdded(track, bubble) + mentions;
+  const message = describeAdded(track, bubble) + mentions;
+  return { track, bubble, message };
 }

@@ -41,6 +41,12 @@ export function readLegacyGit(track: LegacyGitTrack): Track {
   const existing = track.extensions?.git;
   if (existing) {
     checkGitData(existing);
+    for (const [id, identity] of incoming) {
+      const indexed = existing.bubbles[id];
+      if (indexed && indexed.uuid !== identity.uuid) {
+        throw new Error(`Conflicting Git UUIDs for bubble ID ${id}`);
+      }
+    }
   }
   const extensions = { ...track.extensions, git: identitiesFor(ids, existing, incoming) };
   return { ...numbered, extensions };

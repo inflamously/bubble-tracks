@@ -94,12 +94,18 @@ export function clearCurrent(bubblesDir: string): void {
 
 // Reading and writing one track file.
 
-/** Keep the exact input alongside the track. Legacy conversion can assign IDs in memory. */
-export function readTrack(file: string): { track: Track; contents: string } {
+/** Setup needs the stored fields before the CLI supplies defaults or converts Git data. */
+export function readStoredTrack(file: string): { track: Track; contents: string } {
   const contents = fs.readFileSync(file, 'utf8');
   const track = JSON.parse(contents);
   if (!track || !Array.isArray(track.bubbles)) throw new Error('missing "bubbles" array');
   checkNamespaces(track);
+  return { track, contents };
+}
+
+/** Keep the exact input alongside the track. Legacy conversion can assign IDs in memory. */
+export function readTrack(file: string): { track: Track; contents: string } {
+  const { track, contents } = readStoredTrack(file);
   const loaded = readLegacyGit(readOldFields(track));
   versions.set(loaded, { file, contents });
   return { track: loaded, contents };
@@ -115,7 +121,8 @@ export function serializeTrack(track: Track): string {
 }
 
 /** A new track expects an absent file. A replacement needs the exact version read. */
-function checkVersion(file: string, before: string | undefined): void {
+export function checkVersion(lock: WorkspaceLock, file: string, before: string | undefined): void {
+  lock.assertHeld(file);
   const actual = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
   if (actual !== before) {
     const name = path.basename(file, '.json');
@@ -136,7 +143,7 @@ export function saveLockedTrack(lock: WorkspaceLock, file: string, track: Track,
   const contents = serializeTrack(track);
   const version = versions.get(track);
   const expected = before ?? (version?.file === file ? version.contents : undefined);
-  checkVersion(file, expected);
+  checkVersion(lock, file, expected);
   replaceTrackFile(lock, file, contents);
   versions.set(track, { file, contents });
 }

@@ -52,6 +52,8 @@ For example, `transfers: [{ sourceId: 5, targetId: 9 }]` means the moved bubble 
 Read its current fields from `target.bubbles` and its previous Git identity from
 `source.extensions.git.bubbles[5]`. The bubble has already left `source.bubbles`.
 On older tracks a bubble can lack an ID, in which case `sourceId` is `undefined`.
+[Project setup](7-skill-installer.md#upgrading-older-tracks) assigns the missing IDs so transfers
+between upgraded tracks always provide both IDs.
 
 ## Dispatch
 
@@ -155,6 +157,8 @@ Removing the last bubble leaves an empty Git index so the next add still gets a 
 
 The loader reads older `git: true` tracks with inline UUIDs. It keeps existing IDs, reserves IDs used by links
 and assigns missing IDs before indexing the UUIDs. Reading the track leaves the file untouched.
-Its next save writes the new format and preserves other namespaces.
+Its next save or project setup writes the new format and preserves other namespaces.
+If an inline UUID disagrees with the one already indexed for the same ID, loading stops
+and reports the conflict so neither identity is lost.
 
 Run `npm run build` and then `node --test test/extensions.test.js test/extension-data.test.js test/extension-pipeline.test.js` to check the contract, storage and command hooks.

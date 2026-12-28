@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(__dirname, '..', 'skills', 'bubble', 'scripts', 'cli', 'bubble.js');
+const INSTALL = path.join(__dirname, '..', 'install.js');
 const CODEX_FOOTER = path.join(path.dirname(CLI), 'codex-statusline.js');
 
 // Stop a real CLI process immediately after one replacement, bypassing its cleanup.
@@ -739,6 +740,50 @@ describe('e2e: a development track from sketch to close', () => {
         assert.deepStrictEqual(read('shipping').bubbles.map(b => b.title), ['Send confirmation']);
         assert.strictEqual(read('returns').bubbles.at(-1).title, 'Pack order');
       });
+    });
+
+    describe('a project upgrade keeps the UUID when a legacy bubble moves', () => {
+      const uuid = '550e8400-e29b-41d4-a716-446655440000';
+      before(() => {
+        const source = { git: true, bubbles: [{ title: 'Print receipt', state: 'todo', uuid }] };
+        const target = { git: true, bubbles: [], nextId: 9 };
+        fs.writeFileSync(path.join(dir, '.bubble-tracks', 'orders.json'), JSON.stringify(source));
+        fs.writeFileSync(path.join(dir, '.bubble-tracks', 'receipts.json'), JSON.stringify(target));
+      });
+      for (const flags of [['--dry-run'], []]) {
+        const command = ['node', 'install.js', 'agents-md', '--project', dir, ...flags].join(' ');
+        it(command, t => {
+          const result = spawnSync(process.execPath, [INSTALL, 'agents-md', '--project', dir, ...flags], { encoding: 'utf8' });
+          const out = (result.stdout + result.stderr).trimEnd();
+          transcript.push(`$ ${command}\n${out}\n[exit ${result.status}]`);
+          t.diagnostic(out);
+          assert.strictEqual(result.status, 0, out);
+          assert.match(out, flags.length ? /would migrate .*orders\.json/ : /migrated .*orders\.json \(backup: .bak\)/);
+          if (flags.length) {
+            assert.strictEqual(read('orders').bubbles[0].uuid, uuid);
+          } else {
+            assert.strictEqual(read('orders').extensions.git.bubbles[1].uuid, uuid);
+          }
+        });
+      }
+      step(['switch', 'orders'], /resumed track "orders"/);
+      step(['move', '1', '--to', 'receipts'], /success: \[git\] Checked transfer data/);
+      it('keeps the identity under the destination ID only', () => {
+        assert.deepStrictEqual(read('orders').extensions.git.bubbles, {});
+        assert.deepStrictEqual(read('receipts').extensions.git.bubbles, { 9: { uuid } });
+      });
+      step(['switch', 'shipping'], /resumed track "shipping"/);
+    });
+
+    describe('a legacy track with conflicting Git identities', () => {
+      before(() => {
+        const track = {
+          git: true, bubbles: [{ id: 1, title: 'Send order', state: 'todo', uuid: 'inline' }],
+          extensions: { git: { bubbles: { 1: { uuid: 'indexed' } } } },
+        };
+        fs.writeFileSync(path.join(dir, '.bubble-tracks', 'shipping.json'), JSON.stringify(track));
+      });
+      step(['show'], /Conflicting Git UUIDs for bubble ID 1/, 1);
     });
 
     describe('Git identities stored as an array', () => {

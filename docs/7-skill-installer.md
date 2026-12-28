@@ -1,12 +1,12 @@
 # 7. Skill installer
 
-`node install.js <agent…>` wires the skill into a repo (or user-wide) for each agent. `install.js` at the repo root is a two-line shim that requires `skill-install/index.js`. That JS is compiled from `src/skill-install/` by its own tsconfig (`tsconfig.skill-install.json`, `outDir: skill-install`) and committed.
+`node install.js <agent…>` wires the skill into a repo (or user-wide) for each agent. [`install.js`](../install.js) passes the core's track migration function to `skill-install/main.js`. Both modules ship as committed JavaScript from separate TypeScript builds.
 
 **Why a separate build:** `skills/bubble/` is the folder that gets *copied into* every target repo. The installer must not be inside it, or every repo would get a copy of the installer too.
 
 | File | Job |
 |---|---|
-| `index.ts` | parse, pick the base dir, run one adapter per agent |
+| `main.ts` | parse, pick the base dir, migrate project tracks, run one adapter per agent |
 | `args.ts` | `HELP`, `parseArgs`, the `AGENTS` list |
 | `context.ts` | `Ctx` given to every adapter: base dir, options, writer, `installSkill()`; `scriptsOf(dir)` paths |
 | `io.ts` | repo paths, `{{KEY}}` templates from `adapters/`, the writer that honours `--dry-run` |
@@ -22,7 +22,29 @@ node install.js codex gemini --project ../my-repo [--dry-run]
 1. **`parseArgs`**: agent names (or `all`) plus `--project <dir>`, `--user`, `--apply-statusline`, `--dry-run`. Agents are de-duplicated. No agent → print help.
 2. **Base dir**: `--user` → your home dir, otherwise `--project` or cwd. Both together is an error.
 3. **`createCtx`**: builds the writer and a lazy `installSkill()`.
-4. **Each adapter runs in order.** An error stops the run with `install: <message>` and exit 1. Adapters that already ran have already written their files.
+4. **Project installs** check the selected project's tracks once, before the first adapter runs.
+5. **Each adapter runs in order.** An error stops the run with `install: <message>` and exit 1. Earlier steps keep their changes.
+
+### Upgrading older tracks
+
+[`migrateProjectTracks`](../src/lib/tracks/migrate.ts) checks regular track files directly in
+`<project>/.bubble-tracks/`, including drafts. It skips closed tracks, leaves `current` alone
+and never searches parent directories. `--user` skips this step. `--dry-run` lists the files
+that would change without creating locks, backups or directories.
+
+Missing IDs start at the stored `nextId` or one above the highest existing ID, whichever is
+larger. For example, with `nextId: 2` and IDs `[missing, 8]`, the result is `[9, 8]` and
+`nextId: 10`. Links to 8 keep working. On a `git: true` track, the existing Git reader
+moves inline UUIDs into `extensions.git.bubbles` and generates only missing UUIDs. Plain
+tracks stay plain. The migration leaves other namespaces and older owner and fog fields alone.
+
+Setup validates the batch before writing. Duplicate IDs or conflicting Git UUIDs stop the
+install and identify the affected file. Under the [workspace lock](3-store-and-io.md#competing-writers),
+setup checks the original file contents and saves each original as `<name>.json.bak` before
+replacing tracks. A pending transfer blocks writes until `bubble show` recovers it.
+If a write fails, setup attempts to restore the files it already replaced. A process interruption
+can leave a mix of old and upgraded files. Rerun setup to upgrade the remaining files.
+An up-to-date track keeps its exact file contents and its previous backup.
 
 ### installSkill: one copy per run
 

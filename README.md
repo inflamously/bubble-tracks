@@ -135,12 +135,16 @@ node install.js all --project . --dry-run
 
 The installer:
 
+- upgrades older tracks in the selected project's `.bubble-tracks/` folder,
 - copies the skill to `.agents/skills/bubble/`,
 - merges the fog gate into `.codex/hooks.json` and `.gemini/settings.json`,
 - writes `.gemini/commands/bubble.toml`,
 - inserts a marked block into `AGENTS.md`.
 
-Re-running it is safe, and every file it changes is backed up to `*.bak`.<br>
+Project installs fill in missing bubble IDs and move existing inline Git UUIDs into
+`extensions.git.bubbles`. Plain tracks keep Git disabled. Closed tracks stay read-only.
+Preview with `--dry-run`. Each changed track gets a `.json.bak` copy, and a second run
+leaves the upgraded tracks alone. User-wide installs skip track migration.<br>
 Codex and Gemini ask you to trust the new hook the first time.
 
 > [!NOTE]
