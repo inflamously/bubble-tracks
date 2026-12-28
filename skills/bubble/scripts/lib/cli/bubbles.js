@@ -1,14 +1,17 @@
 // Bubble-level commands: act on the current track (show, add, insert, remove, move, own, fog, fill, done, approve, ...),
 // or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
 import * as lib from '../index.js';
-import { enableGit } from '../git/identity.js';
+import { enableGit } from '../extensions/git/identity.js';
 import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr } from './args.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
-import { closedError, currentTrack, namedTrack } from './current-track.js';
+import { closedError, activeTrack, namedTrack } from '../tracks/active-track.js';
 import { moveBetweenTracks } from './move/between-tracks.js';
-import { printGuards, printMessage, printTrack, renderExtensionMessages, snapshotTrack } from './print.js';
-export { currentTrack };
+import { printGuards, printMessage, printTrack, snapshotTrack } from './print.js';
+import { throwIfTrackClosed } from "../tracks/utils.js";
+import { ExtensionMessageService } from "../extensions/message-service.js";
+import { MessageService } from "../message-protocol/index.js";
+export { activeTrack };
 /** Human-led Hybrid uses the same handover for either owner. Only the agent sees the human's reply. */
 const AFTER_HUMAN_LED_POP = 'Human-led Hybrid — Honor a pause. Otherwise continue as agreed without asking again. ' +
     'Ask only for a missing choice. Start only delegated work. The next result needs fresh acceptance.';
@@ -59,39 +62,37 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
     if (opts.to !== undefined && !TO_COMMANDS.includes(cmd))
         throw new Error(`--to works only with add, insert, hint, boundary and move`);
     // add, insert, hint and boundary --to change the --to track; move --to takes from the current one.
-    const into = opts.to !== undefined && cmd !== 'move' && cmd !== 'mv';
-    const found = into ? namedTrack(dir, opts.to) : currentTrack(dir);
-    const { file, track } = found;
-    const before = into ? undefined : snapshotTrack(track); // a --to track's notes may not be in the chat yet: print them all
+    const editsNamedTrack = opts.to !== undefined && cmd !== 'move' && cmd !== 'mv';
+    const loadedTrack = editsNamedTrack ? namedTrack(dir, opts.to) : activeTrack(dir);
+    const { file, track } = loadedTrack;
+    // The reader may be seeing the named target for the first time, so show all its notes.
+    const snapshotBeforeCommand = editsNamedTrack ? undefined : snapshotTrack(track);
     const humanLedHandover = cmd === 'done' && lib.isTrackHybrid(track);
     let msg;
-    let after; // cross-track follow-up (fork links), run once this track is saved
-    let afterPop = ''; // what to do next, when a bubble was popped
+    let updateLinkedTracks;
+    let nextBubbleGuidance = '';
     const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
-    function saveAndPrint(track, msg, extensionMessages = '') {
-        if (into)
-            msg += ` — on track "${found.name}"; the current track stays "${lib.currentName(found.bubblesDir)}"`;
-        lib.saveTrack(file, track);
-        const linked = after ? after() : '';
-        printMessage(msg, [linked, extensionMessages].filter(Boolean).join('\n'));
-        const starting = cmd === 'approve';
-        printTrack(file, track, { ...renderOpts, humanLedHandover, starting }, cmd === 'guard' || starting, before);
-        if (afterPop && lib.activeBubble(track)) {
+    function saveAndPrint(updatedTrack, commandMessage, extensionMessages = '') {
+        if (editsNamedTrack) {
+            const currentTrackName = lib.currentName(loadedTrack.bubblesDir);
+            commandMessage += ` — on track "${loadedTrack.name}"; the current track stays "${currentTrackName}"`;
+        }
+        lib.saveTrack(file, updatedTrack);
+        const linkedTrackMessage = updateLinkedTracks?.();
+        const followUpMessages = [linkedTrackMessage, extensionMessages].filter(Boolean).join('\n');
+        printMessage(commandMessage, followUpMessages);
+        const approvingDraft = cmd === 'approve';
+        const showGuards = cmd === 'guard' || approvingDraft;
+        const printOptions = { ...renderOpts, humanLedHandover, starting: approvingDraft };
+        printTrack(file, updatedTrack, printOptions, showGuards, snapshotBeforeCommand);
+        if (nextBubbleGuidance && lib.activeBubble(updatedTrack)) {
             console.log('');
-            const usageWarning = bubbleUsageWarning(found.name, 'done');
-            if (usageWarning)
+            const usageWarning = bubbleUsageWarning(loadedTrack.name, 'done');
+            if (usageWarning) {
                 console.log(usageWarning);
-            console.log(afterPop);
+            }
+            console.log(nextBubbleGuidance);
         }
-    }
-    /** Check the loaded track before dispatch. Only a validated proposal reaches the writer. */
-    function handleTrackWriter(message) {
-        if (track.closed) {
-            throw closedError(found.name);
-        }
-        return (updated, results) => {
-            saveAndPrint(updated, message, renderExtensionMessages(results));
-        };
     }
     switch (cmd) {
         case 'show':
@@ -102,17 +103,17 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 throw new Error('usage: git enable');
             }
             if (track.closed) {
-                throw closedError(found.name);
+                throw closedError(loadedTrack.name);
             }
-            const enabled = enableGit(track, found.bubblesDir);
+            const enabled = enableGit(track, loadedTrack.bubblesDir);
             if (enabled === track) {
-                printMessage(`Git mode already enabled on track "${found.name}" — each bubble has a UUID`);
+                printMessage(`Git mode already enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
             }
             else {
                 lib.saveTrack(file, enabled);
-                printMessage(`Git mode enabled on track "${found.name}" — each bubble has a UUID`);
+                printMessage(`Git mode enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
             }
-            printTrack(file, enabled, renderOpts, false, before);
+            printTrack(file, enabled, renderOpts, false, snapshotBeforeCommand);
             return 0;
         }
         case 'add':
@@ -123,7 +124,10 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 at = needAddr(args, 'insert at N <title> | insert at N ? [why]');
             }
             const result = addBubble(track, args, opts.fog, at);
-            registry.onAdd(result, handleTrackWriter(result.message));
+            registry.onAdd(result, (updatedTrack, extensionResult) => {
+                throwIfTrackClosed(loadedTrack);
+                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageService()).writeExtensionResults(extensionResult).render());
+            });
             return 0;
         }
         case 'remove':
@@ -132,7 +136,12 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 throw new Error('usage: remove N | remove N:M');
             links.checkLinksClosed(file, picked(track, args[0]), { sides: true });
             const result = lib.remove(track, args[0]);
-            registry.onRemove(result, handleTrackWriter(result.message));
+            registry.onRemove(result, (updatedTrack, extensionResult) => {
+                throwIfTrackClosed(loadedTrack);
+                const extensionService = new ExtensionMessageService(new MessageService());
+                extensionService.writeExtensionResults(extensionResult);
+                saveAndPrint(updatedTrack, result.message, extensionService.render());
+            });
             return 0;
         }
         case 'move':
@@ -144,25 +153,37 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             if (opts.to !== undefined) {
                 if (words.length)
                     throw new Error(usage);
-                return moveBetweenTracks({ dir, source: found, before, spec, targetName: opts.to, renderOpts, registry });
+                return moveBetweenTracks({
+                    dir,
+                    source: loadedTrack,
+                    before: snapshotBeforeCommand,
+                    spec,
+                    targetName: opts.to,
+                    force: opts.force,
+                    renderOpts,
+                    registry
+                });
             }
             const to = words[0] === 'to' ? words[1] : words[0];
             if (!isAddr(to))
                 throw new Error(usage);
             const result = lib.move(track, spec, to);
-            registry.onMove(result, handleTrackWriter(result.message));
+            registry.onMove(result, (updatedTrack, extensionResult) => {
+                throwIfTrackClosed(loadedTrack);
+                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageService()).writeExtensionResults(extensionResult).render());
+            });
             return 0;
         }
         case 'rename': {
             const addr = needAddr(args, 'rename N <title>');
             msg = lib.rename(track, addr, args.join(' '));
-            after = () => links.syncForkTitle(file, track.bubbles[lib.resolve(track, addr)]);
+            updateLinkedTracks = () => links.syncForkTitle(file, track.bubbles[lib.resolve(track, addr)]);
             break;
         }
         case 'handoff':
             msg = lib.setHandoff(track, args.join(' '));
             if (track.handoff)
-                msg += ` — in a fresh chat run: /bubble switch ${found.name}`;
+                msg += ` — in a fresh chat run: /bubble switch ${loadedTrack.name}`;
             break;
         case 'goal':
             msg = lib.setGoal(track, args.join(' '), { force });
@@ -181,7 +202,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             break;
         case 'title':
             msg = lib.setTitle(track, args.join(' '));
-            after = () => links.syncTitle(file, track);
+            updateLinkedTracks = () => links.syncTitle(file, track);
             break;
         case 'hint': {
             const addr = needAddr(args, 'hint N <text> | hint N M <text> --force | hint N M - --force | hint N - --force');
@@ -236,31 +257,33 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         }
         case 'done': {
             if (track.draft)
-                throw new Error(`track "${found.name}" is a draft — no work starts before the human approves it: approve`);
+                throw new Error(`track "${loadedTrack.name}" is a draft — no work starts before the human approves it: approve`);
             const active = lib.activeBubble(track);
             if (active)
                 links.checkForkFinished(file, active, { force: opts.force });
-            if (humanLedHandover)
-                afterPop = AFTER_HUMAN_LED_POP;
-            else
-                afterPop = active && lib.bubbleAssignedToHuman(track, active) ? AFTER_HUMAN_POP : AFTER_POP;
+            if (humanLedHandover) {
+                nextBubbleGuidance = AFTER_HUMAN_LED_POP;
+            }
+            else {
+                nextBubbleGuidance = active && lib.bubbleAssignedToHuman(track, active) ? AFTER_HUMAN_POP : AFTER_POP;
+            }
             msg = lib.done(track);
             // The last done closes this track. A human-led parent waits for separate acceptance.
-            after = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');
+            updateLinkedTracks = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');
             break;
         }
         case 'approve':
             if (args.length)
                 throw new Error('usage: approve (it approves the current draft and takes nothing else)');
             if (track.closed)
-                throw closedError(found.name);
+                throw closedError(loadedTrack.name);
             msg = lib.approve(track);
             break;
         default:
             throw new Error(`unknown command "${cmd}" — try: help`);
     }
     if (track.closed)
-        throw closedError(found.name);
+        throw closedError(loadedTrack.name);
     saveAndPrint(track, msg);
     return 0; // exit 3 is reserved for `show`, so a successful mutation never looks like an error
 }

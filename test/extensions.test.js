@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CommunicationService } from '../skills/bubble/scripts/lib/communication-service/index.js';
-import { ExtensionRegistry, ExtensionStatus, writeExtensionMessages } from '../skills/bubble/scripts/lib/extensions/index.js';
+import { MessageService } from '../skills/bubble/scripts/lib/message-protocol/index.js';
+import { ExtensionMessageService, ExtensionRegistry, ExtensionStatus } from '../skills/bubble/scripts/lib/extensions/index.js';
 
 const success = { status: ExtensionStatus.Success, reason: 'Checked' };
 
@@ -133,15 +133,40 @@ test('a structured report exposes the reasons and leaves out extension data', ()
     { name: 'review', onAdd: () => ({ status: ExtensionStatus.Warn, reason: 'Check the title' }) },
     { name: 'guard', onAdd: () => ({ status: ExtensionStatus.Error, reason: 'Missing address' }) },
   ]);
-  const messages = new CommunicationService();
+  const messages = new MessageService();
 
-  writeExtensionMessages(registry.dispatch(mockBubbleTrack()), messages);
+  new ExtensionMessageService(messages).writeExtensionResults(registry.dispatch(mockBubbleTrack()));
 
   assert.deepEqual(messages.toJSON(), {
     success: '[audit] Checked',
     warning: '[review] Check the title',
     error: '[guard] Missing address',
   });
+});
+
+test('a suggestion reaches the reporter once alongside its reason', () => {
+  const registry = new ExtensionRegistry([{
+    name: 'review',
+    onAdd: () => ({ ...success, propose: 'Consider a shorter title.', data: { checked: true } }),
+  }]);
+  const messages = new ExtensionMessageService(new MessageService());
+  const results = registry.dispatch(mockBubbleTrack());
+
+  assert.equal(messages.writeExtensionResults(results).render(), 'success: [review] Checked Consider a shorter title.');
+});
+
+test('a transfer keeps a proposal without requiring namespace data', () => {
+  const reply = { status: ExtensionStatus.Warn, reason: 'Missing label.', propose: 'Add a label.' };
+  const registry = new ExtensionRegistry([{ name: 'review', onMoveTo: () => reply }]);
+
+  assert.deepEqual(registry.dispatch(mockMoveTo()).get('review'), reply);
+});
+
+test('dispatch rejects malformed suggestions before reporting them', () => {
+  for (const propose of [null, false, {}, 1, '  ']) {
+    const registry = new ExtensionRegistry([{ name: 'review', onAdd: () => ({ ...success, propose }) }]);
+    assert.throws(() => registry.dispatch(mockBubbleTrack()), /review.*propose must be nonempty text/);
+  }
 });
 
 test('replacing a handler after registration leaves the registered function intact', () => {

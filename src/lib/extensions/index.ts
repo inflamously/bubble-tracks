@@ -10,7 +10,7 @@ export type {
   ExtensionResults,
   ExtensionUpdate,
 } from './extensions.types.js';
-export { writeExtensionMessages } from './messages.js';
+export { ExtensionMessageService } from './message-service.js';
 export { ExtensionRegistry } from './registry.js';
 export { snapshotExtensionData } from './snapshot.js';
 export { applyExtensionData } from './update.js';

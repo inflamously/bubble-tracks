@@ -2,7 +2,7 @@
 // workflow for the agent to run once, followed by its context: the active bubble or the whole track.
 import * as path from 'node:path';
 import * as lib from '../index.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
 const INVOKE_RE = /^\/?bubble:(.*)$/;
 /** The footer: what "run once" means, for whichever agent reads the output. */
@@ -30,7 +30,7 @@ function printAbilities(dir) {
 }
 /** The ability's context, checked before anything prints: the current track, and for type: bubble its active bubble. */
 function loadContext(ability, dir) {
-    const found = currentTrack(dir);
+    const found = activeTrack(dir);
     const { name, track } = found;
     const index = track.closed ? -1 : lib.activeIndex(track);
     if (ability.type === 'bubble' && index === -1) {

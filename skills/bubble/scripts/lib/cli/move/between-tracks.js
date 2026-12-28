@@ -1,29 +1,34 @@
 // Move a range from the current track to the end of another track with move --to.
 import * as lib from '../../index.js';
 import { saveTransfer } from '../../journaler/transfer.js';
-import { closedError, namedTrack } from '../current-track.js';
-import { printMessage, printTrack, printTrackLine, renderExtensionMessages } from '../print.js';
-export function moveBetweenTracks({ dir, source, before, spec, targetName, renderOpts, registry }) {
+import { closedError, namedTrack } from '../../tracks/active-track.js';
+import { printMessage, printTrack, printTrackLine } from '../print.js';
+import { ExtensionMessageService } from "../../extensions/message-service.js";
+import { MessageService } from "../../message-protocol/index.js";
+export function moveBetweenTracks({ dir, source, before, spec, targetName, force, renderOpts, registry }) {
     const target = namedTrack(dir, targetName);
     if (target.name.toLowerCase() === source.name.toLowerCase()) {
         throw new Error(`"${target.name}" is the current track — use: move N to M`);
     }
-    if (target.track.closed)
+    if (target.track.closed) {
         throw closedError(target.name);
-    if (source.track.closed)
+    }
+    if (source.track.closed) {
         throw closedError(source.name);
+    }
     const result = lib.moveTo(source.track, spec, target.track, target.name, source.name);
     registry.onMoveTo(result, (nextSource, nextTarget, results) => {
         // A malformed target can fail to render. Check it before writing either file.
         const targetLine = lib.render(nextTarget, renderOpts);
-        const extensionMessages = renderExtensionMessages(results);
+        const messages = new ExtensionMessageService(new MessageService());
+        messages.writeExtensionResults(results);
         saveTransfer(source.bubblesDir, {
             source: { name: source.name, before: source.contents, after: nextSource },
             target: { name: target.name, before: target.contents, after: nextTarget },
         });
-        printMessage(result.message, extensionMessages);
+        printMessage(result.message, messages.render());
         printTrackLine(targetLine, 'standalone');
         printTrack(source.file, nextSource, renderOpts, false, before);
-    });
+    }, { force });
     return 0;
 }

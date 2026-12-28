@@ -655,8 +655,18 @@ describe('e2e: a development track from sketch to close', () => {
       step(['add', 'Keep receipt'], /added bubble "Keep receipt"/);
       step(['move', '1', '--to', 'shipping'], /success: \[git\] Checked transfer data/);
       step(['switch', 'shipping'], /resumed track "shipping"/);
-      step(['move', '2', '--to', 'archive'], /warning: \[git\] Git is disabled on the destination track\. Moved bubbles lose their UUIDs\./);
-      it('keeps the move and leaves Git disabled on the destination', () => {
+      step(['move', '2', '--to', 'archive'], [
+        /\[git\] Move paused\. Git is disabled on the destination track\./,
+        /switch to the destination and run "bubble git enable", then switch back and retry/,
+        /re-run the move with --force/,
+      ], 1);
+      it('keeps the original UUID on the source while the choice is open', () => {
+        const source = read('shipping');
+        assert.ok(source.extensions.git.bubbles[source.bubbles[1].id].uuid);
+        assert.deepStrictEqual(read('archive').bubbles, []);
+      });
+      step(['move', '2', '--to', 'archive', '--force'], /warning: \[git\] Git is disabled on the destination track\. Moved bubbles lose their UUIDs\./);
+      it('moves without enabling Git when UUID loss was confirmed', () => {
         assert.strictEqual(read('archive').bubbles[0].title, 'Keep receipt');
         assert.strictEqual(read('archive').extensions, undefined);
       });

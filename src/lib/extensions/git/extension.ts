@@ -1,4 +1,4 @@
-// Keep Git identities in sync and warn when a transfer drops UUIDs.
+// Keep Git identities in sync and require confirmation before a transfer drops UUIDs.
 
 import type { AddSnapshot, MoveSnapshot, RemoveSnapshot, TransferSnapshot } from '../extension-ops.types.js';
 import { ExtensionStatus } from '../extensions.const.js';
@@ -25,17 +25,32 @@ export class GitExtension implements BaseExtension {
   }
 
   onMoveTo(context: TransferSnapshot): ExtensionResult {
-    const source = snapshotExtensionData(this.name, context.source);
-    const target = snapshotExtensionData(this.name, context.target, context);
-    const canCorruptUUID = source !== undefined && target === undefined;
+    const sourceGit = snapshotExtensionData(this.name, context.source);
+    const targetGit = snapshotExtensionData(this.name, context.target, context);
+
+    const movesGitBubbles = sourceGit && context.transfers.length > 0;
+    if (movesGitBubbles && !targetGit) {
+      if (!context.force) {
+        return {
+          status: ExtensionStatus.Error,
+          reason: 'Move paused. Git is disabled on the destination track. Moving would drop the UUIDs.',
+          propose: 'To keep them, switch to the destination and run "bubble git enable", then switch back and retry. ' +
+            'To move without UUIDs, re-run the move with --force.',
+        };
+      }
+
+      return {
+        status: ExtensionStatus.Warn,
+        reason: 'Git is disabled on the destination track. Moved bubbles lose their UUIDs.',
+        sourceData: updateGitData(sourceGit),
+      };
+    }
+
     return {
-      status: canCorruptUUID ? ExtensionStatus.Warn : ExtensionStatus.Success,
-      reason: canCorruptUUID
-        ? 'Git is disabled on the destination track. Moved bubbles lose their UUIDs.'
-        : 'Checked transfer data',
-      propose: canCorruptUUID ? 'Please enable git integration on either of the tracks to avoid uuid corruption.' : undefined,
-      sourceData: source && updateGitData(source),
-      targetData: target && updateGitData(target),
+      status: ExtensionStatus.Success,
+      reason: 'Checked transfer data',
+      sourceData: sourceGit && updateGitData(sourceGit),
+      targetData: targetGit && updateGitData(targetGit),
     };
   }
 }

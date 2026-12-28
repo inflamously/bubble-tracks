@@ -65,6 +65,10 @@ export function checkExtensionResult(name: string, result: ExtensionResult): voi
     throw new Error(`Invalid result from extension "${name}" — missing reason`);
   }
 
+  if (result.propose !== undefined && (typeof result.propose !== 'string' || !result.propose.trim())) {
+    throw new Error(`Invalid result from extension "${name}" — propose must be nonempty text`);
+  }
+
   for (const data of [result.data, result.sourceData, result.targetData]) {
     if (data !== undefined) {
       checkExtensionData(name, data);

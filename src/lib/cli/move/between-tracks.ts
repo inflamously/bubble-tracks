@@ -14,31 +14,38 @@ interface Transfer {
     before?: TrackSnapshot;
     spec: string;
     targetName: string;
+    force?: boolean;
     renderOpts: lib.RenderOpts;
     registry: Ctx['registry'];
 }
 
-export function moveBetweenTracks({dir, source, before, spec, targetName, renderOpts, registry}: Transfer): number {
+export function moveBetweenTracks({dir, source, before, spec, targetName, force, renderOpts, registry}: Transfer): number {
     const target = namedTrack(dir, targetName);
     if (target.name.toLowerCase() === source.name.toLowerCase()) {
         throw new Error(`"${target.name}" is the current track — use: move N to M`);
     }
-    if (target.track.closed) throw closedError(target.name);
-    if (source.track.closed) throw closedError(source.name);
+    if (target.track.closed) {
+        throw closedError(target.name);
+    }
+    if (source.track.closed) {
+        throw closedError(source.name);
+    }
 
     const result = lib.moveTo(source.track, spec, target.track, target.name, source.name);
     registry.onMoveTo(result, (nextSource, nextTarget, results) => {
         // A malformed target can fail to render. Check it before writing either file.
         const targetLine = lib.render(nextTarget, renderOpts);
+        const messages = new ExtensionMessageService(new MessageService());
+        messages.writeExtensionResults(results);
 
         saveTransfer(source.bubblesDir, {
             source: {name: source.name, before: source.contents, after: nextSource},
             target: {name: target.name, before: target.contents, after: nextTarget},
         });
 
-        printMessage(result.message, new ExtensionMessageService(new MessageService()).writeExtensionResults(results).render());
+        printMessage(result.message, messages.render());
         printTrackLine(targetLine, 'standalone');
         printTrack(source.file, nextSource, renderOpts, false, before);
-    });
+    }, {force});
     return 0;
 }

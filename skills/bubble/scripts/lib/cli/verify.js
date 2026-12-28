@@ -1,7 +1,7 @@
 // The verify command: prints the verify workflow and the whole current track (line, goal, guards, every
 // bubble with its hints) for a subagent with no chat context to read once and report the plan's gaps.
 // It changes nothing itself; each gap comes back as a proposed command for the human to approve.
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { printTrack } from './print.js';
 /** The workflow: read the track as the builder will, report gaps (a split and a missing structure too), propose and never apply. */
 const WORKFLOW = `\
@@ -35,7 +35,7 @@ export function runVerifyCommand(cmd, args, { dir, renderOpts }) {
         return undefined;
     if (args.length)
         throw new Error('usage: verify');
-    const { file, name, track } = currentTrack(dir);
+    const { file, name, track } = activeTrack(dir);
     if (track.closed)
         throw new Error(`track "${name}" is closed (read-only) — nothing left to verify`);
     if (!track.bubbles.length)

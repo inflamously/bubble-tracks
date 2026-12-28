@@ -52,14 +52,14 @@ export class ExtensionRegistry {
     /** Capture the response before the next handler runs. The registry supplies the name. */
     static #handleExtensionResult(name, result, operation) {
         checkExtensionResult(name, result);
-        const { status, reason, data, sourceData, targetData } = result;
+        const { status, reason, propose, data, sourceData, targetData } = result;
+        const message = propose === undefined ? { status, reason } : { status, reason, propose };
         if (operation === 'moveTo') {
             if (data !== undefined) {
                 throw new Error(`Extension "${name}" must use sourceData or targetData for moveTo`);
             }
             return {
-                status,
-                reason,
+                ...message,
                 ...(sourceData !== undefined && { sourceData: structuredClone(sourceData) }),
                 ...(targetData !== undefined && { targetData: structuredClone(targetData) }),
             };
@@ -68,9 +68,9 @@ export class ExtensionRegistry {
             throw new Error(`Extension "${name}" can only use sourceData or targetData for moveTo`);
         }
         if (data !== undefined) {
-            return { status, reason, data: structuredClone(data) };
+            return { ...message, data: structuredClone(data) };
         }
-        return { status, reason };
+        return message;
     }
     /** Run at most one handler per extension against the same frozen snapshot. */
     #runHooks(context, select) {
@@ -120,9 +120,9 @@ export class ExtensionRegistry {
         this.#commitTrackOperation({ operation: 'remove', track, bubbles }, write);
     }
     /** Both tracks must pass validation before the writer sees either one. */
-    onMoveTo(proposal, write) {
+    onMoveTo(proposal, write, { force = false } = {}) {
         const { source, target, transfers } = proposal;
-        const results = this.dispatch({ operation: 'moveTo', source, target, transfers });
+        const results = this.dispatch({ operation: 'moveTo', source, target, transfers, force });
         const nextSource = applyExtensionData(source, results, 'sourceData', this.#extensions);
         const nextTarget = applyExtensionData(target, results, 'targetData', this.#extensions);
         write(nextSource, nextTarget, results);

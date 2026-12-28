@@ -67,14 +67,14 @@ export class ExtensionRegistry {
     static #handleExtensionResult(name: string, result: ExtensionResult, operation: ExtensionContext['operation']): ExtensionResult {
         checkExtensionResult(name, result);
         const {status, reason, propose, data, sourceData, targetData} = result;
+        const message = propose === undefined ? {status, reason} : {status, reason, propose};
+
         if (operation === 'moveTo') {
             if (data !== undefined) {
                 throw new Error(`Extension "${name}" must use sourceData or targetData for moveTo`);
             }
             return {
-                status,
-                reason,
-                propose,
+                ...message,
                 ...(sourceData !== undefined && {sourceData: structuredClone(sourceData)}),
                 ...(targetData !== undefined && {targetData: structuredClone(targetData)}),
             };
@@ -84,9 +84,9 @@ export class ExtensionRegistry {
             throw new Error(`Extension "${name}" can only use sourceData or targetData for moveTo`);
         }
         if (data !== undefined) {
-            return {status, reason, propose, data: structuredClone(data)};
+            return {...message, data: structuredClone(data)};
         }
-        return {status, reason, propose};
+        return message;
     }
 
     /** Run at most one handler per extension against the same frozen snapshot. */
@@ -148,9 +148,9 @@ export class ExtensionRegistry {
     }
 
     /** Both tracks must pass validation before the writer sees either one. */
-    onMoveTo(proposal: ReturnType<typeof ops.moveTo>, write: WriteTransfer): void {
+    onMoveTo(proposal: ReturnType<typeof ops.moveTo>, write: WriteTransfer, {force = false} = {}): void {
         const {source, target, transfers} = proposal;
-        const results = this.dispatch({operation: 'moveTo', source, target, transfers});
+        const results = this.dispatch({operation: 'moveTo', source, target, transfers, force});
         const nextSource = applyExtensionData(source, results, 'sourceData', this.#extensions);
         const nextTarget = applyExtensionData(target, results, 'targetData', this.#extensions);
         write(nextSource, nextTarget, results);

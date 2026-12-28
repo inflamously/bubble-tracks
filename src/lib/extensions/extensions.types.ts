@@ -31,6 +31,7 @@ export interface ExtensionUpdate {
 export interface ExtensionResult {
     readonly status: ExtensionStatus;
     readonly reason: string;
+    /** A suggestion for human review. The core never executes this text. */
     readonly propose?: string;
     /** A complete replacement for this extension's own namespace. */
     readonly data?: ExtensionData;

@@ -25,7 +25,7 @@ The command passes that result and a writer to the registry. The registry builds
 | [`add`](../src/lib/ops/add.ts) | `onAdd` | `track`, `bubble` | The new bubble from either `add` or `insert`. |
 | [`move`](../src/lib/ops/move.ts) | `onMove` | `track`, `bubbles` | The reordered range with its existing IDs. |
 | [`remove`](../src/lib/ops/remove.ts) | `onRemove` | `track`, `bubbles` | The remaining track and the removed bubbles. |
-| [`moveTo`](../src/lib/ops/move.ts) | `onMoveTo` | `source`, `target`, `transfers` | Both proposed tracks and one `{ sourceId, targetId }` pair per moved bubble, in move order. |
+| [`moveTo`](../src/lib/ops/move.ts) | `onMoveTo` | `source`, `target`, `transfers`, `force` | Both proposed tracks, one `{ sourceId, targetId }` pair per moved bubble in order, and whether the caller supplied `--force`. |
 
 Any extension can implement just the hooks it needs. For example, a reviewer can check titles on
 both `add` and `insert` without storing data.
@@ -46,7 +46,7 @@ The registry skips extensions that omit the matching hook. Every hook that runs 
 
 [`GitExtension`](../src/lib/extensions/git/extension.ts) uses one handler for `onAdd`, `onMove` and `onRemove`.
 All three rebuild the Git index from the track's current bubble IDs. The separate `onMoveTo` hook
-uses the ID pairs to carry UUIDs across tracks and warns when a move drops UUIDs.
+uses the ID pairs to carry UUIDs across tracks and requests confirmation before dropping any.
 
 For example, `transfers: [{ sourceId: 5, targetId: 9 }]` means the moved bubble now has ID 9.
 Read its current fields from `target.bubbles` and its previous Git identity from
@@ -72,16 +72,38 @@ The registry copies the reply before calling the next handler. It keys the resul
 The registry collects error replies and rejects the operation before writing. A thrown exception or an invalid reply stops dispatch immediately.
 A warning allows the operation to continue.
 
+## Suggestions and approval
+
+An extension can include a nonempty `propose` string alongside its reason. The CLI displays the suggestion
+for review. It never evaluates the text or saves it as a pending command. A suggestion on a warning
+allows the original command to finish. Use an error when the choice must come before any write.
+
+For example, moving from a Git-enabled track into a plain track would discard the moved UUIDs.
+Git returns an error with a suggestion. The CLI exits with code 1 before opening the transfer journal.
+To preserve the UUIDs when moving from `shipping` to `archive`, the human can choose to enable Git first.
+
+```sh
+bubble switch archive
+bubble git enable
+bubble switch shipping
+bubble show
+bubble move 2 --to archive
+```
+
+Check that position 2 still identifies the intended bubble. Each retry reads both tracks again and runs
+the normal checks and hooks. To accept UUID loss instead, run `bubble move 2 --to archive --force` from
+`shipping`. The destination stays plain. Other validation errors still stop the move.
+
 ## What the caller sees
 
 The registry passes the validated track and the ordered results to the command's writer.
 For a transfer, it passes both tracks and one set of results.
-The [extension reporter](../src/lib/extensions/messages.ts) sends each status and reason to a
-fresh [CommunicationService](../src/lib/message-protocol/message-service.ts) through
-the `MessageWriter` interface. The registry supplies the name. Namespace data stays out of the report.
+The [extension reporter](../src/lib/extensions/message-service.ts) sends each status, reason and optional
+suggestion to a fresh [MessageService](../src/lib/message-protocol/message-service.ts).
+The registry supplies the name. Namespace data stays out of the report.
 
 The CLI and demo print the report after a successful save, just below the command message.
-For example, moving a bubble from a Git-enabled track to a plain track succeeds with a warning.
+For example, a confirmed move into a plain track succeeds with a warning.
 
 ```text
 moved "Keep receipt" to track "archive"
@@ -89,7 +111,7 @@ warning: [git] Git is disabled on the destination track. Moved bubbles lose thei
 ```
 
 An error reply rejects the operation before the writer runs. The CLI reports the rejecting
-extension's name and reason on stderr and exits with code 1. A thrown exception follows the
+extension's name, reason and any suggestion on stderr and exits with code 1. A thrown exception follows the
 existing error path. Neither case prints a success message. The service can also render JSON
 for callers that need structured messages. CLI output remains text.
 

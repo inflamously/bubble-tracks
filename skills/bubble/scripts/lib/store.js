@@ -4,7 +4,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { checkNamespaces } from './extensions/validate.js';
-import { readLegacyGit } from './git/state.js';
+import { readLegacyGit } from './extensions/git/state.js';
 import { readOldFields } from './model.js';
 export const TRACK_DIR = '.bubble-tracks';
 const CURRENT_FILE = 'current';

@@ -78,6 +78,8 @@ export const HELP = `bubble-tracks — the bubble language
   remove N | N:M                delete a bubble or a range (not while its fork or side track is open)
   move N to M | move N:M to M   move a bubble or block so it starts at M
   move N | N:M --to <track>     move a bubble or block to the end of another track
+                                If the move would drop Git UUIDs, enable Git on the destination first
+                                or repeat with --force to discard them
   rename N <title>              retitle a planned bubble
   title <text>                  rename the track itself
   goal <text>                   set the track's goal once: the one end result every bubble serves

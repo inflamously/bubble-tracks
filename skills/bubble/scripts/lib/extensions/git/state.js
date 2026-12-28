@@ -1,5 +1,5 @@
 // Enable Git and convert the old inline UUID format on read.
-import { withBubbleIds } from '../model.js';
+import { withBubbleIds } from '../../model.js';
 import { identitiesFor } from './update.js';
 import { checkGitData } from './validate.js';
 /** Fill missing local IDs and Git UUIDs while preserving existing identities. */

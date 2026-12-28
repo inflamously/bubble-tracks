@@ -89,9 +89,51 @@ test('UUIDs follow moves between enabled tracks and stay off ordinary tracks', (
   assert.ok(ids.every(Boolean));
   assert.strictEqual(new Set(ids).size, 7);
   command('switch', 'track');
-  command('move', '1:2', '--to', 'plain');
+  command('move', '1:2', '--to', 'plain', '--force');
+  assert.deepStrictEqual(read('plain').bubbles.map(item => item.title), ['Extra item', 'A']);
   assert.strictEqual(read('plain').extensions, undefined);
   assert.ok(read('plain').bubbles.every(b => !('uuid' in b)));
+});
+
+test('a move that would lose UUIDs pauses before either file or the journal changes', () => {
+  const { dir, run } = repo();
+  fs.mkdirSync(path.join(dir, '.git'));
+  run('git', 'enable');
+  run('create', 'plain');
+  run('switch', 'track');
+  const folder = path.join(dir, '.bubble-tracks');
+  const files = () => ['track.json', 'plain.json', 'current'].map(name => fs.readFileSync(path.join(folder, name), 'utf8'));
+  const before = files();
+
+  const paused = run('mv', '1:2', '--to', 'plain');
+
+  assert.strictEqual(paused.status, 1);
+  assert.strictEqual(paused.stdout, '');
+  assert.match(paused.stderr, /\[git\] Move paused.*bubble git enable.*--force/);
+  assert.deepStrictEqual(files(), before);
+  assert.ok(!fs.existsSync(path.join(folder, '.private', 'transfer.json')));
+});
+
+test('retrying after git enable preserves UUIDs and uses the latest destination IDs', () => {
+  const { dir, run, track } = repo();
+  fs.mkdirSync(path.join(dir, '.git'));
+  run('git', 'enable');
+  const original = gitUuids(track());
+  run('create', 'plain');
+  run('switch', 'track');
+  assert.strictEqual(run('move', '1:2', '--to', 'plain').status, 1);
+
+  run('switch', 'plain');
+  run('add', 'Intervening item');
+  assert.strictEqual(run('git', 'enable').status, 0);
+  run('switch', 'track');
+  const retry = run('move', '1:2', '--to', 'plain');
+
+  assert.strictEqual(retry.status, 0, retry.stderr);
+  const destination = JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', 'plain.json'), 'utf8'));
+  assert.deepStrictEqual(destination.bubbles.map(item => item.title), ['Intervening item', 'A', 'B']);
+  assert.deepStrictEqual(gitUuids(destination).slice(1), original.slice(0, 2));
+  assert.deepStrictEqual(gitUuids(track()), original.slice(2));
 });
 
 test('grammar: optional "bubble" word, one quoted phrase, insert at N ?', () => {

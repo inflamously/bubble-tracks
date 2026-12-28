@@ -1,5 +1,5 @@
 // Collect messages and render them as text or JSON. The caller handles output.
-export class CommunicationService {
+export class MessageService {
     #entries = [];
     writeSuccess(message) {
         this.#entries.push(['success', message]);
@@ -28,7 +28,7 @@ export class CommunicationService {
         }
         return output;
     }
-    /** Text follows the order in which the operation reported each message. */
+    // Outputs a list of message with their field and message data attached.
     render(format = 'text') {
         if (format === 'json') {
             return JSON.stringify(this.toJSON());

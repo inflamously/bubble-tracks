@@ -8,7 +8,7 @@ import test from 'node:test';
 import { runBubbleCommand } from '../skills/bubble/scripts/lib/cli/bubbles.js';
 import { ExtensionRegistry, ExtensionStatus } from '../skills/bubble/scripts/lib/extensions/index.js';
 import { snapshot } from '../skills/bubble/scripts/lib/extensions/snapshot.js';
-import { GitExtension } from '../skills/bubble/scripts/lib/git/extension.js';
+import { GitExtension } from '../skills/bubble/scripts/lib/extensions/git/extension.js';
 import { move, moveTo, remove, saveTrack } from '../skills/bubble/scripts/lib/index.js';
 
 const gitExtension = new GitExtension();
@@ -197,6 +197,20 @@ test('a warning can update its own namespace', t => {
   assert.deepEqual(JSON.parse(read()).extensions.review, { pending: true });
 });
 
+test('a suggested command is displayed without executing it or storing it in the track', t => {
+  const review = { name: 'review', onAdd: () => ({
+    status: ExtensionStatus.Warn, reason: 'Duplicate entry.', propose: 'Remove the first entry with bubble remove 1.',
+  }) };
+  const { run, read } = session(t, [gitExtension, review]);
+  const log = t.mock.method(console, 'log', () => {});
+
+  run('add', ['New address']);
+
+  assert.match(log.mock.calls[0].arguments[0], /Duplicate entry\. Remove the first entry with bubble remove 1\./);
+  assert.deepEqual(JSON.parse(read()).bubbles.map(item => item.id), [2, 5, 6]);
+  assert.doesNotMatch(read(), /bubble remove 1/);
+});
+
 test('add prints each extension reason once in registration order', t => {
   const { run } = session(t, [
     { name: 'review', onAdd: () => ({ status: ExtensionStatus.Warn, reason: 'Check the title' }) },
@@ -235,6 +249,17 @@ test('an error reply on transfer leaves both files untouched', t => {
 
   assert.throws(() => run('move', ['1'], { to: 'other' }), /Address required/);
 
+  assert.deepEqual([read(), read('other')], before);
+});
+
+test('--force still honors a transfer rejection from another extension', t => {
+  const { run, read } = session(t, [
+    gitExtension,
+    { name: 'guard', onMoveTo: () => ({ status: ExtensionStatus.Error, reason: 'Missing address' }) },
+  ]);
+  const before = [read(), read('other')];
+
+  assert.throws(() => run('move', ['1'], { to: 'other', force: true }), /\[guard\] Missing address/);
   assert.deepEqual([read(), read('other')], before);
 });
 

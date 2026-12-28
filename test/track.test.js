@@ -6,8 +6,8 @@ import * as path from 'node:path';
 import * as T from '../skills/bubble/scripts/lib/index.js';
 import { ExtensionRegistry } from '../skills/bubble/scripts/lib/extensions/index.js';
 import { snapshot } from '../skills/bubble/scripts/lib/extensions/snapshot.js';
-import { GitExtension } from '../skills/bubble/scripts/lib/git/extension.js';
-import { enableGit } from '../skills/bubble/scripts/lib/git/identity.js';
+import { GitExtension } from '../skills/bubble/scripts/lib/extensions/git/extension.js';
+import { enableGit } from '../skills/bubble/scripts/lib/extensions/git/identity.js';
 
 const gitExtension = new GitExtension();
 const sample = () => ({

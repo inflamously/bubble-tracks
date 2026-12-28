@@ -1,7 +1,7 @@
 // Load the current track or a named track without switching between them.
 import * as fs from 'node:fs';
 import * as lib from '../index.js';
-export function currentTrack(dir) {
+export function activeTrack(dir) {
     const found = lib.findTrack(dir);
     if (!found) {
         const bubblesDir = lib.findBubblesDir(dir);

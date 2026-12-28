@@ -3,7 +3,7 @@
 // once. It changes nothing itself; what the research finds goes on the bubble with finding N <text>.
 import * as lib from '../index.js';
 import { isAddr } from './args.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { printGuards, printHints } from './print.js';
 /** The workflow for bubble n: extend the human's intent, never overrule it. */
 const WORKFLOW = (n) => `\
@@ -45,7 +45,7 @@ export function printContext({ name, track }, i, opts) {
 export function runResearchCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'research')
         return undefined;
-    const found = currentTrack(dir);
+    const found = activeTrack(dir);
     if (found.track.closed)
         throw new Error(`track "${found.name}" is closed (read-only) — its bubbles can't take findings`);
     const i = lib.resolve(found.track, isAddr(args[0]) ? args.shift() : undefined);

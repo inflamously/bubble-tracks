@@ -3,7 +3,7 @@
 // nothing itself: the agent proposes the bubble, and only the human's approval turns the fog into a todo.
 import * as lib from '../index.js';
 import { isAddr } from './args.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { printContext } from './research.js';
 /** The workflow for fog bubble n: propose what it is, store the proposal on the fog, and leave the decision to the human. */
 const WORKFLOW = (n) => `\
@@ -20,7 +20,7 @@ const STOP = (n) => `⏸ stop — the proposal waits on the fog. The fog becomes
 export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'predict')
         return undefined;
-    const found = currentTrack(dir);
+    const found = activeTrack(dir);
     const index = lib.resolve(found.track, isAddr(args[0]) ? args.shift() : undefined);
     const bubble = found.track.bubbles[index];
     if (bubble.state !== 'fog')

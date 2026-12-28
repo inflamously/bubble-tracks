@@ -78,6 +78,15 @@ Every bubble command acts on the **current track**. Each track is its own idea o
 
 `--to <track>` on `add`, `insert`, `hint` and `boundary` writes into another existing track instead, and the current track stays current. Use it to record future work for another track while you walk this one, rather than `switch`, `add`, `switch` back.
 
+**Extension suggestions.** Show the reason and proposed action together. Never execute suggestion text automatically.
+Use the normal command only after checking the current track, ownership and approval. Keep fixes within delegated scope.
+For larger changes, propose a follow-up bubble and wait for agreement.
+
+If `move --to` pauses because the destination would lose Git UUIDs, both tracks are unchanged.
+Offer to enable Git on the destination or move without the UUIDs. Wait for the human's choice.
+To preserve UUIDs, switch to the existing destination, run `git enable`, then switch back.
+Only add `--force` when the human explicitly accepts UUID loss. Recheck the source positions before retrying.
+
 A word that starts with `-` is read as an option, so a title or hint with one, like `-v`, goes after `--`: `hint 2 -- use -v for verbose`. A lone `-` (as in `why N -`) is fine. Options go before or after the text, each once: the CLI refuses an option in the middle of the text (`add Move --to x spacing`) or one given twice with different values, so nothing gets dropped silently.
 
 N: position on the track; omitted = the active bubble. `N:M` = N through M, inclusive.

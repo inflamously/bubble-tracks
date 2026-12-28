@@ -1,20 +1,21 @@
 // Label extension replies with the name assigned by the registry.
 
-import {MessageService, MessageWriter} from '../message-protocol/index.js';
+import type {MessageService} from '../message-protocol/index.js';
 import {ExtensionStatus} from './extensions.const.js';
-import type {ExtensionResults} from './extensions.types.js';
+import type {ExtensionResult, ExtensionResults} from './extensions.types.js';
+
+/** Use the same label for reported results and rejected operations. */
+export function formatExtensionMessage(name: string, result: ExtensionResult): string {
+    const message = `[${name}] ${result.reason}`;
+    return result.propose ? `${message} ${result.propose}` : message;
+}
 
 export class ExtensionMessageService {
-
-    private messageService: MessageService;
-
-    constructor(messageService: MessageService) {
-        this.messageService = messageService
-    }
+    constructor(private readonly messageService: MessageService) {}
 
     writeExtensionResults(results: ExtensionResults): ExtensionMessageService {
         for (const [name, result] of results) {
-            const message = `[${name}] ${result.reason} ${result.propose ?? ''}`
+            const message = formatExtensionMessage(name, result);
             switch (result.status) {
                 case ExtensionStatus.Success:
                     this.messageService.writeSuccess(message);
@@ -28,10 +29,10 @@ export class ExtensionMessageService {
             }
         }
 
-        return this
+        return this;
     }
 
     render(): string {
-        return this.messageService.render()
+        return this.messageService.render();
     }
 }

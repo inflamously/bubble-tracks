@@ -38,6 +38,8 @@ export interface MoveToContext extends OperationContext {
   source: Track;
   target: Track;
   transfers: ops.BubbleTransfer[];
+  /** Only the caller's explicit --force applies to this transfer. */
+  force?: boolean;
 }
 
 export type TrackOperation = AddContext | MoveContext | RemoveContext;

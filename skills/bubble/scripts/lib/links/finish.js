@@ -5,8 +5,7 @@ import { loadTrack, saveTrack } from '../store.js';
 import { isTrackHybrid } from '../model.js';
 import { closeIfDone } from './close.js';
 import { linked, parentOf } from './follow.js';
-/** A track is finished when it's closed, or has bubbles and all are done (an empty, unsketched track isn't). */
-export const isFinished = (track) => !!track.closed || (track.bubbles.length > 0 && track.bubbles.every((b) => b.state === 'done'));
+import { hasTrackBubblesDone, isTrackClosed } from "../tracks/utils.js";
 /** Throw if `bubble` has a fork that isn't finished yet; a missing child file needs `force`. */
 export function checkForkFinished(file, bubble, { force = false } = {}) {
     if (!bubble.fork)
@@ -17,7 +16,8 @@ export function checkForkFinished(file, bubble, { force = false } = {}) {
             return;
         throw new Error(`"${bubble.title}" waits for its fork ${bubble.fork}, which is missing — re-run with --force to pop it anyway`);
     }
-    if (!isFinished(loadTrack(childFile))) {
+    const track = loadTrack(childFile);
+    if (!isTrackClosed(track) && !hasTrackBubblesDone(track)) {
         throw new Error(`"${bubble.title}" waits for its fork ${bubble.fork} — finish that track first (switch to it)`);
     }
 }
@@ -59,8 +59,9 @@ export function parentReviewAfterFork(file, track, active) {
 }
 /** Follow finished forks up the chain. Stop before changing the first human-led parent. */
 export function popFinishedParents(childFile, child) {
-    if (!isFinished(child))
+    if (!isTrackClosed(child) && !hasTrackBubblesDone(child)) {
         return [];
+    }
     const msgs = [];
     for (const p of affectedParents(childFile, child)) {
         if (p.waits) {

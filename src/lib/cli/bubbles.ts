@@ -175,6 +175,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
                     before: snapshotBeforeCommand,
                     spec,
                     targetName: opts.to,
+                    force: opts.force,
                     renderOpts,
                     registry
                 });

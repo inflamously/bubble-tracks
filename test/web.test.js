@@ -85,7 +85,29 @@ test('the browser CLI checks its own filesystem before requesting a Git UUID', (
   assert.match(track.extensions.git.bubbles[track.bubbles[0].id].uuid, /^[a-f0-9-]{36}$/);
 });
 
-test('the demo reports a Git transfer warning once and keeps it out of the next command', t => {
+test('the demo can preserve UUIDs by enabling Git after a paused move', t => {
+  enableWebCrypto(t);
+  const web = bubbleWeb.createMachine();
+  web.fs.mkdirSync('.git');
+  const read = name => JSON.parse(web.fs.readFileSync(`.bubble-tracks/${name}.json`));
+  for (const command of [['create', 'plain'], ['init', 'Demo'], ['git', 'enable'], ['add', 'Check label']]) {
+    assert.strictEqual(web.bubble(command).code, 0);
+  }
+  const move = ['move', '1', '--to', 'plain'];
+  const source = read('track');
+  const paused = web.bubble(move);
+  assert.strictEqual(paused.code, 1);
+  assert.match(paused.out[0].text, /Move paused.*bubble git enable.*--force/);
+  assert.deepStrictEqual(read('track'), source);
+  assert.deepStrictEqual(read('plain').bubbles, []);
+
+  for (const command of [['switch', 'plain'], ['git', 'enable'], ['switch', 'track'], move]) {
+    assert.strictEqual(web.bubble(command).code, 0);
+  }
+  assert.strictEqual(read('plain').extensions.git.bubbles[1].uuid, source.extensions.git.bubbles[1].uuid);
+});
+
+test('the demo reports a forced Git transfer warning once and keeps it out of the next command', t => {
   enableWebCrypto(t);
   const web = bubbleWeb.createMachine();
   web.fs.mkdirSync('.git');
@@ -93,7 +115,7 @@ test('the demo reports a Git transfer warning once and keeps it out of the next 
     assert.strictEqual(web.bubble(command).code, 0);
   }
 
-  const moved = web.bubble(['move', '1', '--to', 'plain']);
+  const moved = web.bubble(['move', '1', '--to', 'plain', '--force']);
   assert.strictEqual(moved.code, 0);
   const warnings = moved.out.flatMap(line => line.text.split('\n')).filter(line => line.startsWith('warning:'));
   assert.deepStrictEqual(warnings, ['warning: [git] Git is disabled on the destination track. Moved bubbles lose their UUIDs.']);
@@ -114,7 +136,7 @@ test('the browser CLI finishes a move interrupted after the destination save', t
     rename(from, to);
     if (to.endsWith('/other.json')) throw new Error('interrupted');
   };
-  const interrupted = web.bubble(['move', '1', '--to', 'other']);
+  const interrupted = web.bubble(['move', '1', '--to', 'other', '--force']);
   assert.strictEqual(interrupted.code, 1);
   assert.deepStrictEqual(interrupted.out.map(line => line.stream), ['stderr']);
   assert.match(interrupted.out[0].text, /interrupted/);

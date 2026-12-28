@@ -404,7 +404,9 @@ In a Git working tree, including a linked worktree, `bubble git enable` creates 
 Git stores each UUID at `extensions.git.bubbles[id].uuid`. Running the command again keeps those UUIDs.
 Tracks with the older inline UUIDs switch to this layout on their next save.
 Moving a bubble between enabled tracks preserves its UUID while the destination assigns a local numeric ID.
-Moving into an ordinary track drops the UUID. Moving back to an enabled track assigns a new one.
+Moving from a Git-enabled track to an ordinary track pauses before either file changes.
+To keep the UUID, switch to the destination, run `bubble git enable`, switch back and retry.
+To discard the UUID, repeat the move with `--force`. Enabling Git later assigns a new UUID.
 
 A bubble can also carry `answer` (your words on a fog), `findings` (from research),<br>
 `fork` and `sides` (its child and side tracks).<br>

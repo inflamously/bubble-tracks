@@ -2,8 +2,6 @@
 // After a mutation the listing is short: the notes of untouched bubbles are already in the chat, so one line names `show` instead.
 
 import * as path from 'node:path';
-import { MessageService } from '../message-protocol/index.js';
-import { writeExtensionMessages, type ExtensionResults } from '../extensions/index.js';
 import * as lib from '../index.js';
 import { shouldSuggestGit } from '../extensions/git/identity.js';
 import * as links from '../links/index.js';

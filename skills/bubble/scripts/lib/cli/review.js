@@ -3,7 +3,7 @@
 // is finished and before done. It changes nothing itself; the human's yes to the review is what pops the bubble.
 import * as lib from '../index.js';
 import { parentReviewAfterFork } from '../links/index.js';
-import { currentTrack } from './bubbles.js';
+import { activeTrack } from './bubbles.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
 import { printContext } from './research.js';
 /** The workflow: show the human the result in five parts, in words about the work and not about the track. */
@@ -55,7 +55,7 @@ export function runReviewCommand(cmd, args, { dir, renderOpts }) {
         return undefined;
     if (args.length)
         throw new Error('usage: review (it reviews the active bubble and takes nothing else)');
-    const found = currentTrack(dir);
+    const found = activeTrack(dir);
     const { name, track } = found;
     if (track.closed)
         throw new Error(`track "${name}" is closed (read-only) — nothing left to review`);

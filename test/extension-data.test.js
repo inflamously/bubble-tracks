@@ -12,7 +12,7 @@ import {
   snapshotExtensionData,
 } from '../skills/bubble/scripts/lib/extensions/index.js';
 import { checkNamespaces } from '../skills/bubble/scripts/lib/extensions/validate.js';
-import { GitExtension } from '../skills/bubble/scripts/lib/git/extension.js';
+import { GitExtension } from '../skills/bubble/scripts/lib/extensions/git/extension.js';
 import { loadTrack, saveTrack, remove, moveTo } from '../skills/bubble/scripts/lib/index.js';
 
 const gitExtension = new GitExtension();
