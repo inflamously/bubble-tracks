@@ -9,7 +9,7 @@ import { snapshot } from './snapshot.js';
 import { applyExtensionData } from './update.js';
 import { checkExtensionResult } from './validate.js';
 
-type WriteTrack = (track: Track, results: ExtensionResults) => void;
+type WriteTrackCallback = (track: Track, results: ExtensionResults) => void;
 type WriteTransfer = (source: Track, target: Track, results: ExtensionResults) => void;
 
 const EXTENSION_METHODS = ['onAdd', 'onMove', 'onRemove', 'onMoveTo'] as const;
@@ -127,22 +127,22 @@ export class ExtensionRegistry {
   }
 
   /** Hand the writer the validated track and the replies for this operation. */
-  #commitTrackOperation(context: TrackOperation, write: WriteTrack): void {
+  #commitTrackOperation(context: TrackOperation, write: WriteTrackCallback): void {
     const results = this.dispatch(context);
     const track = applyExtensionData(context.track, results, 'data', this.#extensions);
     write(track, results);
   }
 
   /** Both add and insert produce a new bubble. */
-  onAdd({ track, bubble }: ReturnType<typeof ops.add>, write: WriteTrack): void {
+  onAdd({ track, bubble }: ReturnType<typeof ops.add>, write: WriteTrackCallback): void {
     this.#commitTrackOperation({ operation: 'add', track, bubble }, write);
   }
 
-  onMove({ track, bubbles }: ReturnType<typeof ops.move>, write: WriteTrack): void {
+  onMove({ track, bubbles }: ReturnType<typeof ops.move>, write: WriteTrackCallback): void {
     this.#commitTrackOperation({ operation: 'move', track, bubbles }, write);
   }
 
-  onRemove({ track, bubbles }: ReturnType<typeof ops.remove>, write: WriteTrack): void {
+  onRemove({ track, bubbles }: ReturnType<typeof ops.remove>, write: WriteTrackCallback): void {
     this.#commitTrackOperation({ operation: 'remove', track, bubbles }, write);
   }
 

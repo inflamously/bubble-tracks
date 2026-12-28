@@ -136,6 +136,7 @@ export function runBubbleCommand(cmd: string, args: string[], { dir, opts, rende
 
       const result = addBubble(track, args, opts.fog, at);
       registry.onAdd(result, handleTrackWriter(result.message));
+
       return 0;
     }
     case 'remove':
