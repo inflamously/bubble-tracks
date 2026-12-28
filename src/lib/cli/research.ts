@@ -3,6 +3,7 @@
 // once. It changes nothing itself; what the research finds goes on the bubble with finding N <text>.
 
 import * as lib from '../index.js';
+import type * as store from '../store.js';
 import { isAddr, type Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printGuards, printHints } from './print.js';
@@ -23,7 +24,7 @@ const STOP =
   '⏸ stop — show the findings and proposals to the human and wait. Research runs again only when the human asks.';
 
 /** Print bubble i's context: the goal and guards that bound it, the bubble itself, and its neighbours. */
-export function printContext({ name, track }: lib.Found & { track: lib.Track }, i: number, opts: lib.RenderOpts): void {
+export function printContext({ name, track }: store.Found & { track: lib.Track }, i: number, opts: lib.RenderOpts): void {
   const b = track.bubbles[i];
   const title = track.title ? ` — ${track.title}` : '';
   const active = i === lib.activeIndex(track) ? ', active' : '';

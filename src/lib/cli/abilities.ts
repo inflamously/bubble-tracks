@@ -3,6 +3,7 @@
 
 import * as path from 'node:path';
 import * as lib from '../index.js';
+import * as store from '../store.js';
 import type { Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
@@ -22,7 +23,7 @@ function printAbilities(dir: string): number {
     console.log(`no abilities yet — add <name>.md to ${lib.abilityDirs(dir).join(' or ')}`);
     return 0;
   }
-  const bubblesDir = lib.findBubblesDir(dir);
+  const bubblesDir = store.findBubblesDir(dir);
   const projectDir = bubblesDir && path.join(bubblesDir, lib.ABILITY_DIR);
   for (const e of entries) {
     const from = projectDir && path.dirname(e.file) === projectDir ? 'project' : 'user';
@@ -36,7 +37,7 @@ function printAbilities(dir: string): number {
 }
 
 /** The ability's context, checked before anything prints: the current track, and for type: bubble its active bubble. */
-function loadContext(ability: lib.Ability, dir: string): { found: lib.Found & { track: lib.Track }; index: number } {
+function loadContext(ability: lib.Ability, dir: string): { found: store.Found & { track: lib.Track }; index: number } {
   const found = activeTrack(dir);
   const { name, track } = found;
   const index = track.closed ? -1 : lib.activeIndex(track);

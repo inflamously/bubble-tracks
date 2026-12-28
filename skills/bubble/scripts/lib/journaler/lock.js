@@ -1,37 +1,103 @@
-// Only one local CLI process may publish, finish or remove a transfer journal at a time.
+// One local writer per workspace. A scoped lock covers every file in an operation.
+var _a;
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 const CLAIM = /^transfer\.(\d+)\.\d+\.lock$/;
-/** Signal zero checks whether the process still exists without sending it a signal. */
-function isRunning(pid) {
-    try {
-        process.kill(pid, 0);
-        return true;
-    }
-    catch (error) {
-        return error.code !== 'ESRCH';
-    }
+const WAIT_MS = 1_000;
+const RETRY_MS = 20;
+// esbuild uses this fallback in browsers without native explicit resource management.
+const DISPOSE = Symbol.dispose ?? Symbol.for('Symbol.dispose');
+export function journalPath(dir) {
+    return path.join(dir, '.private', 'transfer.json');
 }
-/** Claim first, then check for peers. Simultaneous contenders can both back off. */
-export function withTransferLock(dir, run) {
-    const claim = `transfer.${process.pid}.${Date.now()}.lock`;
-    const file = path.join(dir, claim);
-    fs.writeFileSync(file, '', { flag: 'wx' });
-    try {
-        for (const entry of fs.readdirSync(dir)) {
+/** Use with a using declaration. Linked writes borrow the same instance. */
+export class WorkspaceLock {
+    #dir;
+    #claim;
+    #held = false;
+    constructor(dir) {
+        this.#dir = path.resolve(dir);
+        this.#claim = path.join(this.#dir, '.private', `transfer.${process.pid}.${Date.now()}.lock`);
+    }
+    /** Signal zero checks whether the process still exists without sending it a signal. */
+    static #isRunning(pid) {
+        try {
+            process.kill(pid, 0);
+            return true;
+        }
+        catch (error) {
+            return error.code !== 'ESRCH';
+        }
+    }
+    static #hasOtherWriter(claim) {
+        const privateDir = path.dirname(claim);
+        const ownName = path.basename(claim);
+        for (const entry of fs.readdirSync(privateDir)) {
             const match = CLAIM.exec(entry);
-            if (!match || entry === claim) {
+            if (!match || entry === ownName) {
                 continue;
             }
-            const pid = Number(match[1]);
-            if (pid !== process.pid && isRunning(pid)) {
-                throw new Error('another transfer is in progress — retry when it finishes');
+            if (_a.#isRunning(Number(match[1]))) {
+                return true;
             }
-            fs.unlinkSync(path.join(dir, entry));
+            try {
+                fs.unlinkSync(path.join(privateDir, entry));
+            }
+            catch (error) {
+                // The peer can remove its claim between the directory scan and the PID check.
+                if (error.code !== 'ENOENT') {
+                    throw error;
+                }
+            }
         }
-        return run();
+        return false;
     }
-    finally {
-        fs.unlinkSync(file);
+    static acquire(dir, { recovery = false } = {}) {
+        const lock = new _a(dir);
+        fs.mkdirSync(path.dirname(lock.#claim), { recursive: true });
+        const deadline = performance.now() + WAIT_MS;
+        while (!lock.#tryAcquire(recovery)) {
+            const remaining = deadline - performance.now();
+            if (remaining <= 0) {
+                throw new Error('another track write is in progress after 1 second — run show before retrying');
+            }
+            // Only a competing local process needs a synchronous wait. The demo runs one command at a time.
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.min(RETRY_MS, remaining));
+        }
+        return lock;
+    }
+    /** Publish before checking for peers. Drop our claim before waiting so both writers can make progress. */
+    #tryAcquire(recovery) {
+        fs.writeFileSync(this.#claim, '', { flag: 'wx' });
+        try {
+            if (_a.#hasOtherWriter(this.#claim)) {
+                return false;
+            }
+            if (!recovery && fs.existsSync(journalPath(this.#dir))) {
+                throw new Error('a transfer is pending — run show to recover it');
+            }
+            this.#held = true;
+            return true;
+        }
+        finally {
+            if (!this.#held) {
+                fs.unlinkSync(this.#claim);
+            }
+        }
+    }
+    assertHeld(file) {
+        if (!this.#held || path.dirname(path.resolve(file)) !== this.#dir) {
+            throw new Error(`no workspace lock held for ${file}`);
+        }
+    }
+    release() {
+        if (this.#held) {
+            fs.unlinkSync(this.#claim);
+            this.#held = false;
+        }
+    }
+    [DISPOSE]() {
+        this.release();
     }
 }
+_a = WorkspaceLock;

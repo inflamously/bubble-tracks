@@ -2,6 +2,7 @@
 // workflow for the agent to run once, followed by its context: the active bubble or the whole track.
 import * as path from 'node:path';
 import * as lib from '../index.js';
+import * as store from '../store.js';
 import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
 const INVOKE_RE = /^\/?bubble:(.*)$/;
@@ -16,7 +17,7 @@ function printAbilities(dir) {
         console.log(`no abilities yet — add <name>.md to ${lib.abilityDirs(dir).join(' or ')}`);
         return 0;
     }
-    const bubblesDir = lib.findBubblesDir(dir);
+    const bubblesDir = store.findBubblesDir(dir);
     const projectDir = bubblesDir && path.join(bubblesDir, lib.ABILITY_DIR);
     for (const e of entries) {
         const from = projectDir && path.dirname(e.file) === projectDir ? 'project' : 'user';

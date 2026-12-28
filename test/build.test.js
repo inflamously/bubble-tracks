@@ -74,12 +74,13 @@ test('the site ships the licence notices of the third-party code in its bundles,
     await buildSite(out);
     const notices = fs.readFileSync(path.join(out, NOTICES_FILE), 'utf8');
     assert.match(notices, /@pkgjs\/parseargs \d/, 'the bundled package is named with its version');
+    assert.match(notices, /^crc-32 \d.* \(Apache-2\.0\)$/m, 'the demo checksum library is named with its version');
     assert.match(notices, /Apache License/, "the package's LICENSE file is included");
     assert.match(notices, /Copyright Node\.js contributors/, 'the header of the file copied from Node is included');
     for (const name of ['react', 'react-dom', 'scheduler']) assert.match(notices, new RegExp(`^${name} \\d.* \\(MIT\\)$`, 'm'), `${name}, bundled into the landing page, is named with its version`);
     assert.match(notices, /Copyright \(c\) Meta Platforms/, "React's LICENSE file is included");
     assert.ok(fs.readFileSync(path.join(out, DEMO_DIR, 'index.html'), 'utf8').includes(`href="../${NOTICES_FILE}"`), 'the demo links the notices');
-    for (const [where, names] of [[DEMO_DIR, '@pkgjs/parseargs'], ['.', 'react, react-dom, scheduler']]) {
+    for (const [where, names] of [[DEMO_DIR, '@pkgjs/parseargs, crc-32'], ['.', 'react, react-dom, scheduler']]) {
       const bundle = fs.readdirSync(path.join(out, where)).find((f) => /^main-.*\.js$/.test(f));
       const text = fs.readFileSync(path.join(out, where, bundle), 'utf8');
       assert.ok(text.startsWith(`/*! Bundles ${names}; licence notices in ${NOTICES_FILE} */`), `${where}/${bundle} names what it bundles and points at the notices`);

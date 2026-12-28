@@ -1,6 +1,6 @@
 // The bubble CLI as a function, so one process (node, via cli/bubble.ts) or many (the demo site's
 // in-memory machine, once per command) can run it. It talks to the world only through
-// node:fs, node:path, node:util, node:crypto, process and console.
+// node:fs, node:path, node:util, node:crypto, node:zlib, process and console.
 
 import * as path from 'node:path';
 import { HELP, parseArgs, type Ctx } from './args.js';
@@ -14,7 +14,7 @@ import { runReviewCommand } from './review.js';
 import { ExtensionRegistry } from '../extensions/index.js';
 import { BUILTIN_EXTENSIONS } from '../extensions/builtins.js';
 import { recoverTransfer } from '../journaler/transfer.js';
-import { findBubblesDir } from '../store.js';
+import * as store from '../store.js';
 
 /** Commands that take --ownership <mode>: they set who does the bubbles' work on the track. */
 const OWNERSHIP_COMMANDS = ['switch', 'create', 'init'];
@@ -40,7 +40,7 @@ function main(): number {
     registry,
   };
 
-  const bubblesDir = findBubblesDir(ctx.dir);
+  const bubblesDir = store.findBubblesDir(ctx.dir);
   const recovered = bubblesDir && recoverTransfer(bubblesDir);
   if (recovered) {
     // A retried move could now address a different bubble.

@@ -2,6 +2,8 @@
 // or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
 
 import * as lib from '../index.js';
+import * as store from '../store.js';
+import { WorkspaceLock } from '../journaler/lock.js';
 import {enableGit} from '../extensions/git/identity.js';
 import * as links from '../links/index.js';
 import {isAddr, isRange, needAddr, type Ctx} from './args.js';
@@ -79,19 +81,23 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
     const humanLedHandover = cmd === 'done' && lib.isTrackHybrid(track);
 
     let msg: string;
-    let updateLinkedTracks: (() => string) | undefined;
+    let updateLinkedTracks: ((lock: WorkspaceLock) => string) | undefined;
     let nextBubbleGuidance = '';
     const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
 
+    function saveChanges(updatedTrack: lib.Track): string | undefined {
+        using lock = WorkspaceLock.acquire(loadedTrack.bubblesDir);
+        store.saveLockedTrack(lock, file, updatedTrack, loadedTrack.contents);
+        return updateLinkedTracks?.(lock);
+    }
+
     function saveAndPrint(updatedTrack: lib.Track, commandMessage: string, extensionMessages = ''): void {
         if (editsNamedTrack) {
-            const currentTrackName = lib.currentName(loadedTrack.bubblesDir);
+            const currentTrackName = store.currentName(loadedTrack.bubblesDir);
             commandMessage += ` — on track "${loadedTrack.name}"; the current track stays "${currentTrackName}"`;
         }
 
-        lib.saveTrack(file, updatedTrack);
-        const linkedTrackMessage = updateLinkedTracks?.();
-
+        const linkedTrackMessage = saveChanges(updatedTrack);
         const followUpMessages = [linkedTrackMessage, extensionMessages].filter(Boolean).join('\n');
         printMessage(commandMessage, followUpMessages);
 
@@ -125,7 +131,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             if (enabled === track) {
                 printMessage(`Git mode already enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
             } else {
-                lib.saveTrack(file, enabled);
+                store.saveTrack(file, enabled, loadedTrack.contents);
                 printMessage(`Git mode enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
             }
             printTrack(file, enabled, renderOpts, false, snapshotBeforeCommand);
@@ -192,7 +198,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
         case 'rename': {
             const addr = needAddr(args, 'rename N <title>');
             msg = lib.rename(track, addr, args.join(' '));
-            updateLinkedTracks = () => links.syncForkTitle(file, track.bubbles[lib.resolve(track, addr)]);
+            updateLinkedTracks = lock => links.syncForkTitle(lock, file, track.bubbles[lib.resolve(track, addr)]);
             break;
         }
         case 'handoff':
@@ -213,7 +219,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             break;
         case 'title':
             msg = lib.setTitle(track, args.join(' '));
-            updateLinkedTracks = () => links.syncTitle(file, track);
+            updateLinkedTracks = lock => links.syncTitle(lock, file, track);
             break;
         case 'hint': {
             const addr = needAddr(args, 'hint N <text> | hint N M <text> --force | hint N M - --force | hint N - --force');
@@ -276,7 +282,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             }
             msg = lib.done(track);
             // The last done closes this track. A human-led parent waits for separate acceptance.
-            updateLinkedTracks = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');
+            updateLinkedTracks = lock => [...links.closeIfDone(lock, file, track), ...links.popFinishedParents(lock, file, track)].join('\n');
             break;
         }
         case 'approve':

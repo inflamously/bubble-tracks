@@ -1,15 +1,73 @@
 // One pending move per workspace. Replay the validated tracks without rerunning the operation or its hooks.
+var __addDisposableResource = (this && this.__addDisposableResource) || function (env, value, async) {
+    if (value !== null && value !== void 0) {
+        if (typeof value !== "object" && typeof value !== "function") throw new TypeError("Object expected.");
+        var dispose, inner;
+        if (async) {
+            if (!Symbol.asyncDispose) throw new TypeError("Symbol.asyncDispose is not defined.");
+            dispose = value[Symbol.asyncDispose];
+        }
+        if (dispose === void 0) {
+            if (!Symbol.dispose) throw new TypeError("Symbol.dispose is not defined.");
+            dispose = value[Symbol.dispose];
+            if (async) inner = dispose;
+        }
+        if (typeof dispose !== "function") throw new TypeError("Object not disposable.");
+        if (inner) dispose = function() { try { inner.call(this); } catch (e) { return Promise.reject(e); } };
+        env.stack.push({ value: value, dispose: dispose, async: async });
+    }
+    else if (async) {
+        env.stack.push({ async: true });
+    }
+    return value;
+};
+var __disposeResources = (this && this.__disposeResources) || (function (SuppressedError) {
+    return function (env) {
+        function fail(e) {
+            env.error = env.hasError ? new SuppressedError(e, env.error, "An error was suppressed during disposal.") : e;
+            env.hasError = true;
+        }
+        var r, s = 0;
+        function next() {
+            while (r = env.stack.pop()) {
+                try {
+                    if (!r.async && s === 1) return s = 0, env.stack.push(r), Promise.resolve().then(next);
+                    if (r.dispose) {
+                        var result = r.dispose.call(r.value);
+                        if (r.async) return s |= 2, Promise.resolve(result).then(next, function(e) { fail(e); return next(); });
+                    }
+                    else s |= 1;
+                }
+                catch (e) {
+                    fail(e);
+                }
+            }
+            if (s === 1) return env.hasError ? Promise.reject(env.error) : Promise.resolve();
+            if (env.hasError) throw env.error;
+        }
+        return next();
+    };
+})(typeof SuppressedError === "function" ? SuppressedError : function (error, suppressed, message) {
+    var e = new Error(message);
+    return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
+});
 import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { checkName, saveTrack, serializeTrack, trackPath } from '../store.js';
-import { withTransferLock } from './lock.js';
-const JOURNAL = 'transfer.json';
+import { crc32 } from 'node:zlib';
+import * as store from '../store.js';
+import { journalPath, WorkspaceLock } from './lock.js';
+/** CRC-32 over both changes, including their original file texts. */
+function checksum({ source, target }) {
+    return crc32(JSON.stringify({ source, target })).toString(16).padStart(8, '0');
+}
+export function serializeTransfer(transfer) {
+    return JSON.stringify({ ...transfer, checksum: checksum(transfer) });
+}
 /** Derive paths from local track names and validate the proposed namespaces before any write. */
 function prepare(dir, change) {
     if (typeof change?.name !== 'string' || typeof change.before !== 'string' || !Array.isArray(change.after?.bubbles)) {
         throw new Error('invalid transfer journal entry');
     }
-    checkName(change.name);
+    store.checkName(change.name);
     for (const bubble of change.after.bubbles) {
         if (typeof bubble?.title !== 'string' || !['todo', 'active', 'fog', 'done'].includes(bubble.state)) {
             throw new Error('invalid bubble in transfer journal');
@@ -21,8 +79,8 @@ function prepare(dir, change) {
     }
     return {
         ...change,
-        file: trackPath(dir, change.name),
-        intended: serializeTrack(change.after),
+        file: store.trackPath(dir, change.name),
+        intended: store.serializeTrack(change.after),
         countChange: change.after.bubbles.length - before.bubbles.length,
     };
 }
@@ -46,29 +104,26 @@ function isSaved(change) {
     throw new Error(`track "${change.name}" changed during the move — refusing to overwrite it`);
 }
 /** Keep the journal until both replacements succeed, even if recovery itself is interrupted. */
-function finishTransfer(journal, source, target) {
+function finishTransfer(lock, journal, source, target) {
     const sourceSaved = isSaved(source);
     if (!isSaved(target)) {
-        saveTrack(target.file, target.after);
+        store.replaceTrackFile(lock, target.file, target.intended);
     }
     // Check again between replacements. Never remove the original without its copy.
     if (!isSaved(target)) {
         throw new Error(`track "${target.name}" reverted during the move`);
     }
     if (!sourceSaved && !isSaved(source)) {
-        saveTrack(source.file, source.after);
+        store.replaceTrackFile(lock, source.file, source.intended);
     }
     fs.unlinkSync(journal);
 }
 /** Publish a complete record before the first track replacement. */
 export function saveTransfer(dir, transfer) {
-    const privateDir = path.join(dir, '.private');
-    const journal = path.join(privateDir, JOURNAL);
-    fs.mkdirSync(privateDir, { recursive: true });
-    withTransferLock(privateDir, () => {
-        if (fs.existsSync(journal)) {
-            throw new Error('a transfer is pending — run show to recover it');
-        }
+    const env_1 = { stack: [], error: void 0, hasError: false };
+    try {
+        const journal = journalPath(dir);
+        const lock = __addDisposableResource(env_1, WorkspaceLock.acquire(dir), false);
         const { source, target } = prepareTransfer(dir, transfer);
         if (isSaved(source) || isSaved(target)) {
             throw new Error('this move was already applied — run show to check bubble numbers');
@@ -78,29 +133,49 @@ export function saveTransfer(dir, transfer) {
         if (fs.existsSync(tmp)) {
             fs.unlinkSync(tmp);
         }
-        fs.writeFileSync(tmp, JSON.stringify(transfer), { flag: 'wx', mode: 0o600, flush: true });
+        fs.writeFileSync(tmp, serializeTransfer(transfer), { flag: 'wx', mode: 0o600, flush: true });
         fs.renameSync(tmp, journal);
-        finishTransfer(journal, source, target);
-    });
+        finishTransfer(lock, journal, source, target);
+    }
+    catch (e_1) {
+        env_1.error = e_1;
+        env_1.hasError = true;
+    }
+    finally {
+        __disposeResources(env_1);
+    }
 }
 /** Run before a CLI command loads its tracks, including commands run from a subdirectory. */
 export function recoverTransfer(dir) {
-    const journal = path.join(dir, '.private', JOURNAL);
-    if (!fs.existsSync(journal)) {
-        return;
-    }
-    return withTransferLock(path.dirname(journal), () => {
+    const env_2 = { stack: [], error: void 0, hasError: false };
+    try {
+        const journal = journalPath(dir);
         if (!fs.existsSync(journal)) {
             return;
         }
+        const lock = __addDisposableResource(env_2, WorkspaceLock.acquire(dir, { recovery: true }), false);
+        if (!fs.existsSync(journal)) {
+            // Positions may have changed just as if this command had finished the move itself.
+            return 'another process finished the pending move';
+        }
         try {
             const transfer = JSON.parse(fs.readFileSync(journal, 'utf8'));
+            if (!transfer?.checksum || transfer.checksum !== checksum(transfer)) {
+                throw new Error('transfer checksum missing or incorrect — keep both tracks and the journal for review');
+            }
             const { source, target } = prepareTransfer(dir, transfer);
-            finishTransfer(journal, source, target);
+            finishTransfer(lock, journal, source, target);
             return `recovered interrupted move from "${source.name}" to "${target.name}"`;
         }
         catch (error) {
             throw new Error(`cannot recover ${journal} — ${error.message}`);
         }
-    });
+    }
+    catch (e_2) {
+        env_2.error = e_2;
+        env_2.hasError = true;
+    }
+    finally {
+        __disposeResources(env_2);
+    }
 }

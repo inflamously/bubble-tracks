@@ -2,6 +2,7 @@
 // guards, the fog's reason and the human's words, its neighbours) for the agent to run once. It changes
 // nothing itself: the agent proposes the bubble, and only the human's approval turns the fog into a todo.
 import * as lib from '../index.js';
+import * as store from '../store.js';
 import { isAddr } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printContext } from './research.js';
@@ -26,8 +27,9 @@ export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     if (bubble.state !== 'fog')
         throw new Error(`"${bubble.title}" isn't fog — only fog is predicted; fog it first: fog N`);
     if (args.length) {
-        console.log(lib.setPrediction(found.track, index + 1, args.join(' ')));
-        lib.saveTrack(found.file, found.track);
+        const message = lib.setPrediction(found.track, index + 1, args.join(' '));
+        store.saveTrack(found.file, found.track, found.contents);
+        console.log(message);
         return 0;
     }
     console.log(`predict #${index + 1} "${bubble.title}" — run this once; you propose the bubble, the human decides`);

@@ -2,11 +2,12 @@
 // settings.json: { "statusLine": { "type": "command", "command": "node \"<abs>/statusline.js\"" } }
 
 import * as lib from '../lib/index.js';
+import * as store from '../lib/store.js';
 import { readStdinJson, resolveRoot } from '../lib/hooks/index.js';
 
 async function main(): Promise<string> {
   const input = await readStdinJson();
-  const found = lib.findTrack(resolveRoot(input));
+  const found = store.findTrack(resolveRoot(input));
   if (!found) return '';
   if (!found.track) return `bubbles: invalid ${found.name}.json`;
   const opts = {

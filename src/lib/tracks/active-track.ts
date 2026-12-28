@@ -1,17 +1,18 @@
 // Load the current track or a named track without switching between them.
 
 import * as fs from 'node:fs';
-import * as lib from '../index.js';
+import type { Track } from '../model.js';
+import * as store from '../store.js';
 
-export type LoadedTrack = lib.Found & { track: lib.Track; contents: string };
+export type LoadedTrack = store.Found & { track: Track; contents: string };
 
 export function activeTrack(dir: string): LoadedTrack {
-  const found = lib.findTrack(dir);
+  const found = store.findTrack(dir);
   if (!found) {
-    const bubblesDir = lib.findBubblesDir(dir);
-    const names = bubblesDir ? lib.listTracks(bubblesDir) : [];
+    const bubblesDir = store.findBubblesDir(dir);
+    const names = bubblesDir ? store.listTracks(bubblesDir) : [];
     if (!bubblesDir || !names.length) throw new Error(`no bubble track found from ${dir} — start one with: switch <name>`);
-    throw new Error(`current track "${lib.currentName(bubblesDir)}" not found — use: switch <name> (tracks: ${names.join(', ')})`);
+    throw new Error(`current track "${store.currentName(bubblesDir)}" not found — use: switch <name> (tracks: ${names.join(', ')})`);
   }
   if (!found.track) throw new Error(`invalid ${found.file}: ${found.error}`);
   return found as LoadedTrack;
@@ -19,12 +20,12 @@ export function activeTrack(dir: string): LoadedTrack {
 
 /** The --to track must already exist. */
 export function namedTrack(dir: string, name: string): LoadedTrack {
-  lib.checkName(name);
-  const bubblesDir = lib.findBubblesDir(dir);
-  const file = bubblesDir && lib.trackPath(bubblesDir, name);
+  store.checkName(name);
+  const bubblesDir = store.findBubblesDir(dir);
+  const file = bubblesDir && store.trackPath(bubblesDir, name);
   if (!bubblesDir || !file || !fs.existsSync(file)) throw new Error(`no track "${name}" — create it first: create ${name}`);
   try {
-    return { file, name, bubblesDir, ...lib.readTrack(file) };
+    return { file, name, bubblesDir, ...store.readTrack(file) };
   } catch (err) {
     throw new Error(`invalid ${file}: ${(err as Error).message}`);
   }

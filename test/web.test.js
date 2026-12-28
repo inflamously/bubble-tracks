@@ -7,8 +7,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
-import { webcrypto } from 'node:crypto';
 import { ROOT, browserOptions, checkSite, importTs } from '../build.mjs';
+import { serializeTransfer } from '../skills/bubble/scripts/lib/journaler/transfer.js';
 
 const CLI_DIR = path.join(ROOT, 'skills', 'bubble', 'scripts');
 
@@ -59,34 +59,29 @@ test('the browser CLI prints what the real CLI prints, for every line of the dem
   const webDir = web.path.join(web.cwd(), '.bubble-tracks');
   assert.deepStrictEqual(web.fs.readdirSync(webDir), fs.readdirSync(realDir).sort());
   for (const f of fs.readdirSync(realDir)) {
+    if (f === '.private') {
+      assert.deepStrictEqual(web.fs.readdirSync(web.path.join(webDir, f)), []);
+      assert.deepStrictEqual(fs.readdirSync(path.join(realDir, f)), []);
+      continue;
+    }
     assert.strictEqual(norm(web.fs.readFileSync(web.path.join(webDir, f))), norm(fs.readFileSync(path.join(realDir, f), 'utf8')), f);
   }
 });
 
-// Node 18 provides Web Crypto as a module. Browsers expose it globally.
-function enableWebCrypto(t) {
-  if (!globalThis.crypto) {
-    globalThis.crypto = webcrypto;
-    t.after(() => { delete globalThis.crypto; });
-  }
-}
-
-test('the browser CLI checks its own filesystem before requesting a Git UUID', (t) => {
+test('the browser CLI checks its own filesystem before requesting a Git UUID', () => {
   const web = bubbleWeb.createMachine();
   assert.strictEqual(web.bubble(['init', 'Demo']).code, 0);
   assert.strictEqual(web.bubble(['add', 'Try identity']).code, 0);
   const refused = web.bubble(['git', 'enable']);
   assert.strictEqual(refused.code, 1);
   assert.match(refused.out[0].text, /needs a Git working tree/);
-  enableWebCrypto(t);
   web.fs.mkdirSync('.git');
   assert.strictEqual(web.bubble(['git', 'enable']).code, 0);
   const track = JSON.parse(web.fs.readFileSync('.bubble-tracks/track.json'));
   assert.match(track.extensions.git.bubbles[track.bubbles[0].id].uuid, /^[a-f0-9-]{36}$/);
 });
 
-test('the demo can preserve UUIDs by enabling Git after a paused move', t => {
-  enableWebCrypto(t);
+test('the demo can preserve UUIDs by enabling Git after a paused move', () => {
   const web = bubbleWeb.createMachine();
   web.fs.mkdirSync('.git');
   const read = name => JSON.parse(web.fs.readFileSync(`.bubble-tracks/${name}.json`));
@@ -107,8 +102,7 @@ test('the demo can preserve UUIDs by enabling Git after a paused move', t => {
   assert.strictEqual(read('plain').extensions.git.bubbles[1].uuid, source.extensions.git.bubbles[1].uuid);
 });
 
-test('the demo reports a forced Git transfer warning once and keeps it out of the next command', t => {
-  enableWebCrypto(t);
+test('the demo reports a forced Git transfer warning once and keeps it out of the next command', () => {
   const web = bubbleWeb.createMachine();
   web.fs.mkdirSync('.git');
   for (const command of [['create', 'plain'], ['init', 'Demo'], ['git', 'enable'], ['add', 'Check label']]) {
@@ -124,8 +118,26 @@ test('the demo reports a forced Git transfer warning once and keeps it out of th
   assert.ok(next.out.every(line => !line.text.includes('warning:')));
 });
 
-test('the browser CLI finishes a move interrupted after the destination save', t => {
-  enableWebCrypto(t);
+test('the demo accepts a Node journal with a UTF-8 title and a checksum above 0x7fffffff', () => {
+  const web = bubbleWeb.createMachine();
+  const empty = { bubbles: [] };
+  const full = { bubbles: [{ id: 1, title: 'Send Café 📦', state: 'todo', owner: 'agent' }], nextId: 2 };
+  const source = { name: 'track', before: JSON.stringify(full), after: empty };
+  const target = { name: 'other', before: JSON.stringify(empty), after: full };
+  const journal = serializeTransfer({ source, target });
+  assert.strictEqual(JSON.parse(journal).checksum, 'ecd9f0d4');
+  web.fs.mkdirSync('.bubble-tracks/.private', { recursive: true });
+  web.fs.writeFileSync('.bubble-tracks/track.json', source.before);
+  web.fs.writeFileSync('.bubble-tracks/other.json', target.before);
+  web.fs.writeFileSync('.bubble-tracks/.private/transfer.json', journal);
+
+  const result = web.bubble(['show']);
+  assert.strictEqual(result.code, 0);
+  assert.match(result.out[0].text, /recovered interrupted move/);
+  assert.deepStrictEqual(JSON.parse(web.fs.readFileSync('.bubble-tracks/other.json')), full);
+});
+
+test('the browser CLI finishes a move interrupted after the destination save', () => {
   const web = bubbleWeb.createMachine();
   web.fs.mkdirSync('.git');
   for (const command of [['create', 'other'], ['init', 'Demo'], ['git', 'enable'], ['add', 'Print label']]) {

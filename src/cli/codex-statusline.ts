@@ -3,7 +3,7 @@
 import { isAbsolute } from 'node:path';
 import { createInterface } from 'node:readline';
 import { render } from '../lib/render/line.js';
-import { findTrack } from '../lib/store.js';
+import * as store from '../lib/store.js';
 
 interface Params {
   uri?: string;
@@ -24,7 +24,7 @@ const tool = {
 function footer(params: Params): string {
   const cwd = params._meta?.['com.openai/codex-statusline-state']?.thread?.workspace?.cwd;
   if (typeof cwd !== 'string' || !isAbsolute(cwd)) return '';
-  const found = findTrack(cwd);
+  const found = store.findTrack(cwd);
   if (!found) return '';
   if (!found.track) return `bubbles: invalid ${found.name}.json`;
   return render(found.track, { context: 'current' });

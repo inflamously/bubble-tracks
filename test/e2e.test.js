@@ -25,6 +25,24 @@ const INTERRUPT = `
   import(require('node:url').pathToFileURL(process.argv[1]));
 `;
 
+// Let a second CLI finish after a particular file check, without relying on process timing.
+const COMPETE = `
+  const fs = require('node:fs');
+  const { afterRead, afterExists, args } = JSON.parse(process.argv.pop());
+  const method = afterExists ? 'existsSync' : 'readFileSync';
+  const check = fs[method];
+  let ran = false;
+  fs[method] = (file, ...options) => {
+    const data = check(file, ...options);
+    if (!ran && require('node:path').basename(file) === (afterExists ?? afterRead)) {
+      ran = true;
+      require('node:child_process').execFileSync(process.execPath, [...process.argv.slice(1, 4), ...args]);
+    }
+    return data;
+  };
+  import(require('node:url').pathToFileURL(process.argv[1]));
+`;
+
 /** A temp repo and an empty home, so the user's own abilities never leak in. */
 function session() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubbles-e2e-'));
@@ -32,11 +50,18 @@ function session() {
   const env = { ...process.env, HOME: home, USERPROFILE: home, BUBBLES_ASCII: '', CLAUDE_CODE_SESSION_ID: 'e2e-chat', CODEX_THREAD_ID: '', CLAUDE_CONFIG_DIR: '' };
   const transcript = [];
   /** A test that runs one command, reports its output, and checks the exit code and every pattern. */
-  const step = (args, patterns = [], status = 0, stopAfter) => {
+  const step = (args, patterns = [], status = 0, interruption) => {
     const cmd = `bubble ${args.join(' ')}`;
     it(status ? `${cmd} → exit ${status}` : cmd, (t) => {
       const argv = [CLI, '--dir', dir, ...args];
-      const r = spawnSync(process.execPath, stopAfter ? ['-e', INTERRUPT, ...argv, stopAfter] : argv, { encoding: 'utf8', env });
+      if (typeof interruption === 'string') {
+        argv.unshift('-e', INTERRUPT);
+        argv.push(interruption);
+      } else if (interruption) {
+        argv.unshift('-e', COMPETE);
+        argv.push(JSON.stringify(interruption));
+      }
+      const r = spawnSync(process.execPath, argv, { encoding: 'utf8', env });
       const out = (r.stdout + r.stderr).trimEnd();
       transcript.push(`$ ${cmd}\n${out}\n[exit ${r.status}]`);
       for (const line of out.split('\n')) t.diagnostic(line);
@@ -202,6 +227,12 @@ describe('e2e: a development track from sketch to close', () => {
     // predict with no title prints the workflow for a fog and changes nothing; the fog stays the human's to fill
     step(['predict', '3'], [/predict #3 "\?\?\?" — run this once; you propose the bubble, the human decides/, /3\. Propose a title \(2–4 words and at most 30 characters\), a hint that says what the bubble does,\s+and a boundary/, /then hint 3 <text> and boundary 3 <places>/, /Rough idea: the human said what they know so far/, /── context: bubble #3 on track "dev"/, /#3 "\?\?\?" \(fog, research\)/, /human: json or csv, whatever the team reads/, /⏸ stop — the proposal waits on the fog\. The fog becomes todo only when the human approves or rewrites it: then fill 3 <title>, and if they changed, hint 3 M <text> --force or boundary 3 <places> --force\./]);
     step(['predict', '2'], /"Check input" isn't fog — only fog is predicted; fog it first: fog N/, 1);
+    describe('another process holds the workspace lock', () => {
+      const claim = path.join(dir, '.bubble-tracks', '.private', `transfer.${process.pid}.1.lock`);
+      before(() => fs.writeFileSync(claim, ''));
+      after(() => fs.unlinkSync(claim));
+      step(['predict', '3', 'Stale prediction'], /^bubble: another track write is in progress after 1 second — run show before retrying$/, 1);
+    });
     it('predict with no title left the fog as it was', () => {
       const bubble = read('dev').bubbles[2];
       assert.deepStrictEqual([bubble.state, bubble.title, bubble.mark, bubble.prediction], ['fog', '???', 'research', undefined]);
@@ -615,9 +646,22 @@ describe('e2e: a development track from sketch to close', () => {
       assert.strictEqual(nextId, 5);
     });
 
+    describe('a competing writer updates a Git track before the pending add can save', () => {
+      step(['add', 'Stale addition'], /^bubble: track "shipping" changed since it was read — run show and check bubble numbers before retrying$/, 1,
+        { afterRead: 'shipping.json', args: ['hint', '1', 'Keep dry'] });
+      it('keeps the winning edit without allocating an ID for the rejected addition', () => {
+        const track = read('shipping');
+        assert.ok(track.bubbles[0].hints.includes('Keep dry'));
+        assert.strictEqual(track.nextId, 5);
+        assert.deepStrictEqual(Object.keys(track.extensions.git.bubbles), ['1', '2', '3']);
+      });
+    });
+
     describe('move --to survives an interrupted save and an interrupted recovery', () => {
       const file = path.join(dir, '.bubble-tracks', 'shipping.json');
+      const journal = path.join(dir, '.bubble-tracks', '.private', 'transfer.json');
       let original;
+      let intact;
       let uuid;
       before(() => {
         original = fs.readFileSync(file, 'utf8');
@@ -627,6 +671,20 @@ describe('e2e: a development track from sketch to close', () => {
       step(['git', 'enable'], /Git mode enabled/);
       step(['switch', 'shipping'], /resumed track "shipping"/);
       step(['move', '2', '--to', 'returns'], [], 77, 'transfer.json');
+      it('changes one letter of the proposed destination title in the journal', () => {
+        intact = fs.readFileSync(journal, 'utf8');
+        const record = JSON.parse(intact);
+        record.target.after.bubbles[1].title = 'Paint label';
+        fs.writeFileSync(journal, JSON.stringify(record));
+      });
+      step(['show'], /cannot recover .*transfer\.json — transfer checksum missing or incorrect/, 1);
+      it('keeps the corrupted journal and both original files until the intact record is restored', () => {
+        const record = JSON.parse(fs.readFileSync(journal, 'utf8'));
+        assert.strictEqual(record.target.after.bubbles[1].title, 'Paint label');
+        assert.strictEqual(fs.readFileSync(file, 'utf8'), original);
+        assert.strictEqual(fs.readFileSync(path.join(dir, '.bubble-tracks', 'returns.json'), 'utf8'), record.target.before);
+        fs.writeFileSync(journal, intact);
+      });
       step(['show'], [], 77, 'returns.json');
       it('simulates a separate edit after the destination save', () => {
         fs.appendFileSync(file, ' ');
@@ -669,6 +727,17 @@ describe('e2e: a development track from sketch to close', () => {
       it('moves without enabling Git when UUID loss was confirmed', () => {
         assert.strictEqual(read('archive').bubbles[0].title, 'Keep receipt');
         assert.strictEqual(read('archive').extensions, undefined);
+      });
+    });
+
+    describe('another process finishes the move before the retry acquires its lock', () => {
+      step(['add', 'Send confirmation'], /added bubble "Send confirmation"/);
+      step(['move', '1', '--to', 'returns'], [], 77, 'transfer.json');
+      step(['move', '1', '--to', 'returns'], /another process finished the pending move — skipped "move"/, 1,
+        { afterExists: 'transfer.json', args: ['show'] });
+      it('leaves the new first bubble in place', () => {
+        assert.deepStrictEqual(read('shipping').bubbles.map(b => b.title), ['Send confirmation']);
+        assert.strictEqual(read('returns').bubbles.at(-1).title, 'Pack order');
       });
     });
 

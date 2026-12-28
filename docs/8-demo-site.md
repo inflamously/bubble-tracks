@@ -35,9 +35,14 @@ withHost({ fs, path, process: proc, console: fakeConsole }, run);
 | `process` | injected from `globals.mts` (esbuild `inject`): `argv`, `env.BUBBLES_COLOR`, `cwd()`, `pid: 1`, `exitCode`, `stdout.isTTY` |
 | `console` | injected the same way: `log` → stdout, `error`/`warn` → stderr; one `Output` entry per call |
 
-All four go through `host.mts`. `withHost` points them at one command's machine for the length of the synchronous run, and anything that touches them outside a run throws. The run returns `{ out, code: exitCode ?? 0 }`. If bubble-web itself throws, that becomes `bubble-web: <message>` with exit 1.
+The CLI also uses three Node APIs that have no per-command state. The browser build replaces
+`node:util` with `@pkgjs/parseargs` and `node:crypto` with Web Crypto. For `node:zlib`,
+[`node-zlib.mts`](../src/site/bubble-web/node-zlib.mts) uses the `crc-32` package to compute
+the same unsigned UTF-8 checksum as Node's `crc32()`. Both npm packages ship inside the demo bundle.
 
-This works because of rules set earlier in the tour: the CLI uses only `fs` and `path`, keeps no state in its modules, has no async I/O, and reports failure through `process.exitCode` instead of `process.exit()`. `store.js` writes a `<file>.<pid>.tmp` and then renames it, which is why `pid` and `renameSync` exist.
+The four entries in the table go through `host.mts`. `withHost` points them at one command's machine for the length of the synchronous run, and anything that touches them outside a run throws. The run returns `{ out, code: exitCode ?? 0 }`. If bubble-web itself throws, that becomes `bubble-web: <message>` with exit 1.
+
+The CLI runs synchronously and reports failure through `process.exitCode`. The workspace lock protects the write to `<file>.<pid>.tmp` and its rename, which is why the demo provides `pid` and `renameSync`.
 
 `words.mts` is the shell's word splitter (spaces separate words, `'…'`/`"…"` group them). The test uses it too, so the story is parsed the same way in both places.
 

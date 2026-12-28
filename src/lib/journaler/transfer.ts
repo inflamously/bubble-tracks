@@ -1,10 +1,10 @@
 // One pending move per workspace. Replay the validated tracks without rerunning the operation or its hooks.
 
 import * as fs from 'node:fs';
-import * as path from 'node:path';
+import { crc32 } from 'node:zlib';
 import type { Track } from '../model.js';
-import { checkName, saveTrack, serializeTrack, trackPath } from '../store.js';
-import { withTransferLock } from './lock.js';
+import * as store from '../store.js';
+import { journalPath, WorkspaceLock } from './lock.js';
 
 interface Change {
   name: string;
@@ -23,14 +23,21 @@ interface Replacement extends Change {
   countChange: number;
 }
 
-const JOURNAL = 'transfer.json';
+/** CRC-32 over both changes, including their original file texts. */
+function checksum({ source, target }: Transfer): string {
+  return crc32(JSON.stringify({ source, target })).toString(16).padStart(8, '0');
+}
+
+export function serializeTransfer(transfer: Transfer): string {
+  return JSON.stringify({ ...transfer, checksum: checksum(transfer) });
+}
 
 /** Derive paths from local track names and validate the proposed namespaces before any write. */
 function prepare(dir: string, change: Change): Replacement {
   if (typeof change?.name !== 'string' || typeof change.before !== 'string' || !Array.isArray(change.after?.bubbles)) {
     throw new Error('invalid transfer journal entry');
   }
-  checkName(change.name);
+  store.checkName(change.name);
   for (const bubble of change.after.bubbles) {
     if (typeof bubble?.title !== 'string' || !['todo', 'active', 'fog', 'done'].includes(bubble.state)) {
       throw new Error('invalid bubble in transfer journal');
@@ -42,8 +49,8 @@ function prepare(dir: string, change: Change): Replacement {
   }
   return {
     ...change,
-    file: trackPath(dir, change.name),
-    intended: serializeTrack(change.after),
+    file: store.trackPath(dir, change.name),
+    intended: store.serializeTrack(change.after),
     countChange: change.after.bubbles.length - before.bubbles.length,
   };
 }
@@ -70,63 +77,60 @@ function isSaved(change: Replacement): boolean {
 }
 
 /** Keep the journal until both replacements succeed, even if recovery itself is interrupted. */
-function finishTransfer(journal: string, source: Replacement, target: Replacement): void {
+function finishTransfer(lock: WorkspaceLock, journal: string, source: Replacement, target: Replacement): void {
   const sourceSaved = isSaved(source);
   if (!isSaved(target)) {
-    saveTrack(target.file, target.after);
+    store.replaceTrackFile(lock, target.file, target.intended);
   }
   // Check again between replacements. Never remove the original without its copy.
   if (!isSaved(target)) {
     throw new Error(`track "${target.name}" reverted during the move`);
   }
   if (!sourceSaved && !isSaved(source)) {
-    saveTrack(source.file, source.after);
+    store.replaceTrackFile(lock, source.file, source.intended);
   }
   fs.unlinkSync(journal);
 }
 
 /** Publish a complete record before the first track replacement. */
 export function saveTransfer(dir: string, transfer: Transfer): void {
-  const privateDir = path.join(dir, '.private');
-  const journal = path.join(privateDir, JOURNAL);
-  fs.mkdirSync(privateDir, { recursive: true });
-  withTransferLock(privateDir, () => {
-    if (fs.existsSync(journal)) {
-      throw new Error('a transfer is pending — run show to recover it');
-    }
-    const { source, target } = prepareTransfer(dir, transfer);
-    if (isSaved(source) || isSaved(target)) {
-      throw new Error('this move was already applied — run show to check bubble numbers');
-    }
+  const journal = journalPath(dir);
+  using lock = WorkspaceLock.acquire(dir);
+  const { source, target } = prepareTransfer(dir, transfer);
+  if (isSaved(source) || isSaved(target)) {
+    throw new Error('this move was already applied — run show to check bubble numbers');
+  }
 
-    // An interruption before publication can leave an incomplete temp file.
-    const tmp = `${journal}.tmp`;
-    if (fs.existsSync(tmp)) {
-      fs.unlinkSync(tmp);
-    }
-    fs.writeFileSync(tmp, JSON.stringify(transfer), { flag: 'wx', mode: 0o600, flush: true });
-    fs.renameSync(tmp, journal);
-    finishTransfer(journal, source, target);
-  });
+  // An interruption before publication can leave an incomplete temp file.
+  const tmp = `${journal}.tmp`;
+  if (fs.existsSync(tmp)) {
+    fs.unlinkSync(tmp);
+  }
+  fs.writeFileSync(tmp, serializeTransfer(transfer), { flag: 'wx', mode: 0o600, flush: true });
+  fs.renameSync(tmp, journal);
+  finishTransfer(lock, journal, source, target);
 }
 
 /** Run before a CLI command loads its tracks, including commands run from a subdirectory. */
 export function recoverTransfer(dir: string): string | undefined {
-  const journal = path.join(dir, '.private', JOURNAL);
+  const journal = journalPath(dir);
   if (!fs.existsSync(journal)) {
     return;
   }
-  return withTransferLock(path.dirname(journal), () => {
-    if (!fs.existsSync(journal)) {
-      return;
+  using lock = WorkspaceLock.acquire(dir, { recovery: true });
+  if (!fs.existsSync(journal)) {
+    // Positions may have changed just as if this command had finished the move itself.
+    return 'another process finished the pending move';
+  }
+  try {
+    const transfer = JSON.parse(fs.readFileSync(journal, 'utf8'));
+    if (!transfer?.checksum || transfer.checksum !== checksum(transfer)) {
+      throw new Error('transfer checksum missing or incorrect — keep both tracks and the journal for review');
     }
-    try {
-      const transfer: Transfer = JSON.parse(fs.readFileSync(journal, 'utf8'));
-      const { source, target } = prepareTransfer(dir, transfer);
-      finishTransfer(journal, source, target);
-      return `recovered interrupted move from "${source.name}" to "${target.name}"`;
-    } catch (error) {
-      throw new Error(`cannot recover ${journal} — ${(error as Error).message}`);
-    }
-  });
+    const { source, target } = prepareTransfer(dir, transfer);
+    finishTransfer(lock, journal, source, target);
+    return `recovered interrupted move from "${source.name}" to "${target.name}"`;
+  } catch (error) {
+    throw new Error(`cannot recover ${journal} — ${(error as Error).message}`);
+  }
 }

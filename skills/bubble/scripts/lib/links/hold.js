@@ -1,6 +1,6 @@
 // Linked tracks that hold a bubble: while its fork or side track is open, remove and fog refuse it.
 import * as fs from 'node:fs';
-import { loadTrack } from '../store.js';
+import * as store from '../store.js';
 import { linked } from './follow.js';
 /** A linked track is open while its file exists and it isn't closed; an unreadable one counts as open. */
 function isOpen(file, rel) {
@@ -8,7 +8,7 @@ function isOpen(file, rel) {
     if (!fs.existsSync(childFile))
         return false;
     try {
-        return !loadTrack(childFile).closed;
+        return !store.loadTrack(childFile).closed;
     }
     catch {
         return true;

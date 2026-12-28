@@ -23,30 +23,61 @@ These modules handle track files and links between tracks.
 - **`checkName`** only allows `[A-Za-z0-9_-]`. Since a track name becomes a filename, this also prevents path traversal.
 - **`readTrack`** checks the bubbles array and extension namespaces. It keeps the original file text alongside the track because reading legacy fields can assign IDs in memory. **`loadTrack`** returns just the track.
 - **`findTrack(dir)`** returns one of three results: `null` (no tracks), `{ error }` (the file exists but is unreadable) or `{ track }`. The hooks rely on telling these apart.
-- **`saveTrack`** writes a temp file and then renames it. Readers see either the old file or the new one, never half of each. It doesn't call fsync and doesn't take a lock.
+- **`saveTrack`** checks the original file text under the workspace lock, then writes a temporary file and renames it. Readers see a complete old or new file.
 - **`setCurrent`** is a plain `writeFileSync`, not a temp-file write followed by a rename.
+
+## Competing writers
+
+Suppose two commands read the same track. One saves a hint while the other prepares an
+`add`. The add now has stale input. It exits with code 1 and leaves the hint intact.
+Run `bubble show` and check positions before retrying. For a named destination, check that
+track too. Even `--force` respects this check.
+
+- An immutable operation passes the original text to `saveLockedTrack(lock, file, next, contents)`.
+  A standalone `saveTrack` acquires its own lock. For edits to the same object, the store
+  remembers the text from its last read or save
+  in a weak map. A new object without an original can only create a file.
+- Each writer creates a claim in `.bubble-tracks/.private/` before checking for competing
+  processes. If another writer is active, the CLI drops its claim and retries every 20 ms
+  for up to one second. A timeout exits with code 1. The next writer cleans up claims
+  left by exited processes.
+- Only lock acquisition retries. Once the lock is held, the CLI checks for pending moves
+  and stale inputs before writing. It never reruns an operation or its extension hooks.
+- `using lock = WorkspaceLock.acquire(dir)` releases the lock on return or error.
+  Linked saves borrow that instance. Only recovery can write through a pending move.
+
+The lock coordinates CLI processes on one machine with a shared view of process IDs.
+An external editor can still race the final rename. The comparison detects changes to
+file contents, so restoring the exact original text also restores the expected version.
 
 ## Recovering a cross-track move
 
 After both tracks pass validation, `move --to` records one pending move in
 `.bubble-tracks/.private/transfer.json`. It writes a temporary file and renames it into place
 before saving the target and then the source. The record holds each track's name, original file
-text and proposed track, including its assigned IDs and extension data. A local process lock
-keeps another transfer or recovery from taking over while the writer is running.
+text and proposed track, including its assigned IDs and extension data. The same workspace
+lock covers both checks, journal publication and both replacements.
+
+The journal includes a CRC-32 checksum of the source and target records. It detects accidental
+changes such as a single letter in a title. It provides no protection against intentional
+rewrites. If the checksum is missing or incorrect, recovery stops before touching either
+track and preserves the journal. Keep copies of all three files. Restore an intact journal
+from backup if available. Finish pending moves with the previous CLI before upgrading
+from a version that wrote journals without checksums.
 
 If the process stops, run `bubble show`. The CLI checks both files against the record before
 loading tracks. It skips any completed save, finishes the remaining ones and removes the journal.
 This also works if recovery itself stopped. The CLI never reruns the move or its extensions.
 Only `show`, `status` and `tracks` continue after recovery. Other commands stop so a retry
-cannot silently act on a different bubble at the same position.
+cannot silently act on a different bubble at the same position. This also applies if another
+process finished the pending move while this command waited for the lock.
 
 If either file has unexpected contents, the CLI preserves both files and the journal. Keep copies
 of all three and compare the conflicting file with the recorded versions before resolving the edit.
 Once both files match their original or proposed versions, `bubble show` can finish recovery.
 
 The two renames are still separate. A direct file reader can see both copies until recovery.
-The journal handles process interruptions. It does not lock unrelated edits or guarantee
-durability across power loss.
+The journal handles process interruptions. Power loss can still cause data loss.
 
 ## hooks/: talking to agent hooks
 
@@ -78,4 +109,4 @@ A link is a path relative to the linking file, plus the stable `id` of the bubbl
 - **`linkLabel`** shows where a link points right now (`#3 "Title"`). If the target is gone, it falls back to the title stored in the link.
 - **`closeIfDone`** (`links/close.ts`) closes a track whose bubbles are all done (never an empty one), plus its open forks via `closeForks`, which `close` uses too. `done` calls it on the current track before `popFinishedParents`, so the last `done` closes the track without asking.
 - **`forkTree`** collects every fork below a track, depth-first, and uses a `seen` set to protect against loops. `close` and `closeIfDone` use it to find every track they will close. Side tracks aren't forks, so they're never included.
-- **Link updates** still use separate calls to `saveTrack`. Only `move --to` uses the journal.
+- **Link updates** save each file separately under the same lock. Only `move --to` uses the journal.

@@ -5,6 +5,7 @@
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as lib from '../lib/index.js';
+import * as store from '../lib/store.js';
 import { readStdinJson, resolveRoot, extractTargetPaths, isInsideBubblesDir, isTrackFile, isBrokenJson } from '../lib/hooks/index.js';
 /** The CLI, next to this hook: what a refused hand edit is pointed to. */
 const CLI = fileURLToPath(new URL('./bubble.js', import.meta.url));
@@ -81,7 +82,7 @@ function refuseWork(name, track) {
 /** Why this edit is blocked, or null when it may go ahead. */
 function refuseEdit(input) {
     const root = resolveRoot(input);
-    const bubblesDir = lib.findBubblesDir(root);
+    const bubblesDir = store.findBubblesDir(root);
     if (!bubblesDir) {
         return null;
     }
@@ -90,7 +91,7 @@ function refuseEdit(input) {
     if (handEdit) {
         return handEdit;
     }
-    const found = lib.findTrack(root);
+    const found = store.findTrack(root);
     // a closed track is an archive: it gates nothing else
     if (!found?.track || found.track.closed) {
         return null;

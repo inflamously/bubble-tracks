@@ -1,7 +1,8 @@
 // Closing: a closed track is finished and read-only for good, and so is every fork under it (side tracks stay open).
 
 import * as path from 'node:path';
-import { saveTrack } from '../store.js';
+import * as store from '../store.js';
+import type { WorkspaceLock } from '../journaler/lock.js';
 import type { Track } from '../model.js';
 import { forkTree, type Fork } from './tree.js';
 
@@ -15,7 +16,7 @@ export interface ClosedForks {
 export const trackLabel = (file: string) => `"${path.basename(file, '.json')}"`;
 
 /** Close every open fork in `forks` (from forkTree), top down; one line each. One failing fork doesn't stop the rest. */
-export function closeForks(forks: Fork[], at: string): ClosedForks {
+export function closeForks(lock: WorkspaceLock, forks: Fork[], at: string): ClosedForks {
   const lines: string[] = [];
   const errors: string[] = [];
   for (const f of forks) {
@@ -24,7 +25,7 @@ export function closeForks(forks: Fork[], at: string): ClosedForks {
     else {
       try {
         f.track.closed = { at };
-        saveTrack(f.file, f.track);
+        store.saveLockedTrack(lock, f.file, f.track);
         lines.push(`  closed fork ${trackLabel(f.file)}`);
       } catch (err) {
         errors.push(`  fork ${trackLabel(f.file)}: not closed (${(err as Error).message}) — re-run close to retry`);
@@ -35,12 +36,12 @@ export function closeForks(forks: Fork[], at: string): ClosedForks {
 }
 
 /** All bubbles done (an empty track isn't) -> close the track and its open forks. Returns the lines to print, none if it stays open. */
-export function closeIfDone(file: string, track: Track): string[] {
+export function closeIfDone(lock: WorkspaceLock, file: string, track: Track): string[] {
   if (track.closed || !track.bubbles.length || !track.bubbles.every((b) => b.state === 'done')) return [];
   const at = new Date().toISOString();
   track.closed = { at };
-  saveTrack(file, track);
+  store.saveLockedTrack(lock, file, track);
   const open = forkTree(file, track).filter((f) => !f.track || !f.track.closed);
-  const { lines, errors } = closeForks(open, at);
+  const { lines, errors } = closeForks(lock, open, at);
   return [`all done — closed track ${trackLabel(file)}: read-only from now on; a follow-up is a diverge or a new track`, ...lines, ...errors];
 }

@@ -6,6 +6,7 @@
 import * as path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as lib from '../lib/index.js';
+import * as store from '../lib/store.js';
 import {
     readStdinJson,
     resolveRoot,
@@ -114,7 +115,7 @@ function refuseWork(name: string, track: lib.Track): string | null {
 /** Why this edit is blocked, or null when it may go ahead. */
 function refuseEdit(input: HookInput): string | null {
     const root = resolveRoot(input);
-    const bubblesDir = lib.findBubblesDir(root);
+    const bubblesDir = store.findBubblesDir(root);
     if (!bubblesDir) {
         return null;
     }
@@ -125,7 +126,7 @@ function refuseEdit(input: HookInput): string | null {
         return handEdit;
     }
 
-    const found = lib.findTrack(root);
+    const found = store.findTrack(root);
     // a closed track is an archive: it gates nothing else
     if (!found?.track || found.track.closed) {
         return null;

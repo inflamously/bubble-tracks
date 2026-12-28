@@ -2,7 +2,8 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import {loadTrack, saveTrack} from '../store.js';
+import * as store from '../store.js';
+import type { WorkspaceLock } from '../journaler/lock.js';
 import {isTrackHybrid, type Bubble, type Track} from '../model.js';
 import {closeIfDone} from './close.js';
 import {linked, parentOf} from './follow.js';
@@ -16,7 +17,7 @@ export function checkForkFinished(file: string, bubble: Bubble, {force = false}:
         if (force) return;
         throw new Error(`"${bubble.title}" waits for its fork ${bubble.fork}, which is missing — re-run with --force to pop it anyway`);
     }
-    const track = loadTrack(childFile)
+    const track = store.loadTrack(childFile)
     if (!isTrackClosed(track) && !hasTrackBubblesDone(track)) {
         throw new Error(`"${bubble.title}" waits for its fork ${bubble.fork} — finish that track first (switch to it)`);
     }
@@ -57,7 +58,7 @@ export function parentReviewAfterFork(file: string, track: Track, active: Bubble
 }
 
 /** Follow finished forks up the chain. Stop before changing the first human-led parent. */
-export function popFinishedParents(childFile: string, child: Track): string[] {
+export function popFinishedParents(lock: WorkspaceLock, childFile: string, child: Track): string[] {
     if (!isTrackClosed(child) && !hasTrackBubblesDone(child)) {
         return [];
     }
@@ -69,9 +70,9 @@ export function popFinishedParents(childFile: string, child: Track): string[] {
             break;
         }
         p.bubble.state = 'done';
-        saveTrack(p.file, p.track);
+        store.saveLockedTrack(lock, p.file, p.track);
         msgs.push(`fork finished — popped "${p.bubble.title}" in ${p.parentFile}`);
-        msgs.push(...closeIfDone(p.file, p.track));
+        msgs.push(...closeIfDone(lock, p.file, p.track));
     }
     return msgs;
 }

@@ -6,6 +6,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { checkNamespaces } from './extensions/validate.js';
 import { readLegacyGit } from './extensions/git/state.js';
+import { WorkspaceLock } from './journaler/lock.js';
 import { readOldFields, type Track } from './model.js';
 
 /** What findTrack returns: where the current track is, and the track (or why it could not be read). */
@@ -22,6 +23,8 @@ export const TRACK_DIR = '.bubble-tracks';
 const CURRENT_FILE = 'current';
 export const DEFAULT_NAME = 'track';
 const NAME_RE = /^[A-Za-z0-9_-]+$/;
+// In-place edits (including linked tracks) retain their version outside the persisted model.
+const versions = new WeakMap<Track, { file: string; contents: string }>();
 
 // Names and paths.
 
@@ -97,7 +100,9 @@ export function readTrack(file: string): { track: Track; contents: string } {
   const track = JSON.parse(contents);
   if (!track || !Array.isArray(track.bubbles)) throw new Error('missing "bubbles" array');
   checkNamespaces(track);
-  return { track: readLegacyGit(readOldFields(track)), contents };
+  const loaded = readLegacyGit(readOldFields(track));
+  versions.set(loaded, { file, contents });
+  return { track: loaded, contents };
 }
 
 export function loadTrack(file: string): Track {
@@ -109,13 +114,37 @@ export function serializeTrack(track: Track): string {
   return JSON.stringify(track, null, 2) + '\n';
 }
 
-/** Atomic write: temp file + rename. */
-export function saveTrack(file: string, track: Track): void {
-  const contents = serializeTrack(track);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+/** A new track expects an absent file. A replacement needs the exact version read. */
+function checkVersion(file: string, before: string | undefined): void {
+  const actual = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
+  if (actual !== before) {
+    const name = path.basename(file, '.json');
+    throw new Error(`track "${name}" changed since it was read — run show and check bubble numbers before retrying`);
+  }
+}
+
+/** Replace one whole file under the operation's lock. */
+export function replaceTrackFile(lock: WorkspaceLock, file: string, contents: string): void {
+  lock.assertHeld(file);
   const tmp = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, contents, 'utf8');
   fs.renameSync(tmp, file);
+}
+
+/** Immutable proposals pass the original text explicitly. In-place edits use their last read or save. */
+export function saveLockedTrack(lock: WorkspaceLock, file: string, track: Track, before?: string): void {
+  const contents = serializeTrack(track);
+  const version = versions.get(track);
+  const expected = before ?? (version?.file === file ? version.contents : undefined);
+  checkVersion(file, expected);
+  replaceTrackFile(lock, file, contents);
+  versions.set(track, { file, contents });
+}
+
+/** Standalone saves own their lock for the duration of the write. */
+export function saveTrack(file: string, track: Track, before?: string): void {
+  using lock = WorkspaceLock.acquire(path.dirname(file));
+  saveLockedTrack(lock, file, track, before);
 }
 
 // All of it together: the current track, loaded.

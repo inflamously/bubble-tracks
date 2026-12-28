@@ -5,7 +5,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { findBubblesDir, TRACK_DIR } from './store.js';
+import * as store from './store.js';
 
 export type AbilityType = 'bubble' | 'track';
 
@@ -35,8 +35,8 @@ const NAME_RE = /^[A-Za-z0-9_-]+$/;
 export function abilityDirs(dir: string): string[] {
   // process.env rather than node:os, so the demo's sandbox (node:fs and node:path only) can run it.
   const home = process.env.HOME || process.env.USERPROFILE;
-  const bubblesDir = findBubblesDir(dir);
-  const dirs = [home && path.join(home, TRACK_DIR, ABILITY_DIR), bubblesDir && path.join(bubblesDir, ABILITY_DIR)];
+  const bubblesDir = store.findBubblesDir(dir);
+  const dirs = [home && path.join(home, store.TRACK_DIR, ABILITY_DIR), bubblesDir && path.join(bubblesDir, ABILITY_DIR)];
   return [...new Set(dirs.filter((d): d is string => !!d))];
 }
 

@@ -1,6 +1,60 @@
 // Bubble-level commands: act on the current track (show, add, insert, remove, move, own, fog, fill, done, approve, ...),
 // or with --to on another one (add, insert, hint, boundary write into it; move sends bubbles to it).
+var __addDisposableResource = (this && this.__addDisposableResource) || function (env, value, async) {
+    if (value !== null && value !== void 0) {
+        if (typeof value !== "object" && typeof value !== "function") throw new TypeError("Object expected.");
+        var dispose, inner;
+        if (async) {
+            if (!Symbol.asyncDispose) throw new TypeError("Symbol.asyncDispose is not defined.");
+            dispose = value[Symbol.asyncDispose];
+        }
+        if (dispose === void 0) {
+            if (!Symbol.dispose) throw new TypeError("Symbol.dispose is not defined.");
+            dispose = value[Symbol.dispose];
+            if (async) inner = dispose;
+        }
+        if (typeof dispose !== "function") throw new TypeError("Object not disposable.");
+        if (inner) dispose = function() { try { inner.call(this); } catch (e) { return Promise.reject(e); } };
+        env.stack.push({ value: value, dispose: dispose, async: async });
+    }
+    else if (async) {
+        env.stack.push({ async: true });
+    }
+    return value;
+};
+var __disposeResources = (this && this.__disposeResources) || (function (SuppressedError) {
+    return function (env) {
+        function fail(e) {
+            env.error = env.hasError ? new SuppressedError(e, env.error, "An error was suppressed during disposal.") : e;
+            env.hasError = true;
+        }
+        var r, s = 0;
+        function next() {
+            while (r = env.stack.pop()) {
+                try {
+                    if (!r.async && s === 1) return s = 0, env.stack.push(r), Promise.resolve().then(next);
+                    if (r.dispose) {
+                        var result = r.dispose.call(r.value);
+                        if (r.async) return s |= 2, Promise.resolve(result).then(next, function(e) { fail(e); return next(); });
+                    }
+                    else s |= 1;
+                }
+                catch (e) {
+                    fail(e);
+                }
+            }
+            if (s === 1) return env.hasError ? Promise.reject(env.error) : Promise.resolve();
+            if (env.hasError) throw env.error;
+        }
+        return next();
+    };
+})(typeof SuppressedError === "function" ? SuppressedError : function (error, suppressed, message) {
+    var e = new Error(message);
+    return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
+});
 import * as lib from '../index.js';
+import * as store from '../store.js';
+import { WorkspaceLock } from '../journaler/lock.js';
 import { enableGit } from '../extensions/git/identity.js';
 import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr } from './args.js';
@@ -72,13 +126,27 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
     let updateLinkedTracks;
     let nextBubbleGuidance = '';
     const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
+    function saveChanges(updatedTrack) {
+        const env_1 = { stack: [], error: void 0, hasError: false };
+        try {
+            const lock = __addDisposableResource(env_1, WorkspaceLock.acquire(loadedTrack.bubblesDir), false);
+            store.saveLockedTrack(lock, file, updatedTrack, loadedTrack.contents);
+            return updateLinkedTracks?.(lock);
+        }
+        catch (e_1) {
+            env_1.error = e_1;
+            env_1.hasError = true;
+        }
+        finally {
+            __disposeResources(env_1);
+        }
+    }
     function saveAndPrint(updatedTrack, commandMessage, extensionMessages = '') {
         if (editsNamedTrack) {
-            const currentTrackName = lib.currentName(loadedTrack.bubblesDir);
+            const currentTrackName = store.currentName(loadedTrack.bubblesDir);
             commandMessage += ` — on track "${loadedTrack.name}"; the current track stays "${currentTrackName}"`;
         }
-        lib.saveTrack(file, updatedTrack);
-        const linkedTrackMessage = updateLinkedTracks?.();
+        const linkedTrackMessage = saveChanges(updatedTrack);
         const followUpMessages = [linkedTrackMessage, extensionMessages].filter(Boolean).join('\n');
         printMessage(commandMessage, followUpMessages);
         const approvingDraft = cmd === 'approve';
@@ -110,7 +178,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 printMessage(`Git mode already enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
             }
             else {
-                lib.saveTrack(file, enabled);
+                store.saveTrack(file, enabled, loadedTrack.contents);
                 printMessage(`Git mode enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
             }
             printTrack(file, enabled, renderOpts, false, snapshotBeforeCommand);
@@ -177,7 +245,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         case 'rename': {
             const addr = needAddr(args, 'rename N <title>');
             msg = lib.rename(track, addr, args.join(' '));
-            updateLinkedTracks = () => links.syncForkTitle(file, track.bubbles[lib.resolve(track, addr)]);
+            updateLinkedTracks = lock => links.syncForkTitle(lock, file, track.bubbles[lib.resolve(track, addr)]);
             break;
         }
         case 'handoff':
@@ -202,7 +270,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             break;
         case 'title':
             msg = lib.setTitle(track, args.join(' '));
-            updateLinkedTracks = () => links.syncTitle(file, track);
+            updateLinkedTracks = lock => links.syncTitle(lock, file, track);
             break;
         case 'hint': {
             const addr = needAddr(args, 'hint N <text> | hint N M <text> --force | hint N M - --force | hint N - --force');
@@ -269,7 +337,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             }
             msg = lib.done(track);
             // The last done closes this track. A human-led parent waits for separate acceptance.
-            updateLinkedTracks = () => [...links.closeIfDone(file, track), ...links.popFinishedParents(file, track)].join('\n');
+            updateLinkedTracks = lock => [...links.closeIfDone(lock, file, track), ...links.popFinishedParents(lock, file, track)].join('\n');
             break;
         }
         case 'approve':
