@@ -184,11 +184,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             const result = lib.move(track, spec, to);
             registry.onMove(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
-
-                const extensionService = new ExtensionMessageService(new MessageService())
-                extensionService.writeExtensionResults(extensionResult)
-
-                saveAndPrint(updatedTrack, result.message, extensionService.render());
+                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageService()).writeExtensionResults(extensionResult).render());
             });
             return 0;
         }

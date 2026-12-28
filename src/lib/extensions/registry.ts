@@ -1,13 +1,13 @@
 // Register built-in extensions and dispatch each operation against one shared snapshot.
 
-import type { Track } from '../model.js';
+import type {Track} from '../model.js';
 import type * as ops from '../ops/index.js';
-import type { ExtensionContext, TrackOperation } from './extension-ops.types.js';
-import { EXTENSION_NAME } from './extensions.const.js';
-import type { BaseExtension, ExtensionHook, ExtensionResult, ExtensionResults } from './extensions.types.js';
-import { snapshot } from './snapshot.js';
-import { applyExtensionData } from './update.js';
-import { checkExtensionResult } from './validate.js';
+import type {ExtensionContext, TrackOperation} from './extension-ops.types.js';
+import {EXTENSION_NAME} from './extensions.const.js';
+import type {BaseExtension, ExtensionHook, ExtensionResult, ExtensionResults} from './extensions.types.js';
+import {snapshot} from './snapshot.js';
+import {applyExtensionData} from './update.js';
+import {checkExtensionResult} from './validate.js';
 
 type WriteTrackCallback = (track: Track, results: ExtensionResults) => void;
 type WriteTransfer = (source: Track, target: Track, results: ExtensionResults) => void;
@@ -16,142 +16,143 @@ const EXTENSION_METHODS = ['onAdd', 'onMove', 'onRemove', 'onMoveTo'] as const;
 
 /** Keep a local copy of each extension's functions in registration order. */
 export class ExtensionRegistry {
-  readonly #extensions: BaseExtension[] = [];
+    readonly #extensions: BaseExtension[] = [];
 
-  /** Register handlers in order and reject duplicate names. */
-  constructor(extensions: readonly BaseExtension[]) {
-    for (const extension of extensions) {
-      const { name } = extension;
-      if (typeof name !== 'string' || !EXTENSION_NAME.test(name)) {
-        throw new Error(`Invalid extension name "${name}"`);
-      }
-      if (this.#extensions.some(extension => extension.name === name)) {
-        throw new Error(`Duplicate extension "${name}"`);
-      }
-      this.#extensions.push(ExtensionRegistry.#captureHooks(extension));
-    }
-  }
-
-  /** Capture the original methods while preserving their class instance. */
-  static #captureHooks(extension: BaseExtension): BaseExtension {
-    const { name, requiresNamespace } = extension;
-    for (const key of EXTENSION_METHODS) {
-      if (extension[key] !== undefined && typeof extension[key] !== 'function') {
-        throw new Error(`Extension "${name}" needs a function for ${key}`);
-      }
-    }
-    if (!EXTENSION_METHODS.some(key => extension[key])) {
-      throw new Error(`Extension "${name}" needs at least one operation hook`);
+    /** Register handlers in order and reject duplicate names. */
+    constructor(extensions: readonly BaseExtension[]) {
+        for (const extension of extensions) {
+            const {name} = extension;
+            if (typeof name !== 'string' || !EXTENSION_NAME.test(name)) {
+                throw new Error(`Invalid extension name "${name}"`);
+            }
+            if (this.#extensions.some(extension => extension.name === name)) {
+                throw new Error(`Duplicate extension "${name}"`);
+            }
+            this.#extensions.push(ExtensionRegistry.#captureHooks(extension));
+        }
     }
 
-    return {
-      name,
-      requiresNamespace,
-      validate: extension.validate?.bind(extension),
-      onAdd: extension.onAdd?.bind(extension),
-      onMove: extension.onMove?.bind(extension),
-      onRemove: extension.onRemove?.bind(extension),
-      onMoveTo: extension.onMoveTo?.bind(extension),
-    };
-  }
+    /** Capture the original methods while preserving their class instance. */
+    static #captureHooks(extension: BaseExtension): BaseExtension {
+        const {name, requiresNamespace} = extension;
+        for (const key of EXTENSION_METHODS) {
+            if (extension[key] !== undefined && typeof extension[key] !== 'function') {
+                throw new Error(`Extension "${name}" needs a function for ${key}`);
+            }
+        }
+        if (!EXTENSION_METHODS.some(key => extension[key])) {
+            throw new Error(`Extension "${name}" needs at least one operation hook`);
+        }
 
-  /** A transfer can involve an enabled namespace on just one side. */
-  static #hasNamespace(context: ExtensionContext, name: string): boolean {
-    if (context.operation === 'moveTo') {
-      return context.source.extensions?.[name] !== undefined || context.target.extensions?.[name] !== undefined;
-    }
-    return context.track.extensions?.[name] !== undefined;
-  }
-
-  /** Capture the response before the next handler runs. The registry supplies the name. */
-  static #handleExtensionResult(name: string, result: ExtensionResult, operation: ExtensionContext['operation']): ExtensionResult {
-    checkExtensionResult(name, result);
-    const { status, reason, data, sourceData, targetData } = result;
-    if (operation === 'moveTo') {
-      if (data !== undefined) {
-        throw new Error(`Extension "${name}" must use sourceData or targetData for moveTo`);
-      }
-      return {
-        status,
-        reason,
-        ...(sourceData !== undefined && { sourceData: structuredClone(sourceData) }),
-        ...(targetData !== undefined && { targetData: structuredClone(targetData) }),
-      };
+        return {
+            name,
+            requiresNamespace,
+            validate: extension.validate?.bind(extension),
+            onAdd: extension.onAdd?.bind(extension),
+            onMove: extension.onMove?.bind(extension),
+            onRemove: extension.onRemove?.bind(extension),
+            onMoveTo: extension.onMoveTo?.bind(extension),
+        };
     }
 
-    if (sourceData !== undefined || targetData !== undefined) {
-      throw new Error(`Extension "${name}" can only use sourceData or targetData for moveTo`);
-    }
-    if (data !== undefined) {
-      return { status, reason, data: structuredClone(data) };
-    }
-    return { status, reason };
-  }
-
-  /** Run at most one handler per extension against the same frozen snapshot. */
-  #runHooks<T extends ExtensionContext>(
-    context: T,
-    select: (extension: BaseExtension) => ExtensionHook<T> | undefined,
-  ): ExtensionResults {
-    const results = new Map<string, ExtensionResult>();
-    if (this.#extensions.length === 0) {
-      return results;
+    /** A transfer can involve an enabled namespace on just one side. */
+    static #hasNamespace(context: ExtensionContext, name: string): boolean {
+        if (context.operation === 'moveTo') {
+            return context.source.extensions?.[name] !== undefined || context.target.extensions?.[name] !== undefined;
+        }
+        return context.track.extensions?.[name] !== undefined;
     }
 
-    const contextSnapshot = snapshot(context);
+    /** Capture the response before the next handler runs. The registry supplies the name. */
+    static #handleExtensionResult(name: string, result: ExtensionResult, operation: ExtensionContext['operation']): ExtensionResult {
+        checkExtensionResult(name, result);
+        const {status, reason, propose, data, sourceData, targetData} = result;
+        if (operation === 'moveTo') {
+            if (data !== undefined) {
+                throw new Error(`Extension "${name}" must use sourceData or targetData for moveTo`);
+            }
+            return {
+                status,
+                reason,
+                propose,
+                ...(sourceData !== undefined && {sourceData: structuredClone(sourceData)}),
+                ...(targetData !== undefined && {targetData: structuredClone(targetData)}),
+            };
+        }
 
-    for (const extension of this.#extensions) {
-      const { name, requiresNamespace } = extension;
-      const hook = select(extension);
-      if (!hook || (requiresNamespace && !ExtensionRegistry.#hasNamespace(contextSnapshot, name))) {
-        continue;
-      }
-      const result = hook(contextSnapshot);
-      results.set(name, ExtensionRegistry.#handleExtensionResult(name, result, context.operation));
+        if (sourceData !== undefined || targetData !== undefined) {
+            throw new Error(`Extension "${name}" can only use sourceData or targetData for moveTo`);
+        }
+        if (data !== undefined) {
+            return {status, reason, propose, data: structuredClone(data)};
+        }
+        return {status, reason, propose};
     }
-    return results;
-  }
 
-  /** Select the hook once for the operation, before visiting extensions. */
-  dispatch(context: ExtensionContext): ExtensionResults {
-    switch (context.operation) {
-      case 'add':
-        return this.#runHooks(context, extension => extension.onAdd);
-      case 'move':
-        return this.#runHooks(context, extension => extension.onMove);
-      case 'remove':
-        return this.#runHooks(context, extension => extension.onRemove);
-      case 'moveTo':
-        return this.#runHooks(context, extension => extension.onMoveTo);
+    /** Run at most one handler per extension against the same frozen snapshot. */
+    #runHooks<T extends ExtensionContext>(
+        context: T,
+        select: (extension: BaseExtension) => ExtensionHook<T> | undefined,
+    ): ExtensionResults {
+        const results = new Map<string, ExtensionResult>();
+        if (this.#extensions.length === 0) {
+            return results;
+        }
+
+        const contextSnapshot = snapshot(context);
+
+        for (const extension of this.#extensions) {
+            const {name, requiresNamespace} = extension;
+            const hook = select(extension);
+            if (!hook || (requiresNamespace && !ExtensionRegistry.#hasNamespace(contextSnapshot, name))) {
+                continue;
+            }
+            const result = hook(contextSnapshot);
+            results.set(name, ExtensionRegistry.#handleExtensionResult(name, result, context.operation));
+        }
+        return results;
     }
-  }
 
-  /** Hand the writer the validated track and the replies for this operation. */
-  #commitTrackOperation(context: TrackOperation, write: WriteTrackCallback): void {
-    const results = this.dispatch(context);
-    const track = applyExtensionData(context.track, results, 'data', this.#extensions);
-    write(track, results);
-  }
+    /** Select the hook once for the operation, before visiting extensions. */
+    dispatch(context: ExtensionContext): ExtensionResults {
+        switch (context.operation) {
+            case 'add':
+                return this.#runHooks(context, extension => extension.onAdd);
+            case 'move':
+                return this.#runHooks(context, extension => extension.onMove);
+            case 'remove':
+                return this.#runHooks(context, extension => extension.onRemove);
+            case 'moveTo':
+                return this.#runHooks(context, extension => extension.onMoveTo);
+        }
+    }
 
-  /** Both add and insert produce a new bubble. */
-  onAdd({ track, bubble }: ReturnType<typeof ops.add>, write: WriteTrackCallback): void {
-    this.#commitTrackOperation({ operation: 'add', track, bubble }, write);
-  }
+    /** Hand the writer the validated track and the replies for this operation. */
+    #commitTrackOperation(context: TrackOperation, write: WriteTrackCallback): void {
+        const results = this.dispatch(context);
+        const track = applyExtensionData(context.track, results, 'data', this.#extensions);
+        write(track, results);
+    }
 
-  onMove({ track, bubbles }: ReturnType<typeof ops.move>, write: WriteTrackCallback): void {
-    this.#commitTrackOperation({ operation: 'move', track, bubbles }, write);
-  }
+    /** Both add and insert produce a new bubble. */
+    onAdd({track, bubble}: ReturnType<typeof ops.add>, write: WriteTrackCallback): void {
+        this.#commitTrackOperation({operation: 'add', track, bubble}, write);
+    }
 
-  onRemove({ track, bubbles }: ReturnType<typeof ops.remove>, write: WriteTrackCallback): void {
-    this.#commitTrackOperation({ operation: 'remove', track, bubbles }, write);
-  }
+    onMove({track, bubbles}: ReturnType<typeof ops.move>, write: WriteTrackCallback): void {
+        this.#commitTrackOperation({operation: 'move', track, bubbles}, write);
+    }
 
-  /** Both tracks must pass validation before the writer sees either one. */
-  onMoveTo(proposal: ReturnType<typeof ops.moveTo>, write: WriteTransfer): void {
-    const { source, target, transfers } = proposal;
-    const results = this.dispatch({ operation: 'moveTo', source, target, transfers });
-    const nextSource = applyExtensionData(source, results, 'sourceData', this.#extensions);
-    const nextTarget = applyExtensionData(target, results, 'targetData', this.#extensions);
-    write(nextSource, nextTarget, results);
-  }
+    onRemove({track, bubbles}: ReturnType<typeof ops.remove>, write: WriteTrackCallback): void {
+        this.#commitTrackOperation({operation: 'remove', track, bubbles}, write);
+    }
+
+    /** Both tracks must pass validation before the writer sees either one. */
+    onMoveTo(proposal: ReturnType<typeof ops.moveTo>, write: WriteTransfer): void {
+        const {source, target, transfers} = proposal;
+        const results = this.dispatch({operation: 'moveTo', source, target, transfers});
+        const nextSource = applyExtensionData(source, results, 'sourceData', this.#extensions);
+        const nextTarget = applyExtensionData(target, results, 'targetData', this.#extensions);
+        write(nextSource, nextTarget, results);
+    }
 }

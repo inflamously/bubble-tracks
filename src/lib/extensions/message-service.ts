@@ -14,7 +14,7 @@ export class ExtensionMessageService {
 
     writeExtensionResults(results: ExtensionResults): ExtensionMessageService {
         for (const [name, result] of results) {
-            const message = `[${name}] ${result.reason}`
+            const message = `[${name}] ${result.reason} ${result.propose ?? ''}`
             switch (result.status) {
                 case ExtensionStatus.Success:
                     this.messageService.writeSuccess(message);

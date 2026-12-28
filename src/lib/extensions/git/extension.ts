@@ -27,12 +27,13 @@ export class GitExtension implements BaseExtension {
   onMoveTo(context: TransferSnapshot): ExtensionResult {
     const source = snapshotExtensionData(this.name, context.source);
     const target = snapshotExtensionData(this.name, context.target, context);
-    const losesUuids = source !== undefined && target === undefined;
+    const canCorruptUUID = source !== undefined && target === undefined;
     return {
-      status: losesUuids ? ExtensionStatus.Warn : ExtensionStatus.Success,
-      reason: losesUuids
+      status: canCorruptUUID ? ExtensionStatus.Warn : ExtensionStatus.Success,
+      reason: canCorruptUUID
         ? 'Git is disabled on the destination track. Moved bubbles lose their UUIDs.'
         : 'Checked transfer data',
+      propose: canCorruptUUID ? 'Please enable git integration on either of the tracks to avoid uuid corruption.' : undefined,
       sourceData: source && updateGitData(source),
       targetData: target && updateGitData(target),
     };
