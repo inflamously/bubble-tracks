@@ -1,6 +1,6 @@
 // The bubble CLI as a function, so one process (node, via cli/bubble.ts) or many (the demo site's
 // in-memory machine, once per command) can run it. It talks to the world only through
-// node:fs, node:path, node:util, node:crypto, node:zlib, process and console.
+// node:fs, node:path, node:util, node:crypto, node:zlib, node:child_process, process and console.
 import * as path from 'node:path';
 import { HELP, parseArgs } from './args.js';
 import { runTrackCommand } from './tracks.js';

@@ -32,9 +32,12 @@ export const HELP = `bubble-tracks — the bubble language
                                 show prints it with its guards, but nothing is active: project edits are
                                 blocked and done refuses. The goal, hints and boundaries can
                                 still be changed without --force
-  approve                       the human's go: turn the current draft into a normal track
+  approve                       the human's go: turn the current draft into a normal track.
+                                A Git-enabled draft creates and switches to bubble/<track> from the current branch
   git enable                    give existing and future bubbles on this track stable UUIDs in a Git working tree.
-                                Leaves branches and commits untouched
+                                On an approved track, offer a branch without switching
+  git branch                    create and switch to bubble/<track> for an approved Git track.
+                                Forks share the parent branch. On resume, switch verifies the checkout and base
   switch <name> --ownership <MODE>
                                 set who does the bubbles' work on that track (create and init take it too):
                                 agent (the default), hybrid (the human chooses for each bubble, see own) or

@@ -81,6 +81,19 @@ test('the browser CLI checks its own filesystem before requesting a Git UUID', (
   assert.match(track.extensions.git.bubbles[track.bubbles[0].id].uuid, /^[a-f0-9-]{36}$/);
 });
 
+test('the demo leaves Git drafts intact when it cannot check out a branch', () => {
+  const web = bubbleWeb.createMachine();
+  web.fs.mkdirSync('.git');
+  for (const command of [['create', 'shipping', '--draft'], ['add', 'Print label'], ['git', 'enable']]) {
+    assert.strictEqual(web.bubble(command).code, 0);
+  }
+  const draft = web.fs.readFileSync('.bubble-tracks/shipping.json');
+  const result = web.bubble(['approve']);
+  assert.strictEqual(result.code, 1);
+  assert.match(result.out[0].text, /browser demo cannot run Git/);
+  assert.strictEqual(web.fs.readFileSync('.bubble-tracks/shipping.json'), draft);
+});
+
 test('the demo can preserve UUIDs by enabling Git after a paused move', () => {
   const web = bubbleWeb.createMachine();
   web.fs.mkdirSync('.git');

@@ -121,12 +121,12 @@ const LEGAL_PAGES = [
 ];
 
 /** Bundles bubble-web's CLI from src/lib/cli/main.ts with node:fs and node:path swapped for the machine's (see host.mts),
- *  node:util for @pkgjs/parseargs, node:crypto for Web Crypto and node:zlib for crc-32. */
+ *  node:util for @pkgjs/parseargs, node:crypto for Web Crypto and node:zlib for crc-32. Git processes are unavailable. */
 const machine = {
   name: 'bubble-web-machine',
   setup(build) {
     build.onResolve({ filter: /^bubble-cli$/ }, () => ({ path: path.join(ROOT, 'src', 'lib', 'cli', 'main.ts') }));
-    build.onResolve({ filter: /^node:(fs|path|util|crypto|zlib)$/ }, (args) => ({ path: path.join(BUBBLE_WEB, `node-${args.path.slice(5)}.mts`) }));
+    build.onResolve({ filter: /^node:(fs|path|util|crypto|zlib|child_process)$/ }, (args) => ({ path: path.join(BUBBLE_WEB, `node-${args.path.slice(5)}.mts`) }));
   },
 };
 

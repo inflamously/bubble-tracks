@@ -155,6 +155,28 @@ A transfer between enabled tracks moves the UUID to the new local ID and removes
 A plain destination keeps only the local ID. An enabled destination creates a UUID for a bubble arriving from a plain track.
 Removing the last bubble leaves an empty Git index so the next add still gets a UUID.
 
+## Track branches
+
+For a Git-enabled draft, [the CLI](../src/lib/cli/bubbles.ts) checks approval first.
+The [Git command handler](../src/lib/cli/git.ts) then starts a branch under the workspace lock.
+The same handler runs for an explicit `bubble git branch` after approval.
+The one-time offer printed by `git enable` on an approved track stores no pending action.
+
+The [branch helpers](../src/lib/git/branches.ts) read the local branch and HEAD and check for
+conflicts and unrelated edits across the repository. The active plan file, current pointer and
+writer lock are expected during planning. The CLI validates the proposed namespace before
+running `git switch -c` and saves the track only after Git succeeds.
+If the track write fails after checkout, inspect the branch and track before retrying.
+The CLI never deletes a branch or adopts a branch that happens to have the expected name.
+
+The saved `extensions.git.branch` contains the track branch `name`, starting branch `base`
+and full starting hash `baseCommit`. On resume, the checked-out branch must match and both
+local branches must still contain the starting commit. A fork follows its parent links to
+find the branch. A side track has its own lifecycle. Checking a branch leaves the checkout
+alone, so work in progress on the right branch can stay in place.
+
+## Legacy identities
+
 The loader reads older `git: true` tracks with inline UUIDs. It keeps existing IDs, reserves IDs used by links
 and assigns missing IDs before indexing the UUIDs. Reading the track leaves the file untouched.
 Its next save or project setup writes the new format and preserves other namespaces.

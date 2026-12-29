@@ -56,6 +56,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as lib from '../index.js';
 import * as store from '../store.js';
+import { verifyTrackBranch } from '../git/branches.js';
 import { WorkspaceLock } from '../journaler/lock.js';
 import * as links from '../links/index.js';
 import { isAddr } from './args.js';
@@ -154,6 +155,7 @@ export function runTrackCommand(cmd, args, { dir, opts, renderOpts }) {
                 }
                 const lock = __addDisposableResource(env_1, WorkspaceLock.acquire(bubblesDir), false);
                 const track = store.loadTrack(file);
+                const branch = verifyTrackBranch(file, track);
                 const owned = opts.ownership === undefined ? undefined : switchOwnership(lock, file, name, track, opts.ownership);
                 store.setCurrent(bubblesDir, name);
                 const title = args.join(' ');
@@ -161,6 +163,8 @@ export function runTrackCommand(cmd, args, { dir, opts, renderOpts }) {
                 const kept = track.title ? `the title stays "${track.title}"` : 'it keeps no title';
                 const resumed = `resumed ${track.draft ? 'draft' : 'track'} "${name}"${asked !== name ? ` (names ignore case: "${asked}" is "${name}")` : ''}`;
                 console.log(title && title !== track.title ? `${resumed} — ${kept}; to rename it: title ${title}` : resumed);
+                if (branch)
+                    console.log(`Verified Git branch "${branch.name}" from "${branch.base}" at ${branch.baseCommit}`);
                 if (owned)
                     console.log(owned);
                 console.log('');
@@ -241,6 +245,7 @@ export function runTrackCommand(cmd, args, { dir, opts, renderOpts }) {
                 const bubble = (cmd === 'fork' ? lib.markFork : lib.markDiverge)(found.track, addr, rel(found.file, childFile));
                 const link = { track: rel(childFile, found.file), bubble: bubble.id, title: bubble.title };
                 const child = { title: title || bubble.title, [cmd === 'fork' ? 'parent' : 'origin']: link, bubbles: [] };
+                const branch = cmd === 'fork' ? verifyTrackBranch(found.file, found.track) : undefined;
                 store.saveLockedTrack(lock, childFile, child);
                 // A closed track stays untouched: the child links back to it, but it never learns about the child.
                 if (!found.track.closed)
@@ -249,6 +254,8 @@ export function runTrackCommand(cmd, args, { dir, opts, renderOpts }) {
                 const verb = cmd === 'fork' ? 'forked' : 'diverged from';
                 const from = found.track.closed ? ` of closed track "${found.name}"` : '';
                 console.log(`${verb} "${bubble.title}"${from} into track "${name}" — a fresh track: ask the human what to do, sketch it, classify all fog`);
+                if (branch)
+                    console.log(`Fork shares Git branch "${branch.name}"`);
                 console.log('');
                 return printTrack(childFile, child, { ...renderOpts, starting: true });
             }

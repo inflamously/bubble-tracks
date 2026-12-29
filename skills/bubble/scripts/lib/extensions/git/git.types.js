@@ -1,2 +1,2 @@
-// Git owns the UUIDs. The keys are numeric bubble IDs local to one track.
+// Git owns the UUIDs indexed by local bubble ID and the optional track branch.
 export {};

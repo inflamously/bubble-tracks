@@ -163,6 +163,27 @@ In a Git working tree, the CLI suggests `bubble git enable` when you start or re
 For drafts, the tip waits until approval. You can ignore it or enable stable UUIDs for that track.
 Once enabled, the tip disappears.
 
+**Working on a branch** is optional. If you enable Git while planning a draft, approval
+creates and checks out `bubble/<track>` at the current commit. For example, on `release`:
+
+```sh
+bubble create shipping --draft
+bubble add "Print label"
+bubble git enable
+bubble approve
+```
+
+Only the last command switches from `release` to `bubble/shipping`. If you enable Git
+after approval, the CLI offers `bubble git branch` once. Skip it to keep working on your
+current branch with UUIDs. You can still run it later.
+
+Start from a local branch with a commit. Resolve conflicts and set aside unrelated staged,
+unstaged and untracked changes first. An existing branch with the target name blocks creation.
+Forks share their parent's branch and keep their own choice of whether to enable UUIDs.
+When you resume with `bubble switch shipping`, the CLI checks the checkout and saved base.
+If you're on a different branch, check out `bubble/shipping` yourself and retry.
+Branch creation makes no commits. You control when to commit and merge.
+
 **A new track** starts with a short plan in chat:
 
 1. The agent asks for the goal, and drafts the guards and the bubbles.
@@ -318,8 +339,9 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 | `switch [name] [title]` | Resume a track, or create it (no name: the current one). Refuses a new name close to an open track (`flow` for `flow-analysis`); `create` makes it. Names ignore case (`Dev` resumes `dev`) |
 | `create <name> [title]` | Create a new track (refuses if it exists) |
 | `create <name> [title] --draft` | Save a plan as a draft: you can change it, but no work starts on it until `approve` |
-| `approve` | Your go: turn the current draft into a normal track (refuses a draft with no bubbles) |
-| `git enable` | Give every existing and future bubble on the current track a stable UUID. Requires a Git working tree. Leaves branches and commits untouched. |
+| `approve` | Turn a nonempty draft into a track. A Git-enabled draft starts its branch here. |
+| `git enable` | Give existing and future bubbles stable UUIDs in a Git working tree. On an approved track, offer a branch without switching. |
+| `git branch` | Create and switch to `bubble/<track>` for an already approved Git track. |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work: `agent` · `hybrid` · `user` (`create` and `init` take it too). A hybrid track stays hybrid; after the first `done`, `agent` and `user` only move into `hybrid` |
 | `tracks` · `--closed` · `--all` | List tracks, current marked `→`; closed ones are hidden unless `--closed` (only closed) or `--all` |
 | `close <name> --force` | Finish a track for good: read-only, closes its forks, pops its parent bubble |
@@ -406,6 +428,8 @@ The active bubble is the first one that isn't done.<br>
 Each bubble keeps a stable `id`, so links survive a move.<br>
 In a Git working tree, including a linked worktree, `bubble git enable` creates `extensions.git` on the current track.
 Git stores each UUID at `extensions.git.bubbles[id].uuid`. Running the command again keeps those UUIDs.
+When a track starts a branch, `extensions.git.branch` records its `name`, starting branch `base`
+and full starting commit `baseCommit`. The two branches can advance independently.
 Tracks with the older inline UUIDs switch to this layout on their next save.
 Moving a bubble between enabled tracks preserves its UUID while the destination assigns a local numeric ID.
 Moving from a Git-enabled track to an ordinary track pauses before either file changes.

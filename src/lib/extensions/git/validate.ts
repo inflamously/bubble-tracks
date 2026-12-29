@@ -1,7 +1,10 @@
 // Check the shape of the Git index and its correspondence to live IDs.
 
 import type { BubbleIds, ExtensionData } from '../extensions.types.js';
-import type { GitData, GitIdentity } from './git.types.js';
+import type { GitData, GitIdentity, TrackBranch } from './git.types.js';
+
+const TRACK_BRANCH_NAME = /^bubble\/[A-Za-z0-9_-]+$/;
+const FULL_COMMIT_HASH = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 
 /** Require a positive integer written exactly as its local ID, so "01" cannot alias "1". */
 function assertBubbleId(key: string): void {
@@ -22,8 +25,24 @@ function assertGitIdentity(identity: unknown, id: string): asserts identity is G
   }
 }
 
+function isTrackBranch(branch: ExtensionData[string]): branch is TrackBranch {
+  if (!branch || typeof branch !== 'object' || !('name' in branch)) {
+    return false;
+  }
+
+  const { name, base, baseCommit } = branch;
+  const validName = typeof name === 'string' && TRACK_BRANCH_NAME.test(name);
+  const validBase = typeof base === 'string' && base.length > 0;
+  const validCommit = typeof baseCommit === 'string' && FULL_COMMIT_HASH.test(baseCommit);
+  return validName && validBase && validCommit;
+}
+
 /** Check the Git index and its entries before reading identities by ID. */
 export function checkGitData(data: ExtensionData): asserts data is GitData {
+  if (data.branch !== undefined && !isTrackBranch(data.branch)) {
+    throw new Error('extensions.git.branch needs a track branch name, base branch and full base commit');
+  }
+
   const identities = data.bubbles;
   if (!identities || typeof identities !== 'object' || Array.isArray(identities)) {
     throw new Error('extensions.git.bubbles must be an object keyed by bubble ID');

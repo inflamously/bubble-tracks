@@ -33,8 +33,9 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `switch [name] [title]` | Resume track `<name>`, or create it if it doesn't exist. It becomes current. No name: resume the current track (else the default `track`). A new name that starts an open track's name or is a typo or two from it (`flow` → `flow-analysis`) is refused, naming the match; `create` makes it. Names ignore case: `switch Flow-Analysis` resumes `flow-analysis`, and `create` refuses a case-only twin. |
 | `create <name> [title]` | Create a new track (refuses if it exists) and make it current |
 | `create <name> [title] --draft` | Create it as a **draft**: the proposal, stored. Every plan command works on it. Nothing on it is active: the gate blocks project edits, and `done`, `fork`, `diverge` and `close` refuse. `show` prints it with its guards. Its goal, hints and boundaries can be changed without `--force`. |
-| `approve` | The human's go: turn the current draft into a normal track. Refuses a draft with no bubbles. On a Hybrid track it lists the bubbles the agent owns. |
+| `approve` | Turn a nonempty draft into a normal track on the human's go. A Git-enabled draft creates and switches to `bubble/<track>` here. On a Hybrid track it lists the bubbles the agent owns. |
 | `git enable` | Only at the human's request, enable UUIDs for existing and future bubbles on the current track in a Git working tree. Repeat safely. Leaves branches and commits untouched. |
+| `git branch` | Only when the human accepts, create and switch to `bubble/<track>` from the current branch for an already approved Git track. |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work on that track; `create` and `init` take it too. A hybrid track stays hybrid. After the first `done`, `agent` and `user` only move into `hybrid`. See **Ownership**. |
 | `tracks` · `tracks --closed` · `tracks --all` | List the tracks, current marked `→`. Closed tracks are hidden (except the current one) and counted in a footer; `--closed` lists only closed tracks, `--all` lists everything. |
 | `close <name> --force` | Finish a track early, for good, after the human confirms. Also closes its forks. Side tracks stay open. Hybrid parents wait for acceptance (see **When a fork finishes**). Without `--force` it refuses and lists every track it would close. |
@@ -81,6 +82,11 @@ Every bubble command acts on the **current track**. Each track is its own idea o
 **Extension suggestions.** Show the reason and proposed action together. Never execute suggestion text automatically.
 Use the normal command only after checking the current track, ownership and approval. Keep fixes within delegated scope.
 For larger changes, propose a follow-up bubble and wait for agreement.
+
+**Git branches.** Tell the human before approving a Git-enabled draft that approval creates and checks out its branch.
+If Git is enabled after approval, pass on the branch offer once. On a decline, keep the UUIDs and the current checkout.
+Forks share the parent's branch. A resume verifies the checkout and the saved base before changing the current track.
+If a branch check fails, report the reason and wait. Leave the user's changes, index and branches intact.
 
 If `move --to` pauses because the destination would lose Git UUIDs, both tracks are unchanged.
 Offer to enable Git on the destination or move without the UUIDs. Wait for the human's choice.

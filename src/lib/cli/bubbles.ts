@@ -4,7 +4,7 @@
 import * as lib from '../index.js';
 import * as store from '../store.js';
 import { WorkspaceLock } from '../journaler/lock.js';
-import {enableGit} from '../extensions/git/identity.js';
+import {runGitCommand, startTrackBranch} from './git.js';
 import * as links from '../links/index.js';
 import {isAddr, isRange, needAddr, type Ctx} from './args.js';
 import {bubbleUsageWarning} from './bubble-usage/index.js';
@@ -121,20 +121,9 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
         case 'status':
             return printTrack(file, track, renderOpts);
         case 'git': {
-            if (args.length !== 1 || args[0] !== 'enable') {
-                throw new Error('usage: git enable');
-            }
-            if (track.closed) {
-                throw closedError(loadedTrack.name);
-            }
-            const enabled = enableGit(track, loadedTrack.bubblesDir);
-            if (enabled === track) {
-                printMessage(`Git mode already enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
-            } else {
-                store.saveTrack(file, enabled, loadedTrack.contents);
-                printMessage(`Git mode enabled on track "${loadedTrack.name}" — each bubble has a UUID`);
-            }
-            printTrack(file, enabled, renderOpts, false, snapshotBeforeCommand);
+            const result = runGitCommand(args, loadedTrack);
+            printMessage(result.message, result.followUp);
+            printTrack(file, result.track, renderOpts, false, snapshotBeforeCommand);
             return 0;
         }
         case 'add':
@@ -289,6 +278,12 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             if (args.length) throw new Error('usage: approve (it approves the current draft and takes nothing else)');
             if (track.closed) throw closedError(loadedTrack.name);
             msg = lib.approve(track);
+            if (track.extensions?.git) {
+                const result = startTrackBranch(loadedTrack);
+                printMessage(msg, result.message);
+                printTrack(file, result.track, {...renderOpts, starting: true}, true, snapshotBeforeCommand);
+                return 0;
+            }
             break;
         default:
             throw new Error(`unknown command "${cmd}" — try: help`);

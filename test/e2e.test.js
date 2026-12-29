@@ -6,7 +6,7 @@ import assert from 'node:assert';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -96,12 +96,16 @@ function session() {
   };
   const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, '.bubble-tracks', `${name}.json`), 'utf8'));
   const exists = (name) => fs.existsSync(path.join(dir, '.bubble-tracks', `${name}.json`));
-  return { dir, step, codexFooterStep, setBubbleUsage, read, exists, transcript };
+  function git(...args) {
+    const isolated = Object.fromEntries(Object.entries(env).filter(([key]) => !/^GIT_/i.test(key)));
+    execFileSync('git', args, { cwd: dir, env: { ...isolated, GIT_CONFIG_NOSYSTEM: '1' } });
+  }
+  return { dir, step, codexFooterStep, setBubbleUsage, read, exists, transcript, git };
 }
 
 describe('e2e: a development track from sketch to close', () => {
   // One session for the whole story: the tests below run in order, each building on the last.
-  const { dir, step, codexFooterStep, setBubbleUsage, read, exists, transcript } = session();
+  const { dir, step, codexFooterStep, setBubbleUsage, read, exists, transcript, git } = session();
   after(() => {
     if (process.env.BUBBLES_TRANSCRIPT) fs.writeFileSync(process.env.BUBBLES_TRANSCRIPT, transcript.join('\n\n') + '\n');
   });
@@ -794,5 +798,34 @@ describe('e2e: a development track from sketch to close', () => {
 
       step(['show'], /extensions\.git\.bubbles must be an object keyed by bubble ID/, 1);
     });
+  });
+
+  describe('track branches start at approval or by explicit request', () => {
+    before(() => {
+      git('init', '--quiet', '--initial-branch=release');
+      fs.writeFileSync(path.join(dir, '.gitignore'), '.bubble-tracks/\n');
+      // Include the local skill and AGENTS.md installed earlier in this session.
+      git('add', '.');
+      git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'Starting point');
+    });
+    step(['create', 'packing', '--draft'], /created draft/);
+    step(['add', 'Pack order'], /Pack order/);
+    step(['git', 'branch'], /Enable Git on this track first/, 1);
+    step(['git', 'enable'], /Approval will create and switch to Git branch "bubble\/packing"/);
+    step(['git', 'branch'], /A Git draft starts its branch on approval/, 1);
+    step(['approve'], /Created and switched to Git branch "bubble\/packing" from "release" at [a-f0-9]{40}/);
+    step(['fork', 'cartons'], /Fork shares Git branch "bubble\/packing"/);
+    step(['git', 'enable'], /Git mode enabled/);
+    step(['git', 'branch'], /Forks share their parent/, 1);
+    step(['switch', 'packing'], /Verified Git branch "bubble\/packing" from "release"/);
+    it('returns to the base branch outside the CLI', () => git('switch', '--quiet', 'release'));
+    step(['switch', 'cartons'], /Expected Git branch "bubble\/packing", found "release"/, 1);
+    step(['create', 'dispatch'], /created track/);
+    step(['git', 'enable'], /To isolate this track, run "bubble git branch" to create and switch to "bubble\/dispatch"/);
+    it('leaves a local note in the checkout', () => fs.writeFileSync(path.join(dir, 'note.txt'), 'Keep dry'));
+    step(['git', 'branch'], /Unrelated local changes.*\n\?\? note\.txt/, 1);
+    it('moves the note out of the way', () => fs.unlinkSync(path.join(dir, 'note.txt')));
+    step(['git', 'branch'], /Created and switched to Git branch "bubble\/dispatch" from "release"/);
+    step(['git', 'branch'], /Already on Git branch "bubble\/dispatch"/);
   });
 });
