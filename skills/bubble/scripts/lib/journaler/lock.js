@@ -10,6 +10,9 @@ const DISPOSE = Symbol.dispose ?? Symbol.for('Symbol.dispose');
 export function journalPath(dir) {
     return path.join(dir, '.private', 'transfer.json');
 }
+export function checkpointPath(dir) {
+    return path.join(dir, '.private', 'checkpoint.json');
+}
 /** Use with a using declaration. Linked writes borrow the same instance. */
 export class WorkspaceLock {
     #dir;
@@ -75,6 +78,9 @@ export class WorkspaceLock {
             }
             if (!recovery && fs.existsSync(journalPath(this.#dir))) {
                 throw new Error('a transfer is pending — run show to recover it');
+            }
+            if (!recovery && fs.existsSync(checkpointPath(this.#dir))) {
+                throw new Error('A Git checkpoint is pending — retry the original checkpoint command before editing tracks');
             }
             this.#held = true;
             return true;

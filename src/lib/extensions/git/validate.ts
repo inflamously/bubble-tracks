@@ -6,6 +6,10 @@ import type { GitData, GitIdentity, TrackBranch } from './git.types.js';
 const TRACK_BRANCH_NAME = /^bubble\/[A-Za-z0-9_-]+$/;
 const FULL_COMMIT_HASH = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 
+function isFullCommitHash(value: unknown): value is string {
+  return typeof value === 'string' && FULL_COMMIT_HASH.test(value);
+}
+
 /** Require a positive integer written exactly as its local ID, so "01" cannot alias "1". */
 function assertBubbleId(key: string): void {
   const id = Number(key);
@@ -23,6 +27,9 @@ function assertGitIdentity(identity: unknown, id: string): asserts identity is G
   if (typeof identity.uuid !== 'string' || !identity.uuid.trim()) {
     throw new Error(`Missing Git UUID for bubble ID ${id}`);
   }
+  if ('commit' in identity && !isFullCommitHash(identity.commit)) {
+    throw new Error(`Expected a full Git commit hash for bubble ID ${id}`);
+  }
 }
 
 function isTrackBranch(branch: ExtensionData[string]): branch is TrackBranch {
@@ -33,7 +40,7 @@ function isTrackBranch(branch: ExtensionData[string]): branch is TrackBranch {
   const { name, base, baseCommit } = branch;
   const validName = typeof name === 'string' && TRACK_BRANCH_NAME.test(name);
   const validBase = typeof base === 'string' && base.length > 0;
-  const validCommit = typeof baseCommit === 'string' && FULL_COMMIT_HASH.test(baseCommit);
+  const validCommit = isFullCommitHash(baseCommit);
   return validName && validBase && validCommit;
 }
 

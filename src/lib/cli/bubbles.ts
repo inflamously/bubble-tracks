@@ -4,6 +4,7 @@
 import * as lib from '../index.js';
 import * as store from '../store.js';
 import { WorkspaceLock } from '../journaler/lock.js';
+import { saveCheckpoint } from '../journaler/checkpoint.js';
 import {runGitCommand, startTrackBranch} from './git.js';
 import * as links from '../links/index.js';
 import {isAddr, isRange, needAddr, type Ctx} from './args.js';
@@ -81,12 +82,16 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
     const humanLedHandover = cmd === 'done' && lib.isTrackHybrid(track);
 
     let msg: string;
+    let checkpointBubble: lib.Bubble | undefined;
     let updateLinkedTracks: ((lock: WorkspaceLock) => string) | undefined;
     let nextBubbleGuidance = '';
     const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
 
     function saveChanges(updatedTrack: lib.Track): string | undefined {
         using lock = WorkspaceLock.acquire(loadedTrack.bubblesDir);
+        if (checkpointBubble) {
+            return saveCheckpoint(lock, loadedTrack, checkpointBubble, args);
+        }
         store.saveLockedTrack(lock, file, updatedTrack, loadedTrack.contents);
         return updateLinkedTracks?.(lock);
     }
@@ -264,6 +269,15 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             if (track.draft) throw new Error(`track "${loadedTrack.name}" is a draft — no work starts before the human approves it: approve`);
             const active = lib.activeBubble(track);
             if (active) links.checkForkFinished(file, active, {force: opts.force});
+            if (opts.commit && !args.length) {
+                throw new Error('usage: done --commit <file>... — name the accepted files');
+            }
+            if (opts.commit && active) {
+                if (lib.waitsForOwner(track, active)) {
+                    throw new Error('Choose an owner before committing this bubble');
+                }
+                checkpointBubble = active;
+            }
             if (humanLedHandover) {
                 nextBubbleGuidance = AFTER_HUMAN_LED_POP;
             } else {
@@ -271,7 +285,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             }
             msg = lib.done(track);
             // The last done closes this track. A human-led parent waits for separate acceptance.
-            updateLinkedTracks = lock => [...links.closeIfDone(lock, file, track), ...links.popFinishedParents(lock, file, track)].join('\n');
+            updateLinkedTracks = lock => links.finishBubble(lock, file, track).join('\n');
             break;
         }
         case 'approve':

@@ -190,6 +190,26 @@ test('standalone loading checks the Git namespace without a registry', t => {
   assert.throws(() => loadTrack(file), /identity for bubble ID 1/);
 });
 
+test('a saved checkpoint keeps its full commit hash separate from the UUID', t => {
+  const file = trackFile(t, { bubbles: [] });
+  for (const length of [40, 64]) {
+    const identity = { uuid, commit: 'a'.repeat(length) };
+    const track = loadTrack(file);
+    track.bubbles = [{ ...bubble, state: 'done' }];
+    track.extensions = { git: { bubbles: { 1: identity } } };
+    saveTrack(file, track);
+
+    assert.deepEqual(loadTrack(file).extensions.git.bubbles[1], identity);
+  }
+});
+
+test('loading refuses an abbreviated checkpoint hash', t => {
+  const git = { bubbles: { 1: { uuid, commit: 'abcd123' } } };
+  const file = trackFile(t, { bubbles: [bubble], extensions: { git } });
+
+  assert.throws(() => loadTrack(file), /full Git commit hash for bubble ID 1/);
+});
+
 test('two bubbles cannot share a stored Git UUID', t => {
   const file = trackFile(t, { bubbles: [] });
   const git = { bubbles: { 1: { uuid }, 2: { uuid } } };

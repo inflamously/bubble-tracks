@@ -1,8 +1,8 @@
 // Create a local branch at the current commit. Resuming only inspects the checkout.
-import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
 import { checkGitData } from '../extensions/git/validate.js';
 import { parentOf } from '../links/follow.js';
+import { git } from './command.js';
 const WHOLE_REPO = ':/';
 const STATUS_OPTIONS = [
     '--porcelain',
@@ -10,20 +10,6 @@ const STATUS_OPTIONS = [
     '--ignore-submodules=none',
     '--no-renames',
 ];
-/** Run from the project that owns the track, even when called from a hook in another repo. */
-function git(bubblesDir, ...args) {
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
-    const result = spawnSync('git', ['--no-optional-locks', '--no-replace-objects', ...args], {
-        cwd: path.dirname(bubblesDir), env, encoding: 'utf8',
-    });
-    if (result.error) {
-        throw new Error(`Cannot run Git for this track — ${result.error.message}`);
-    }
-    if (result.status !== 0) {
-        throw new Error(result.stderr.trim() || `git ${args.join(' ')} failed`);
-    }
-    return result.stdout.trimEnd();
-}
 function checkedBranch(bubblesDir) {
     const name = git(bubblesDir, 'branch', '--show-current');
     if (!name) {
@@ -72,7 +58,7 @@ function branchFor(file, track) {
             throw new Error('Cannot verify a track branch through a fork cycle');
         }
         seen.add(file);
-        const parent = parentOf(file, track);
+        const parent = parentOf(file, track, { includeClosed: true });
         if (!parent) {
             return;
         }

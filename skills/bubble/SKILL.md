@@ -65,6 +65,7 @@ Run it from the repo root, or pass `--dir <repo>`. The CLI speaks the **bubble l
 | `fill [N] <title>` | The human's content for a fog bubble: fog → todo |
 | `review` | Print the review workflow and the active bubble's context, to run once when its work is finished and before `done`. Changes nothing itself. See step 5. |
 | `done` | Pop the active bubble. A Hybrid track requires acceptance for every owner (see **Human-led review**). Else follow step 5 for agent work and **Ownership** for human work. The last `done` closes the track. |
+| `done --commit <file>...` | Apply the same acceptance rules and commit the named files on the verified Git track branch. A Git-enabled fork uses the parent branch. |
 | `research [N] [focus]` | Print the research workflow and bubble N's whole context, to run once. See **Research**. Changes nothing itself. |
 | `predict [N] [title]` | Print the predict workflow and fog N's whole context, to run once: you propose the bubble, the human decides. With a title, store it as the prediction on fog N, which stays fog. Fog only. |
 | `own [N \| N:M] <OWNER>` | Store who does the bubbles' work, as the human chose. `own N` is short for `own N user`, and `own N -` for `own N agent`. Not for done bubbles. Another owner than the track's own turns an `agent` or `user` track into `hybrid` for good: the CLI refuses that without `--force`, after the human confirms. See **Ownership**. |
@@ -87,6 +88,13 @@ For larger changes, propose a follow-up bubble and wait for agreement.
 If Git is enabled after approval, pass on the branch offer once. On a decline, keep the UUIDs and the current checkout.
 Forks share the parent's branch. A resume verifies the checkout and the saved base before changing the current track.
 If a branch check fails, report the reason and wait. Leave the user's changes, index and branches intact.
+
+**Git checkpoints.** When the human wants a checkpoint, include the exact project-relative files in the review.
+Use `done --commit <file>...` only for accepted whole files. The command commits their working copies.
+New files must be staged first. Keep unrelated work out, including other edits in the same file.
+Never infer the list from a boundary or from everything staged. Plain `done` makes no commit.
+If Git rejects a commit, keep the bubble open. After an interrupted checkpoint save, repeat the same
+command to finish recording the original commit, then check `show`. Never repeat acceptance for the next bubble.
 
 If `move --to` pauses because the destination would lose Git UUIDs, both tracks are unchanged.
 Offer to enable Git on the destination or move without the UUIDs. Wait for the human's choice.

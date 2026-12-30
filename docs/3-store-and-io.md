@@ -41,10 +41,10 @@ track too. Even `--force` respects this check.
   processes. If another writer is active, the CLI drops its claim and retries every 20 ms
   for up to one second. A timeout exits with code 1. The next writer cleans up claims
   left by exited processes.
-- Only lock acquisition retries. Once the lock is held, the CLI checks for pending moves
+- Only lock acquisition retries. Once the lock is held, the CLI checks for pending moves and checkpoints
   and stale inputs before writing. It never reruns an operation or its extension hooks.
 - `using lock = WorkspaceLock.acquire(dir)` releases the lock on return or error.
-  Linked saves borrow that instance. Only recovery can write through a pending move.
+  Linked saves borrow that instance. Only recovery can write through a pending move or checkpoint.
 
 The lock coordinates CLI processes on one machine with a shared view of process IDs.
 An external editor can still race the final rename. The comparison detects changes to
@@ -78,6 +78,27 @@ Once both files match their original or proposed versions, `bubble show` can fin
 
 The two renames are still separate. A direct file reader can see both copies until recovery.
 The journal handles process interruptions. Power loss can still cause data loss.
+
+## Recovering a Git checkpoint
+
+For `done --commit labels.txt`, the [Git helpers](../src/lib/git/checkpoint.ts) check the
+named files and build the expected tree in a temporary index based on HEAD. The real commit
+uses `git commit --only` with literal paths and the repository's normal hooks. Git leaves
+unrelated staged work in the user's index.
+
+Before that commit, the [checkpoint writer](../src/lib/journaler/checkpoint.ts) publishes
+`.bubble-tracks/.private/checkpoint.json` under the workspace lock. It records the track,
+original track text, branch, bubble ID and UUID, parent commit, expected tree and files.
+A CRC-32 checksum detects accidental changes. The writer verifies the new commit and
+creates `refs/bubble-tracks/checkpoints/<uuid>` only if absent. It then saves the hash
+alongside the UUID, finishes any automatic fork closures and removes the journal.
+
+If interrupted, repeat the original `done --commit` command. Recovery never runs Git commit.
+It checks the branch, starting commit, parent, exact tree and UUID trailer against the record.
+It skips completed writes and stops at human-led parents. If HEAD still points to the original
+parent, it clears the pending attempt and asks you to check Git status before trying again.
+If the track, commit or existing ref disagrees, keep the journal and inspect the track and
+Git history. Read-only inspection remains available while further track writes are paused.
 
 ## hooks/: talking to agent hooks
 

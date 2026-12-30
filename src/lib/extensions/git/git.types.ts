@@ -3,7 +3,10 @@
 import type { Bubble, Track } from '../../model.js';
 import type { ExtensionData } from '../extensions.types.js';
 
-export type GitIdentity = { readonly uuid: string };
+export type GitIdentity = {
+  readonly uuid: string;
+  readonly commit?: string;
+};
 export type TrackBranch = {
   readonly name: string;
   readonly base: string;

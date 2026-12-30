@@ -828,4 +828,42 @@ describe('e2e: a development track from sketch to close', () => {
     step(['git', 'branch'], /Created and switched to Git branch "bubble\/dispatch" from "release"/);
     step(['git', 'branch'], /Already on Git branch "bubble\/dispatch"/);
   });
+
+  describe('record only accepted files on the track branch', () => {
+    step(['help'], /done --commit <file>/);
+    step(['add', 'Ship order', '--commit'], /--commit works only with done/, 1);
+    step(['add', 'Ship order'], /Ship order/);
+    step(['add', 'Confirm shipping'], /Confirm shipping/);
+    step(['done', '--commit'], /name the accepted files/, 1);
+    step(['done', '--commit', '.bubble-tracks/dispatch.json'], /outside Git and track metadata/, 1);
+    step(['done', '--commit', 'label.txt'], /stage "label.txt" first/, 1);
+    it('prepares an accepted file with a second edit still under review', () => {
+      git('config', 'user.name', 'Test');
+      git('config', 'user.email', 'test@example.invalid');
+      fs.writeFileSync(path.join(dir, 'label.txt'), 'Standard\n');
+      git('add', 'label.txt');
+      fs.appendFileSync(path.join(dir, 'label.txt'), 'Express\n');
+    });
+    step(['done', '--commit', 'label.txt'], /both staged and unstaged edits/, 1);
+    it('accepts the second edit too', () => git('add', 'label.txt'));
+    step(['done', '--commit', 'label.txt'], [/popped "Ship order"/, /Git checkpoint [a-f0-9]{40}/, /◐ Confirm shipping/]);
+    it('keeps the original checkpoint in track data', () => {
+      assert.match(read('dispatch').extensions.git.bubbles[1].commit, /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/);
+    });
+    step(['done', '--commit', 'label.txt'], [/skipped empty commit/, /closed track "dispatch"/]);
+
+    step(['switch', 'cartons'], /Expected Git branch/, 1);
+    it('returns to the fork branch', () => git('switch', '--quiet', 'bubble/packing'));
+    step(['switch', 'cartons'], /Verified Git branch/);
+    step(['add', 'Choose size'], /Choose size/);
+    it('stages the carton size', () => {
+      fs.writeFileSync(path.join(dir, 'size.txt'), 'Large\n');
+      git('add', 'size.txt');
+    });
+    step(['done', '--commit', 'size.txt'], [], 77, 'cartons.json');
+    step(['add', 'Wait here'], /A Git checkpoint is pending/, 1);
+    step(['done', '--commit', 'size.txt'], [/Recovered interrupted checkpoint/, /fork finished — popped "Pack order"/,
+      /Skipped the repeated done/]);
+    step(['show'], /closed/);
+  });
 });

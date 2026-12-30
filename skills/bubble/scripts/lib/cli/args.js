@@ -10,6 +10,7 @@ const OPTIONS = {
     closed: { type: 'boolean' },
     all: { type: 'boolean' },
     draft: { type: 'boolean' },
+    commit: { type: 'boolean' },
     dir: { type: 'string' },
     at: { type: 'string' },
     to: { type: 'string' },
@@ -103,6 +104,8 @@ export const HELP = `bubble-tracks — the bubble language
   done                          pop the active bubble after the human accepts it. The last one closes the
                                 track and its forks for good. Automatic completion of parent bubbles
                                 stops at each human-led Hybrid parent for separate acceptance
+  done --commit <file>...       on a Git track branch, commit only the accepted files and record the checkpoint.
+                                Name files relative to the project. Stage new files first. Plain done makes no commit
 
   research [N] [focus]          print the research workflow and bubble N's context, to run once
                                 (subagents welcome); it changes nothing itself

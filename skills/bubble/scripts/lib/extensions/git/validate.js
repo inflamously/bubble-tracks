@@ -1,6 +1,9 @@
 // Check the shape of the Git index and its correspondence to live IDs.
 const TRACK_BRANCH_NAME = /^bubble\/[A-Za-z0-9_-]+$/;
 const FULL_COMMIT_HASH = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+function isFullCommitHash(value) {
+    return typeof value === 'string' && FULL_COMMIT_HASH.test(value);
+}
 /** Require a positive integer written exactly as its local ID, so "01" cannot alias "1". */
 function assertBubbleId(key) {
     const id = Number(key);
@@ -16,6 +19,9 @@ function assertGitIdentity(identity, id) {
     if (typeof identity.uuid !== 'string' || !identity.uuid.trim()) {
         throw new Error(`Missing Git UUID for bubble ID ${id}`);
     }
+    if ('commit' in identity && !isFullCommitHash(identity.commit)) {
+        throw new Error(`Expected a full Git commit hash for bubble ID ${id}`);
+    }
 }
 function isTrackBranch(branch) {
     if (!branch || typeof branch !== 'object' || !('name' in branch)) {
@@ -24,7 +30,7 @@ function isTrackBranch(branch) {
     const { name, base, baseCommit } = branch;
     const validName = typeof name === 'string' && TRACK_BRANCH_NAME.test(name);
     const validBase = typeof base === 'string' && base.length > 0;
-    const validCommit = typeof baseCommit === 'string' && FULL_COMMIT_HASH.test(baseCommit);
+    const validCommit = isFullCommitHash(baseCommit);
     return validName && validBase && validCommit;
 }
 /** Check the Git index and its entries before reading identities by ID. */

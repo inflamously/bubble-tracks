@@ -184,6 +184,23 @@ When you resume with `bubble switch shipping`, the CLI checks the checkout and s
 If you're on a different branch, check out `bubble/shipping` yourself and retry.
 Branch creation makes no commits. You control when to commit and merge.
 
+**Saving a checkpoint.** Once you accept the label changes, name the files to commit
+when completing the bubble on its Git branch.
+
+```sh
+bubble done --commit labels.txt "templates/order label.txt"
+```
+
+Paths are individual files relative to the project containing `.bubble-tracks/`.
+Git commits their working copies. Stage new files first. The CLI refuses directories,
+track metadata and files with both staged and unstaged edits. Unrelated changes stay
+where they are. Plain `bubble done` keeps the existing workflow without creating a commit.
+
+The CLI skips empty commits. If Git rejects a commit, the bubble stays open.
+If saving stops after the commit, repeat the same command to finish recording it. Check
+`bubble show` before continuing. A Git-enabled fork records its own checkpoint on
+the shared branch. Automatic parent completion creates no second commit.
+
 **A new track** starts with a short plan in chat:
 
 1. The agent asks for the goal, and drafts the guards and the bubbles.
@@ -342,6 +359,7 @@ Exit codes: `0` ok, `1` error, `3` (`show` only) the active bubble is fog.
 | `approve` | Turn a nonempty draft into a track. A Git-enabled draft starts its branch here. |
 | `git enable` | Give existing and future bubbles stable UUIDs in a Git working tree. On an approved track, offer a branch without switching. |
 | `git branch` | Create and switch to `bubble/<track>` for an already approved Git track. |
+| `done --commit <file>...` | Complete the accepted bubble and save a local Git checkpoint for the named files. |
 | `switch <name> --ownership <MODE>` | Set who does the bubbles' work: `agent` · `hybrid` · `user` (`create` and `init` take it too). A hybrid track stays hybrid; after the first `done`, `agent` and `user` only move into `hybrid` |
 | `tracks` · `--closed` · `--all` | List tracks, current marked `→`; closed ones are hidden unless `--closed` (only closed) or `--all` |
 | `close <name> --force` | Finish a track for good: read-only, closes its forks, pops its parent bubble |
@@ -430,6 +448,9 @@ In a Git working tree, including a linked worktree, `bubble git enable` creates 
 Git stores each UUID at `extensions.git.bubbles[id].uuid`. Running the command again keeps those UUIDs.
 When a track starts a branch, `extensions.git.branch` records its `name`, starting branch `base`
 and full starting commit `baseCommit`. The two branches can advance independently.
+Each checkpoint stores the full hash at `extensions.git.bubbles[id].commit`.
+The commit carries a `Bubble-UUID` trailer. The local ref `refs/bubble-tracks/checkpoints/<uuid>`
+keeps that commit reachable even if the branch moves.
 Tracks with the older inline UUIDs switch to this layout on their next save.
 Moving a bubble between enabled tracks preserves its UUID while the destination assigns a local numeric ID.
 Moving from a Git-enabled track to an ordinary track pauses before either file changes.

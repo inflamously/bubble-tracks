@@ -97,6 +97,7 @@ Track fields:
 - `nextId`: the id the next new bubble gets. Missing means 1.
 - `extensions` stores each extension’s data under its own name. Preserve it as written. Git uses `extensions.git.bubbles[id].uuid`. Older files use `"git": true` and a `uuid` on each bubble. Leave `git enable` and any add, insert, remove or cross-track move involving a Git-enabled track to the CLI so UUIDs stay in sync.
 - Leave `git branch` and approval of Git-enabled drafts to the CLI. If the track or its fork parent has `extensions.git.branch`, use the CLI for `switch` and `fork` so it can check the checkout and saved base.
+- Leave `done --commit` and recovery of `.private/checkpoint.json` to the CLI. Keep `extensions.git.bubbles[id].commit` intact. If a checkpoint is pending, leave all track files unchanged.
 - `handoff`: `{ "note", "at" }`, where `at` is UTC as `YYYY-MM-DD HH:MM UTC`.
 - `parent`, `origin`, `closed`: set by fork, diverge and close. Never add or change them by hand.
 

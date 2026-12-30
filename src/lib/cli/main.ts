@@ -14,6 +14,7 @@ import { runReviewCommand } from './review.js';
 import { ExtensionRegistry } from '../extensions/index.js';
 import { BUILTIN_EXTENSIONS } from '../extensions/builtins.js';
 import { recoverTransfer } from '../journaler/transfer.js';
+import { recoverCheckpoint } from '../journaler/checkpoint.js';
 import * as store from '../store.js';
 
 /** Commands that take --ownership <mode>: they set who does the bubbles' work on the track. */
@@ -30,6 +31,7 @@ function main(): number {
   }
   if (opts.ownership !== undefined && !OWNERSHIP_COMMANDS.includes(cmd)) throw new Error('--ownership works only with switch, create and init');
   if (opts.draft && cmd !== 'create') throw new Error('--draft works only with create — approve turns a draft into a track');
+  if (opts.commit && cmd !== 'done') throw new Error('--commit works only with done');
 
   // Color only for a human at a terminal (or BUBBLES_COLOR=1); agents reading the output get plain text.
   const color = process.env.BUBBLES_COLOR === '1' || (process.env.BUBBLES_COLOR !== '0' && process.stdout.isTTY);
@@ -48,6 +50,15 @@ function main(): number {
       throw new Error(`${recovered} — skipped "${cmd}". Run show to check bubble numbers first.`);
     }
     console.log(recovered);
+  }
+
+  if (bubblesDir && opts.commit) {
+    const checkpoint = recoverCheckpoint(bubblesDir);
+    if (checkpoint) {
+      console.log(checkpoint);
+      console.log('Skipped the repeated done — run show to check the active bubble.');
+      return 0;
+    }
   }
 
   return runTrackCommand(cmd, args, ctx) ??
