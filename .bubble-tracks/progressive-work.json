@@ -1,0 +1,57 @@
+{
+  "title": "Progressive work",
+  "bubbles": [
+    {
+      "title": "Show the structure",
+      "state": "todo",
+      "owner": null,
+      "id": 1,
+      "hints": [
+        "Structure first\n\nGenerate the folder and file structure before implementation."
+      ]
+    },
+    {
+      "title": "Sketch the parts",
+      "state": "todo",
+      "owner": null,
+      "id": 2,
+      "hints": [
+        "Skeleton implementation\n\nCreate empty models, classes, functions and interfaces."
+      ]
+    },
+    {
+      "title": "Complete one part",
+      "state": "todo",
+      "owner": null,
+      "id": 3,
+      "hints": [
+        "Incremental implementation\n\nFill in individual functions one at a time so you can follow along."
+      ]
+    },
+    {
+      "title": "Pause for a check",
+      "state": "todo",
+      "owner": null,
+      "id": 4,
+      "hints": [
+        "Natural checkpoints\n\nStop at meaningful intermediate results where a human can intervene.\n\nDebuggability\n\nMake individual bubbles small enough to test and debug independently."
+      ]
+    }
+  ],
+  "ownership": "hybrid",
+  "draft": true,
+  "goal": "Let the human follow and check one meaningful increment at a time across different kinds of work.",
+  "guards": [
+    "Keep original human wording and acceptance criteria separate from rules, agent suggestions and predictions.",
+    "Record each idea, change, reason, decision and acceptance in the track. Preserve earlier versions.",
+    "Use Hybrid by default. Only the human delegates work or accepts a result.",
+    "Define scope and implementation steps at Preview. Explain each expansion and wait for approval before touching anything extra.",
+    "Keep each outcome small enough to check independently, in programming, writing or other work.",
+    "Use structure and skeletons when they help the task. Domain profiles remain an open question."
+  ],
+  "nextId": 5,
+  "handoff": {
+    "note": "Agent proposal for a follow-up to workflow-base. Human excerpts in hints come from that request.\nExamples to compare at Preview include folders, interfaces and one tested function, or chapter order, scene outlines and one readable scene.\nKeep each pause useful. Skip unnecessary scaffolding for a small change. Check that the human can resume, redirect or stop.\nOpen human question, verbatim from lines 26–28 of the original request\nDomain profiles\n\nPossibly introduce optional domain-specific workflows. Still undecided.\nNo decision on profiles or delegation.",
+    "at": "2026-12-30 18:04 UTC"
+  }
+}

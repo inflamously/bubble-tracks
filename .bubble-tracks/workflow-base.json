@@ -1,0 +1,87 @@
+{
+  "title": "Workflow foundation",
+  "bubbles": [
+    {
+      "title": "Protect human intent",
+      "state": "todo",
+      "owner": null,
+      "id": 1,
+      "hints": [
+        "I need following things done before continue:\n* Diagram out the current lifecycle, extend by Plan → Draft → Validate → Activate → Preview → Implement → Review → Finalize. and reason about each step\n* Progressive refinement\n\nDefine implementation details when a bubble becomes active.\n* Hybrid mode is completely default, delegation is when asked, include agentic mode, but don't show.\n* Moving Boundaries\n\nDefine boundaries during Preview instead of during initial planning.\n* Each change that is being done, acceptance criterie, idea or direction change must be document, hint itself isnt just a free field anymore. Original human ideas must be must be protected under any circumstances split into its own pool, so agent-hints, human-hints; we also want to avoid any drifting from original intent, an therefore dicision and things must always be documented in the bubble track file since context or clearing within a tool erases memory, whereas bubble track file is permanent.\n* keep the workflow applicable to programming, writing books and other activities.\n* Progressive implementation\nChat · Progressive implementation idea\nStructure first\n\nGenerate the folder and file structure before implementation.\n\nSkeleton implementation\n\nCreate empty models, classes, functions and interfaces.\n\nIncremental implementation\n\nFill in individual functions one at a time so you can follow along.\n\nDomain profiles\n\nPossibly introduce optional domain-specific workflows. Still undecided.\nHuman intent & AI\nChat · Ideenverstärker\n* Original human intent\n\nPreserve your original requirements and wording independently.\n\nUnpolluted acceptance criteria\n\nKeep human decisions directly accessible without AI rewriting them.\n\nPrediction separation\n\nStrictly distinguish human intent, rules and AI-generated predictions.\n\nIntent-based steps\n\nAttach proposed implementation steps to their originating human intention.\n\nIdea amplification\n\nExpand existing thoughts through AI knowledge and research, then evaluate them.\n\nReverse goal engineering\n\nDetermine a possible path from the current state X to the desired outcome Y.\n\nScope & progress\nChat · Progress und weniger Ballast\nProgress-focused workflow\n\nKeep the next achievable action visible and reduce surrounding complexity.\n\nScope replacing Boundaries\n\nExplicitly define which files a bubble may touch.\n\nScope expansion\n\nRequire explanation and approval when additional files become necessary.\n\nScope sweet spot\n\nSize bubbles so a human can comfortably understand and verify them.\n\nNatural checkpoints\n\nStop at meaningful intermediate results where a human can intervene.\n\nDebuggability\n\nMake individual bubbles small enough to test and debug independently.\n\nParallel agentic bubbles\n\nImplement independent bubbles simultaneously and evaluate their PRs individually.\n\n\nThese are some ideas around what we really need. We need to create a base, if its too big of a track then split.",
+        "ye human intent is the most critical, because meaning get lost"
+      ]
+    },
+    {
+      "title": "Trace decisions",
+      "state": "todo",
+      "owner": null,
+      "id": 2,
+      "hints": [
+        "we really need to store human-hints and agent-hints, everytime something changes because thats your permanent memory."
+      ]
+    },
+    {
+      "title": "Make drafts readable",
+      "state": "todo",
+      "owner": null,
+      "id": 9,
+      "hints": [
+        "okay this draft is pretty unreadable",
+        "pickup the draft formatting; ignore domain specific profiles for now.",
+        "i dont think that works as you shown; the current approach is fine for draft format; I think we would benefit to use utf or similiar separation codes to shape it properly, give it room, like cards on a page without overload. The human intent can be keeped in the file but must not be completely retold except if the human wants to since we have it in the prompt window already."
+      ]
+    },
+    {
+      "title": "Validate the draft",
+      "state": "todo",
+      "owner": null,
+      "id": 3
+    },
+    {
+      "title": "Activate without delegating",
+      "state": "todo",
+      "owner": null,
+      "id": 4
+    },
+    {
+      "title": "Preview one bubble",
+      "state": "todo",
+      "owner": null,
+      "id": 5
+    },
+    {
+      "title": "Approve scope changes",
+      "state": "todo",
+      "owner": null,
+      "id": 6
+    },
+    {
+      "title": "Resume at a checkpoint",
+      "state": "todo",
+      "owner": null,
+      "id": 7
+    },
+    {
+      "title": "Finalize accepted work",
+      "state": "todo",
+      "owner": null,
+      "id": 8
+    }
+  ],
+  "ownership": "hybrid",
+  "draft": true,
+  "goal": "Let a human resume one small bubble from the track alone, with their intent, scope and next action intact.",
+  "guards": [
+    "Keep original human wording and acceptance criteria separate from rules, agent suggestions and predictions.",
+    "On every change, append to separate human-hints and agent-hints in the track. Preserve each idea, reason, decision and acceptance.",
+    "Use Hybrid by default. Only the human delegates work or accepts a result.",
+    "Define scope and implementation steps at Preview. Explain each expansion and wait for approval before touching anything extra.",
+    "Keep each outcome small enough to check independently, in programming, writing or other work.",
+    "Retain existing tracks and their ownership. Keep optional delegation available only on request."
+  ],
+  "nextId": 10,
+  "handoff": {
+    "note": "Human source H1 is the complete request in the first hint on “Protect original wording”. Preserve it verbatim. Existing hints are mutable. Keep agent proposals here, outside H1. Line references below count blank lines in H1.\nAgent proposal for discussion. No acceptance, assignment or approval yet. Git mode remains paused at “Commit each bubble”.\nCurrent guided flow — plan with boundaries → draft → approve → verify → first unfinished bubble → resolve fog and ownership → work → review → human acceptance → done → next or close.\nProposed flow (H1 line 2) — Plan → Draft → Validate → Activate → Preview → Implement → Review → Finalize. Repeat from Activate for the next bubble. A changed outcome returns to Draft and Validate. Scope changes return to Preview. Corrections inside scope return to Implement.\nPlan captures the original words and the desired result. Draft groups small outcomes without choosing files. Validate checks fit, gaps, dependencies and review size before activation. Activate selects one outcome after human approval without granting edit rights. Preview defines the checks, exact scope, steps and first pause. Implement records one checkable change at a time. Review compares evidence with human criteria. Finalize records the human decision and advances once.\nProposed outcomes, with sources in H1\n• Protect original wording (10, 31–41). Read human intent and criteria unchanged even after reordering. In a disposable track, inserting before the second item rewrote “Keep bubble 2 short.” to “Keep bubble 3 short.” Move links separately from quotations.\n• Trace decisions (10, 35–45). Separate human and agent hints, rules, predictions and evidence. Append changes with who, what, why and the originating intent. Keep superseded and rejected ideas available.\n• Validate the draft (2–5, 69–79). Check goals, dependencies, fog and review size before activation. Validate an amended outcome again. Leave implementation open.\n• Activate without delegating (6). New tracks default to Hybrid. Keep the explicit alternative available off the normal path. An owner, plan approval and acceptance each answer different questions.\n• Preview one bubble (3–11, 61–63). Link each step to intent. Agree on file paths or named work units, criteria and a next checkpoint only for the active bubble.\n• Approve scope changes (65–67). Pause before extra work. Show the difference, reason and alternative. Record approval or refusal. Keep prior scope on refusal.\n• Resume at a checkpoint (55–59, 69–79). Show the last verified result, next achievable action and blocker after a fresh start. Test with code and a book.\n• Finalize accepted work (2, 10, 35–37). Review against original criteria. Keep changes open until the human accepts the specific result. Record the decision once and advance or close.\nOther Hybrid drafts — idea-review (43–53), progressive-work (11–28, 73–79) and parallel-bubbles (81–83). Optional domain profiles are undecided. Related existing work includes hybrid-safeguards, flow-breaks and rule-checks.\nNext decision — refine or approve the foundation draft. Scope is deliberately deferred until Preview.\nHuman source H2 is the second hint on the first bubble, preserved verbatim. It identifies loss of meaning as the main risk.\nDraft refinement from the agent, based on H2 — “Protect original wording” is now “Protect human intent”. The original words, their context and the human’s stated reasons must stay available together. Keep an unstated reason unknown.\nProposed check from H1 lines 26–28 and H2 — after a fresh start, can the reader tell that domain profiles are still undecided? “Add domain profiles” loses that distinction. Keep interpretations linked to the exact source. Only a human decision can turn a suggestion into an agreed requirement.\nDraft update · 2026-12-31. Human sources H3 and H4 are the two verbatim hints on “Make drafts readable”.\n• Make drafts readable (H3, H4, H1 lines 55–59). Show the goal, principles, numbered bubbles with one purpose each, related tracks and pending decisions. Keep original words, decisions and handoff history available on demand. Check that long notes leave the overview easy to scan and remain accessible verbatim. Specific commands are still proposals.\n• H4 defers domain profiles. Leave them out of scope and open questions for now. Keep the original text for reference.\n• Replacement check for H2, from H1 lines 65–67. If an extra file is needed, a fresh reader must recover both requirements, an explanation and human approval before editing.\nFormatting refinement · H5 is the third verbatim hint on “Make drafts readable”. Keep the existing text draft in the prompt window. Use whitespace and light Unicode dividers to separate sections. Keep full human intent in the track and display it only when the human explicitly requests it.\nProposed check for H5 — show the draft in a narrow terminal with a long original message. The goal and numbered outcomes stay readable without repeating the message or handoff. The human can still request the exact source. The earlier HTML example was a sketch.\n\nHuman feedback H6 on “Make drafts readable” · verbatim\nthat could work but the right side is trim or cutoff\n\nAgent proposal for H6 · Keep the preview narrow. Wrap the text to the available display width. Use short left edges when the width is unknown. Check the header, dividers and note counts for clipping as well as the text.\n\nHuman feedback H7 on “Make drafts readable” · verbatim\nI want all bubbles in one card but spaced by one line separated after each\n\nDraft layout for H7 · Group all bubbles inside a single card. Leave exactly one empty row between consecutive entries. Keep the narrow width check from H6.\n\nHuman feedback H8 on “Make drafts readable” · verbatim\ncan you make this idk, is it 40 chars, atleast 80 or 120\n\nAgent preview for H8 · Try 80 columns including borders. Allow up to 120 when space permits. Fit the available width on smaller displays. The final width remains open.\n\nHuman feedback H9 on “Make drafts readable” · verbatim\nthis seem fine, but I wouldnt want to rename guards to principles to avoid confusion\n\nDraft wording for H9 · Keep the 80-column preview. Label the section “Guards” throughout to match the existing track field and guard command. This supersedes the earlier heading “Principles”.\n\nHuman feedback H10 on “Make drafts readable” · verbatim\nand the bubble card should have 01 <title> \\n <description>\n\nDraft layout for H10 · Put the two-digit number and title on the first line. Put the description on the next line, aligned with the title. Keep all bubbles in one 80-column card with one blank line between entries.\n\nHuman idea H11 on “Make drafts readable” · verbatim\nnow we can have on the right side little addons like idk scope or boundary or ownership\n\nAgent proposal for H11, open for discussion · Right-align the owner beside the title when chosen. After Preview, show a compact scope beside the description. Keep exact files or work units available on request. Omit unset fields. Use one scope label to avoid repeating the same information as a boundary. No owner or scope is implied by the examples.\n\nhuman-hints · 2026-12-31\nH11a · Feedback on the formatting example after H11, verbatim\nthis is pretty good\nH12 · Original words saved in the first hint on “Trace decisions” (id 2).\n\nagent-hints · 2026-12-31\nA11a → H11a · Kept the format as a draft. The example owners and scope remain illustrative.\nA12 → H12 · Refined Guard 2 for the whole track so the history can be recovered after chat context is cleared.\nPrevious guard · Record each idea, change, reason, decision and acceptance in the track. Preserve earlier versions.\nRevised guard · On every change, append to separate human-hints and agent-hints in the track. Preserve each idea, reason, decision and acceptance.\nWorking convention · Save human text verbatim. Log the agent’s proposed or applied change and reason separately, with the source and status. Link later corrections to earlier entries. For an agent-only change, cite the source without inventing human input.\nProposed check for “Trace decisions” · After clearing the chat, recover the original words, the proposal, what changed and why, and whether the human accepted it. Replacing a handoff must not erase the history.\nCurrent limitation · The CLI still uses three hints per bubble and one editable handoff. Preserve this history on every handoff update until the track supports separate records.\n\nhuman-hints · H13 · “Make drafts readable” · verbatim\nok I dont see the right side of bubbles anymore, but besides that seems good\n\nagent-hints · A13 → H13, H11 · The last preview left the right side empty because the saved draft has no assigned owners or scopes. Proposed fallback for discussion: show the count of hints attached directly to each bubble when available. Keep owner and scope visible once defined. Test that the right edge fits the display. Draft approval is still pending.",
+    "at": "2026-12-31 00:07 UTC"
+  }
+}

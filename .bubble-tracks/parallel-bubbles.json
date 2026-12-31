@@ -1,0 +1,43 @@
+{
+  "title": "Parallel bubbles",
+  "bubbles": [
+    {
+      "title": "Check independence",
+      "state": "todo",
+      "owner": null,
+      "id": 1,
+      "hints": [
+        "Parallel agentic bubbles\n\nImplement independent bubbles simultaneously and evaluate their PRs individually."
+      ]
+    },
+    {
+      "title": "Isolate delegated work",
+      "state": "todo",
+      "owner": null,
+      "id": 2
+    },
+    {
+      "title": "Review each result",
+      "state": "todo",
+      "owner": null,
+      "id": 3
+    }
+  ],
+  "ownership": "hybrid",
+  "draft": true,
+  "goal": "Let the human delegate independent bubbles concurrently and review each pull request on its own.",
+  "guards": [
+    "Keep original human wording and acceptance criteria separate from rules, agent suggestions and predictions.",
+    "Record each idea, change, reason, decision and acceptance in the track. Preserve earlier versions.",
+    "Use Hybrid by default. Only the human delegates work or accepts a result.",
+    "Define scope and implementation steps at Preview. Explain each expansion and wait for approval before touching anything extra.",
+    "Keep each outcome small enough to check independently, in programming, writing or other work.",
+    "Only run explicitly delegated independent work in parallel. Pause when scope or dependencies overlap.",
+    "Keep reviews and acceptance separate. Never publish or merge automatically."
+  ],
+  "nextId": 4,
+  "handoff": {
+    "note": "Agent proposal for a follow-up to workflow-base. The human request appears verbatim in the first hint.\nFirst establish how the human sees that two bubbles are independent. Compare scopes, dependencies and shared decisions before starting.\nKeep each delegated result isolated and traceable. Recheck assumptions if one changes. Each pull request must stand on its own if the human rejects the other.\nCoordinate with git-mode before planning branch handling. This draft grants no delegation or publishing permission.",
+    "at": "2026-12-30 18:04 UTC"
+  }
+}

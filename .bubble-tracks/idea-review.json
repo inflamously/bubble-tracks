@@ -1,0 +1,48 @@
+{
+  "title": "Develop ideas",
+  "bubbles": [
+    {
+      "title": "Work back from the goal",
+      "state": "todo",
+      "owner": null,
+      "id": 1,
+      "hints": [
+        "Reverse goal engineering\n\nDetermine a possible path from the current state X to the desired outcome Y."
+      ]
+    },
+    {
+      "title": "Explore alternatives",
+      "state": "todo",
+      "owner": null,
+      "id": 2,
+      "hints": [
+        "Idea amplification\n\nExpand existing thoughts through AI knowledge and research, then evaluate them."
+      ]
+    },
+    {
+      "title": "Trace proposed steps",
+      "state": "todo",
+      "owner": null,
+      "id": 3,
+      "hints": [
+        "Intent-based steps\n\nAttach proposed implementation steps to their originating human intention."
+      ]
+    }
+  ],
+  "ownership": "hybrid",
+  "draft": true,
+  "goal": "Help a human compare possible paths from the current state to their goal without losing their original idea.",
+  "guards": [
+    "Keep original human wording and acceptance criteria separate from rules, agent suggestions and predictions.",
+    "Record each idea, change, reason, decision and acceptance in the track. Preserve earlier versions.",
+    "Use Hybrid by default. Only the human delegates work or accepts a result.",
+    "Define scope and implementation steps at Preview. Explain each expansion and wait for approval before touching anything extra.",
+    "Keep each outcome small enough to check independently, in programming, writing or other work.",
+    "Keep research and predictions attributed. An agent proposal cannot replace a human decision."
+  ],
+  "nextId": 4,
+  "handoff": {
+    "note": "Agent proposal for a follow-up to workflow-base. The human excerpts in hints come from the original request there.\nWork backwards from the outcome to the smallest missing condition. Compare with the current situation and surface uncertainties.\nOn request, add alternatives, sources and tradeoffs. Let the human keep, defer or reject each one. Each proposed step points back to the original intent.\nKeep any human choice separate from the suggestion it addresses. No work has been delegated.",
+    "at": "2026-12-30 18:04 UTC"
+  }
+}
