@@ -33,7 +33,7 @@ export class ExtensionRegistry {
 
     /** Capture the original methods while preserving their class instance. */
     static #captureHooks(extension: BaseExtension): BaseExtension {
-        const {name, requiresNamespace} = extension;
+        const {name, requiresNamespace = false, validate, onAdd, onMove, onRemove, onMoveTo} = extension;
         for (const key of EXTENSION_METHODS) {
             if (extension[key] !== undefined && typeof extension[key] !== 'function') {
                 throw new Error(`Extension "${name}" needs a function for ${key}`);
@@ -46,11 +46,11 @@ export class ExtensionRegistry {
         return {
             name,
             requiresNamespace,
-            validate: extension.validate?.bind(extension),
-            onAdd: extension.onAdd?.bind(extension),
-            onMove: extension.onMove?.bind(extension),
-            onRemove: extension.onRemove?.bind(extension),
-            onMoveTo: extension.onMoveTo?.bind(extension),
+            ...(validate && {validate: validate.bind(extension)}),
+            ...(onAdd && {onAdd: onAdd.bind(extension)}),
+            ...(onMove && {onMove: onMove.bind(extension)}),
+            ...(onRemove && {onRemove: onRemove.bind(extension)}),
+            ...(onMoveTo && {onMoveTo: onMoveTo.bind(extension)}),
         };
     }
 

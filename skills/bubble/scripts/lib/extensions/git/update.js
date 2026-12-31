@@ -25,7 +25,11 @@ export function updateGitData({ data, ids, source, transfers }) {
             if (sourceId === undefined || targetId === undefined) {
                 throw new Error('A Git transfer needs both local IDs');
             }
-            incoming.set(targetId, source.bubbles[sourceId]);
+            const identity = source.bubbles[sourceId];
+            if (!identity) {
+                throw new Error(`Missing Git identity for bubble ID ${sourceId}`);
+            }
+            incoming.set(targetId, identity);
         }
     }
     return identitiesFor(ids, data, incoming);

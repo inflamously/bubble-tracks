@@ -38,7 +38,7 @@ function main(): number {
   const ctx: Ctx = {
     dir: path.resolve(opts.dir || process.cwd()),
     opts,
-    renderOpts: { ascii: opts.ascii ? true : undefined, color },
+    renderOpts: { ...(opts.ascii && { ascii: true }), color },
     registry,
   };
 

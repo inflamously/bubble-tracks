@@ -1,5 +1,5 @@
 // The human's notes on a bubble: three hints at most, each one added, overwritten or dropped on its own.
-import { resolve } from '../model.js';
+import { resolveBubble } from '../model.js';
 const MAX_HINTS = 3;
 /** The bubble's hints, checked to hold hint `position` (1-based). */
 function hintsWith(bubble, position) {
@@ -57,14 +57,17 @@ function dropAllHints(bubble, force) {
  * All but adding need force, after the human confirms: the old text is gone.
  */
 export function hint(track, addr, words, { force = false } = {}) {
-    const bubble = track.bubbles[resolve(track, addr)];
-    if (!words)
+    const { bubble } = resolveBubble(track, addr);
+    if (!words) {
         throw new Error('hint needs text (or with --force: M - to drop hint M, - to drop all)');
-    if (words === '-')
+    }
+    if (words === '-') {
         return dropAllHints(bubble, force);
+    }
     const drop = /^(\d+) -$/.exec(words);
-    if (drop)
+    if (drop) {
         return dropHint(bubble, Number(drop[1]), force);
+    }
     const numbered = /^(\d+)(?:\s+([^]+))?$/.exec(words);
     return numbered ? overwriteHint(bubble, Number(numbered[1]), numbered[2], force) : addHint(bubble, words);
 }

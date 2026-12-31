@@ -36,11 +36,11 @@ function describeWhose(track, following) {
     return lib.bubbleAssignedToHuman(track, following) ? " — the human's to do" : '';
 }
 /** What a yes leads to: the bubble after the active one with its boundary and hints, or the end of the track. */
-function describeWhatFollows(file, track, activeIndex) {
-    const pending = parentReviewAfterFork(file, track, track.bubbles[activeIndex]);
+function describeWhatFollows(file, track, { index, bubble }) {
+    const pending = parentReviewAfterFork(file, track, bubble);
     if (pending)
         return `after a yes: ${pending}`;
-    const following = track.bubbles[activeIndex + 1];
+    const following = track.bubbles[index + 1];
     if (!following)
         return 'after a yes: nothing follows — this finishes the plan';
     if (following.state === 'fog')
@@ -71,11 +71,12 @@ export function runReviewCommand(cmd, args, { dir, renderOpts }) {
     console.log('');
     console.log(WORKFLOW);
     console.log('');
-    printContext(found, activeIndex, renderOpts);
+    const target = { index: activeIndex, bubble: active };
+    printContext(found, target, renderOpts);
     const warning = lib.ops.missingBoundaryWarning(track, [activeIndex + 1]);
     if (warning)
         console.log(warning);
-    console.log(describeWhatFollows(found.file, track, activeIndex));
+    console.log(describeWhatFollows(found.file, track, target));
     console.log('');
     const usageWarning = bubbleUsageWarning(name, 'review');
     if (usageWarning)

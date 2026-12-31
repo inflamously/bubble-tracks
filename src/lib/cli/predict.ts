@@ -26,8 +26,8 @@ const STOP = (n: number) =>
 export function runPredictCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'predict') return undefined;
   const found = activeTrack(dir);
-  const index = lib.resolve(found.track, isAddr(args[0]) ? args.shift() : undefined);
-  const bubble = found.track.bubbles[index];
+  const target = lib.resolveBubble(found.track, isAddr(args[0]) ? args.shift() : undefined);
+  const { index, bubble } = target;
   if (bubble.state !== 'fog') throw new Error(`"${bubble.title}" isn't fog — only fog is predicted; fog it first: fog N`);
   if (args.length) {
     const message = lib.ops.setPrediction(found.track, index + 1, args.join(' '));
@@ -40,7 +40,7 @@ export function runPredictCommand(cmd: string, args: string[], { dir, renderOpts
   console.log(WORKFLOW(index + 1));
   if (bubble.answer) console.log('  Rough idea: the human said what they know so far (below). Ask them a few questions, one at a time, before step 3.');
   console.log('');
-  printContext(found, index, renderOpts);
+  printContext(found, target, renderOpts);
   console.log('');
   console.log(STOP(index + 1));
   return 0;

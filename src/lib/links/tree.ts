@@ -10,8 +10,9 @@ import { linked } from './follow.js';
 export function linkLabel(fromFile: string, link: Link): string {
   try {
     const track = store.loadTrack(linked(fromFile, link.track));
-    const i = track.bubbles.findIndex((b) => b.id === link.bubble);
-    if (i !== -1) return `#${i + 1} "${track.bubbles[i].title}"`;
+    for (const [i, bubble] of track.bubbles.entries()) {
+      if (bubble.id === link.bubble) return `#${i + 1} "${bubble.title}"`;
+    }
   } catch {
     /* missing or unreadable: fall back to the title */
   }

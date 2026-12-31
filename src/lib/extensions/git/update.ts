@@ -40,7 +40,11 @@ export function updateGitData({ data, ids, source, transfers }: ExtensionUpdate)
         throw new Error('A Git transfer needs both local IDs');
       }
 
-      incoming.set(targetId, source.bubbles[sourceId]);
+      const identity = source.bubbles[sourceId];
+      if (!identity) {
+        throw new Error(`Missing Git identity for bubble ID ${sourceId}`);
+      }
+      incoming.set(targetId, identity);
     }
   }
 

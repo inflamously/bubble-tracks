@@ -24,5 +24,5 @@ export function snapshotExtensionData(name, track, incoming) {
     const ids = track.bubbles.map(bubble => bubble.id);
     const source = incoming?.source.extensions?.[name];
     const transfers = incoming?.transfers ?? [];
-    return snapshot({ data, ids, source, transfers });
+    return snapshot({ data, ids, ...(source !== undefined && { source }), transfers });
 }

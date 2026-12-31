@@ -25,9 +25,10 @@ export function readLegacyGit(track) {
     const ordinary = bubbles.map(({ uuid, ...bubble }) => bubble);
     const numbered = withBubbleIds({ ...fields, bubbles: ordinary });
     const incoming = new Map();
-    for (const [index, bubble] of bubbles.entries()) {
-        if (bubble.uuid) {
-            incoming.set(numbered.bubbles[index].id, { uuid: bubble.uuid });
+    for (const [index, bubble] of numbered.bubbles.entries()) {
+        const uuid = bubbles[index]?.uuid;
+        if (uuid) {
+            incoming.set(bubble.id, { uuid });
         }
     }
     const ids = numbered.bubbles.map(bubble => bubble.id);

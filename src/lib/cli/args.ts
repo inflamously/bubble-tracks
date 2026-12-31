@@ -189,7 +189,8 @@ export function parseArgs(argv: string[]): { cmd: string | undefined; args: stri
   checkOptions(parsed.tokens!);
   const { values: opts, positionals } = parsed;
   // A whole phrase passed as one argument: "move 2 to 5".
-  const pos = positionals.length === 1 ? positionals[0].trim().split(/\s+/) : positionals;
+  const [first] = positionals;
+  const pos = positionals.length === 1 && first !== undefined ? first.trim().split(/\s+/) : positionals;
   if (pos[0] === 'bubble') pos.shift();
   return { cmd: pos[0], args: pos.slice(1), opts };
 }

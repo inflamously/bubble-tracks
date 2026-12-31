@@ -218,6 +218,14 @@ test('two bubbles cannot share a stored Git UUID', t => {
   assert.throws(() => lib.saveTrack(file, track), /Duplicate Git UUID/);
 });
 
+test('a Git transfer refuses to invent a replacement for a missing source identity', () => {
+  const source = { bubbles: [bubble], extensions: { git: { bubbles: {} } } };
+  const target = { bubbles: [], extensions: { git: { bubbles: {} } } };
+  const proposal = lib.ops.moveTo(source, 1, target, 'other');
+  const registry = new ExtensionRegistry([gitExtension]);
+  assert.throws(() => registry.onMoveTo(proposal, assert.fail), /Missing Git identity for bubble ID 1/);
+});
+
 test('a UUID collision on transfer leaves both tracks unchanged', () => {
   const source = { bubbles: [bubble], extensions: { git: { bubbles: { 1: { uuid } } } } };
   const target = structuredClone({ ...source, nextId: 2 });

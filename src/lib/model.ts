@@ -52,6 +52,12 @@ export interface Bubble {
   sides?: string[]; // side tracks that diverged from it
 }
 
+/** A checked bubble address and its zero-based position in the track. */
+export interface ResolvedBubble {
+  index: number;
+  bubble: Bubble;
+}
+
 /** A link from a child track back to the bubble it came from. */
 export interface Link {
   track: string;
@@ -145,22 +151,29 @@ export function activeIndex(track: Track): number {
 
 /** The active bubble, or null when all done. */
 export function activeBubble(track: Track): Bubble | null {
-  const i = activeIndex(track);
-  return i === -1 ? null : track.bubbles[i];
+  return track.bubbles?.[activeIndex(track)] ?? null;
+}
+
+/** Resolve an address once so callers can use the checked bubble and its index together. */
+export function resolveBubble(track: Track, addr?: string | number | null): ResolvedBubble {
+  let index: number;
+  if (addr === undefined || addr === null || addr === '') {
+    if (!track.bubbles?.length) throw new Error('the track is empty — nothing active');
+    index = activeIndex(track);
+    if (index === -1) throw new Error('all bubbles are done — nothing active');
+  } else {
+    const n = Number(addr);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`bad bubble address "${addr}"`);
+    index = n - 1;
+  }
+  const bubble = track.bubbles[index];
+  if (!bubble) throw new Error(`no bubble at "${addr}"`);
+  return { index, bubble };
 }
 
 /** Resolve an address to a bubble index: "3" -> 3rd bubble; undefined -> the active bubble. */
 export function resolve(track: Track, addr?: string | number | null): number {
-  if (addr === undefined || addr === null || addr === '') {
-    const i = activeIndex(track);
-    if (!(track.bubbles || []).length) throw new Error('the track is empty — nothing active');
-    if (i === -1) throw new Error('all bubbles are done — nothing active');
-    return i;
-  }
-  const n = Number(addr);
-  if (!Number.isInteger(n) || n < 1) throw new Error(`bad bubble address "${addr}"`);
-  if (!track.bubbles[n - 1]) throw new Error(`no bubble at "${addr}"`);
-  return n - 1;
+  return resolveBubble(track, addr).index;
 }
 
 /** Resolve "N" or "N:M" (inclusive, 1-based) to zero-based [from, to]. */

@@ -37,26 +37,27 @@ function printAbilities(dir: string): number {
 }
 
 /** The ability's context, checked before anything prints: the current track, and for type: bubble its active bubble. */
-function loadContext(ability: lib.Ability, dir: string): { found: store.Found & { track: lib.Track }; index: number } {
+function loadContext(ability: lib.Ability, dir: string) {
   const found = activeTrack(dir);
+  if (ability.type === 'track') return { found };
   const { name, track } = found;
   const index = track.closed ? -1 : lib.activeIndex(track);
-  if (ability.type === 'bubble' && index === -1) {
+  const bubble = track.bubbles[index];
+  if (!bubble) {
     throw new Error(`track "${name}" has no active bubble${track.closed ? ' (closed)' : ''} — a bubble ability needs one`);
   }
-  return { found, index };
+  return { found, index, bubble };
 }
 
 /** Print the context: the active bubble (type: bubble) or the whole track (type: track). */
-function printContext(ability: lib.Ability, { found, index }: ReturnType<typeof loadContext>, { renderOpts }: Ctx): void {
+function printContext({ found, index, bubble: b }: ReturnType<typeof loadContext>, { renderOpts }: Ctx): void {
   const { file, name, track } = found;
   const title = track.title ? ` — ${track.title}` : '';
-  if (ability.type === 'track') {
+  if (!b) {
     console.log(`── context: track "${name}"${title} ──`);
     printTrack(file, track, renderOpts); // its fog exit code is show's business, not the ability's
     return;
   }
-  const b = track.bubbles[index];
   console.log(`── context: active bubble on track "${name}"${title} ──`);
   const mark = lib.markOf(b);
   console.log(`#${index + 1} "${b.title}" (${b.state}${mark ? `, ${mark}` : ''})`);
@@ -80,7 +81,7 @@ export function runAbilityCommand(cmd: string, args: string[], ctx: Ctx): number
   console.log('');
   console.log(ability.body);
   console.log('');
-  printContext(ability, context, ctx);
+  printContext(context, ctx);
   console.log('');
   console.log(ONE_OFF(ability.type));
   return 0;

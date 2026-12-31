@@ -103,13 +103,14 @@ export function startTrackBranch(loaded) {
 }
 export function runGitCommand(args, loaded) {
     const { bubblesDir, contents, file, name, track } = loaded;
-    if (args.length !== 1 || !['enable', 'branch'].includes(args[0])) {
+    const [action] = args;
+    if (args.length !== 1 || (action !== 'enable' && action !== 'branch')) {
         throw new Error('usage: git enable | git branch');
     }
     if (track.closed) {
         throw closedError(name);
     }
-    if (args[0] === 'branch') {
+    if (action === 'branch') {
         return startTrackBranch(loaded);
     }
     const enabled = enableGit(track, bubblesDir);

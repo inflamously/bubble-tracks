@@ -11,7 +11,7 @@ async function main(): Promise<string> {
   if (!found) return '';
   if (!found.track) return `bubbles: invalid ${found.name}.json`;
   const opts = {
-    ascii: process.argv.includes('--ascii') ? true : undefined,
+    ...(process.argv.includes('--ascii') && { ascii: true }),
     color: !process.argv.includes('--no-color'),
   };
   return lib.render(found.track, opts) + lib.renderGuardCount(found.track, opts);

@@ -17,9 +17,10 @@ export function extractTargetPaths(input: HookInput, root: string): string[] {
     const raw = ti[key];
     const val = Array.isArray(raw) ? raw.join('\n') : raw;
     if (typeof val !== 'string') continue;
-    const re = /^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$/gm;
-    let m;
-    while ((m = re.exec(val))) found.push((m[1] || m[2]).trim());
+    const re = /^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/gm;
+    for (const [, file] of val.matchAll(re)) {
+      if (file) found.push(file.trim());
+    }
   }
   return found.map((p) => path.resolve(root, p));
 }

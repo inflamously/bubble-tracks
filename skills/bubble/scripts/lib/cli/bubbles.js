@@ -81,9 +81,9 @@ const COMMANDS = ['show', 'status', 'git', 'add', 'insert', 'remove', 'rm', 'mov
 /** Commands that take --to <track>: add, insert, hint and boundary write into it; move sends bubbles to it. */
 const TO_COMMANDS = ['add', 'insert', 'hint', 'boundary', 'move', 'mv'];
 /** add/insert words: `? [why]` is fog with its reason; `--fog [title]` still names the fog; anything else is a todo. */
-function addBubble(track, args, fog, at) {
+function addBubble(track, args, fog = false, at) {
     if (args[0] === '?') {
-        return lib.ops.add(track, undefined, { fog: true, at, why: args.slice(1).join(' ') || undefined });
+        return lib.ops.add(track, undefined, { fog: true, at, why: args.slice(1).join(' ') });
     }
     return lib.ops.add(track, args.join(' ') || undefined, { fog, at });
 }
@@ -93,7 +93,7 @@ function picked(track, spec) {
     return track.bubbles.slice(from, to + 1);
 }
 /** guard words: `drop N` · `drop --all` drop, `N <text>` rewrites guard N, anything else is a new guard. */
-function guardWords(track, args, { all, force }) {
+function guardWords(track, args, { all, force = false }) {
     const [first, ...rest] = args;
     if (first === 'drop') {
         if (all && !rest.length)
@@ -127,7 +127,8 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
     let checkpointBubble;
     let updateLinkedTracks;
     let nextBubbleGuidance = '';
-    const force = opts.force || track.draft; // a draft is still being refined: its goal, hints and boundaries change freely
+    const explicitForce = opts.force ?? false;
+    const force = explicitForce || track.draft === true; // a draft's goal, hints and boundaries change freely
     function saveChanges(updatedTrack) {
         const env_1 = { stack: [], error: void 0, hasError: false };
         try {
@@ -217,10 +218,10 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 return moveBetweenTracks({
                     dir,
                     source: loadedTrack,
-                    before: snapshotBeforeCommand,
+                    ...(snapshotBeforeCommand && { before: snapshotBeforeCommand }),
                     spec,
                     targetName: opts.to,
-                    force: opts.force,
+                    force: explicitForce,
                     renderOpts,
                     registry
                 });
@@ -238,7 +239,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         case 'rename': {
             const addr = needAddr(args, 'rename N <title>');
             msg = lib.ops.rename(track, addr, args.join(' '));
-            updateLinkedTracks = lock => links.syncForkTitle(lock, file, track.bubbles[lib.resolve(track, addr)]);
+            updateLinkedTracks = lock => links.syncForkTitle(lock, file, lib.resolveBubble(track, addr).bubble);
             break;
         }
         case 'handoff':
@@ -284,7 +285,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 throw new Error(`usage: own [N | N:M] [${lib.OWNERS.join(' | ')}] | own [N | N:M] -`);
             }
             const word = args[0] ?? 'user'; // bare own takes the bubble for the human, own - hands it to the agent
-            msg = lib.ops.own(track, spec, word === '-' ? 'agent' : word, { force: opts.force });
+            msg = lib.ops.own(track, spec, word === '-' ? 'agent' : word, { force: explicitForce });
             break;
         }
         case 'finding': {
@@ -295,7 +296,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         case 'fog': {
             const spec = isRange(args[0]) ? args.shift() : undefined;
             links.checkLinksClosed(file, picked(track, spec));
-            msg = lib.ops.fog(track, spec, args[0], { force: opts.force });
+            msg = lib.ops.fog(track, spec, args[0], { force: explicitForce });
             break;
         }
         case 'next':
@@ -321,7 +322,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 throw new Error(`track "${loadedTrack.name}" is a draft — no work starts before the human approves it: approve`);
             const active = lib.activeBubble(track);
             if (active)
-                links.checkForkFinished(file, active, { force: opts.force });
+                links.checkForkFinished(file, active, { force: explicitForce });
             if (opts.commit && !args.length) {
                 throw new Error('usage: done --commit <file>... — name the accepted files');
             }

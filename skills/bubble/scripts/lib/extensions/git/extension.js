@@ -15,7 +15,7 @@ export class GitExtension {
         return {
             status: ExtensionStatus.Success,
             reason: 'Checked track data',
-            data: input && updateGitData(input),
+            ...(input && { data: updateGitData(input) }),
         };
     }
     onMoveTo(context) {
@@ -40,8 +40,8 @@ export class GitExtension {
         return {
             status: ExtensionStatus.Success,
             reason: 'Checked transfer data',
-            sourceData: sourceGit && updateGitData(sourceGit),
-            targetData: targetGit && updateGitData(targetGit),
+            ...(sourceGit && { sourceData: updateGitData(sourceGit) }),
+            ...(targetGit && { targetData: updateGitData(targetGit) }),
         };
     }
 }

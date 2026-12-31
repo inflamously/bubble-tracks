@@ -5,15 +5,19 @@
 
 /** Levenshtein distance: the fewest one-character inserts, deletes or substitutions from `a` to `b`. */
 export function editDistance(a: string, b: string): number {
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i];
-    for (let j = 1; j <= b.length; j++) {
-      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  const row = Array.from({ length: b.length }, (_, j) => j + 1);
+  let distance = b.length;
+  for (let i = 0; i < a.length; i++) {
+    // Keep the left and diagonal cells as we overwrite the previous row.
+    let diagonal = i;
+    distance = i + 1;
+    for (const [j, above] of row.entries()) {
+      distance = Math.min(above + 1, distance + 1, diagonal + (a[i] === b[j] ? 0 : 1));
+      diagonal = above;
+      row[j] = distance;
     }
-    prev = row;
   }
-  return prev[b.length];
+  return distance;
 }
 
 /** How many edits still count as a slip: none up to 3 characters (`ui` vs `ux`), 1 at 4, 2 from 5 on. */

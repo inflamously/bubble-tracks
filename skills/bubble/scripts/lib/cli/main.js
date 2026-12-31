@@ -35,7 +35,7 @@ function main() {
     const ctx = {
         dir: path.resolve(opts.dir || process.cwd()),
         opts,
-        renderOpts: { ascii: opts.ascii ? true : undefined, color },
+        renderOpts: { ...(opts.ascii && { ascii: true }), color },
         registry,
     };
     const bubblesDir = store.findBubblesDir(ctx.dir);

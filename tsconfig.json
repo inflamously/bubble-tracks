@@ -10,8 +10,21 @@
     "types": ["node"],
     "strict": true,
     "newLine": "lf",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitAny": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
   },
   "include": ["src"],
-  "exclude": ["src/skill-install", "src/site"]
+  "exclude": [
+    "src/skill-install",
+    "src/site",
+    "node_modules",
+    ".bubble-tracks",
+  ]
 }

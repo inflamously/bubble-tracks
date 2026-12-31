@@ -1,6 +1,6 @@
 // The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
 
-import { markOf, normalizeMark, resolve, resolveRange, startingOwner, type Addr, type Bubble, type Track } from '../model.js';
+import { markOf, normalizeMark, resolve, resolveBubble, resolveRange, startingOwner, type Addr, type Bubble, type Track } from '../model.js';
 import { missingBoundaryWarning } from './boundary.js';
 import { titleNote } from './rename.js';
 
@@ -39,9 +39,9 @@ export function fog(track: Track, spec: Addr, word?: string, { force = false }: 
     if (mark) bubble.mark = mark;
     else delete bubble.mark; // an old word for the human's own reply: no mark
   }
-  const single = picked.length === 1;
+  const single = picked.length === 1 ? picked[0] : undefined;
   const waits = mark ? ` and ${single ? 'waits' : 'wait'} for ${mark}` : '';
-  const msg = (single ? `"${picked[0].title}" is now fog` : `bubbles ${from + 1}–${to + 1} are now fog`) + waits;
+  const msg = (single ? `"${single.title}" is now fog` : `bubbles ${from + 1}–${to + 1} are now fog`) + waits;
   const unsaid = picked.map((b, i) => (b.why ? 0 : from + i + 1)).filter(Boolean);
   if (!unsaid.length) return msg;
   if (single) return `${msg} — no reason yet, say why it's unclear: why ${unsaid[0]} <text>`;
@@ -52,7 +52,7 @@ export function fog(track: Track, spec: Addr, word?: string, { force = false }: 
 export function setFogMark(track: Track, addr: Addr, word: string | undefined): string {
   if (!word) throw new Error('next needs a value');
   const mark = normalizeMark(word);
-  const bubble = track.bubbles[resolve(track, addr)];
+  const { bubble } = resolveBubble(track, addr);
   if (bubble.state !== 'fog') throw new Error(`"${bubble.title}" isn't fog — only fog waits for something; fog it first: fog N`);
   delete bubble.fogtype; // the mark replaces the old fogtype
   delete bubble.prediction; // a new reply: the old proposal is off the table
@@ -66,7 +66,7 @@ export function setFogMark(track: Track, addr: Addr, word: string | undefined): 
 
 /** Store the agent's prediction for a fog bubble: its proposed title, kept on the fog until the human decides. Fog only. */
 export function setPrediction(track: Track, addr: Addr, title: string): string {
-  const b = track.bubbles[resolve(track, addr)];
+  const { bubble: b } = resolveBubble(track, addr);
   if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — only fog is predicted; fog it first: fog N`);
   b.prediction = title;
   return `predicted "${title}" for "${b.title}" — the human approves it or rewrites it${titleNote(title)}`;
@@ -74,7 +74,7 @@ export function setPrediction(track: Track, addr: Addr, title: string): string {
 
 /** A fog-only text field, set or cleared ("-" or empty). */
 function setFogText(track: Track, addr: Addr, field: 'why' | 'answer', text: string, label: string): string {
-  const b = track.bubbles[resolve(track, addr)];
+  const { bubble: b } = resolveBubble(track, addr);
   if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — use hint for a note on it`);
   if (!text || text === '-') {
     if (b[field] === undefined) return `no ${label} on "${b.title}" to clear`;
@@ -99,7 +99,7 @@ export function setAnswer(track: Track, addr: Addr, text: string): string {
  *  as the title. Either way the prediction is used up. `why` and `answer` stay, as the trail of how it was planned.
  *  A bubble without a boundary only warns: it is still filled. */
 export function fill(track: Track, addr: Addr, title = ''): string {
-  const b = track.bubbles[resolve(track, addr)];
+  const { bubble: b, index } = resolveBubble(track, addr);
   if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — use rename to change its title`);
   const accepted = !title;
   const chosen = title || b.prediction;
@@ -108,7 +108,7 @@ export function fill(track: Track, addr: Addr, title = ''): string {
   b.state = 'todo';
   b.owner ??= startingOwner(track); // an owner picked while it was fog stays
   delete b.prediction;
-  const warning = missingBoundaryWarning(track, [track.bubbles.indexOf(b) + 1]);
+  const warning = missingBoundaryWarning(track, [index + 1]);
   const note = titleNote(b.title) + (warning && `\n${warning}`);
   return accepted ? `accepted the prediction "${b.title}"${note}` : `filled "${b.title}"${note}`;
 }

@@ -81,6 +81,19 @@ test('done refuses fog; fill lifts it', () => {
   assert.throws(() => lib.ops.done(t), /already done/);
 });
 
+test('resolving a bubble returns its zero-based index and the original bubble', () => {
+  const track = sample();
+  const active = lib.resolveBubble(track);
+  assert.strictEqual(active.index, 1);
+  assert.strictEqual(active.bubble, track.bubbles[1]);
+  const third = lib.resolveBubble(track, '3');
+  assert.strictEqual(third.index, lib.resolve(track, 3));
+  assert.strictEqual(third.bubble, track.bubbles[2]);
+  assert.throws(() => lib.resolveBubble(track, 4), /no bubble at "4"/);
+  assert.throws(() => lib.resolveBubble({ bubbles: [] }), /the track is empty/);
+  assert.throws(() => lib.resolveBubble({ bubbles: [track.bubbles[0]] }), /all bubbles are done/);
+});
+
 test('addressing: N, active, errors', () => {
   const t = sample();
   lib.ops.fog(t, '3', 'known-unknown');
@@ -543,6 +556,9 @@ test('handoff: save with timestamp, clear, needs a note', () => {
 test('near misses: prefix or edit distance under a length-based cutoff, closest first', () => {
   assert.strictEqual(lib.editDistance('flow-anlysis', 'flow-analysis'), 1);
   assert.strictEqual(lib.editDistance('', 'abc'), 3);
+  assert.strictEqual(lib.editDistance('abc', ''), 3);
+  assert.strictEqual(lib.editDistance('', ''), 0);
+  assert.strictEqual(lib.editDistance('kitten', 'sitting'), 3);
   assert.deepStrictEqual([3, 4, 5, 12].map((n) => lib.nearCutoff('x'.repeat(n))), [0, 1, 2, 2]);
   assert.ok(lib.isNearMiss('flow', 'flow-analysis')); // prefix
   assert.ok(lib.isNearMiss('tesr', 'test')); // 4 characters: 1 edit

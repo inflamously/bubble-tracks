@@ -263,6 +263,7 @@ describe('e2e: a development track from sketch to close', () => {
   });
 
   describe('research: the workflow, then findings on the bubble', () => {
+    step(['research', '99'], /^bubble: no bubble at "99"$/, 1);
     step(['research', '2', 'rule', 'syntax'], [/research #2 "Check input" — run this once/, /the human adds: rule syntax/, /finding 2 <tip — source>/, /── context: bubble #2 on track "dev"/, /⏸ stop/]);
     step(['finding', '2', 'reuse the parser rules — src/rules.ts'], [/finding 1 on "Check input": reuse the parser rules/, /\n {8}found 1: reuse the parser rules — src\/rules.ts/]);
     step(['finding', '2', 'fail fast on the first bad rule — node:assert docs'], /found 2: fail fast/);

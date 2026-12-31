@@ -32,7 +32,7 @@ function readMeta(lines) {
 function splitFrontmatter(text) {
     const lines = text.split(/\r?\n/);
     const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
-    if (lines[0].trim() !== '---' || end < 0)
+    if (lines[0]?.trim() !== '---' || end < 0)
         throw new Error('missing --- frontmatter (name, description, type)');
     return { meta: readMeta(lines.slice(1, end)), body: lines.slice(end + 1).join('\n').trim() };
 }

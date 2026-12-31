@@ -1,10 +1,10 @@
 // What research found for a bubble: guides or tips with their source, noted while running the research workflow.
 
-import { resolve, type Addr, type Track } from '../model.js';
+import { resolveBubble, type Addr, type Track } from '../model.js';
 
 /** Note a finding on a bubble; "M -" drops finding M, "-" drops them all. */
 export function finding(track: Track, addr: Addr, text: string): string {
-  const b = track.bubbles[resolve(track, addr)];
+  const { bubble: b } = resolveBubble(track, addr);
   if (!text) throw new Error('finding needs text (or M - to drop finding M, - to drop all)');
   const findings = b.findings || [];
   if (text === '-') {

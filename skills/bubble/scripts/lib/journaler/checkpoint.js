@@ -158,7 +158,8 @@ export function recoverCheckpoint(dir) {
         }
         const loaded = activeTrack(dir);
         const { file, track } = loaded;
-        const branch = verifyTrackBranch(file, { ...track, closed: undefined });
+        const { closed: _closed, ...openTrack } = track;
+        const branch = verifyTrackBranch(file, openTrack);
         if (branch?.name !== pending.branch || loaded.name !== pending.name) {
             throw new Error('The track or branch changed during the checkpoint');
         }

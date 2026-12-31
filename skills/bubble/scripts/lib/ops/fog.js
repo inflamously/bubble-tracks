@@ -1,5 +1,5 @@
 // The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
-import { markOf, normalizeMark, resolve, resolveRange, startingOwner } from '../model.js';
+import { markOf, normalizeMark, resolve, resolveBubble, resolveRange, startingOwner } from '../model.js';
 import { missingBoundaryWarning } from './boundary.js';
 import { titleNote } from './rename.js';
 /**
@@ -37,9 +37,9 @@ export function fog(track, spec, word, { force = false } = {}) {
         else
             delete bubble.mark; // an old word for the human's own reply: no mark
     }
-    const single = picked.length === 1;
+    const single = picked.length === 1 ? picked[0] : undefined;
     const waits = mark ? ` and ${single ? 'waits' : 'wait'} for ${mark}` : '';
-    const msg = (single ? `"${picked[0].title}" is now fog` : `bubbles ${from + 1}–${to + 1} are now fog`) + waits;
+    const msg = (single ? `"${single.title}" is now fog` : `bubbles ${from + 1}–${to + 1} are now fog`) + waits;
     const unsaid = picked.map((b, i) => (b.why ? 0 : from + i + 1)).filter(Boolean);
     if (!unsaid.length)
         return msg;
@@ -52,7 +52,7 @@ export function setFogMark(track, addr, word) {
     if (!word)
         throw new Error('next needs a value');
     const mark = normalizeMark(word);
-    const bubble = track.bubbles[resolve(track, addr)];
+    const { bubble } = resolveBubble(track, addr);
     if (bubble.state !== 'fog')
         throw new Error(`"${bubble.title}" isn't fog — only fog waits for something; fog it first: fog N`);
     delete bubble.fogtype; // the mark replaces the old fogtype
@@ -66,7 +66,7 @@ export function setFogMark(track, addr, word) {
 }
 /** Store the agent's prediction for a fog bubble: its proposed title, kept on the fog until the human decides. Fog only. */
 export function setPrediction(track, addr, title) {
-    const b = track.bubbles[resolve(track, addr)];
+    const { bubble: b } = resolveBubble(track, addr);
     if (b.state !== 'fog')
         throw new Error(`"${b.title}" isn't fog — only fog is predicted; fog it first: fog N`);
     b.prediction = title;
@@ -74,7 +74,7 @@ export function setPrediction(track, addr, title) {
 }
 /** A fog-only text field, set or cleared ("-" or empty). */
 function setFogText(track, addr, field, text, label) {
-    const b = track.bubbles[resolve(track, addr)];
+    const { bubble: b } = resolveBubble(track, addr);
     if (b.state !== 'fog')
         throw new Error(`"${b.title}" isn't fog — use hint for a note on it`);
     if (!text || text === '-') {
@@ -98,7 +98,7 @@ export function setAnswer(track, addr, text) {
  *  as the title. Either way the prediction is used up. `why` and `answer` stay, as the trail of how it was planned.
  *  A bubble without a boundary only warns: it is still filled. */
 export function fill(track, addr, title = '') {
-    const b = track.bubbles[resolve(track, addr)];
+    const { bubble: b, index } = resolveBubble(track, addr);
     if (b.state !== 'fog')
         throw new Error(`"${b.title}" isn't fog — use rename to change its title`);
     const accepted = !title;
@@ -109,7 +109,7 @@ export function fill(track, addr, title = '') {
     b.state = 'todo';
     b.owner ??= startingOwner(track); // an owner picked while it was fog stays
     delete b.prediction;
-    const warning = missingBoundaryWarning(track, [track.bubbles.indexOf(b) + 1]);
+    const warning = missingBoundaryWarning(track, [index + 1]);
     const note = titleNote(b.title) + (warning && `\n${warning}`);
     return accepted ? `accepted the prediction "${b.title}"${note}` : `filled "${b.title}"${note}`;
 }

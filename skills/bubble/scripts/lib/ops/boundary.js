@@ -1,5 +1,5 @@
 // The places a bubble's work may touch, kept apart from its hints.
-import { resolve } from '../model.js';
+import { resolveBubble } from '../model.js';
 const MAX_PLACES = 5;
 /** How many places a boundary names: the parts between its commas. Commas inside brackets only describe a place. */
 function countPlaces(places) {
@@ -8,7 +8,7 @@ function countPlaces(places) {
 /** The warning for the planned bubbles at these positions that have no boundary, or '' when none is missing. */
 export function missingBoundaryWarning(track, positions) {
     const missing = positions.filter((position) => {
-        const bubble = track.bubbles[position - 1];
+        const { bubble } = resolveBubble(track, position);
         return bubble.state === 'todo' && !bubble.boundary;
     });
     if (!missing.length)
@@ -19,7 +19,7 @@ export function missingBoundaryWarning(track, positions) {
 }
 /** Set a bubble's boundary; "-" or empty clears it. Replacing or clearing one needs force, after the human confirms. More than five places only warn: the boundary is still saved. */
 export function setBoundary(track, addr, places, { force = false } = {}) {
-    const bubble = track.bubbles[resolve(track, addr)];
+    const { bubble } = resolveBubble(track, addr);
     const clear = !places || places === '-';
     if (clear && !bubble.boundary)
         return `no boundary on "${bubble.title}" to clear`;

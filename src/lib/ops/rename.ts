@@ -1,6 +1,6 @@
 // Retitle a bubble or the track itself.
 
-import { resolve, type Addr, type Track } from '../model.js';
+import { resolveBubble, type Addr, type Track } from '../model.js';
 
 /** Check the full bubble title. Only the compact track line shortens labels to 20 characters. */
 const TITLE_WORDS = { min: 2, max: 4 };
@@ -21,7 +21,7 @@ export function titleNote(title: string): string {
 }
 
 export function rename(track: Track, addr: Addr, title: string): string {
-  const b = track.bubbles[resolve(track, addr)];
+  const { bubble: b } = resolveBubble(track, addr);
   if (b.state === 'fog') throw new Error(`"${b.title}" is fog — plan it with fill`);
   if (!title) throw new Error('rename needs a title');
   const old = b.title;

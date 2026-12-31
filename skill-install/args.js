@@ -36,6 +36,7 @@ export function parseArgs(argv) {
         throw flagError(err);
     }
     const { values, positionals } = parsed;
+    const { 'apply-statusline': applyStatusline, 'dry-run': dryRun, ...options } = values;
     const agents = positionals.flatMap((a) => {
         if (a === 'all')
             return AGENTS;
@@ -45,10 +46,8 @@ export function parseArgs(argv) {
     });
     return {
         agents: [...new Set(agents)],
-        project: values.project,
-        user: values.user,
-        applyStatusline: values['apply-statusline'],
-        dryRun: values['dry-run'],
-        help: values.help,
+        ...options,
+        ...(applyStatusline && { applyStatusline }),
+        ...(dryRun && { dryRun }),
     };
 }
