@@ -179,12 +179,12 @@ On a Hybrid track use **Human-led work** and **Human-led review** for every owne
    - In one burst, run `create <name> <title> --draft` (add `--ownership <mode>` unless it is `agent`), `goal`, one `guard` per rule, then the `add`s with their `hint`s and `boundary`s.
    - For Hybrid, use `--ownership hybrid`. New bubbles start without an owner. Run `own N <owner>` only for the bubbles whose owner the human already chose, fog included. Don't ask about the others now: their turn comes when they become active.
    - For Full Agentic, keep the `agent` default. For fully manual work, use `--ownership user`. Every bubble there gets its owner from the mode.
-   - While the draft awaits approval, the gate blocks project edits and `done` refuses.
+   - Present the saved plan using [Draft cards](#draft-cards). While the draft awaits approval, the gate blocks project edits and `done` refuses.
 
    **Refine until go.** If the human changes something (add a guard, move a bubble, reword the goal) or asks a question, that is not approval:
    - Make each change with one CLI command on the draft. Hints and boundaries need no `--force` there, so overwrite or drop only what the human's change is about.
    - Then show only the lines that changed, plus the track line. Don't print the whole proposal again.
-   - When the human asks for the whole plan or the current status, show the full draft (step 7).
+   - Use [Draft cards](#draft-cards) for a formatted plan. For a status check or raw output, follow step 7.
    - Wait. Repeat this as often as they want.
 
    **Grill me, only when the human asks.** At any point before go, the human can say "grill me". Then you question the plan:
@@ -308,7 +308,7 @@ On a Hybrid track use **Human-led work** and **Human-led review** for every owne
    Read the existing `handoff` first. Merge what only this chat knows (partial work, decisions and reasons, gotchas, next action) with unrelated notes, active choices and pending reviews. Save the result with `handoff <note>`. Add needed `hint`s without overwriting any. Then tell the human *"Context is getting heavy. Run `/clear`, then `/bubble switch <name>`."* The CLI prints that exact line, track name included. If a `⚠ heavy chat` line was printed, pass on its text instead. If they want to keep going, keep going.
 7. **Show progress.** After every change, show the user the rendered line the CLI prints. Most agents have no status line, so this is how they see the track.
    When the human asks about current progress, run `show` first. Treat "where are we", "remind me where we are", "where was I", "where did we leave off", "what's the status", "what's next" and similar questions alike.
-   - **Draft** — Paste the entire `show` output **unchanged in one code block**. Keep the goal, ownership, guards, every bubble with its boundary and hints, fog reasons and the draft notice.
+   - **Draft** — For a progress check, a typed `bubble show` or a request for raw output, paste the entire `show` output **unchanged in one code block**. For a formatted draft, use [Draft cards](#draft-cards).
    - **Active bubble** — Show the track line with three short lines below it. For fog, stick to what's known and say what's unclear.
      1. Name the bubble. Explain in plain words what problem it solves and why that matters to the track's goal.
      2. Show what happens today with one concrete example from the project. For code, trace who calls it → what changes → who uses the result. Make clear which parts are still proposals.
@@ -316,6 +316,63 @@ On a Hybrid track use **Human-led work** and **Human-led review** for every owne
    - **Empty, finished or closed track** — Show the track line and say which state it is in.
 
    When the human asks for a list or overview (`list`, "list tracks"), run `tracks` (or `show` for one track; `tracks --all` when they ask about closed tracks too) and paste its output **unchanged in a code block**: every line, aligned as printed, nothing summarized or reworded. Then add at most a few short bullets on what stands out (current track, broken or finished tracks).
+
+### Draft cards
+
+Use this format when presenting a saved draft for approval or when the human asks for a formatted draft.
+Read `show` first. Honor any repository or adapter instruction requiring verbatim output.
+Keep routine draft edits short as in **Refine until go**. A draft has no active bubble.
+
+Use one fenced text block. Aim for 80 columns including borders, up to 120 when space allows.
+Wrap text inside the cards. Move metadata below the description if it would clip the right edge.
+
+- Show the title, track name, ownership mode, bubble count, draft marker and track diagram. Keep the goal and all **Guards** in order.
+- Keep all bubbles in one card. Use a two-digit position and title, followed by an indented description on the next line. Leave one blank row between entries. For fog, state what remains unclear.
+- Right-align up to two known details, such as a chosen owner, recorded scope or hint count. Omit unset fields. Leave implementation details for Preview.
+- Show **Related tracks** and **Additional context** only when available. List only confirmed links or names and known kinds of context. Keep original wording, hints and handoff history in the track. Quote them only on request.
+- Use the **Next decision** menu below for a nonempty draft awaiting approval. For an empty draft, ask for the first outcome instead. Approval and delegation remain separate.
+
+This example includes a related track and saved context.
+
+```text
+╭─ Task list ──────────────────────────────────────────────────────────────────╮
+│ tasks  ·  Hybrid  ·  3 bubbles                                       ◌ Draft │
+│ S ◇──○──○ F                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Goal ───────────────────────────────────────────────────────────────────────╮
+│ Let a reader see which tasks still need attention.                           │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Guards ─────────────────────────────────────────────────────────────────────╮
+│ 1  Keep completed tasks in the original list.                                │
+│                                                                              │
+│ 2  Preserve the order of the remaining tasks.                                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Bubbles ────────────────────────────────────────────────────────────────────╮
+│ 01 Read the list                                               Owner · Human │
+│    Identify how the list marks a completed task.                             │
+│                                                                              │
+│ 02 Filter open tasks                                                 2 hints │
+│    Show only tasks that still need attention.                                │
+│                                                                              │
+│ 03 Show the count                                                            │
+│    Display how many tasks remain.                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Related tracks ─────────────────────────────────────────────────────────────╮
+│ ○ Weekly review                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Additional context ─────────────────────────────────────────────────────────╮
+│ ▸ Human hints      ▸ Agent hints      ▸ Decisions      ▸ Handoff history     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Next decision ──────────────────────────────────────────────────────────────╮
+│ 1  Approve draft          2  Refine draft          3  Grill me               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+```
 
 ## Fork or diverge: keep each track to one domain
 

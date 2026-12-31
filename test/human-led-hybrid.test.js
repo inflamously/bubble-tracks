@@ -21,6 +21,21 @@ function instructions(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\s+/g, ' ');
 }
 
+function cardExample(heading) {
+  const skill = fs.readFileSync(path.join(ROOT, 'skills/bubble/SKILL.md'), 'utf8');
+  const section = skill.split(`\n${heading}\n`)[1];
+  const example = section?.match(/```text\n(╭─ [\s\S]*?)\n```/);
+  assert.ok(example, `missing card example under ${heading}`);
+  const cards = example[1].split('\n\n');
+  for (const card of cards) {
+    for (const line of card.split('\n')) {
+      assert.equal(line.length, 80, line);
+      assert.match(line, /^(╭.*╮|│.*│|╰.*╯)$/);
+    }
+  }
+  return { cards, after: section.slice(example.index + example[0].length) };
+}
+
 /** Reuse the real starting projects. No live agent, scripted answers or scoring in this suite. */
 function project(t, name) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-hybrid-'));
@@ -143,14 +158,33 @@ for (const file of INSTRUCTIONS) {
   });
 }
 
-test('the preview fits 80 columns, counts the remaining bubbles and separates steps from choices', () => {
-  const skill = fs.readFileSync(path.join(ROOT, 'skills/bubble/SKILL.md'), 'utf8');
-  const preview = skill.match(/```text\n(╭─ Preview [\s\S]*?)\n```/);
-  assert.ok(preview, 'missing Preview example');
-  const [overview, scope, steps, criteria] = preview[1].split('\n\n');
-  for (const line of preview[1].split('\n')) {
-    if (line) assert.equal(line.length, 80, line);
+test('the draft keeps every bubble in one card with a separate decision menu', () => {
+  const { cards } = cardExample('### Draft cards');
+  const [overview, goal, guards, bubbles, related, context, decision] = cards;
+  assert.match(overview, /◌ Draft/);
+  assert.doesNotMatch(overview, /[◈◐]/);
+  assert.match(goal, /^╭─ Goal /);
+  assert.match(guards, /^╭─ Guards /);
+  assert.match(bubbles, /^╭─ Bubbles /);
+  const entries = bubbles.split('\n').slice(1, -1).join('\n').split(/\n│ +│\n/);
+  assert.ok(overview.includes(`${entries.length} bubbles`));
+  assert.equal(overview.match(/S (\S+) F/)[1].split('──').length, entries.length);
+  for (const [index, entry] of entries.entries()) {
+    const [title, description] = entry.split('\n');
+    assert.ok(title.startsWith(`│ ${String(index + 1).padStart(2, '0')} `));
+    assert.match(description, /^│    \S/);
   }
+  assert.match(bubbles, /Owner · Human │/);
+  assert.match(bubbles, /\d+ hints │/);
+  assert.doesNotMatch(bubbles, /not chosen yet/);
+  assert.match(related, /^╭─ Related tracks /);
+  assert.match(context, /^╭─ Additional context /);
+  assert.match(decision, /1 +Approve draft +2 +Refine draft +3 +Grill me/);
+});
+
+test('the preview fits 80 columns, counts the remaining bubbles and separates steps from choices', () => {
+  const { cards, after } = cardExample('#### Preview');
+  const [overview, scope, steps, criteria] = cards;
   const diagram = overview.match(/S (\S+) F/);
   assert.ok(diagram, 'missing track diagram');
   const bubbles = diagram[1].split('──');
@@ -166,8 +200,8 @@ test('the preview fits 80 columns, counts the remaining bubbles and separates st
   assert.deepEqual(labels, ['I.', 'II.', 'III.']);
   assert.match(criteria, /^╭─ Acceptance criteria /);
   assert.match(criteria, /│ □ /);
-  assert.doesNotMatch(preview[1], /│ +\d+\./);
-  assert.match(skill.slice(preview.index + preview[0].length), /How should the work be divided\?[\s\S]*?1\. \*\*Shared\*\*/);
+  assert.doesNotMatch(cards.join('\n'), /│ +\d+\./);
+  assert.match(after, /How should the work be divided\?[\s\S]*?1\. \*\*Shared\*\*/);
 });
 
 test('agent to human to agent: each done advances once, and the gate follows the active owner', (t) => {
