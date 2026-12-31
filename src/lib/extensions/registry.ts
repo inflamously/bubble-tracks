@@ -1,7 +1,6 @@
 // Register built-in extensions and dispatch each operation against one shared snapshot.
 
-import type {Track} from '../model.js';
-import type * as ops from '../ops/index.js';
+import type * as lib from '../index.js';
 import type {ExtensionContext, TrackOperation} from './extension-ops.types.js';
 import {EXTENSION_NAME} from './extensions.const.js';
 import type {BaseExtension, ExtensionHook, ExtensionResult, ExtensionResults} from './extensions.types.js';
@@ -9,8 +8,8 @@ import {snapshot} from './snapshot.js';
 import {applyExtensionData} from './update.js';
 import {checkExtensionResult} from './validate.js';
 
-type WriteTrackCallback = (track: Track, results: ExtensionResults) => void;
-type WriteTransfer = (source: Track, target: Track, results: ExtensionResults) => void;
+type WriteTrackCallback = (track: lib.Track, results: ExtensionResults) => void;
+type WriteTransfer = (source: lib.Track, target: lib.Track, results: ExtensionResults) => void;
 
 const EXTENSION_METHODS = ['onAdd', 'onMove', 'onRemove', 'onMoveTo'] as const;
 
@@ -135,20 +134,20 @@ export class ExtensionRegistry {
     }
 
     /** Both add and insert produce a new bubble. */
-    onAdd({track, bubble}: ReturnType<typeof ops.add>, write: WriteTrackCallback): void {
+    onAdd({track, bubble}: ReturnType<typeof lib.ops.add>, write: WriteTrackCallback): void {
         this.#commitTrackOperation({operation: 'add', track, bubble}, write);
     }
 
-    onMove({track, bubbles}: ReturnType<typeof ops.move>, write: WriteTrackCallback): void {
+    onMove({track, bubbles}: ReturnType<typeof lib.ops.move>, write: WriteTrackCallback): void {
         this.#commitTrackOperation({operation: 'move', track, bubbles}, write);
     }
 
-    onRemove({track, bubbles}: ReturnType<typeof ops.remove>, write: WriteTrackCallback): void {
+    onRemove({track, bubbles}: ReturnType<typeof lib.ops.remove>, write: WriteTrackCallback): void {
         this.#commitTrackOperation({operation: 'remove', track, bubbles}, write);
     }
 
     /** Both tracks must pass validation before the writer sees either one. */
-    onMoveTo(proposal: ReturnType<typeof ops.moveTo>, write: WriteTransfer, {force = false} = {}): void {
+    onMoveTo(proposal: ReturnType<typeof lib.ops.moveTo>, write: WriteTransfer, {force = false} = {}): void {
         const {source, target, transfers} = proposal;
         const results = this.dispatch({operation: 'moveTo', source, target, transfers, force});
         const nextSource = applyExtensionData(source, results, 'sourceData', this.#extensions);

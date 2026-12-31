@@ -9,7 +9,7 @@ import { runBubbleCommand } from '../skills/bubble/scripts/lib/cli/bubbles.js';
 import { ExtensionRegistry, ExtensionStatus } from '../skills/bubble/scripts/lib/extensions/index.js';
 import { snapshot } from '../skills/bubble/scripts/lib/extensions/snapshot.js';
 import { GitExtension } from '../skills/bubble/scripts/lib/extensions/git/extension.js';
-import { move, moveTo, remove, saveTrack } from '../skills/bubble/scripts/lib/index.js';
+import * as lib from '../skills/bubble/scripts/lib/index.js';
 
 const gitExtension = new GitExtension();
 const success = { status: ExtensionStatus.Success, reason: 'Checked' };
@@ -28,8 +28,8 @@ function session(t, extensions) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bubble-pipeline-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = name => path.join(dir, '.bubble-tracks', name + '.json');
-  saveTrack(file('track'), original);
-  saveTrack(file('other'), destination);
+  lib.saveTrack(file('track'), original);
+  lib.saveTrack(file('other'), destination);
   const registry = new ExtensionRegistry(extensions);
   const run = (cmd, args, opts = {}) => runBubbleCommand(cmd, args, { dir, opts, renderOpts: {}, registry });
   const read = (name = 'track') => fs.readFileSync(file(name), 'utf8');
@@ -106,8 +106,8 @@ test('invalid input never reaches a hook', t => {
 });
 
 test('reordering and removing from frozen inputs only renumber the proposed notes', () => {
-  const moved = move(original, 1, 2);
-  const removed = remove(original, 2);
+  const moved = lib.ops.move(original, 1, 2);
+  const removed = lib.ops.remove(original, 2);
 
   assert.deepEqual(moved.track.bubbles[1].hints, ['see bubble 1']);
   assert.equal(moved.track.handoff.note, 'resume bubble 2');
@@ -116,7 +116,7 @@ test('reordering and removing from frozen inputs only renumber the proposed note
 });
 
 test('a transfer maps local IDs to preserve Git identities on the destination', () => {
-  const proposal = moveTo(original, '1:2', destination, 'other');
+  const proposal = lib.ops.moveTo(original, '1:2', destination, 'other');
   const registry = new ExtensionRegistry([gitExtension]);
   let saved;
   registry.onMoveTo(proposal, (source, target) => { saved = { source, target }; });

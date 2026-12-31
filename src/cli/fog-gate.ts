@@ -22,7 +22,7 @@ const CLI = fileURLToPath(new URL('./bubble.js', import.meta.url));
 
 /** What the agent does next at the active fog: the same stages, in the same order, as the line `show` prints. */
 function fogNextStep(fog: lib.Bubble): string {
-    switch (lib.fogStage(fog)) {
+    switch (lib.ops.fogStage(fog)) {
         case 'predicted':
             return `The agent's prediction "${fog.prediction}" waits for the human: bubble fill accepts it, or bubble fill N <title> rewrites it.`;
         case 'predict':
@@ -73,7 +73,7 @@ function answerRefuseFog(fog: lib.Bubble): string {
 function answerRefuseWithoutOwner(bubble: lib.Bubble, position: number): string {
     return (
         `Active bubble "${bubble.title}" has no owner yet — ask the human how to work on it, and store their answer with bubble own. ` +
-        `Don't choose for them. ${lib.ownerChoices(position).join('; ')}`
+        `Don't choose for them. ${lib.ops.ownerChoices(position).join('; ')}`
     );
 }
 

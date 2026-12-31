@@ -50,13 +50,13 @@ The filler words (`to` in `move`, `at` in `insert`) are dropped by each command,
 
 ## The two command files
 
-**`tracks.ts`** works on which track is current and on whole files. It computes `bubblesDir` (the nearest `.bubble-tracks/` up from `--dir`, or a new one in `--dir`) and mostly calls `store.ts` directly: `saveTrack`, `setCurrent`, `loadTrack`. `fork`/`diverge` are here because they create a file, but they use `ops.markFork`/`markDiverge` to change the bubble.
+**`tracks.ts`** works on which track is current and on whole files. It computes `bubblesDir` (the nearest `.bubble-tracks/` up from `--dir`, or a new one in `--dir`) and mostly calls `store.ts` directly: `saveTrack`, `setCurrent`, `loadTrack`. The `fork` and `diverge` commands create a file here and call `lib.ops.markFork` or `lib.ops.markDiverge` to change the bubble.
 
 **`bubbles.ts`** always follows the same shape:
 
 ```
 findTrack(dir)              → which file is current, loaded       (no track / invalid → throw)
-switch (cmd) { … lib.<op>(track, …) … }   → change in memory, get msg
+switch (cmd) { … lib.ops.<op>(track, …) … }   → change in memory, get msg
 if (track.closed) throw     → nothing gets written
 saveTrack(file, track)
 after?.()                   → cross-track follow-up (fork syncs, parent pops)
@@ -87,7 +87,7 @@ Changes ignore `printTrack`'s return value and always exit 0, so a successful `f
 3. **`runBubbleCommand('done', …)`**:
    1. `lib.findTrack(dir)` walks up to `.bubble-tracks/`, reads `current` (`src-tour`) and loads `src-tour.json`.
    2. `case 'done'`: gets the active bubble. `links.checkForkFinished` returns at once because it has no `fork`. If it had one, it would load the child and throw unless every bubble there is done (or the child is closed).
-   3. `lib.done(track)`: throws if everything is already done or the active bubble is fog; otherwise sets `state = 'done'` → `popped "CLI entry"`.
+   3. `lib.ops.done(track)` throws if everything is already done or the active bubble is fog. Otherwise it sets `state = 'done'` and returns `popped "CLI entry"`.
    4. `after` is set to `links.closeIfDone` then `links.popFinishedParents`, and `popped = true`.
    5. Not closed → `lib.saveTrack` writes the file (tmp file + rename, stop 3).
    6. `after()`: this track isn't finished, so it stays open and nothing pops. Had this been its last bubble, it would close (with its open forks) and print `all done — closed track …`. If this had been a fork's last bubble, its parent bubble would be set to done and saved, and so on up the chain, each adding a `fork finished — popped …` line.

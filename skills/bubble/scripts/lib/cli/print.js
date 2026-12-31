@@ -36,7 +36,7 @@ export function printGuards(track, opts) {
 }
 /** What the agent does next at the active fog, bubble n: the same stages, in the same order, as the fog gate's message. */
 function fogNextStep(fog, n) {
-    switch (lib.fogStage(fog)) {
+    switch (lib.ops.fogStage(fog)) {
         case 'predicted':
             return `the agent's prediction "${fog.prediction}" waits for the human: accept it with fill, or rewrite it with fill N <title>.`;
         case 'predict':
@@ -91,7 +91,7 @@ export function printTrack(file, track, opts, guards = false, before) {
     if (current)
         printBoundary(current, opts, lib.activeIndex(track) + 1);
     if (track.ownership)
-        console.log(`${lib.symbolsFor(opts).owner} ${lib.describeOwnership(track)}`);
+        console.log(`${lib.symbolsFor(opts).owner} ${lib.ops.describeOwnership(track)}`);
     if (guards || track.draft)
         printGuards(track, opts); // a draft is the proposal: its guards are part of it
     if (opts?.starting && shouldSuggestGit(track, path.dirname(file))) {
@@ -131,7 +131,7 @@ export function printTrack(file, track, opts, guards = false, before) {
     if (active && lib.waitsForOwner(track, active)) {
         console.log('');
         console.log(`${lib.symbolsFor(opts).active} "${active.title}" has no owner yet — don't start. Ask the human how to work on it, unless they said so already, and store their answer:`);
-        lib.ownerChoices(lib.activeIndex(track) + 1).forEach((choice, index) => console.log(`  ${index + 1}. ${choice}`));
+        lib.ops.ownerChoices(lib.activeIndex(track) + 1).forEach((choice, index) => console.log(`  ${index + 1}. ${choice}`));
     }
     if (active && lib.isPairBubble(track, active)) {
         console.log('');

@@ -57,9 +57,8 @@ import { checkGitData } from '../extensions/git/validate.js';
 import { verifyTrackBranch } from '../git/branches.js';
 import { commitFiles, planCheckpoint, retainCheckpoint } from '../git/checkpoint.js';
 import { git } from '../git/command.js';
+import * as lib from '../index.js';
 import { finishBubble } from '../links/index.js';
-import { activeBubble } from '../model.js';
-import { done } from '../ops/done.js';
 import * as store from '../store.js';
 import { activeTrack } from '../tracks/active-track.js';
 import { checkpointPath, WorkspaceLock } from './lock.js';
@@ -169,10 +168,10 @@ export function recoverCheckpoint(dir) {
         }
         const { identity } = identityFor(track, pending.id);
         if (!identity.commit) {
-            if (activeBubble(track)?.id !== pending.id) {
+            if (lib.activeBubble(track)?.id !== pending.id) {
                 throw new Error('The active bubble changed during the checkpoint');
             }
-            done(track);
+            lib.ops.done(track);
         }
         return `Recovered interrupted checkpoint on "${pending.name}"\n${finish(lock, loaded, pending)}`;
     }

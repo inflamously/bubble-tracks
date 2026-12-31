@@ -27,7 +27,7 @@ export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     if (bubble.state !== 'fog')
         throw new Error(`"${bubble.title}" isn't fog — only fog is predicted; fog it first: fog N`);
     if (args.length) {
-        const message = lib.setPrediction(found.track, index + 1, args.join(' '));
+        const message = lib.ops.setPrediction(found.track, index + 1, args.join(' '));
         store.saveTrack(found.file, found.track, found.contents);
         console.log(message);
         return 0;

@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { moveTo } from '../skills/bubble/scripts/lib/ops/move.js';
+import * as lib from '../skills/bubble/scripts/lib/index.js';
 import { migrateProjectTracks } from '../skills/bubble/scripts/lib/tracks/migrate.js';
 
 const installer = fileURLToPath(new URL('../install.js', import.meta.url));
@@ -63,7 +63,7 @@ test('plain tracks reserve linked IDs and supply both IDs to a transfer', t => {
   const numbered = read('track');
   assert.deepEqual(numbered, { nextId: 11, bubbles: [{ ...bubble, id: 9 }, linked, { ...source.bubbles[2], id: 10 }] });
   assert.deepEqual(read('child'), { ...child, bubbles: [{ ...bubble, id: 15 }], nextId: 16 });
-  assert.deepEqual(moveTo(numbered, 1, read('child'), 'child').transfers, [{ sourceId: 9, targetId: 16 }]);
+  assert.deepEqual(lib.ops.moveTo(numbered, 1, read('child'), 'child').transfers, [{ sourceId: 9, targetId: 16 }]);
   assert.equal(fs.readFileSync(file('track') + '.bak', 'utf8'), JSON.stringify(source));
   assert.equal(fs.readFileSync(path.join(dir, 'current'), 'utf8'), 'child\n');
 });

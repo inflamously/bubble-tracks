@@ -1,8 +1,7 @@
 // CLI language: help text and argument parsing. A leading "bubble" word is optional,
 // and a whole phrase can be passed as one quoted argument: node bubble.js "move 2 to 5".
 import { parseArgs as parseFlags } from 'node:util';
-import { OWNERSHIPS } from '../model.js';
-import { TITLE_GUIDANCE } from '../ops/rename.js';
+import { OWNERSHIPS, TITLE_GUIDANCE } from '../index.js';
 const OPTIONS = {
     ascii: { type: 'boolean' },
     fog: { type: 'boolean' },

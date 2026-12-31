@@ -13,7 +13,7 @@ import {
 } from '../skills/bubble/scripts/lib/extensions/index.js';
 import { checkNamespaces } from '../skills/bubble/scripts/lib/extensions/validate.js';
 import { GitExtension } from '../skills/bubble/scripts/lib/extensions/git/extension.js';
-import { loadTrack, saveTrack, remove, moveTo } from '../skills/bubble/scripts/lib/index.js';
+import * as lib from '../skills/bubble/scripts/lib/index.js';
 
 const gitExtension = new GitExtension();
 const success = { status: ExtensionStatus.Success, reason: 'Recorded' };
@@ -107,7 +107,7 @@ test('invalid namespaces cannot overwrite a saved track', t => {
   const file = trackFile(t, { bubbles: [] });
   const before = fs.readFileSync(file, 'utf8');
 
-  assert.throws(() => saveTrack(file, { bubbles: [], extensions: { 'bad name': {} } }), /Invalid data/);
+  assert.throws(() => lib.saveTrack(file, { bubbles: [], extensions: { 'bad name': {} } }), /Invalid data/);
   assert.equal(fs.readFileSync(file, 'utf8'), before);
 });
 
@@ -115,7 +115,7 @@ test('loading a legacy Git track leaves the file untouched', t => {
   const original = { git: true, bubbles: [{ ...bubble, uuid }] };
   const file = trackFile(t, original);
 
-  loadTrack(file);
+  lib.loadTrack(file);
 
   assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify(original));
 });
@@ -124,7 +124,7 @@ test('the next save moves legacy UUIDs into Git without changing other namespace
   const labels = { sizes: ['A4', null], enabled: true };
   const file = trackFile(t, { git: true, bubbles: [{ ...bubble, uuid }], nextId: 7, extensions: { labels } });
 
-  saveTrack(file, loadTrack(file));
+  lib.saveTrack(file, lib.loadTrack(file));
 
   assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), {
     bubbles: [bubble], nextId: 7, extensions: { labels, git: { bubbles: { 1: { uuid } } } },
@@ -137,7 +137,7 @@ test('assigning missing IDs reserves the IDs of linked bubbles first', t => {
     { ...bubble, fork: 'child.json' },
   ] });
 
-  const track = loadTrack(file);
+  const track = lib.loadTrack(file);
 
   assert.deepEqual(track.bubbles.map(item => item.id), [2, 1]);
   assert.equal(track.extensions.git.bubbles[2].uuid, uuid);
@@ -154,7 +154,7 @@ test('removing a bubble clears its identity without editing the old namespace', 
   const identities = Object.freeze({ 1: Object.freeze({ uuid }) });
   const track = { bubbles: [bubble], extensions: { git: Object.freeze({ bubbles: identities }) } };
 
-  const removed = remove(track, 1);
+  const removed = lib.ops.remove(track, 1);
   const registry = new ExtensionRegistry([gitExtension]);
   let saved;
   registry.onRemove(removed, updated => { saved = updated; });
@@ -167,7 +167,7 @@ test('a transfer leaves unrelated namespaces on their own tracks', () => {
   const source = { bubbles: [bubble], extensions: { git: { bubbles: { 1: { uuid } } }, labels: { size: 'A4' } } };
   const target = { nextId: 5, bubbles: [], extensions: { git: { bubbles: {} }, labels: { size: 'A3' } } };
 
-  const proposal = moveTo(source, 1, target, 'other');
+  const proposal = lib.ops.moveTo(source, 1, target, 'other');
   const registry = new ExtensionRegistry([gitExtension]);
   let saved;
   registry.onMoveTo(proposal, (source, target) => { saved = { source, target }; });
@@ -187,19 +187,19 @@ test('the core refuses an identity indexed by position instead of local ID', () 
 test('standalone loading checks the Git namespace without a registry', t => {
   const file = trackFile(t, { bubbles: [bubble], extensions: { git: { bubbles: {} } } });
 
-  assert.throws(() => loadTrack(file), /identity for bubble ID 1/);
+  assert.throws(() => lib.loadTrack(file), /identity for bubble ID 1/);
 });
 
 test('a saved checkpoint keeps its full commit hash separate from the UUID', t => {
   const file = trackFile(t, { bubbles: [] });
   for (const length of [40, 64]) {
     const identity = { uuid, commit: 'a'.repeat(length) };
-    const track = loadTrack(file);
+    const track = lib.loadTrack(file);
     track.bubbles = [{ ...bubble, state: 'done' }];
     track.extensions = { git: { bubbles: { 1: identity } } };
-    saveTrack(file, track);
+    lib.saveTrack(file, track);
 
-    assert.deepEqual(loadTrack(file).extensions.git.bubbles[1], identity);
+    assert.deepEqual(lib.loadTrack(file).extensions.git.bubbles[1], identity);
   }
 });
 
@@ -207,7 +207,7 @@ test('loading refuses an abbreviated checkpoint hash', t => {
   const git = { bubbles: { 1: { uuid, commit: 'abcd123' } } };
   const file = trackFile(t, { bubbles: [bubble], extensions: { git } });
 
-  assert.throws(() => loadTrack(file), /full Git commit hash for bubble ID 1/);
+  assert.throws(() => lib.loadTrack(file), /full Git commit hash for bubble ID 1/);
 });
 
 test('two bubbles cannot share a stored Git UUID', t => {
@@ -215,7 +215,7 @@ test('two bubbles cannot share a stored Git UUID', t => {
   const git = { bubbles: { 1: { uuid }, 2: { uuid } } };
   const track = { bubbles: [bubble, { ...bubble, id: 2 }], extensions: { git } };
 
-  assert.throws(() => saveTrack(file, track), /Duplicate Git UUID/);
+  assert.throws(() => lib.saveTrack(file, track), /Duplicate Git UUID/);
 });
 
 test('a UUID collision on transfer leaves both tracks unchanged', () => {
@@ -223,7 +223,7 @@ test('a UUID collision on transfer leaves both tracks unchanged', () => {
   const target = structuredClone({ ...source, nextId: 2 });
   const before = structuredClone({ source, target });
 
-  const proposal = moveTo(source, 1, target, 'other');
+  const proposal = lib.ops.moveTo(source, 1, target, 'other');
   const registry = new ExtensionRegistry([gitExtension]);
   assert.throws(() => registry.onMoveTo(proposal, assert.fail), /Duplicate Git UUID/);
   assert.deepEqual({ source, target }, before);

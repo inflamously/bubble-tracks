@@ -4,7 +4,7 @@ Two files in `lib/` hold most of what the bubble commands actually do:
 
 | File | What it is | Touches disk? |
 |---|---|---|
-| `src/lib/ops/` | one function per bubble command (a file per operation, `index.ts` re-exports them); changes a `Track` in memory | no |
+| `src/lib/ops/` | `index.ts` groups operations on tracks in memory under `lib.ops` | no |
 | `src/lib/render/` | turns a `Track` into text: `line.ts` (the one-line track), `list.ts` (the `show` listing), `symbols.ts` (symbols, colors, shortening) | no |
 
 Both are pure in the sense that matters: they never read or write files and never look at other tracks. Loading, saving, the closed-track check and fork syncing all happen around them, in `lib/cli/bubbles.ts` (stop 6).
@@ -13,10 +13,12 @@ Both are pure in the sense that matters: they never read or write files and neve
 
 ### The contract
 
-Most operations follow this pattern.
+Call operations through `lib.ops` from the library entry point. For example, the CLI fills a fog bubble with the human's title.
 
 ```ts
-export function fill(track: Track, addr: Addr, title: string): string
+import * as lib from '../index.js';
+
+const message = lib.ops.fill(track, addr, title);
 ```
 
 - **In:** the loaded track, plus an address (`Addr` = `"3"`, `3` or `undefined`) and arguments.

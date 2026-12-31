@@ -6,9 +6,8 @@ import { checkGitData } from '../extensions/git/validate.js';
 import { verifyTrackBranch } from '../git/branches.js';
 import { commitFiles, planCheckpoint, retainCheckpoint, type Checkpoint } from '../git/checkpoint.js';
 import { git } from '../git/command.js';
+import * as lib from '../index.js';
 import { finishBubble } from '../links/index.js';
-import { activeBubble, type Bubble, type Track } from '../model.js';
-import { done } from '../ops/done.js';
 import * as store from '../store.js';
 import { activeTrack, type LoadedTrack } from '../tracks/active-track.js';
 import { checkpointPath, WorkspaceLock } from './lock.js';
@@ -20,7 +19,7 @@ interface Pending extends Checkpoint {
   before: string;
 }
 
-function identityFor(track: Track, id: number) {
+function identityFor(track: lib.Track, id: number) {
   const data = track.extensions?.git;
   if (!data) {
     throw new Error('A Git checkpoint needs Git enabled on this track');
@@ -70,7 +69,7 @@ function finish(lock: WorkspaceLock, loaded: LoadedTrack, pending: Pending): str
 }
 
 /** The CLI has already validated completion and marked the bubble done in memory. */
-export function saveCheckpoint(lock: WorkspaceLock, loaded: LoadedTrack, bubble: Bubble, files: string[]): string {
+export function saveCheckpoint(lock: WorkspaceLock, loaded: LoadedTrack, bubble: lib.Bubble, files: string[]): string {
   const { name, bubblesDir, file, track, contents } = loaded;
   store.checkVersion(lock, file, contents);
   if (store.currentName(bubblesDir) !== name) {
@@ -130,10 +129,10 @@ export function recoverCheckpoint(dir: string): string | undefined {
   }
   const { identity } = identityFor(track, pending.id);
   if (!identity.commit) {
-    if (activeBubble(track)?.id !== pending.id) {
+    if (lib.activeBubble(track)?.id !== pending.id) {
       throw new Error('The active bubble changed during the checkpoint');
     }
-    done(track);
+    lib.ops.done(track);
   }
   return `Recovered interrupted checkpoint on "${pending.name}"\n${finish(lock, loaded, pending)}`;
 }

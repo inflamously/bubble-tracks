@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'node:url';
-import * as T from '../skills/bubble/scripts/lib/index.js';
+import * as lib from '../skills/bubble/scripts/lib/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -31,7 +31,7 @@ test('fallback.md names every Track and Bubble field', () => {
 
 test('fallback.md names every bubble state, fog mark and old fog type, and none of the old words', () => {
   const states = /type BubbleState = ([^;]+);/.exec(model)[1].match(/'(\w+)'/g).map((s) => s.slice(1, -1));
-  assert.deepStrictEqual(missing([...states, ...T.TYPES, ...T.MARKS]), []); // the old types are data in old files: read by hand
+  assert.deepStrictEqual(missing([...states, ...lib.TYPES, ...lib.MARKS]), []); // the old types are data in old files: read by hand
   assert.deepStrictEqual(OLD_WORDS.filter((word) => !missing([word]).length), []); // they still work, unnamed
 });
 
@@ -46,15 +46,15 @@ test('fallback.md covers every CLI command, by hand or as CLI-only', () => {
 
 test('the skill, fallback and adapters give agents the same title limits as the CLI', () => {
   for (const file of ['skills/bubble/SKILL.md', 'skills/bubble/fallback.md', 'adapters/agents-md.md', 'adapters/gemini/bubble.toml']) {
-    assert.ok(read(file).includes(T.TITLE_GUIDANCE), file);
+    assert.ok(read(file).includes(lib.TITLE_GUIDANCE), file);
   }
 });
 
 test('fallback.md layout matches the store', () => {
-  assert.deepStrictEqual(missing([T.TRACK_DIR + '/', 'current', T.DEFAULT_NAME, 'track.json', '???']), []);
-  const { track } = T.add({ bubbles: [] }, undefined, { fog: true });
+  assert.deepStrictEqual(missing([lib.TRACK_DIR + '/', 'current', lib.DEFAULT_NAME, 'track.json', '???']), []);
+  const { track } = lib.ops.add({ bubbles: [] }, undefined, { fog: true });
   assert.deepStrictEqual(track.bubbles[0], { title: '???', state: 'fog', owner: null, id: 1 });
-  T.setHandoff(track, 'x');
+  lib.ops.setHandoff(track, 'x');
   assert.match(track.handoff.at, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/);
   assert.ok(fallback.includes('`YYYY-MM-DD HH:MM UTC`'));
 });
@@ -64,8 +64,8 @@ test('fallback.md teaches abilities: folders, frontmatter, types, both commands'
   const keys = /interface Ability \{([^}]*)\}/.exec(ability)[1].match(/^\s*(\w+):/gm).map((k) => k.trim().slice(0, -1));
   const frontmatter = keys.filter((k) => !['body', 'file'].includes(k)); // read from the file, not written in it
   assert.deepStrictEqual(frontmatter, ['name', 'description', 'type']);
-  const dirs = [`${T.TRACK_DIR}/${T.ABILITY_DIR}/`, `~/${T.TRACK_DIR}/${T.ABILITY_DIR}/`];
-  assert.deepStrictEqual(missing([...dirs, ...frontmatter, ...T.ABILITY_TYPES, '---', 'abilities', 'bubble:<name>', '/bubble:<name>']), []);
+  const dirs = [`${lib.TRACK_DIR}/${lib.ABILITY_DIR}/`, `~/${lib.TRACK_DIR}/${lib.ABILITY_DIR}/`];
+  assert.deepStrictEqual(missing([...dirs, ...frontmatter, ...lib.ABILITY_TYPES, '---', 'abilities', 'bubble:<name>', '/bubble:<name>']), []);
 });
 
 test('fallback.md example is a valid track', () => {
@@ -77,7 +77,7 @@ test('fallback.md example is a valid track', () => {
   assert.strictEqual(new Set(ids).size, ids.length, 'duplicate ids');
   assert.ok(ids.every((id) => id < track.nextId), 'nextId must be above every id');
   for (const b of track.bubbles) assert.ok(['todo', 'fog', 'done'].includes(b.state), `stored state "${b.state}"`);
-  assert.strictEqual(T.render(track, { ascii: false }), 'Fix generation   S ●──❓──○ F   Reproduce the bug ‹ ❓ needs you › Patch the generator');
+  assert.strictEqual(lib.render(track, { ascii: false }), 'Fix generation   S ●──❓──○ F   Reproduce the bug ‹ ❓ needs you › Patch the generator');
 });
 
 test('the skill and both adapters point to fallback.md', () => {
@@ -88,16 +88,16 @@ test('the skill and both adapters point to fallback.md', () => {
 
 test('fallback.md teaches the owners as the store writes and reads them', () => {
   const field = fallback.split('\n').find((line) => line.startsWith('- `owner`:'));
-  for (const owner of T.OWNERS) assert.ok(field.includes('`' + owner + '`'), owner);
+  for (const owner of lib.OWNERS) assert.ok(field.includes('`' + owner + '`'), owner);
 
   const started = (ownership) => {
     const track = { ...(ownership && { ownership }), bubbles: [] };
-    return T.add(track, 'Check counts').bubble.owner;
+    return lib.ops.add(track, 'Check counts').bubble.owner;
   };
   assert.deepStrictEqual([started('user'), started(undefined), started('hybrid')], ['user', 'agent', null]);
   assert.match(field, /`user` on a `user` track, `agent` on a track with no `ownership`, and `null` on a `hybrid` track/);
 
-  const readOld = (ownership, state) => T.readOldFields({ ownership, bubbles: [{ title: 'Check counts', state }] }).bubbles[0].owner;
+  const readOld = (ownership, state) => lib.readOldFields({ ownership, bubbles: [{ title: 'Check counts', state }] }).bubbles[0].owner;
   assert.deepStrictEqual([readOld('user', 'fog'), readOld('user', 'todo'), readOld('hybrid', 'todo')], [null, 'user', 'agent']);
   assert.match(field, /a fog has no owner, a planned bubble on a `user` track is the human's, and any other is yours/);
 });
@@ -132,6 +132,6 @@ test('SKILL.md, README and the AGENTS.md adapter teach abilities; the README exa
   }
   const example = /```markdown\n(---[\s\S]*?)```/.exec(read('README.md'));
   assert.ok(example, 'no ability example in README.md');
-  const ability = T.parseAbility(example[1], 'ready.md');
+  const ability = lib.parseAbility(example[1], 'ready.md');
   assert.deepStrictEqual([ability.name, ability.type], ['ready', 'bubble']);
 });

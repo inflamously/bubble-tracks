@@ -180,6 +180,9 @@ describe('e2e: a development track from sketch to close', () => {
     step(['guard', 'drop', '2'], /dropped guard 2: -v stays verbose/);
     step(['guard', 'drop', '--all'], /dropping all 1 guard — confirm with the human, then re-run with --force\n {4}1 {2}no new runtime deps/, 1);
     step(['guard', '1', 'no new deps'], /guard 1: "no new runtime deps" → "no new deps"/);
+    step(['guard', 'drop', '--all', '--force'], /dropped 1 guard/);
+    step(['guard', 'show'], /no guards — add one: guard <text>/);
+    step(['guard', 'no new deps'], /guard 1: no new deps/);
     step(['guard', 'show'], /^¦ guards \(before you act\):\n {4}1 {2}no new deps$/);
     it('show prints the goal but not the guards', () => {
       const r = spawnSync(process.execPath, [CLI, '--dir', dir, 'show'], { encoding: 'utf8' });

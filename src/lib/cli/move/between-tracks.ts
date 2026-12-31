@@ -31,7 +31,7 @@ export function moveBetweenTracks({dir, source, before, spec, targetName, force,
         throw closedError(source.name);
     }
 
-    const result = lib.moveTo(source.track, spec, target.track, target.name, source.name);
+    const result = lib.ops.moveTo(source.track, spec, target.track, target.name, source.name);
     registry.onMoveTo(result, (nextSource, nextTarget, results) => {
         // A malformed target can fail to render. Check it before writing either file.
         const targetLine = lib.render(nextTarget, renderOpts);

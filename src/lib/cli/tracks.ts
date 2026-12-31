@@ -33,7 +33,7 @@ function refuseNearMiss(bubblesDir: string, name: string): void {
 /** switch --ownership on an existing track: set the mode and save it. A closed track refuses, before anything is written. */
 function switchOwnership(lock: WorkspaceLock, file: string, name: string, track: lib.Track, mode: string): string {
   if (track.closed) throw new Error(`track "${name}" is closed (read-only) — its ownership stays ${lib.ownershipOf(track)}`);
-  const msg = lib.setOwnership(track, mode);
+  const msg = lib.ops.setOwnership(track, mode);
   store.saveLockedTrack(lock, file, track);
   return msg;
 }
@@ -47,13 +47,13 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
     const file = store.trackPath(bubblesDir, name);
     const track: lib.Track = { title: title || name, bubbles: [] };
     const owned = opts.ownership !== undefined;
-    if (owned) lib.setOwnership(track, opts.ownership!); // a bad mode throws here, so it creates nothing
+    if (owned) lib.ops.setOwnership(track, opts.ownership!); // a bad mode throws here, so it creates nothing
     if (opts.draft) track.draft = true;
     using lock = WorkspaceLock.acquire(bubblesDir);
     store.saveLockedTrack(lock, file, track);
     store.setCurrent(bubblesDir, name);
     console.log(`created ${track.draft ? 'draft' : 'track'} "${name}" (${file})`);
-    if (owned) console.log(lib.describeOwnership(track));
+    if (owned) console.log(lib.ops.describeOwnership(track));
     console.log('');
     printTrack(file, track, { ...renderOpts, starting: true });
     return 0;
@@ -153,7 +153,7 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
       if (fs.existsSync(childFile)) throw new Error(`track "${name}" already exists — pick another name`);
       // References are relative paths with forward slashes, so tracks survive a moved checkout and other OSes.
       const rel = (from: string, to: string) => path.relative(path.dirname(from), to).split(path.sep).join('/');
-      const bubble = (cmd === 'fork' ? lib.markFork : lib.markDiverge)(found.track, addr, rel(found.file, childFile));
+      const bubble = (cmd === 'fork' ? lib.ops.markFork : lib.ops.markDiverge)(found.track, addr, rel(found.file, childFile));
       const link: lib.Link = { track: rel(childFile, found.file), bubble: bubble.id, title: bubble.title };
       const child: lib.Track = { title: title || bubble.title, [cmd === 'fork' ? 'parent' : 'origin']: link, bubbles: [] };
       const branch = cmd === 'fork' ? verifyTrackBranch(found.file, found.track) : undefined;
