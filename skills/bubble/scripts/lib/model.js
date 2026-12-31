@@ -1,4 +1,5 @@
 // The bubble model: fog types and marks, ownership, which bubble is active, and how addresses resolve to bubbles.
+export { ensureId, readOldFields, withBubbleIds } from './ops/model.js';
 export const TYPES = ['known-known', 'known-unknown', 'unknown-known', 'unknown-unknown'];
 const TYPE_ALIASES = { kk: 'known-known', ku: 'known-unknown', uk: 'unknown-known', uu: 'unknown-unknown' };
 /** What a fog waits for: the agent predicts the bubble, or the agent researches it. The human's other two replies store no mark. */
@@ -33,31 +34,6 @@ export function normalizeMark(word) {
     if (!TYPES.includes(type))
         throw new Error(`unknown fog mark "${word}" (use: ${MARKS.join(', ')})`);
     return MARK_OF_TYPE[type];
-}
-/** An old file calls a bubble's fogtype `type`: move it over, in the same place, so the rest of the code reads one name. */
-function readOldFogtype(bubble) {
-    if (!('type' in bubble))
-        return bubble;
-    const fields = Object.entries(bubble).filter(([field]) => field !== 'fogtype');
-    return Object.fromEntries(fields.map(([field, value]) => [field === 'type' ? 'fogtype' : field, value]));
-}
-/** An old file names an owner only on the human's bubbles of a hybrid track. Without one, a user track's bubble is the human's and any other is the agent's. */
-function readOldOwner(track, bubble) {
-    if (bubble.owner !== undefined)
-        return bubble;
-    if (bubble.state === 'fog')
-        return { ...bubble, owner: null };
-    return { ...bubble, owner: track.ownership === 'user' ? 'user' : 'agent' };
-}
-/** Bring a track from an old file up to the fields the code reads. The file itself changes only when the track is saved. */
-export function readOldFields(track) {
-    const bubbles = track.bubbles.map((bubble) => {
-        if (!bubble || typeof bubble !== 'object') {
-            return bubble;
-        }
-        return readOldOwner(track, readOldFogtype(bubble));
-    });
-    return { ...track, bubbles };
 }
 /** What a fog waits for: its mark, or the mark an old file's fogtype stands for. */
 export function markOf(bubble) {
@@ -94,37 +70,6 @@ export function isPairBubble(track, bubble) {
 export function waitsForOwner(track, bubble) {
     const planned = bubble.state !== 'fog' && bubble.state !== 'done';
     return isTrackHybrid(track) && planned && bubble.owner === null;
-}
-/** Older tracks may have IDs only on linked bubbles. Reserve those before filling any gaps. */
-function nextBubbleId(track) {
-    let nextId = track.nextId || 1;
-    for (const bubble of track.bubbles) {
-        if (bubble.id !== undefined && bubble.id >= nextId) {
-            nextId = bubble.id + 1;
-        }
-    }
-    return nextId;
-}
-/** Return a copy with missing IDs assigned above all existing IDs. */
-export function withBubbleIds(track) {
-    let nextId = nextBubbleId(track);
-    const bubbles = track.bubbles.map(bubble => {
-        if (bubble.id !== undefined) {
-            return { ...bubble, id: bubble.id };
-        }
-        const id = nextId;
-        nextId += 1;
-        return { ...bubble, id };
-    });
-    return { ...track, bubbles, nextId };
-}
-/** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */
-export function ensureId(track, b) {
-    if (b.id === undefined) {
-        b.id = track.nextId || nextBubbleId(track);
-        track.nextId = b.id + 1;
-    }
-    return b.id;
 }
 /** Index of the active bubble: the first one that isn't done. -1 = everything done. */
 export function activeIndex(track) {
