@@ -143,6 +143,33 @@ for (const file of INSTRUCTIONS) {
   });
 }
 
+test('the preview fits 80 columns, counts the remaining bubbles and separates steps from choices', () => {
+  const skill = fs.readFileSync(path.join(ROOT, 'skills/bubble/SKILL.md'), 'utf8');
+  const preview = skill.match(/```text\n(╭─ Preview [\s\S]*?)\n```/);
+  assert.ok(preview, 'missing Preview example');
+  const [overview, scope, steps, criteria] = preview[1].split('\n\n');
+  for (const line of preview[1].split('\n')) {
+    if (line) assert.equal(line.length, 80, line);
+  }
+  const diagram = overview.match(/S (\S+) F/);
+  assert.ok(diagram, 'missing track diagram');
+  const bubbles = diagram[1].split('──');
+  const position = bubbles.indexOf('◈') + 1;
+  assert.ok(position, 'missing active pair');
+  const remaining = bubbles.slice(position).filter(symbol => !['●', '◆'].includes(symbol));
+  assert.ok(overview.includes(`Bubble ${position} of ${bubbles.length} · ${remaining.length} more after this`));
+  assert.match(overview, /Ownership +Human \+ Agent/);
+  assert.match(overview, /Checkpoint +\S/);
+  assert.match(scope, /^╭─ Scope /);
+  assert.match(steps, /^╭─ Progressive implementation /);
+  const labels = [...steps.matchAll(/^│ +(\S+)/gm)].map(match => match[1]);
+  assert.deepEqual(labels, ['I.', 'II.', 'III.']);
+  assert.match(criteria, /^╭─ Acceptance criteria /);
+  assert.match(criteria, /│ □ /);
+  assert.doesNotMatch(preview[1], /│ +\d+\./);
+  assert.match(skill.slice(preview.index + preview[0].length), /How should the work be divided\?[\s\S]*?1\. \*\*Shared\*\*/);
+});
+
 test('agent to human to agent: each done advances once, and the gate follows the active owner', (t) => {
   const { run, track, gate } = project(t, 'ownership-handoff');
   run('add', 'Share comparison');

@@ -1,6 +1,6 @@
 ---
 name: bubble
-description: bubble-tracks — iterative, fog-of-war planning on a linear track of task bubbles (S ○──○──❓──○ F) stored in .bubble-tracks/ (one .json per track, switchable). Use when the user runs /bubble or $bubble (e.g. /bubble switch <track> to resume), applies an ability with bubble:<name> or /bubble:<name>, asks to plan/sketch a task, asks about current progress ("where are we", "where did we leave off", "what's next"), marks something done, or when an edit is blocked because the active bubble is fog/unplanned.
+description: bubble-tracks — iterative, fog-of-war planning on a linear track of task bubbles (S ○──○──❓──○ F) stored in .bubble-tracks/ (one .json per track, switchable). Use when the user runs /bubble or $bubble (e.g. /bubble switch notes to resume), applies an ability (e.g. bubble:check or /bubble:check), asks to plan/sketch a task or preview a bubble, asks about current progress ("where are we", "where did we leave off", "what's next"), marks something done, or when an edit is blocked because the active bubble is fog/unplanned.
 ---
 
 # bubble-tracks
@@ -229,6 +229,7 @@ On a Hybrid track use **Human-led work** and **Human-led review** for every owne
    - **Introduce the bubble.** When a planned bubble becomes active or you resume it, give the three lines in step 7 once. Do this before asking who will do the work or suggesting a solution. Honor a pause.
    - **Guards come before acting**, not as a check at `done`. Before you implement a bubble or take any other action, read them (`guard show`, or the list `switch` printed) and keep to them. If a step would break a guard or cross the boundary, stop, name which one, and wait for the human.
    - **Look before you edit.** Inspect what the bubble will change and note how it stands now. At the review you can then tell your changes from what was already there.
+   - **Preview the active bubble** when planning its implementation with the human. Use the [Preview](#preview) format below. Keep status answers, single hints and reviews in their own formats.
    - **Read parts, not whole files.** Search first, then read only the part the work needs. Never print several whole files in one command. If that part misses what you need, read the whole file instead of guessing at more parts.
    - **Stop before a costly guess.** When the bubble leaves a choice open and a wrong guess is costly to undo, don't guess: stop before the edit and ask. Three signs mark such a choice: a new dependency, a change to stored data, new behaviour on failure. They are signs, not the whole list: a change to what other callers or readers rely on counts too.
      - **Name the concrete thing:** which package, which field in which file, which failure case. Then say what the simpler way looks like here and what it gives up, give numbered options, and wait. If your stop would fit any other case too, it is too vague. For example:
@@ -442,11 +443,58 @@ Accept a number or clear words without reconfirming. “I'll do this myself” s
 If the human still feels lost, widen the view by one level before giving a stronger hint.
 Point out where responsibilities overlap and leave the design choice open.
 
-**Dividing work in Hybrid.** Offer a split only when useful and still undecided. Adapt the shared option to the actual tasks.
+#### Preview
 
-1. **Shared** — The human drafts the report. The agent checks the figures.
+Once the outcome and owner are known, show the next checkable result before dividing work.
+Use the human's approach. A preview grants no permission to edit, expand scope or delegate.
+On resume, pick up the pending decision. Repeat the preview only on request or when the plan changes.
+
+Use one fenced text block with four Unicode cards. Aim for 80 columns including borders,
+up to 120 when space allows. Wrap long lines inside the cards. On narrow displays keep
+the counts visible even if the track diagram won't fit.
+
+- **Preview** — Use the active title and the track from `show`. Give the position, total and number of unfinished bubbles after this one, including fog. Name the owner (Human, Agent or Human + Agent) and the first result the human can check.
+- **Scope** — List the exact files or work areas and what changes in each. Label proposed scope clearly. Explain any expansion and wait for approval before working outside the agreed scope.
+- **Progressive implementation** — Use Roman numerals (I, II, III, IV, …) for the steps in order. Stop the list at the checkpoint.
+- **Acceptance criteria** — Use unchecked boxes for observable results. Preserve the human's criteria and distinguish proposed additions. Keep the full hint history available on request.
+
+Example for a pair. Substitute the current track's facts and adapt the steps to the work.
+
+```text
+╭─ Preview · Filter open tasks ────────────────────────────────────────────────╮
+│ S ●──◈──○──○──○ F                          Bubble 2 of 5 · 3 more after this │
+│                                                                              │
+│ Ownership    Human + Agent                                                   │
+│ Checkpoint   Check one list with both open and completed tasks.              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Scope ──────────────────────────────────────────────────────────────────────╮
+│ src/tasks.ts           Filter the list.                                      │
+│ test/tasks.test.ts     Check the result.                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Progressive implementation ─────────────────────────────────────────────────╮
+│   I. Write a sample list with two open tasks and one completed task.         │
+│  II. Filter the list for open tasks.                                         │
+│ III. Check the result and the original list.                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Acceptance criteria ────────────────────────────────────────────────────────╮
+│ □ Only the two open tasks appear, in their original order.                   │
+│ □ The original list still contains all three tasks.                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+```
+
+#### Dividing work in Hybrid
+
+Offer a split only when useful and still undecided. Adapt the shared option to the actual tasks.
+In that case, ask **How should the work be divided?** after the cards. Name **Human** and **Agent** explicitly throughout.
+Reserve Arabic list numbers for selectable answers. A reply of `2` selects the second choice, never step II.
+
+1. **Shared** — The human writes the sample list. The agent implements the filter.
 2. **Agent implements** — The human reviews.
 3. **Human implements** — The agent reviews.
+4. **Other** — The human describes a different split.
 
 The split applies only to the work under discussion. Here 3 means the human implements. The human always decides whether to accept the result.
 
