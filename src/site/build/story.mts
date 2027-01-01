@@ -1,5 +1,8 @@
 import type { Scene } from '../terminal/story.mjs';
 
+const SCENE_HEADING_REGEX = /^## (?:\d+\.\s*)?(?<title>.+)$/;
+const DIALOGUE_REGEX = /^> (?<who>\w+): (?<text>.+)$/;
+
 /**
  * Parse the demo script into scenes for playback.
  *
@@ -30,14 +33,16 @@ export function parseStory(md: string): Scene[] {
       if (line.trim() && scene) scene.steps.push({ kind: 'run', line: line.trim() });
       continue;
     }
-    const heading = /^## (?:\d+\.\s*)?(.+)$/.exec(line);
-    const say = /^> (\w+): (.+)$/.exec(line);
-    if (heading) {
+    const title = SCENE_HEADING_REGEX.exec(line)?.groups?.title;
+    if (title) {
       endParagraph();
-      scenes.push({ title: heading[1], notes: [], steps: [] });
-    } else if (say) {
+      scenes.push({ title, notes: [], steps: [] });
+      continue;
+    }
+    const say = DIALOGUE_REGEX.exec(line)?.groups;
+    if (say) {
       endParagraph();
-      scene?.steps.push({ kind: 'say', who: say[1], text: unquote(say[2]) });
+      scene?.steps.push({ kind: 'say', who: say.who, text: unquote(say.text) });
     } else if (!line.trim() || line.startsWith('#')) endParagraph();
     else paragraph.push(line.trim());
   }

@@ -1,6 +1,7 @@
 // Which files a pre-tool call is about to edit, and whether one is part of the plan itself.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+const PATCH_PATH_REGEX = /^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (?<file>.+)$/gm;
 /**
  * Collect file targets from direct tool fields and patch headers, including move destinations.
  *
@@ -22,8 +23,8 @@ export function extractTargetPaths(input, root) {
         const val = Array.isArray(raw) ? raw.join('\n') : raw;
         if (typeof val !== 'string')
             continue;
-        const re = /^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/gm;
-        for (const [, file] of val.matchAll(re)) {
+        for (const match of val.matchAll(PATCH_PATH_REGEX)) {
+            const file = match.groups?.file;
             if (file)
                 found.push(file.trim());
         }

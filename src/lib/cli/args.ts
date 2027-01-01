@@ -4,6 +4,7 @@
 import { parseArgs as parseFlags } from 'node:util';
 import { OWNERSHIPS, TITLE_GUIDANCE, type RenderOpts } from '../index.js';
 import type { ExtensionRegistry } from '../extensions/index.js';
+import { BUBBLE_ADDRESS_REGEX, BUBBLE_RANGE_REGEX } from '../positions.js';
 
 export type CliOpts = ReturnType<typeof flags>['values'];
 
@@ -14,6 +15,8 @@ export interface Ctx {
   renderOpts: RenderOpts;
   registry: ExtensionRegistry;
 }
+
+const OPTION_NAME_REGEX = /'(?<name>-[^' ]+)/;
 
 const OPTIONS = {
   ascii: { type: 'boolean' },
@@ -151,7 +154,7 @@ export const HELP = `bubble-tracks — the bubble language
 
 /** Node's parse errors are long and speak its own syntax; say them in the bubble language. */
 function flagError(err: Error & { code?: string }): Error {
-  const name = /'(-[^' ]+)/.exec(err.message)?.[1];
+  const name = OPTION_NAME_REGEX.exec(err.message)?.groups?.name;
   if (err.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') return new Error(`unknown option "${name}" — try: help (text starting with - goes after --)`);
   if (err.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') return new Error(NEEDS[name ?? ''] ?? `${name} needs a value`);
   return err;
@@ -204,9 +207,9 @@ export function parseArgs(argv: string[]): { cmd: string | undefined; args: stri
 }
 
 /** Check for a digits-only token. `resolveBubble` in the model checks positions against the track. */
-export const isAddr = (s: unknown): s is string => typeof s === 'string' && /^\d+$/.test(s);
+export const isAddr = (s: unknown): s is string => typeof s === 'string' && BUBBLE_ADDRESS_REGEX.test(s);
 /** Recognize the syntax `N` or `N:M`. The model checks order and bounds. */
-export const isRange = (s: unknown): s is string => typeof s === 'string' && /^\d+(:\d+)?$/.test(s);
+export const isRange = (s: unknown): s is string => typeof s === 'string' && BUBBLE_RANGE_REGEX.test(s);
 
 /**
  * Consume one required bubble address, leaving the rest of the command for its operation.

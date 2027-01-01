@@ -1,10 +1,10 @@
 // The human's notes on a bubble: three hints at most, each one added, overwritten or dropped on its own.
 
 import {resolveBubble, type Addr, type Bubble, type Track} from '../model.js';
+import {DROP_POSITION_REGEX} from '../positions.js';
 
 const MAX_HINTS = 3;
-const HINT_REGEX = /^(?<position>\d+)(?:\s+(?<text>.+))?$/s
-const DROP_HINT_REGEX = /^(\d+) -$/
+const HINT_REGEX = /^(?<position>\d+)(?:\s+(?<text>.+))?$/s;
 
 /** The bubble's hints, checked to hold hint `position` (1-based). */
 function hintsWith(bubble: Bubble, position: number): string[] {
@@ -83,14 +83,14 @@ export function hint(track: Track, addr: Addr, words: string, {force = false}: {
         return dropAllHints(bubble, force);
     }
 
-    const drop = DROP_HINT_REGEX.exec(words);
-    if (drop) {
-        return dropHint(bubble, Number(drop[1]), force);
+    const dropPosition = DROP_POSITION_REGEX.exec(words)?.groups?.position;
+    if (dropPosition !== undefined) {
+        return dropHint(bubble, Number(dropPosition), force);
     }
 
     const match = HINT_REGEX.exec(words);
     const position = match?.groups?.position;
-    const text = match?.groups?.text
+    const text = match?.groups?.text;
 
     return match ? overwriteHint(bubble, Number(position), text, force) : addHint(bubble, words);
 }

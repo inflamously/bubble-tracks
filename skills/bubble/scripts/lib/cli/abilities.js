@@ -5,7 +5,7 @@ import * as lib from '../index.js';
 import * as store from '../store.js';
 import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
-const INVOKE_RE = /^\/?bubble:(.*)$/;
+const ABILITY_COMMAND_REGEX = /^\/?bubble:(?<name>.*)$/;
 /** The footer: what "run once" means, for whichever agent reads the output. */
 const ONE_OFF = (type) => `↺ one-off — run the workflow above once on this ${type}, then report back to the human. ` +
     'Change the track only through the CLI, and never fill fog yourself. Nothing stays attached: ' +
@@ -69,12 +69,12 @@ export function runAbilityCommand(cmd, args, ctx) {
     const { dir } = ctx;
     if (cmd === 'abilities')
         return printAbilities(dir);
-    const m = INVOKE_RE.exec(cmd);
-    if (!m)
+    const name = ABILITY_COMMAND_REGEX.exec(cmd)?.groups?.name;
+    if (name === undefined)
         return undefined;
-    if (!m[1])
+    if (!name)
         throw new Error('usage: bubble:<ability> [text]');
-    const ability = lib.findAbility(dir, m[1]);
+    const ability = lib.findAbility(dir, name);
     const context = loadContext(ability, dir);
     console.log(`ability "${ability.name}" (type: ${ability.type}) — run this workflow once, on the active ${ability.type}`);
     if (ability.description)

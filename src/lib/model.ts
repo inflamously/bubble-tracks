@@ -2,6 +2,7 @@
 
 import type { ExtensionNamespaces } from './extensions/extensions.types.js';
 import type { TrackHint } from './ops/model.js';
+import { BUBBLE_RANGE_REGEX } from './positions.js';
 
 export { ensureId, readOldFields, withBubbleIds, type TrackHint } from './ops/model.js';
 
@@ -231,10 +232,10 @@ export function resolve(track: Track, addr?: string | number | null): number {
  * @throws If the range is missing, reversed, malformed or outside the track.
  */
 export function resolveRange(track: Track, spec: string | number | undefined): [number, number] {
-  const m = /^(\d+)(?::(\d+))?$/.exec(String(spec || ''));
-  if (!m) throw new Error(`bad bubble range "${spec}" (use N or N:M)`);
-  const from = Number(m[1]);
-  const to = m[2] === undefined ? from : Number(m[2]);
+  const range = BUBBLE_RANGE_REGEX.exec(String(spec || ''))?.groups;
+  if (!range) throw new Error(`bad bubble range "${spec}" (use N or N:M)`);
+  const from = Number(range.from);
+  const to = Number(range.to ?? range.from);
   if (from < 1 || to < from) throw new Error(`bad bubble range "${spec}"`);
   if (!track.bubbles[to - 1]) throw new Error(`no bubble at "${to}"`);
   return [from - 1, to - 1];

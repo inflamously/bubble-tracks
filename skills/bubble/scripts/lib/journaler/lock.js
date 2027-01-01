@@ -2,7 +2,7 @@
 var _a;
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-const CLAIM = /^transfer\.(\d+)\.\d+\.lock$/;
+const CLAIM_REGEX = /^transfer\.(?<pid>\d+)\.\d+\.lock$/;
 const WAIT_MS = 1_000;
 const RETRY_MS = 20;
 // esbuild uses this fallback in browsers without native explicit resource management.
@@ -38,11 +38,11 @@ export class WorkspaceLock {
         const privateDir = path.dirname(claim);
         const ownName = path.basename(claim);
         for (const entry of fs.readdirSync(privateDir)) {
-            const match = CLAIM.exec(entry);
-            if (!match || entry === ownName) {
+            const pid = CLAIM_REGEX.exec(entry)?.groups?.pid;
+            if (pid === undefined || entry === ownName) {
                 continue;
             }
-            if (_a.#isRunning(Number(match[1]))) {
+            if (_a.#isRunning(Number(pid))) {
                 return true;
             }
             try {

@@ -2,6 +2,8 @@
 // and a whole phrase can be passed as one quoted argument: node bubble.js "move 2 to 5".
 import { parseArgs as parseFlags } from 'node:util';
 import { OWNERSHIPS, TITLE_GUIDANCE } from '../index.js';
+import { BUBBLE_ADDRESS_REGEX, BUBBLE_RANGE_REGEX } from '../positions.js';
+const OPTION_NAME_REGEX = /'(?<name>-[^' ]+)/;
 const OPTIONS = {
     ascii: { type: 'boolean' },
     fog: { type: 'boolean' },
@@ -134,7 +136,7 @@ export const HELP = `bubble-tracks — the bubble language
   Exit codes: 0 ok, 1 error, 3 (show only) active bubble is fog — needs the human`;
 /** Node's parse errors are long and speak its own syntax; say them in the bubble language. */
 function flagError(err) {
-    const name = /'(-[^' ]+)/.exec(err.message)?.[1];
+    const name = OPTION_NAME_REGEX.exec(err.message)?.groups?.name;
     if (err.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION')
         return new Error(`unknown option "${name}" — try: help (text starting with - goes after --)`);
     if (err.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE')
@@ -190,9 +192,9 @@ export function parseArgs(argv) {
     return { cmd: pos[0], args: pos.slice(1), opts };
 }
 /** Check for a digits-only token. `resolveBubble` in the model checks positions against the track. */
-export const isAddr = (s) => typeof s === 'string' && /^\d+$/.test(s);
+export const isAddr = (s) => typeof s === 'string' && BUBBLE_ADDRESS_REGEX.test(s);
 /** Recognize the syntax `N` or `N:M`. The model checks order and bounds. */
-export const isRange = (s) => typeof s === 'string' && /^\d+(:\d+)?$/.test(s);
+export const isRange = (s) => typeof s === 'string' && BUBBLE_RANGE_REGEX.test(s);
 /**
  * Consume one required bubble address, leaving the rest of the command for its operation.
  *

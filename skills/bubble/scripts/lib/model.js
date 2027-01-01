@@ -1,4 +1,5 @@
 // The bubble model: fog types and marks, ownership, which bubble is active, and how addresses resolve to bubbles.
+import { BUBBLE_RANGE_REGEX } from './positions.js';
 export { ensureId, readOldFields, withBubbleIds } from './ops/model.js';
 export const TYPES = ['known-known', 'known-unknown', 'unknown-known', 'unknown-unknown'];
 const TYPE_ALIASES = { kk: 'known-known', ku: 'known-unknown', uk: 'unknown-known', uu: 'unknown-unknown' };
@@ -145,11 +146,11 @@ export function resolve(track, addr) {
  * @throws If the range is missing, reversed, malformed or outside the track.
  */
 export function resolveRange(track, spec) {
-    const m = /^(\d+)(?::(\d+))?$/.exec(String(spec || ''));
-    if (!m)
+    const range = BUBBLE_RANGE_REGEX.exec(String(spec || ''))?.groups;
+    if (!range)
         throw new Error(`bad bubble range "${spec}" (use N or N:M)`);
-    const from = Number(m[1]);
-    const to = m[2] === undefined ? from : Number(m[2]);
+    const from = Number(range.from);
+    const to = Number(range.to ?? range.from);
     if (from < 1 || to < from)
         throw new Error(`bad bubble range "${spec}"`);
     if (!track.bubbles[to - 1])

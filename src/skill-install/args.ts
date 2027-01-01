@@ -26,6 +26,8 @@ export const HELP = `bubble-tracks installer
 
 const isAgent = (a: string): a is Agent => (AGENTS as readonly string[]).includes(a);
 
+const OPTION_NAME_REGEX = /'(?<name>-[^' ]+)/;
+
 const OPTIONS = {
   project: { type: 'string' },
   user: { type: 'boolean' },
@@ -36,7 +38,7 @@ const OPTIONS = {
 
 /** Node's parse errors are long and speak its own syntax; keep the installer's short ones. */
 function flagError(err: Error & { code?: string }): Error {
-  const name = /'(-[^' ]+)/.exec(err.message)?.[1];
+  const name = OPTION_NAME_REGEX.exec(err.message)?.groups?.name;
   if (err.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') return new Error(`unknown argument "${name}"`);
   if (err.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') return new Error(`${name} needs a value`);
   return err;

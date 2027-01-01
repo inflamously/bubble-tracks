@@ -8,7 +8,7 @@ import type { Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
 
-const INVOKE_RE = /^\/?bubble:(.*)$/;
+const ABILITY_COMMAND_REGEX = /^\/?bubble:(?<name>.*)$/;
 
 /** The footer: what "run once" means, for whichever agent reads the output. */
 const ONE_OFF = (type: lib.AbilityType) =>
@@ -76,10 +76,10 @@ function printContext({ found, index, bubble: b }: ReturnType<typeof loadContext
 export function runAbilityCommand(cmd: string, args: string[], ctx: Ctx): number | undefined {
   const { dir } = ctx;
   if (cmd === 'abilities') return printAbilities(dir);
-  const m = INVOKE_RE.exec(cmd);
-  if (!m) return undefined;
-  if (!m[1]) throw new Error('usage: bubble:<ability> [text]');
-  const ability = lib.findAbility(dir, m[1]);
+  const name = ABILITY_COMMAND_REGEX.exec(cmd)?.groups?.name;
+  if (name === undefined) return undefined;
+  if (!name) throw new Error('usage: bubble:<ability> [text]');
+  const ability = lib.findAbility(dir, name);
   const context = loadContext(ability, dir);
   console.log(`ability "${ability.name}" (type: ${ability.type}) — run this workflow once, on the active ${ability.type}`);
   if (ability.description) console.log(ability.description);

@@ -1,5 +1,6 @@
 // What research found for a bubble: guides or tips with their source, noted while running the research workflow.
 import { resolveBubble } from '../model.js';
+import { DROP_POSITION_REGEX } from '../positions.js';
 /**
  * Append or remove research findings on one bubble.
  *
@@ -19,9 +20,9 @@ export function finding(track, addr, text) {
             return `no findings on "${b.title}" to drop`;
         return `dropped ${findings.length} finding${findings.length === 1 ? '' : 's'} on "${b.title}"`;
     }
-    const drop = /^(\d+) -$/.exec(text);
-    if (drop) {
-        const n = Number(drop[1]);
+    const dropPosition = DROP_POSITION_REGEX.exec(text)?.groups?.position;
+    if (dropPosition !== undefined) {
+        const n = Number(dropPosition);
         if (!findings[n - 1])
             throw new Error(`no finding ${n} on "${b.title}"`);
         const [old] = findings.splice(n - 1, 1);

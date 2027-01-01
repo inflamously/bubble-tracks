@@ -68,6 +68,13 @@ describe('hint: add, overwrite and drop', () => {
     assert.deepStrictEqual(t.bubbles[0].hints, [quotedCommas]);
   });
 
+  it('keeps multiline replacement text together in the selected hint', () => {
+    const t = trackWithHints(splitOnCommas, skipBlankRows);
+    const replacement = `${quotedCommas}\nKeep line breaks inside quotes`;
+    lib.ops.hint(t, '1', `1 ${replacement}`, { force: true });
+    assert.deepStrictEqual(t.bubbles[0].hints, [replacement, skipBlankRows]);
+  });
+
   it('treats a leading number as a hint position and rejects a missing target', () => {
     const t = trackWithHints(quotedCommas);
     assert.throws(

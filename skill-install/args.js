@@ -11,6 +11,7 @@ export const HELP = `bubble-tracks installer
   --apply-statusline  enable the footer in the Claude or Codex user settings
   --dry-run           print what would change, write nothing`;
 const isAgent = (a) => AGENTS.includes(a);
+const OPTION_NAME_REGEX = /'(?<name>-[^' ]+)/;
 const OPTIONS = {
     project: { type: 'string' },
     user: { type: 'boolean' },
@@ -20,7 +21,7 @@ const OPTIONS = {
 };
 /** Node's parse errors are long and speak its own syntax; keep the installer's short ones. */
 function flagError(err) {
-    const name = /'(-[^' ]+)/.exec(err.message)?.[1];
+    const name = OPTION_NAME_REGEX.exec(err.message)?.groups?.name;
     if (err.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION')
         return new Error(`unknown argument "${name}"`);
     if (err.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE')
