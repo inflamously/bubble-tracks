@@ -4,7 +4,7 @@ import { saveTransfer } from '../../journaler/transfer.js';
 import { closedError, namedTrack } from '../../tracks/active-track.js';
 import { printMessage, printTrack, printTrackLine } from '../print.js';
 import { ExtensionMessageService } from "../../extensions/message-service.js";
-import { MessageService } from "../../message-protocol/index.js";
+import { MessageWriterService } from "../../message-protocol/index.js";
 /**
  * Run `move --to`, apply extension updates and save both tracks with a recovery journal.
  *
@@ -27,7 +27,7 @@ export function moveBetweenTracks({ dir, source, before, spec, targetName, force
     registry.onMoveTo(result, (nextSource, nextTarget, results) => {
         // A malformed target can fail to render. Check it before writing either file.
         const targetLine = lib.render(nextTarget, renderOpts);
-        const messages = new ExtensionMessageService(new MessageService());
+        const messages = new ExtensionMessageService(new MessageWriterService());
         messages.writeExtensionResults(results);
         saveTransfer(source.bubblesDir, {
             source: { name: source.name, before: source.contents, after: nextSource },
@@ -39,4 +39,3 @@ export function moveBetweenTracks({ dir, source, before, spec, targetName, force
     }, { force });
     return 0;
 }
-//# sourceMappingURL=between-tracks.js.map

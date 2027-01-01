@@ -1,4 +1,6 @@
 // What the track is for (its goal), set once by the plan step.
+import { ErrorsGoal } from '../errors/goal.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /**
  * Set the outcome every bubble serves. A different goal belongs on a new track.
  *
@@ -8,15 +10,16 @@
  * @returns The new goal, including the previous wording when changed.
  */
 export function setGoal(track, text, { force = false } = {}) {
-    if (!text)
-        throw new Error('goal needs text');
+    if (!text) {
+        MessageWriterService.throwError(ErrorsGoal.ERROR_GOAL_TEXT_MISSING);
+    }
     const old = track.goal;
-    if (text === '-')
-        throw new Error('a goal is set once and can\'t be cleared — a new goal is a new track: diverge <name>');
+    if (text === '-') {
+        MessageWriterService.throwError(ErrorsGoal.ERROR_GOAL_CLEAR);
+    }
     if (old && !force) {
-        throw new Error(`track already has a goal: "${old}" — a new goal is a new track: diverge <name>. To reword it, confirm with the human, then re-run with --force`);
+        MessageWriterService.throwError(ErrorsGoal.ERROR_GOAL_REWORD_CONFIRM(old));
     }
     track.goal = text;
     return old ? `goal "${old}" → "${text}"` : `goal: ${text}`;
 }
-//# sourceMappingURL=goal.js.map

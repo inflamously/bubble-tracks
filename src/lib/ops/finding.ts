@@ -1,5 +1,7 @@
 // What research found for a bubble: guides or tips with their source, noted while running the research workflow.
 
+import { ErrorsFinding } from '../errors/finding.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { resolveBubble, type Addr, type Track } from '../model.js';
 import { DROP_POSITION_REGEX } from '../positions.js';
 
@@ -13,7 +15,9 @@ import { DROP_POSITION_REGEX } from '../positions.js';
  */
 export function finding(track: Track, addr: Addr, text: string): string {
   const { bubble: b } = resolveBubble(track, addr);
-  if (!text) throw new Error('finding needs text (or M - to drop finding M, - to drop all)');
+  if (!text) {
+    MessageWriterService.throwError(ErrorsFinding.ERROR_FINDING_TEXT_MISSING);
+  }
   const findings = b.findings || [];
   if (text === '-') {
     delete b.findings;
@@ -23,7 +27,9 @@ export function finding(track: Track, addr: Addr, text: string): string {
   const dropPosition = DROP_POSITION_REGEX.exec(text)?.groups?.position;
   if (dropPosition !== undefined) {
     const n = Number(dropPosition);
-    if (!findings[n - 1]) throw new Error(`no finding ${n} on "${b.title}"`);
+    if (!findings[n - 1]) {
+      MessageWriterService.throwError(ErrorsFinding.ERROR_FINDING_NOT_FOUND(n, b.title));
+    }
     const [old] = findings.splice(n - 1, 1);
     if (findings.length) b.findings = findings;
     else delete b.findings;

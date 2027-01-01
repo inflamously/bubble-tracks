@@ -207,4 +207,3 @@ export function needAddr(args, usage) {
         throw new Error(`usage: ${usage}`);
     return args.shift();
 }
-//# sourceMappingURL=args.js.map

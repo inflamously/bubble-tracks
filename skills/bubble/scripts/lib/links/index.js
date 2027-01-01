@@ -5,4 +5,3 @@ export * from './finish.js';
 export * from './hold.js';
 export * from './sync.js';
 export * from './tree.js';
-//# sourceMappingURL=index.js.map

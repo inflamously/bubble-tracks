@@ -50,4 +50,3 @@ export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     console.log(STOP(index + 1));
     return 0;
 }
-//# sourceMappingURL=predict.js.map

@@ -1,6 +1,8 @@
 // Who does the bubbles' work: the track's ownership mode (switch or create --ownership), and on a hybrid
 // track the bubbles the human picked (own). A hybrid track stays hybrid for good, so its picks are never lost.
 // Agent and user swap freely until the first bubble is popped; after that they only move into hybrid.
+import { ErrorsOwnership } from '../errors/ownership.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { OWNERSHIPS, ownershipOf, resolve, resolveRange, startingOwner } from '../model.js';
 const WHO = {
     agent: "the agent does every bubble's work",
@@ -14,11 +16,6 @@ const OWNER_SAYS = {
     'user+agent': 'shared: the human drives, the agent works with them',
     agent: "the agent's to do",
 };
-const ALREADY = {
-    user: "every bubble on a user track is the human's already — own N - hands one to the agent",
-    agent: "every bubble on an agent track is the agent's already — own N takes one for the human",
-};
-const NEW_TRACK = 'a different mode is a new track: diverge <name>';
 /**
  * Describe the track's ownership mode for display.
  *
@@ -30,12 +27,13 @@ export function describeOwnership(track) {
     return `ownership: ${mode} — ${WHO[mode]}`;
 }
 function checkMode(mode) {
-    if (!OWNERSHIPS.includes(mode))
-        throw new Error(`unknown ownership "${mode}" (use: ${OWNERSHIPS.join(', ')})`);
+    if (!OWNERSHIPS.includes(mode)) {
+        MessageWriterService.throwError(ErrorsOwnership.ERROR_UNKNOWN_MODE(mode, OWNERSHIPS));
+    }
 }
 function checkOwner(owner) {
     if (!OWNERS.includes(owner)) {
-        throw new Error(`unknown owner "${owner}" (use: ${OWNERS.join(', ')})`);
+        MessageWriterService.throwError(ErrorsOwnership.ERROR_UNKNOWN_OWNER(owner, OWNERS));
     }
 }
 /** Hybrid is never left, walked or not. A walked track (one bubble done) only moves into hybrid:
@@ -44,11 +42,13 @@ function checkLock(track, mode) {
     const old = ownershipOf(track);
     if (mode === old || mode === 'hybrid')
         return;
-    if (old === 'hybrid')
-        throw new Error(`a hybrid track stays hybrid — own N and own N - move single bubbles; ${NEW_TRACK}`);
+    if (old === 'hybrid') {
+        MessageWriterService.throwError(ErrorsOwnership.ERROR_HYBRID_LOCKED);
+    }
     const walked = track.bubbles.some((b) => b.state === 'done');
-    if (walked)
-        throw new Error(`ownership is locked at ${old} since the first done — only hybrid is still open; ${NEW_TRACK}`);
+    if (walked) {
+        MessageWriterService.throwError(ErrorsOwnership.ERROR_OWNERSHIP_LOCKED(old));
+    }
 }
 /** Give this owner to every bubble that has one. A fog nobody has taken stays without. */
 function assignAll(track, owner) {
@@ -87,8 +87,9 @@ function openBubbles(track, spec) {
     const [from, to] = spec === undefined ? [resolve(track), resolve(track)] : resolveRange(track, spec);
     const picked = track.bubbles.slice(from, to + 1);
     const finished = picked.filter((b) => b.state === 'done');
-    if (finished.length)
-        throw new Error(`${names(finished)} ${finished.length > 1 ? 'are' : 'is'} done — a done bubble keeps its owner`);
+    if (finished.length) {
+        MessageWriterService.throwError(ErrorsOwnership.ERROR_OWNER_DONE(finished));
+    }
     return picked;
 }
 /** Who has the bubbles now, plus the mode change when the track just turned hybrid. */
@@ -101,7 +102,7 @@ function ownMessage(picked, owner, switched) {
 function checkTurnsHybrid(mode, force) {
     if (force)
         return;
-    throw new Error(`this turns the ${mode} track hybrid for good (a hybrid track stays hybrid) — confirm with the human, then re-run with --force`);
+    MessageWriterService.throwError(ErrorsOwnership.ERROR_HYBRID_CONFIRM(mode));
 }
 /**
  * Assign open bubbles to the owner chosen by the human.
@@ -120,7 +121,7 @@ export function own(track, spec, owner, { force = false } = {}) {
     let switched = '';
     if (mode !== 'hybrid') {
         if (owner === mode) {
-            throw new Error(ALREADY[mode]);
+            MessageWriterService.throwError(ErrorsOwnership.ERROR_ALREADY_OWNED[mode]);
         }
         checkTurnsHybrid(mode, force);
         switched = setOwnership(track, 'hybrid');
@@ -143,4 +144,3 @@ export function ownerChoices(position) {
         `Agentic: the agent does all of it, the human reviews — own ${position} agent`,
     ];
 }
-//# sourceMappingURL=ownership.js.map

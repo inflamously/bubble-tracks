@@ -1,16 +1,15 @@
 // Add a todo or fog bubble, at the end or at a position (insert).
 
+import { ErrorsAdd } from '../errors/add.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { ensureId, startingOwner, type Addr, type Bubble, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
 
 interface AddOptions {
-  /** Create an unassigned fog bubble instead of a todo. */
-  fog?: boolean;
-  /** One-based insertion position, from 1 through the current length plus one. Omit to append. */
-  at?: Addr;
-  /** Reason for fog. Ignored for a todo. */
-  why?: string;
+  fog?: boolean; // Create unassigned fog instead of a todo.
+  at?: Addr; // One-based insertion position up to length + 1. Omit to append.
+  why?: string; // Reason for fog. Ignored for a todo.
 }
 
 export interface AddResult {
@@ -22,14 +21,18 @@ export interface AddResult {
 /** A fog has no owner yet: fill gives it the one its track starts with. */
 function createBubble(track: Track, title: string | undefined, { fog, why }: AddOptions): Bubble {
   if (fog) return { title: title || '???', state: 'fog', owner: null, ...(why && { why }) };
-  if (!title) throw new Error('add needs a title');
+  if (!title) {
+    MessageWriterService.throwError(ErrorsAdd.ERROR_ADD_TITLE_MISSING);
+  }
   return { title, state: 'todo', owner: startingOwner(track) };
 }
 
 /** Put the bubble at position `at`. The bubbles after it shift, so the notes that mention them by number follow: returns the note on that. */
 function insertAt(track: Track, bubble: Bubble, at: Addr): string {
   const index = Number(at) - 1;
-  if (!Number.isInteger(index) || index < 0 || index > track.bubbles.length) throw new Error(`bad position "${at}"`);
+  if (!Number.isInteger(index) || index < 0 || index > track.bubbles.length) {
+    MessageWriterService.throwError(ErrorsAdd.ERROR_POSITION_INVALID(at));
+  }
 
   const before = [...track.bubbles];
   track.bubbles.splice(index, 0, bubble);

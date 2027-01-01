@@ -114,4 +114,3 @@ async function main() {
 main()
     .then((code) => process.exit(code))
     .catch(() => process.exit(0));
-//# sourceMappingURL=fog-gate.js.map

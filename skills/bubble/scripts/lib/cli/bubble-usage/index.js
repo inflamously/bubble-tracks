@@ -28,4 +28,3 @@ export function bubbleUsageWarning(trackName, stop) {
     }
     return undefined;
 }
-//# sourceMappingURL=index.js.map

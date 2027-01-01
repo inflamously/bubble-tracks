@@ -40,4 +40,3 @@ export function namedTrack(dir, name) {
 export function closedError(name) {
     return new Error(`track "${name}" is closed (read-only) — fork, diverge or switch to keep working`);
 }
-//# sourceMappingURL=active-track.js.map

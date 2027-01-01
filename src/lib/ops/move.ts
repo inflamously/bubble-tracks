@@ -1,5 +1,7 @@
 // Move bubbles within the track, or to another one.
 
+import { ErrorsMove } from '../errors/move.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { resolveRange, ensureId, isTrackHybrid, startingOwner, type Addr, type Bubble, type BubbleOwnership, type Track } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 
@@ -24,7 +26,7 @@ export function move(original: Readonly<Track>, spec: Addr, to: string | number)
   const count = last - from + 1;
   const destinationIndex = Number(to) - 1;
   if (!Number.isInteger(destinationIndex) || destinationIndex < 0 || destinationIndex > original.bubbles.length - count) {
-    throw new Error(`bad position "${to}"`);
+    MessageWriterService.throwError(ErrorsMove.ERROR_POSITION_INVALID(to));
   }
 
   const track = structuredClone<Track>(original);
@@ -74,9 +76,7 @@ export function moveTo(originalSource: Readonly<Track>, spec: Addr, originalTarg
     const linkedBubbles = selectedBubbles.filter((bubble) => bubble.fork || bubble.sides?.length);
     if (!linkedBubbles.length) return;
 
-    const linkedTitles = linkedBubbles.map(quoteTitle).join(', ');
-    const verb = linkedBubbles.length === 1 ? 'has' : 'have';
-    throw new Error(`${linkedTitles} ${verb} a fork or side track linked to this track — it stays here`);
+    MessageWriterService.throwError(ErrorsMove.ERROR_MOVE_LINKED(linkedBubbles));
   }
 
   /** Keep bubble references local to note rewriting. Hooks receive only the ID pairs. */

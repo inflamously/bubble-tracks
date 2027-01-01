@@ -90,4 +90,3 @@ export function runAbilityCommand(cmd, args, ctx) {
     console.log(ONE_OFF(ability.type));
     return 0;
 }
-//# sourceMappingURL=abilities.js.map

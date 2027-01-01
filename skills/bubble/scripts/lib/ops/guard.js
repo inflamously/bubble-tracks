@@ -1,10 +1,13 @@
 // What not to do on the way (the track's guards), set by the plan step and read before acting.
+import { ErrorsGuard } from '../errors/guard.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 const guardCount = (n) => `${n} guard${n === 1 ? '' : 's'}`;
 /** The track's guards, checked to hold guard n (1-based). */
-function guardsWith(track, n, what = '') {
+function guardsWith(track, n, action) {
     const guards = track.guards;
-    if (!guards || guards[n - 1] === undefined)
-        throw new Error(`no guard ${n}${what}`);
+    if (!guards || guards[n - 1] === undefined) {
+        MessageWriterService.throwError(ErrorsGuard.ERROR_GUARD_NOT_FOUND(n, action));
+    }
     return guards;
 }
 /**
@@ -27,7 +30,7 @@ export function addGuard(track, text) {
  * @returns A message containing both versions.
  */
 export function rewriteGuard(track, n, text) {
-    const guards = guardsWith(track, n, " — guard N <text> rewrites guard N; a new guard can't start with a number");
+    const guards = guardsWith(track, n, 'rewrite');
     const old = guards[n - 1];
     guards[n - 1] = text;
     return `guard ${n}: "${old}" → "${text}"`;
@@ -40,7 +43,7 @@ export function rewriteGuard(track, n, text) {
  * @returns A message identifying the removed rule.
  */
 export function dropGuard(track, n) {
-    const guards = guardsWith(track, n);
+    const guards = guardsWith(track, n, 'drop');
     const [old] = guards.splice(n - 1, 1);
     if (!guards.length)
         delete track.guards;
@@ -57,11 +60,10 @@ export function dropAllGuards(track, { force = false } = {}) {
     const guards = track.guards || [];
     if (!guards.length)
         return 'no guards to drop';
+    const count = guardCount(guards.length);
     if (!force) {
-        const list = guards.map((g, i) => `\n    ${i + 1}  ${g}`).join('');
-        throw new Error(`dropping all ${guardCount(guards.length)} — confirm with the human, then re-run with --force${list}`);
+        MessageWriterService.throwError(ErrorsGuard.ERROR_GUARD_DROP_ALL_CONFIRM(count, guards));
     }
     delete track.guards;
-    return `dropped ${guardCount(guards.length)}`;
+    return `dropped ${count}`;
 }
-//# sourceMappingURL=guard.js.map

@@ -1,4 +1,6 @@
 // The note a fresh chat reads to resume the track.
+import { ErrorsHandoff } from '../errors/handoff.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /**
  * Replace the resume note and its timestamp, or remove both.
  *
@@ -8,8 +10,9 @@
  * @returns A confirmation that the note was saved or cleared.
  */
 export function setHandoff(track, note, now = new Date()) {
-    if (!note)
-        throw new Error('handoff needs a note (or - to clear it)');
+    if (!note) {
+        MessageWriterService.throwError(ErrorsHandoff.ERROR_HANDOFF_NOTE_MISSING);
+    }
     if (note === '-') {
         delete track.handoff;
         return 'cleared the handoff note';
@@ -17,4 +20,3 @@ export function setHandoff(track, note, now = new Date()) {
     track.handoff = { note, at: now.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' };
     return 'saved the handoff note';
 }
-//# sourceMappingURL=handoff.js.map

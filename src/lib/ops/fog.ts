@@ -1,5 +1,7 @@
 // The fog lifecycle: turn bubbles into fog, say why, mark what they wait for, keep the human's words, fill them with their content.
 
+import { ErrorsFog } from '../errors/fog.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { markOf, normalizeMark, resolve, resolveBubble, resolveRange, startingOwner, type Addr, type Bubble, type Track } from '../model.js';
 import { missingBoundaryWarning } from './boundary.js';
 import { titleNote } from './rename.js';
@@ -37,10 +39,7 @@ export function fog(track: Track, spec: Addr, word?: string, { force = false }: 
   const picked = track.bubbles.slice(from, to + 1);
   const finished = picked.filter((b) => b.state === 'done');
   if (finished.length && !force) {
-    throw new Error(
-      `${finished.map((b) => `"${b.title}"`).join(', ')} ${finished.length > 1 ? 'are' : 'is'} done — ` +
-        'confirm with the human, then re-run with --force'
-    );
+    MessageWriterService.throwError(ErrorsFog.ERROR_FOG_DONE_CONFIRM(finished));
   }
   for (const bubble of picked) {
     bubble.state = 'fog';
@@ -68,10 +67,14 @@ export function fog(track: Track, spec: Addr, word?: string, { force = false }: 
  * @returns A message naming who or what the bubble now waits for.
  */
 export function setFogMark(track: Track, addr: Addr, word: string | undefined): string {
-  if (!word) throw new Error('next needs a value');
+  if (!word) {
+    MessageWriterService.throwError(ErrorsFog.ERROR_NEXT_VALUE_MISSING);
+  }
   const mark = normalizeMark(word);
   const { bubble } = resolveBubble(track, addr);
-  if (bubble.state !== 'fog') throw new Error(`"${bubble.title}" isn't fog — only fog waits for something; fog it first: fog N`);
+  if (bubble.state !== 'fog') {
+    MessageWriterService.throwError(ErrorsFog.ERROR_NEXT_REQUIRES_FOG(bubble.title));
+  }
   delete bubble.fogtype; // the mark replaces the old fogtype
   delete bubble.prediction; // a new reply: the old proposal is off the table
   if (!mark) {
@@ -92,7 +95,9 @@ export function setFogMark(track: Track, addr: Addr, word: string | undefined): 
  */
 export function setPrediction(track: Track, addr: Addr, title: string): string {
   const { bubble: b } = resolveBubble(track, addr);
-  if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — only fog is predicted; fog it first: fog N`);
+  if (b.state !== 'fog') {
+    MessageWriterService.throwError(ErrorsFog.ERROR_PREDICTION_REQUIRES_FOG(b.title));
+  }
   b.prediction = title;
   return `predicted "${title}" for "${b.title}" — the human approves it or rewrites it${titleNote(title)}`;
 }
@@ -100,7 +105,9 @@ export function setPrediction(track: Track, addr: Addr, title: string): string {
 /** A fog-only text field, set or cleared ("-" or empty). */
 function setFogText(track: Track, addr: Addr, field: 'why' | 'answer', text: string, label: string): string {
   const { bubble: b } = resolveBubble(track, addr);
-  if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — use hint for a note on it`);
+  if (b.state !== 'fog') {
+    MessageWriterService.throwError(ErrorsFog.ERROR_NOTE_REQUIRES_FOG(b.title));
+  }
   if (!text || text === '-') {
     if (b[field] === undefined) return `no ${label} on "${b.title}" to clear`;
     delete b[field];
@@ -145,10 +152,14 @@ export function setAnswer(track: Track, addr: Addr, text: string): string {
  */
 export function fill(track: Track, addr: Addr, title = ''): string {
   const { bubble: b, index } = resolveBubble(track, addr);
-  if (b.state !== 'fog') throw new Error(`"${b.title}" isn't fog — use rename to change its title`);
+  if (b.state !== 'fog') {
+    MessageWriterService.throwError(ErrorsFog.ERROR_FILL_REQUIRES_FOG(b.title));
+  }
   const accepted = !title;
   const chosen = title || b.prediction;
-  if (!chosen) throw new Error('fill needs a title, or predict N <title> first');
+  if (!chosen) {
+    MessageWriterService.throwError(ErrorsFog.ERROR_FILL_TITLE_MISSING);
+  }
   b.title = chosen;
   b.state = 'todo';
   b.owner ??= startingOwner(track); // an owner picked while it was fog stays

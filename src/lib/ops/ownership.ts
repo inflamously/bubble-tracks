@@ -2,6 +2,8 @@
 // track the bubbles the human picked (own). A hybrid track stays hybrid for good, so its picks are never lost.
 // Agent and user swap freely until the first bubble is popped; after that they only move into hybrid.
 
+import { ErrorsOwnership } from '../errors/ownership.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { OWNERSHIPS, ownershipOf, resolve, resolveRange, startingOwner, type Addr, type Bubble, type BubbleOwnership, type Ownership, type Track } from '../model.js';
 
 export type Owner = Exclude<BubbleOwnership, null>;
@@ -21,13 +23,6 @@ const OWNER_SAYS: Record<Owner, string> = {
   agent: "the agent's to do",
 };
 
-const ALREADY: Record<Exclude<Ownership, 'hybrid'>, string> = {
-  user: "every bubble on a user track is the human's already — own N - hands one to the agent",
-  agent: "every bubble on an agent track is the agent's already — own N takes one for the human",
-};
-
-const NEW_TRACK = 'a different mode is a new track: diverge <name>';
-
 /**
  * Describe the track's ownership mode for display.
  *
@@ -40,12 +35,14 @@ export function describeOwnership(track: Track): string {
 }
 
 function checkMode(mode: string): asserts mode is Ownership {
-  if (!(OWNERSHIPS as readonly string[]).includes(mode)) throw new Error(`unknown ownership "${mode}" (use: ${OWNERSHIPS.join(', ')})`);
+  if (!(OWNERSHIPS as readonly string[]).includes(mode)) {
+    MessageWriterService.throwError(ErrorsOwnership.ERROR_UNKNOWN_MODE(mode, OWNERSHIPS));
+  }
 }
 
 function checkOwner(owner: string): asserts owner is Owner {
   if (!(OWNERS as readonly string[]).includes(owner)) {
-    throw new Error(`unknown owner "${owner}" (use: ${OWNERS.join(', ')})`);
+    MessageWriterService.throwError(ErrorsOwnership.ERROR_UNKNOWN_OWNER(owner, OWNERS));
   }
 }
 
@@ -54,9 +51,13 @@ function checkOwner(owner: string): asserts owner is Owner {
 function checkLock(track: Track, mode: Ownership): void {
   const old = ownershipOf(track);
   if (mode === old || mode === 'hybrid') return;
-  if (old === 'hybrid') throw new Error(`a hybrid track stays hybrid — own N and own N - move single bubbles; ${NEW_TRACK}`);
+  if (old === 'hybrid') {
+    MessageWriterService.throwError(ErrorsOwnership.ERROR_HYBRID_LOCKED);
+  }
   const walked = track.bubbles.some((b) => b.state === 'done');
-  if (walked) throw new Error(`ownership is locked at ${old} since the first done — only hybrid is still open; ${NEW_TRACK}`);
+  if (walked) {
+    MessageWriterService.throwError(ErrorsOwnership.ERROR_OWNERSHIP_LOCKED(old));
+  }
 }
 
 /** Give this owner to every bubble that has one. A fog nobody has taken stays without. */
@@ -94,7 +95,9 @@ function openBubbles(track: Track, spec: Addr): Bubble[] {
   const [from, to] = spec === undefined ? [resolve(track), resolve(track)] : resolveRange(track, spec);
   const picked = track.bubbles.slice(from, to + 1);
   const finished = picked.filter((b) => b.state === 'done');
-  if (finished.length) throw new Error(`${names(finished)} ${finished.length > 1 ? 'are' : 'is'} done — a done bubble keeps its owner`);
+  if (finished.length) {
+    MessageWriterService.throwError(ErrorsOwnership.ERROR_OWNER_DONE(finished));
+  }
   return picked;
 }
 
@@ -108,7 +111,7 @@ function ownMessage(picked: Bubble[], owner: Owner, switched: string): string {
 /** Turning a track hybrid can't be undone, so `own` does it only with `force`: the human confirms first. */
 function checkTurnsHybrid(mode: Ownership, force: boolean): void {
   if (force) return;
-  throw new Error(`this turns the ${mode} track hybrid for good (a hybrid track stays hybrid) — confirm with the human, then re-run with --force`);
+  MessageWriterService.throwError(ErrorsOwnership.ERROR_HYBRID_CONFIRM(mode));
 }
 
 /**
@@ -128,7 +131,7 @@ export function own(track: Track, spec: Addr, owner: string, { force = false }: 
   let switched = '';
   if (mode !== 'hybrid') {
     if (owner === mode) {
-      throw new Error(ALREADY[mode]);
+      MessageWriterService.throwError(ErrorsOwnership.ERROR_ALREADY_OWNED[mode]);
     }
     checkTurnsHybrid(mode, force);
     switched = setOwnership(track, 'hybrid');

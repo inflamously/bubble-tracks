@@ -101,7 +101,7 @@ the normal checks and hooks. To accept UUID loss instead, run `bubble move 2 --t
 The registry passes the validated track and the ordered results to the command's writer.
 For a transfer, it passes both tracks and one set of results.
 The [extension reporter](../src/lib/extensions/message-service.ts) sends each status, reason and optional
-suggestion to a fresh [MessageService](../src/lib/message-protocol/message-service.ts).
+suggestion to a fresh [MessageService](../src/lib/message-protocol/message-writer-service.ts).
 The registry supplies the name. Namespace data stays out of the report.
 
 The CLI and demo print the report after a successful save, just below the command message.

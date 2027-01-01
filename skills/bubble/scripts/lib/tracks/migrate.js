@@ -174,4 +174,3 @@ export function migrateProjectTracks(project, dryRun) {
     }
     return changes.map(change => change.file);
 }
-//# sourceMappingURL=migrate.js.map

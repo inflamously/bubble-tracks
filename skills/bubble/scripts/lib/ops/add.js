@@ -1,4 +1,6 @@
 // Add a todo or fog bubble, at the end or at a position (insert).
+import { ErrorsAdd } from '../errors/add.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { ensureId, startingOwner } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
@@ -6,15 +8,17 @@ import { titleNote } from './rename.js';
 function createBubble(track, title, { fog, why }) {
     if (fog)
         return { title: title || '???', state: 'fog', owner: null, ...(why && { why }) };
-    if (!title)
-        throw new Error('add needs a title');
+    if (!title) {
+        MessageWriterService.throwError(ErrorsAdd.ERROR_ADD_TITLE_MISSING);
+    }
     return { title, state: 'todo', owner: startingOwner(track) };
 }
 /** Put the bubble at position `at`. The bubbles after it shift, so the notes that mention them by number follow: returns the note on that. */
 function insertAt(track, bubble, at) {
     const index = Number(at) - 1;
-    if (!Number.isInteger(index) || index < 0 || index > track.bubbles.length)
-        throw new Error(`bad position "${at}"`);
+    if (!Number.isInteger(index) || index < 0 || index > track.bubbles.length) {
+        MessageWriterService.throwError(ErrorsAdd.ERROR_POSITION_INVALID(at));
+    }
     const before = [...track.bubbles];
     track.bubbles.splice(index, 0, bubble);
     const placeAfterInsert = placeAmong(track.bubbles, (gone) => `"${gone.title}"`);
@@ -53,4 +57,3 @@ export function add(original, title, options = {}) {
     const message = describeAdded(track, bubble) + mentions;
     return { track, bubble, message };
 }
-//# sourceMappingURL=add.js.map

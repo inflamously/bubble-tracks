@@ -1,4 +1,6 @@
 // Retitle a bubble or the track itself.
+import { ErrorsRename } from '../errors/rename.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { resolveBubble } from '../model.js';
 /** Check the full bubble title. Only the compact track line shortens labels to 20 characters. */
 const TITLE_WORDS = { min: 2, max: 4 };
@@ -32,10 +34,12 @@ export function titleNote(title) {
  */
 export function rename(track, addr, title) {
     const { bubble: b } = resolveBubble(track, addr);
-    if (b.state === 'fog')
-        throw new Error(`"${b.title}" is fog — plan it with fill`);
-    if (!title)
-        throw new Error('rename needs a title');
+    if (b.state === 'fog') {
+        MessageWriterService.throwError(ErrorsRename.ERROR_RENAME_FOG(b.title));
+    }
+    if (!title) {
+        MessageWriterService.throwError(ErrorsRename.ERROR_RENAME_TITLE_MISSING);
+    }
     const old = b.title;
     b.title = title;
     return `renamed "${old}" → "${title}"${titleNote(title)}`;
@@ -48,10 +52,10 @@ export function rename(track, addr, title) {
  * @returns A message containing the previous and new titles.
  */
 export function setTitle(track, title) {
-    if (!title)
-        throw new Error('title needs text');
+    if (!title) {
+        MessageWriterService.throwError(ErrorsRename.ERROR_TITLE_TEXT_MISSING);
+    }
     const old = track.title;
     track.title = title;
     return `track "${old}" → "${title}"`;
 }
-//# sourceMappingURL=rename.js.map

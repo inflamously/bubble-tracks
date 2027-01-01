@@ -91,4 +91,3 @@ export function runReviewCommand(cmd, args, { dir, renderOpts }) {
     console.log(STOP);
     return 0;
 }
-//# sourceMappingURL=review.js.map

@@ -1,5 +1,7 @@
 // The places a bubble's work may touch, kept apart from its hints.
 
+import { ErrorsBoundary } from '../errors/boundary.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { resolveBubble, type Addr, type Track } from '../model.js';
 
 const MAX_PLACES = 5;
@@ -40,7 +42,7 @@ export function setBoundary(track: Track, addr: Addr, places: string, { force = 
   const clear = !places || places === '-';
   if (clear && !bubble.boundary) return `no boundary on "${bubble.title}" to clear`;
   if (bubble.boundary && bubble.boundary !== places && !force) {
-    throw new Error(`that ${clear ? 'clears' : 'replaces'} the boundary on "${bubble.title}": ${bubble.boundary} — confirm with the human, then re-run with --force`);
+    MessageWriterService.throwError(ErrorsBoundary.ERROR_BOUNDARY_CONFIRM(bubble.title, bubble.boundary, clear));
   }
   if (clear) {
     delete bubble.boundary;

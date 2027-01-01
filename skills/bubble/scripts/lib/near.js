@@ -60,4 +60,3 @@ export function nearMisses(name, names) {
         .filter((other) => isNearMiss(name, other))
         .sort((x, y) => editDistance(a, x.toLowerCase()) - editDistance(a, y.toLowerCase()) || x.localeCompare(y));
 }
-//# sourceMappingURL=near.js.map

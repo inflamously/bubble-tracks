@@ -65,7 +65,7 @@ import { moveBetweenTracks } from './move/between-tracks.js';
 import { printGuards, printMessage, printTrack, snapshotTrack } from './print.js';
 import { throwIfTrackClosed } from "../tracks/utils.js";
 import { ExtensionMessageService } from "../extensions/message-service.js";
-import { MessageService } from "../message-protocol/index.js";
+import { MessageWriterService } from "../message-protocol/index.js";
 export { activeTrack };
 /** Human-led Hybrid uses the same handover for either owner. Only the agent sees the human's reply. */
 const AFTER_HUMAN_LED_POP = 'Human-led Hybrid — Honor a pause. Otherwise continue as agreed without asking again. ' +
@@ -197,7 +197,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             const result = addBubble(track, args, opts.fog, at);
             registry.onAdd(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
-                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageService()).writeExtensionResults(extensionResult).render());
+                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageWriterService()).writeExtensionResults(extensionResult).render());
             });
             return 0;
         }
@@ -209,7 +209,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             const result = lib.ops.remove(track, args[0]);
             registry.onRemove(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
-                const extensionService = new ExtensionMessageService(new MessageService());
+                const extensionService = new ExtensionMessageService(new MessageWriterService());
                 extensionService.writeExtensionResults(extensionResult);
                 saveAndPrint(updatedTrack, result.message, extensionService.render());
             });
@@ -241,7 +241,7 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             const result = lib.ops.move(track, spec, to);
             registry.onMove(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
-                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageService()).writeExtensionResults(extensionResult).render());
+                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageWriterService()).writeExtensionResults(extensionResult).render());
             });
             return 0;
         }
@@ -373,4 +373,3 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
     saveAndPrint(track, msg);
     return 0; // exit 3 is reserved for `show`, so a successful mutation never looks like an error
 }
-//# sourceMappingURL=bubbles.js.map

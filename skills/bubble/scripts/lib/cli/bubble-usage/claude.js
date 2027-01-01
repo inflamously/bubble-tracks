@@ -18,4 +18,3 @@ export class ClaudeUsageSource extends BubbleUsageSource {
         return usage && (usage.input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0);
     }
 }
-//# sourceMappingURL=claude.js.map

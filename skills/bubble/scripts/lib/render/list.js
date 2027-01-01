@@ -79,4 +79,3 @@ export function renderBubbleList(track, opts, showsNotes = () => true) {
     });
     return lines.join('\n');
 }
-//# sourceMappingURL=list.js.map

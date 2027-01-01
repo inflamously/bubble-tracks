@@ -157,4 +157,3 @@ export function resolveRange(track, spec) {
         throw new Error(`no bubble at "${to}"`);
     return [from - 1, to - 1];
 }
-//# sourceMappingURL=model.js.map

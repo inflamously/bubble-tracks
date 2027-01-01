@@ -122,4 +122,3 @@ export function retainCheckpoint(dir, checkpoint) {
     }
     return commit;
 }
-//# sourceMappingURL=checkpoint.js.map

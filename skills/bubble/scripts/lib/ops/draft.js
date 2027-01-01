@@ -1,4 +1,6 @@
 // A draft is a track the human hasn't approved yet: the proposal, stored. approve turns it into a normal track.
+import { ErrorsDraft } from '../errors/draft.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { isTrackHybrid } from '../model.js';
 import { missingBoundaryWarning } from './boundary.js';
 /** On a hybrid track, the bubbles the agent owns: approving the plan delegates them, so the human sees which ones. */
@@ -17,12 +19,13 @@ function describeDelegated(track) {
  * @throws If the track has no bubbles or is already approved.
  */
 export function approve(track) {
-    if (!track.draft)
-        throw new Error('the current track is no draft — nothing to approve');
-    if (!track.bubbles.length)
-        throw new Error('the draft has no bubbles — add one before the human approves it');
+    if (!track.draft) {
+        MessageWriterService.throwError(ErrorsDraft.ERROR_NOT_DRAFT);
+    }
+    if (!track.bubbles.length) {
+        MessageWriterService.throwError(ErrorsDraft.ERROR_DRAFT_EMPTY);
+    }
     delete track.draft;
     const warning = missingBoundaryWarning(track, track.bubbles.map((_, index) => index + 1));
     return `approved — the draft is a track now: keep to its guards. Run verify once, then ask the human about every fog, and wait for another go before the first bubble${describeDelegated(track)}${warning && `\n${warning}`}`;
 }
-//# sourceMappingURL=draft.js.map

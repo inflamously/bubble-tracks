@@ -52,4 +52,3 @@ export function renderGuardCount(track, opts) {
     const sym = symbolsFor(opts);
     return '   ' + paint(useColor(opts), 'context', `${sym.guard} ${count} guard${count === 1 ? '' : 's'}`);
 }
-//# sourceMappingURL=line.js.map

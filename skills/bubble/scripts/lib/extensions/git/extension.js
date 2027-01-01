@@ -47,4 +47,3 @@ export class GitExtension {
         };
     }
 }
-//# sourceMappingURL=extension.js.map

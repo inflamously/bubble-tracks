@@ -135,4 +135,3 @@ export function runGitCommand(args, loaded) {
     const proposal = `To isolate this track, run "bubble git branch" to create and switch to "${branchName(name)}". Otherwise stay on the current branch.`;
     return { track: enabled, message, followUp: proposal };
 }
-//# sourceMappingURL=git.js.map

@@ -10,4 +10,3 @@ export * from './render/index.js';
 export * from './ops/index.js';
 export * from './abilities.js';
 export * from './near.js';
-//# sourceMappingURL=index.js.map

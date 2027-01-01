@@ -45,4 +45,3 @@ export function readLegacyGit(track) {
     const extensions = { ...track.extensions, git: identitiesFor(ids, existing, incoming) };
     return { ...numbered, extensions };
 }
-//# sourceMappingURL=state.js.map

@@ -4,20 +4,15 @@ import type {Bubble, Track} from '../model.js';
 
 /** One idea in the track's history. Keep its exact wording even when a correction follows. */
 interface BasicHintEntry {
-    /** Stable hint ID within the track. Corrections refer to this ID. */
-    readonly id: number;
-    /** Stable local bubble ID when the target is known, including on drafts. Omit for a track-wide idea. */
-    readonly bubbleId?: number;
-    /** Original wording of this idea, preserved when a later hint corrects it. */
-    readonly hint: string;
+    readonly id: number; // Stable track-local ID used by corrections.
+    readonly bubbleId?: number; // Stable ID even on drafts. Omit for track-wide ideas.
+    readonly hint: string; // Original wording, preserved after correction.
 }
 
 type TrackHintEntry = {
     readonly type: 'human' | 'agent';
-    /** Creation time in ISO 8601 UTC. Legacy notes have no known timestamp. */
-    readonly createdAt: string;
-    /** ID of the earlier hint this entry replaces. Only a human correction may replace human input. */
-    readonly replacesHintId?: number;
+    readonly createdAt: string; // ISO 8601 UTC.
+    readonly replacesHintId?: number; // Only a human may replace a human hint.
 }
 
 type TrackHintEntryLegacy = {

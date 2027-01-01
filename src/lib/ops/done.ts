@@ -1,5 +1,7 @@
 // Pop the active bubble.
 
+import { ErrorsDone } from '../errors/done.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { activeBubble, type Track } from '../model.js';
 
 /**
@@ -10,10 +12,16 @@ import { activeBubble, type Track } from '../model.js';
  * @throws If the track is empty, already finished, or blocked by fog.
  */
 export function done(track: Track): string {
-  if (!track.bubbles?.length) throw new Error('the track is empty — add a bubble first');
+  if (!track.bubbles?.length) {
+    MessageWriterService.throwError(ErrorsDone.ERROR_TRACK_EMPTY);
+  }
   const b = activeBubble(track);
-  if (!b) throw new Error('all bubbles are already done');
-  if (b.state === 'fog') throw new Error(`"${b.title}" is fog — plan it with the human first`);
+  if (!b) {
+    MessageWriterService.throwError(ErrorsDone.ERROR_ALL_BUBBLES_DONE);
+  }
+  if (b.state === 'fog') {
+    MessageWriterService.throwError(ErrorsDone.ERROR_BUBBLE_FOG(b.title));
+  }
   b.state = 'done';
   return `popped "${b.title}"`;
 }

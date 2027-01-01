@@ -1,4 +1,6 @@
 // The places a bubble's work may touch, kept apart from its hints.
+import { ErrorsBoundary } from '../errors/boundary.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { resolveBubble } from '../model.js';
 const MAX_PLACES = 5;
 /** How many places a boundary names: the parts between its commas. Commas inside brackets only describe a place. */
@@ -38,7 +40,7 @@ export function setBoundary(track, addr, places, { force = false } = {}) {
     if (clear && !bubble.boundary)
         return `no boundary on "${bubble.title}" to clear`;
     if (bubble.boundary && bubble.boundary !== places && !force) {
-        throw new Error(`that ${clear ? 'clears' : 'replaces'} the boundary on "${bubble.title}": ${bubble.boundary} — confirm with the human, then re-run with --force`);
+        MessageWriterService.throwError(ErrorsBoundary.ERROR_BOUNDARY_CONFIRM(bubble.title, bubble.boundary, clear));
     }
     if (clear) {
         delete bubble.boundary;
@@ -49,4 +51,3 @@ export function setBoundary(track, addr, places, { force = false } = {}) {
     const note = count > MAX_PLACES ? ` (⚠ ${count} places, about ${MAX_PLACES} at most — a wide boundary often means two bubbles)` : '';
     return `boundary on "${bubble.title}": ${places}${note}`;
 }
-//# sourceMappingURL=boundary.js.map

@@ -1,4 +1,6 @@
 // Mark a bubble as the source of a fork or a side track (the links themselves are in ../links).
+import { ErrorsMark } from '../errors/mark.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { resolveBubble, ensureId } from '../model.js';
 /**
  * Link a bubble to a fork it must wait for, leaving its state unchanged.
@@ -11,10 +13,12 @@ import { resolveBubble, ensureId } from '../model.js';
  */
 export function markFork(track, addr, childRef) {
     const { bubble: b } = resolveBubble(track, addr);
-    if (b.state === 'done')
-        throw new Error(`"${b.title}" is done — nothing left to fork`);
-    if (b.fork)
-        throw new Error(`"${b.title}" is already forked to ${b.fork}`);
+    if (b.state === 'done') {
+        MessageWriterService.throwError(ErrorsMark.ERROR_FORK_DONE(b.title));
+    }
+    if (b.fork) {
+        MessageWriterService.throwError(ErrorsMark.ERROR_ALREADY_FORKED(b.title, b.fork));
+    }
     const id = ensureId(track, b);
     b.fork = childRef;
     return Object.assign(b, { id });
@@ -33,4 +37,3 @@ export function markDiverge(track, addr, childRef) {
     b.sides = [...(b.sides || []), childRef];
     return Object.assign(b, { id });
 }
-//# sourceMappingURL=mark.js.map

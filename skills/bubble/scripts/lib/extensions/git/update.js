@@ -47,4 +47,3 @@ export function updateGitData({ data, ids, source, transfers }) {
     }
     return identitiesFor(ids, data, incoming);
 }
-//# sourceMappingURL=update.js.map

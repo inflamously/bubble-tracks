@@ -33,4 +33,3 @@ export class CodexUsageSource extends BubbleUsageSource {
         return entry.type === 'event_msg' && entry.payload?.type === 'token_count' ? entry.payload.info?.last_token_usage?.total_tokens : undefined;
     }
 }
-//# sourceMappingURL=codex.js.map

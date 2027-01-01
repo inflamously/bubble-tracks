@@ -1,7 +1,10 @@
 // Collect messages and render them as text or JSON. The caller handles output.
 /** Collect command messages in insertion order. Rendering leaves the collected entries intact. */
-export class MessageService {
+export class MessageWriterService {
     #entries = [];
+    static throwError(message) {
+        throw new Error(message);
+    }
     writeSuccess(message) {
         this.#entries.push(['success', message]);
         return this;
@@ -48,4 +51,3 @@ export class MessageService {
         return this.#entries.map(([field, message]) => `${field}: ${message}`).join('\n');
     }
 }
-//# sourceMappingURL=message-service.js.map

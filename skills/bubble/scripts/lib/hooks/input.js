@@ -33,4 +33,3 @@ export function resolveRoot(input) {
         process.env.CLAUDE_PROJECT_DIR ||
         process.cwd());
 }
-//# sourceMappingURL=input.js.map

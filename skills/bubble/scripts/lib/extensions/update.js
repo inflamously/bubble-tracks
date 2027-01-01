@@ -30,4 +30,3 @@ export function applyExtensionData(track, results, field = 'data', registered) {
     checkNamespaces(updated, registered);
     return updated;
 }
-//# sourceMappingURL=update.js.map

@@ -1,4 +1,6 @@
 // Move bubbles within the track, or to another one.
+import { ErrorsMove } from '../errors/move.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 import { resolveRange, ensureId, isTrackHybrid, startingOwner } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 /**
@@ -16,7 +18,7 @@ export function move(original, spec, to) {
     const count = last - from + 1;
     const destinationIndex = Number(to) - 1;
     if (!Number.isInteger(destinationIndex) || destinationIndex < 0 || destinationIndex > original.bubbles.length - count) {
-        throw new Error(`bad position "${to}"`);
+        MessageWriterService.throwError(ErrorsMove.ERROR_POSITION_INVALID(to));
     }
     const track = structuredClone(original);
     const originalOrder = [...track.bubbles];
@@ -60,9 +62,7 @@ export function moveTo(originalSource, spec, originalTarget, targetName, sourceN
         const linkedBubbles = selectedBubbles.filter((bubble) => bubble.fork || bubble.sides?.length);
         if (!linkedBubbles.length)
             return;
-        const linkedTitles = linkedBubbles.map(quoteTitle).join(', ');
-        const verb = linkedBubbles.length === 1 ? 'has' : 'have';
-        throw new Error(`${linkedTitles} ${verb} a fork or side track linked to this track — it stays here`);
+        MessageWriterService.throwError(ErrorsMove.ERROR_MOVE_LINKED(linkedBubbles));
     }
     /** Keep bubble references local to note rewriting. Hooks receive only the ID pairs. */
     function appendCopiesToTarget(destination, movedBubbles) {
@@ -110,4 +110,3 @@ export function moveTo(originalSource, spec, originalTarget, targetName, sourceN
     const message = `moved ${movedTitles} to track "${targetName}"${updateNote}`;
     return { source, target, transfers, message };
 }
-//# sourceMappingURL=move.js.map

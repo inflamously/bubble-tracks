@@ -18,4 +18,3 @@ export function remove(original, spec) {
     const message = `removed ${gone.map((b) => `"${b.title}"`).join(', ')}${mentions}`;
     return { track, bubbles: gone, message };
 }
-//# sourceMappingURL=remove.js.map

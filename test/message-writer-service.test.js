@@ -2,21 +2,26 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MessageService } from '../skills/bubble/scripts/lib/message-protocol/index.js';
+import { MessageWriterService } from '../skills/bubble/scripts/lib/message-protocol/index.js';
 
 const INSERT_USAGE = 'insert at N <title> | insert at N ? [why]';
 
+test('throwError stops the operation with the exact message supplied', () => {
+  const message = 'Cannot drop hints\n    1  Keep this note';
+  assert.throws(() => MessageWriterService.throwError(message), { name: 'Error', message });
+});
+
 test('a fresh service returns an empty message without command metadata', () => {
-  const service = new MessageService();
+  const service = new MessageWriterService();
 
   assert.deepEqual(service.toJSON(), {});
 });
 
 test('an operation can report usage and a hint after an error without supplying a reason', () => {
-  const service = new MessageService();
-  service.writeError('Missing bubble position');
-  service.writeUsage(INSERT_USAGE);
-  service.writeHint('Provide the position after "at".');
+  const service = new MessageWriterService();
+  service.writeError('Missing bubble position')
+    .writeUsage(INSERT_USAGE)
+    .writeHint('Provide the position after "at".');
 
   assert.deepEqual(JSON.parse(service.render('json')), {
     error: 'Missing bubble position',
@@ -26,7 +31,7 @@ test('an operation can report usage and a hint after an error without supplying 
 });
 
 test('default text keeps the original order even after rendering JSON', () => {
-  const service = new MessageService();
+  const service = new MessageWriterService();
   service.writeWarning('Check the title');
   service.writeReason('The position changed');
   service.writeWarning('Check the links');
@@ -36,7 +41,7 @@ test('default text keeps the original order even after rendering JSON', () => {
 });
 
 test('repeated warnings stay in one JSON string without losing the first warning', () => {
-  const service = new MessageService();
+  const service = new MessageWriterService();
   service.writeWarning('Check the title');
   service.writeWarning('Check the links');
 
@@ -44,8 +49,8 @@ test('repeated warnings stay in one JSON string without losing the first warning
 });
 
 test('two service instances collect messages independently', () => {
-  const first = new MessageService();
-  const second = new MessageService();
+  const first = new MessageWriterService();
+  const second = new MessageWriterService();
   first.writeError('Missing title');
   second.writeSuccess('Added a bubble');
 
@@ -53,7 +58,7 @@ test('two service instances collect messages independently', () => {
 });
 
 test('editing a returned message leaves later output unchanged', () => {
-  const service = new MessageService();
+  const service = new MessageWriterService();
   service.writeUsage(INSERT_USAGE);
   const message = service.toJSON();
   message.usage = 'changed';

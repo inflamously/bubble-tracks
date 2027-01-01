@@ -101,4 +101,3 @@ export function findAbility(dir, name) {
         throw new Error(`ability "${name}" is broken (${entry.file}): ${entry.problem}`);
     return entry.ability;
 }
-//# sourceMappingURL=abilities.js.map

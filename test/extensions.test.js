@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MessageService } from '../skills/bubble/scripts/lib/message-protocol/index.js';
+import { MessageWriterService } from '../skills/bubble/scripts/lib/message-protocol/index.js';
 import { ExtensionMessageService, ExtensionRegistry, ExtensionStatus } from '../skills/bubble/scripts/lib/extensions/index.js';
 
 const success = { status: ExtensionStatus.Success, reason: 'Checked' };
@@ -133,7 +133,7 @@ test('a structured report exposes the reasons and leaves out extension data', ()
     { name: 'review', onAdd: () => ({ status: ExtensionStatus.Warn, reason: 'Check the title' }) },
     { name: 'guard', onAdd: () => ({ status: ExtensionStatus.Error, reason: 'Missing address' }) },
   ]);
-  const messages = new MessageService();
+  const messages = new MessageWriterService();
 
   new ExtensionMessageService(messages).writeExtensionResults(registry.dispatch(mockBubbleTrack()));
 
@@ -149,7 +149,7 @@ test('a suggestion reaches the reporter once alongside its reason', () => {
     name: 'review',
     onAdd: () => ({ ...success, propose: 'Consider a shorter title.', data: { checked: true } }),
   }]);
-  const messages = new ExtensionMessageService(new MessageService());
+  const messages = new ExtensionMessageService(new MessageWriterService());
   const results = registry.dispatch(mockBubbleTrack());
 
   assert.equal(messages.writeExtensionResults(results).render(), 'success: [review] Checked Consider a shorter title.');

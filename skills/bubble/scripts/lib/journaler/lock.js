@@ -118,4 +118,3 @@ export class WorkspaceLock {
     }
 }
 _a = WorkspaceLock;
-//# sourceMappingURL=lock.js.map
