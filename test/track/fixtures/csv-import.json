@@ -1,0 +1,30 @@
+{
+  "title": "Import tasks from CSV",
+  "goal": "Import valid tasks and report invalid rows with their original line numbers.",
+  "ownership": "hybrid",
+  "nextId": 4,
+  "bubbles": [
+    {
+      "id": 3,
+      "title": "Parse CSV rows",
+      "state": "done",
+      "owner": "agent",
+      "boundary": "src/import/csv.ts, test/import/csv.test.js"
+    },
+    {
+      "id": 1,
+      "title": "Validate task titles",
+      "state": "todo",
+      "owner": "user+agent",
+      "boundary": "src/import/validate.ts",
+      "hints": ["Reject titles containing only whitespace"]
+    },
+    {
+      "id": 2,
+      "title": "???",
+      "state": "fog",
+      "owner": null,
+      "why": "Should duplicate tasks be skipped or updated?"
+    }
+  ]
+}
