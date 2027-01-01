@@ -3,6 +3,8 @@ import * as path from 'node:path';
 import { checkGitData } from '../extensions/git/validate.js';
 import { parentOf } from '../links/follow.js';
 import { git } from './command.js';
+import { ErrorsGit } from '../errors/git.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 const WHOLE_REPO = ':/';
 const STATUS_OPTIONS = [
     '--porcelain',
@@ -13,10 +15,10 @@ const STATUS_OPTIONS = [
 function checkedBranch(bubblesDir) {
     const name = git(bubblesDir, 'branch', '--show-current');
     if (!name) {
-        throw new Error('HEAD is detached — check out a local branch first');
+        MessageWriterService.throwError(ErrorsGit.ERROR_HEAD_DETACHED);
     }
     if (git(bubblesDir, 'ls-files', '--unmerged', '--', WHOLE_REPO)) {
-        throw new Error('Resolve Git conflicts before starting or resuming a track branch');
+        MessageWriterService.throwError(ErrorsGit.ERROR_MERGE_CONFLICTS);
     }
     return name;
 }
@@ -30,8 +32,7 @@ function checkForUnrelatedChanges(bubblesDir, name) {
     ];
     const changes = git(bubblesDir, 'status', ...STATUS_OPTIONS, '--', WHOLE_REPO, ...exclusions);
     if (changes) {
-        const firstChange = changes.split('\n', 1)[0];
-        throw new Error(`Unrelated local changes block branch creation — check git status first\n${firstChange}`);
+        MessageWriterService.throwError(ErrorsGit.ERROR_UNRELATED_CHANGES(changes));
     }
 }
 /** Map a bare track name to its local `bubble/<name>` branch name. */
@@ -50,7 +51,7 @@ export function planBranch(bubblesDir, name) {
     const base = checkedBranch(bubblesDir);
     const baseCommit = git(bubblesDir, 'rev-parse', '--revs-only', 'HEAD');
     if (!baseCommit) {
-        throw new Error(`Git branch "${base}" needs a first commit before starting a track branch`);
+        MessageWriterService.throwError(ErrorsGit.ERROR_FIRST_COMMIT_REQUIRED(base));
     }
     checkForUnrelatedChanges(bubblesDir, name);
     return { name: branchName(name), base, baseCommit };
@@ -71,7 +72,7 @@ function branchFor(file, track) {
     const seen = new Set();
     while (track.parent) {
         if (seen.has(file)) {
-            throw new Error('Cannot verify a track branch through a fork cycle');
+            MessageWriterService.throwError(ErrorsGit.ERROR_FORK_CYCLE);
         }
         seen.add(file);
         const parent = parentOf(file, track, { includeClosed: true });
@@ -105,7 +106,7 @@ export function verifyTrackBranch(file, track) {
     const dir = path.dirname(file);
     const current = checkedBranch(dir);
     if (current !== branch.name) {
-        throw new Error(`Expected Git branch "${branch.name}", found "${current}" — check out "${branch.name}" before resuming`);
+        MessageWriterService.throwError(ErrorsGit.ERROR_BRANCH_MISMATCH(branch.name, current));
     }
     git(dir, 'check-ref-format', `refs/heads/${branch.base}`);
     for (const name of [branch.name, branch.base]) {
@@ -113,7 +114,7 @@ export function verifyTrackBranch(file, track) {
             git(dir, 'merge-base', '--is-ancestor', branch.baseCommit, `refs/heads/${name}`);
         }
         catch (error) {
-            throw new Error(`Cannot verify starting commit ${branch.baseCommit} on Git branch "${name}" — ${error.message}`);
+            MessageWriterService.throwError(ErrorsGit.ERROR_BASE_COMMIT_UNVERIFIED(branch.baseCommit, name, error.message));
         }
     }
     return branch;

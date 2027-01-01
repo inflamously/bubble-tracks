@@ -5,6 +5,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as store from './store.js';
+import { ErrorsAbilities } from './errors/abilities.errors.js';
+import { MessageWriterService } from './message-protocol/index.js';
 export const ABILITY_DIR = 'abilities';
 export const ABILITY_TYPES = ['bubble', 'track'];
 const NAME_RE = /^[A-Za-z0-9_-]+$/;
@@ -32,8 +34,9 @@ function readMeta(lines) {
 function splitFrontmatter(text) {
     const lines = text.split(/\r?\n/);
     const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
-    if (lines[0]?.trim() !== '---' || end < 0)
-        throw new Error('missing --- frontmatter (name, description, type)');
+    if (lines[0]?.trim() !== '---' || end < 0) {
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_FRONTMATTER_MISSING);
+    }
     return { meta: readMeta(lines.slice(1, end)), body: lines.slice(end + 1).join('\n').trim() };
 }
 /**
@@ -47,13 +50,16 @@ function splitFrontmatter(text) {
 export function parseAbility(text, file) {
     const { meta, body } = splitFrontmatter(text);
     const name = meta.name || path.basename(file, '.md');
-    if (!NAME_RE.test(name))
-        throw new Error(`bad ability name "${name}" (letters, digits, - and _ only)`);
+    if (!NAME_RE.test(name)) {
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_NAME_INVALID(name));
+    }
     const type = meta.type;
-    if (!ABILITY_TYPES.includes(type))
-        throw new Error(`type must be ${ABILITY_TYPES.join(' or ')}, got "${meta.type || ''}"`);
-    if (!body)
-        throw new Error('empty body — write the workflow below the frontmatter');
+    if (!ABILITY_TYPES.includes(type)) {
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_TYPE_INVALID(meta.type, ABILITY_TYPES));
+    }
+    if (!body) {
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_BODY_MISSING);
+    }
     return { name, description: meta.description || '', type, body, file };
 }
 // All of them together.
@@ -95,9 +101,10 @@ export function findAbility(dir, name) {
     if (!entry) {
         const known = entries.map((e) => e.name);
         const where = abilityDirs(dir).join(', ');
-        throw new Error(`no ability "${name}" (${known.length ? `abilities: ${known.join(', ')}` : `none yet — add <name>.md to ${where}`})`);
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_NOT_FOUND(name, known, where));
     }
-    if (!entry.ability)
-        throw new Error(`ability "${name}" is broken (${entry.file}): ${entry.problem}`);
+    if (!entry.ability) {
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_BROKEN(name, entry.file, entry.problem));
+    }
     return entry.ability;
 }

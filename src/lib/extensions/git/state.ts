@@ -4,6 +4,8 @@ import { withBubbleIds, type Track } from '../../model.js';
 import type { GitIdentity, LegacyGitTrack } from './git.types.js';
 import { identitiesFor } from './update.js';
 import { checkGitData } from './validate.js';
+import { ErrorsGitIdentity } from '../../errors/git-identity.errors.js';
+import { MessageWriterService } from '../../message-protocol/index.js';
 
 /** Fill missing local IDs and Git UUIDs while preserving existing identities. */
 export function enableGitData(track: Readonly<Track>): Track {
@@ -45,7 +47,7 @@ export function readLegacyGit(track: LegacyGitTrack): Track {
     for (const [id, identity] of incoming) {
       const indexed = existing.bubbles[id];
       if (indexed && indexed.uuid !== identity.uuid) {
-        throw new Error(`Conflicting Git UUIDs for bubble ID ${id}`);
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_UUID_CONFLICT(id));
       }
     }
   }

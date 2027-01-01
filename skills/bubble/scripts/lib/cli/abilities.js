@@ -5,6 +5,8 @@ import * as lib from '../index.js';
 import * as store from '../store.js';
 import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
+import { ErrorsAbilities } from '../errors/abilities.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 const ABILITY_COMMAND_REGEX = /^\/?bubble:(?<name>.*)$/;
 /** The footer: what "run once" means, for whichever agent reads the output. */
 const ONE_OFF = (type) => `↺ one-off — run the workflow above once on this ${type}, then report back to the human. ` +
@@ -38,7 +40,7 @@ function loadContext(ability, dir) {
     const index = track.closed ? -1 : lib.activeIndex(track);
     const bubble = track.bubbles[index];
     if (!bubble) {
-        throw new Error(`track "${name}" has no active bubble${track.closed ? ' (closed)' : ''} — a bubble ability needs one`);
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_REQUIRES_BUBBLE(name, !!track.closed));
     }
     return { found, index, bubble };
 }
@@ -72,8 +74,9 @@ export function runAbilityCommand(cmd, args, ctx) {
     const name = ABILITY_COMMAND_REGEX.exec(cmd)?.groups?.name;
     if (name === undefined)
         return undefined;
-    if (!name)
-        throw new Error('usage: bubble:<ability> [text]');
+    if (!name) {
+        MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_USAGE);
+    }
     const ability = lib.findAbility(dir, name);
     const context = loadContext(ability, dir);
     console.log(`ability "${ability.name}" (type: ${ability.type}) — run this workflow once, on the active ${ability.type}`);

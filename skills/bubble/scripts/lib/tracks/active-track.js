@@ -1,18 +1,22 @@
 // Load the current track or a named track without switching between them.
 import * as fs from 'node:fs';
 import * as store from '../store.js';
+import { ErrorsStore } from '../errors/store.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** Load the current track starting at a project directory. Throw if the pointer or track cannot be resolved. */
 export function activeTrack(dir) {
     const found = store.findTrack(dir);
     if (!found) {
         const bubblesDir = store.findBubblesDir(dir);
         const names = bubblesDir ? store.listTracks(bubblesDir) : [];
-        if (!bubblesDir || !names.length)
-            throw new Error(`no bubble track found from ${dir} — start one with: switch <name>`);
-        throw new Error(`current track "${store.currentName(bubblesDir)}" not found — use: switch <name> (tracks: ${names.join(', ')})`);
+        if (!bubblesDir || !names.length) {
+            MessageWriterService.throwError(ErrorsStore.ERROR_TRACK_DIRECTORY_MISSING(dir));
+        }
+        MessageWriterService.throwError(ErrorsStore.ERROR_CURRENT_TRACK_MISSING(store.currentName(bubblesDir), names));
     }
-    if (!found.track)
-        throw new Error(`invalid ${found.file}: ${found.error}`);
+    if (!found.track) {
+        MessageWriterService.throwError(ErrorsStore.ERROR_TRACK_INVALID(found.file, found.error));
+    }
     return found;
 }
 /**
@@ -27,16 +31,13 @@ export function namedTrack(dir, name) {
     store.checkName(name);
     const bubblesDir = store.findBubblesDir(dir);
     const file = bubblesDir && store.trackPath(bubblesDir, name);
-    if (!bubblesDir || !file || !fs.existsSync(file))
-        throw new Error(`no track "${name}" — create it first: create ${name}`);
+    if (!bubblesDir || !file || !fs.existsSync(file)) {
+        MessageWriterService.throwError(ErrorsStore.ERROR_TARGET_TRACK_MISSING(name));
+    }
     try {
         return { file, name, bubblesDir, ...store.readTrack(file) };
     }
     catch (err) {
-        throw new Error(`invalid ${file}: ${err.message}`);
+        MessageWriterService.throwError(ErrorsStore.ERROR_TRACK_INVALID(file, err.message));
     }
-}
-/** Build the read-only error for a closed track by name, leaving the throw to the caller. */
-export function closedError(name) {
-    return new Error(`track "${name}" is closed (read-only) — fork, diverge or switch to keep working`);
 }

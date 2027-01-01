@@ -4,6 +4,8 @@ import { EXTENSION_NAME } from './extensions.const.js';
 import { snapshot } from './snapshot.js';
 import { applyExtensionData } from './update.js';
 import { checkExtensionResult } from './validate.js';
+import { ErrorsExtensions } from '../errors/extensions.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 const EXTENSION_METHODS = ['onAdd', 'onMove', 'onRemove', 'onMoveTo'];
 /** Keep a local copy of each extension's functions in registration order. */
 export class ExtensionRegistry {
@@ -13,10 +15,10 @@ export class ExtensionRegistry {
         for (const extension of extensions) {
             const { name } = extension;
             if (typeof name !== 'string' || !EXTENSION_NAME.test(name)) {
-                throw new Error(`Invalid extension name "${name}"`);
+                MessageWriterService.throwError(ErrorsExtensions.ERROR_EXTENSION_NAME_INVALID(name));
             }
             if (this.#extensions.some(extension => extension.name === name)) {
-                throw new Error(`Duplicate extension "${name}"`);
+                MessageWriterService.throwError(ErrorsExtensions.ERROR_EXTENSION_DUPLICATE(name));
             }
             this.#extensions.push(_a.#captureHooks(extension));
         }
@@ -26,11 +28,11 @@ export class ExtensionRegistry {
         const { name, requiresNamespace = false, validate, onAdd, onMove, onRemove, onMoveTo } = extension;
         for (const key of EXTENSION_METHODS) {
             if (extension[key] !== undefined && typeof extension[key] !== 'function') {
-                throw new Error(`Extension "${name}" needs a function for ${key}`);
+                MessageWriterService.throwError(ErrorsExtensions.ERROR_HOOK_INVALID(name, key));
             }
         }
         if (!EXTENSION_METHODS.some(key => extension[key])) {
-            throw new Error(`Extension "${name}" needs at least one operation hook`);
+            MessageWriterService.throwError(ErrorsExtensions.ERROR_HOOK_MISSING(name));
         }
         return {
             name,
@@ -56,7 +58,7 @@ export class ExtensionRegistry {
         const message = propose === undefined ? { status, reason } : { status, reason, propose };
         if (operation === 'moveTo') {
             if (data !== undefined) {
-                throw new Error(`Extension "${name}" must use sourceData or targetData for moveTo`);
+                MessageWriterService.throwError(ErrorsExtensions.ERROR_MOVE_TO_DATA_INVALID(name));
             }
             return {
                 ...message,
@@ -65,7 +67,7 @@ export class ExtensionRegistry {
             };
         }
         if (sourceData !== undefined || targetData !== undefined) {
-            throw new Error(`Extension "${name}" can only use sourceData or targetData for moveTo`);
+            MessageWriterService.throwError(ErrorsExtensions.ERROR_TRANSFER_DATA_UNEXPECTED(name));
         }
         if (data !== undefined) {
             return { ...message, data: structuredClone(data) };

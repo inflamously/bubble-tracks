@@ -3,6 +3,8 @@
 import type { ExtensionNamespaces } from './extensions/extensions.types.js';
 import type { TrackHint } from './ops/model.js';
 import { BUBBLE_RANGE_REGEX } from './positions.js';
+import { ErrorsModel } from './errors/model.errors.js';
+import { MessageWriterService } from './message-protocol/index.js';
 
 export { ensureId, readOldFields, withBubbleIds, type TrackHint } from './ops/model.js';
 
@@ -104,7 +106,7 @@ export function normalizeType(type: string | undefined): string | undefined {
 /** Validate a full legacy fog type or `undefined`. Expand aliases with {@link normalizeType} first. */
 export function checkType(type: string | undefined): asserts type is FogType | undefined {
   if (type !== undefined && !(TYPES as readonly string[]).includes(type)) {
-    throw new Error(`unknown fog type "${type}" (use: ${TYPES.join(', ')} — or kk, ku, uk, uu)`);
+    MessageWriterService.throwError(ErrorsModel.ERROR_FOG_TYPE_UNKNOWN(type, TYPES));
   }
 }
 
@@ -113,7 +115,9 @@ export function normalizeMark(word: string | undefined): FogMark | undefined {
   if (word === undefined) return undefined;
   if ((MARKS as readonly string[]).includes(word)) return word as FogMark;
   const type = TYPE_ALIASES[word] || word;
-  if (!(TYPES as readonly string[]).includes(type)) throw new Error(`unknown fog mark "${word}" (use: ${MARKS.join(', ')})`);
+  if (!(TYPES as readonly string[]).includes(type)) {
+    MessageWriterService.throwError(ErrorsModel.ERROR_FOG_MARK_UNKNOWN(word, MARKS));
+  }
   return MARK_OF_TYPE[type as FogType];
 }
 
@@ -201,17 +205,16 @@ export function resolveBubble(track: Track, addr?: Addr | null): ResolvedBubble 
   const index = useActive ? activeIndex(track) : Number(addr) - 1;
 
   if (useActive && index === -1) {
-    const reason = track.bubbles?.length ? 'all bubbles are done' : 'the track is empty';
-    throw new Error(`${reason} — nothing active`);
+    MessageWriterService.throwError(ErrorsModel.ERROR_NO_ACTIVE_BUBBLE(!!track.bubbles?.length));
   }
 
   if (!Number.isInteger(index) || index < 0) {
-    throw new Error(`bad bubble address "${addr}"`);
+    MessageWriterService.throwError(ErrorsModel.ERROR_BUBBLE_ADDRESS_INVALID(addr));
   }
 
   const bubble = track.bubbles[index];
   if (!bubble) {
-    throw new Error(`no bubble at "${addr}"`);
+    MessageWriterService.throwError(ErrorsModel.ERROR_BUBBLE_NOT_FOUND(addr));
   }
 
   return { index, bubble };
@@ -238,10 +241,16 @@ export function resolve(track: Track, addr?: string | number | null): number {
  */
 export function resolveRange(track: Track, spec: string | number | undefined): [number, number] {
   const range = BUBBLE_RANGE_REGEX.exec(String(spec || ''))?.groups;
-  if (!range) throw new Error(`bad bubble range "${spec}" (use N or N:M)`);
+  if (!range) {
+    MessageWriterService.throwError(ErrorsModel.ERROR_BUBBLE_RANGE_SYNTAX(spec));
+  }
   const from = Number(range.from);
   const to = Number(range.to ?? range.from);
-  if (from < 1 || to < from) throw new Error(`bad bubble range "${spec}"`);
-  if (!track.bubbles[to - 1]) throw new Error(`no bubble at "${to}"`);
+  if (from < 1 || to < from) {
+    MessageWriterService.throwError(ErrorsModel.ERROR_BUBBLE_RANGE_INVALID(spec));
+  }
+  if (!track.bubbles[to - 1]) {
+    MessageWriterService.throwError(ErrorsModel.ERROR_BUBBLE_NOT_FOUND(to));
+  }
   return [from - 1, to - 1];
 }

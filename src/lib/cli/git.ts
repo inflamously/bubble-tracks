@@ -6,7 +6,11 @@ import { branchName, createBranch, planBranch, verifyTrackBranch } from '../git/
 import { WorkspaceLock } from '../journaler/lock.js';
 import type { Track } from '../model.js';
 import * as store from '../store.js';
-import { closedError, type LoadedTrack } from '../tracks/active-track.js';
+import type { LoadedTrack } from '../tracks/active-track.js';
+import { throwIfTrackClosed } from '../tracks/utils.js';
+import { ErrorsGit } from '../errors/git.errors.js';
+import { ErrorsStore } from '../errors/store.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 interface GitResult {
   track: Track;
@@ -19,18 +23,18 @@ export function startTrackBranch(loaded: LoadedTrack): GitResult {
   const { bubblesDir, contents, file, name, track } = loaded;
   const git = track.extensions?.git;
   if (!git) {
-    throw new Error('Enable Git on this track first with "bubble git enable"');
+    MessageWriterService.throwError(ErrorsGit.ERROR_GIT_DISABLED);
   }
   if (track.draft) {
-    throw new Error('A Git draft starts its branch on approval — run "bubble approve" when ready');
+    MessageWriterService.throwError(ErrorsGit.ERROR_BRANCH_REQUIRES_APPROVAL);
   }
   if (track.parent) {
-    throw new Error('Forks share their parent’s checkout — start the branch on the parent track');
+    MessageWriterService.throwError(ErrorsGit.ERROR_BRANCH_REQUIRES_PARENT);
   }
   using lock = WorkspaceLock.acquire(bubblesDir);
   store.checkVersion(lock, file, contents);
   if (store.currentName(bubblesDir) !== name) {
-    throw new Error('The current track changed — run show before retrying');
+    MessageWriterService.throwError(ErrorsStore.ERROR_CURRENT_TRACK_CHANGED);
   }
   const existing = verifyTrackBranch(file, track);
   if (existing) {
@@ -44,7 +48,7 @@ export function startTrackBranch(loaded: LoadedTrack): GitResult {
   try {
     store.saveLockedTrack(lock, file, updated, contents);
   } catch (error) {
-    throw new Error(`Created Git branch "${branch.name}" but could not save the track — ${(error as Error).message}`);
+    MessageWriterService.throwError(ErrorsGit.ERROR_BRANCH_SAVE_FAILED(branch.name, (error as Error).message));
   }
   return { track: updated, message: `Created and switched to Git branch "${branch.name}" from "${branch.base}" at ${branch.baseCommit}` };
 }
@@ -60,11 +64,9 @@ export function runGitCommand(args: string[], loaded: LoadedTrack): GitResult {
   const { bubblesDir, contents, file, name, track } = loaded;
   const [action] = args;
   if (args.length !== 1 || (action !== 'enable' && action !== 'branch')) {
-    throw new Error('usage: git enable | git branch');
+    MessageWriterService.throwError(ErrorsGit.ERROR_GIT_USAGE);
   }
-  if (track.closed) {
-    throw closedError(name);
-  }
+  throwIfTrackClosed(loaded);
   if (action === 'branch') {
     return startTrackBranch(loaded);
   }

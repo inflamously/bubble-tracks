@@ -11,6 +11,10 @@ import { finishBubble } from '../links/index.js';
 import * as store from '../store.js';
 import { activeTrack, type LoadedTrack } from '../tracks/active-track.js';
 import { checkpointPath, WorkspaceLock } from './lock.js';
+import { ErrorsCheckpoint } from '../errors/checkpoint.errors.js';
+import { ErrorsGitIdentity } from '../errors/git-identity.errors.js';
+import { ErrorsStore } from '../errors/store.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 interface Pending extends Checkpoint {
   name: string;
@@ -22,12 +26,12 @@ interface Pending extends Checkpoint {
 function identityFor(track: lib.Track, id: number) {
   const data = track.extensions?.git;
   if (!data) {
-    throw new Error('A Git checkpoint needs Git enabled on this track');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_GIT_REQUIRED);
   }
   checkGitData(data);
   const identity = data.bubbles[id];
   if (!identity) {
-    throw new Error(`Missing Git identity for bubble ID ${id}`);
+    MessageWriterService.throwError(ErrorsGitIdentity.ERROR_IDENTITY_MISSING(id));
   }
   return { data, identity };
 }
@@ -44,15 +48,15 @@ function finish(lock: WorkspaceLock, loaded: LoadedTrack, pending: Pending): str
   const { track, file, contents, bubblesDir } = loaded;
   const { data, identity } = identityFor(track, pending.id);
   if (identity.uuid !== pending.uuid || loaded.name !== pending.name) {
-    throw new Error('The active track or Git identity changed during the checkpoint');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_IDENTITY_CHANGED);
   }
   if (!identity.commit && contents !== pending.before) {
-    throw new Error('The track changed during the checkpoint — inspect it before retrying');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_TRACK_CHANGED);
   }
 
   const commit = retainCheckpoint(bubblesDir, pending);
   if (identity.commit && identity.commit !== commit) {
-    throw new Error('Cannot replace an existing checkpoint');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_REPLACEMENT);
   }
   if (!identity.commit) {
     const bubbles = { ...data.bubbles, [pending.id]: { ...identity, commit } };
@@ -81,15 +85,15 @@ export function saveCheckpoint(lock: WorkspaceLock, loaded: LoadedTrack, bubble:
   const { name, bubblesDir, file, track, contents } = loaded;
   store.checkVersion(lock, file, contents);
   if (store.currentName(bubblesDir) !== name) {
-    throw new Error('The current track changed — run show before retrying');
+    MessageWriterService.throwError(ErrorsStore.ERROR_CURRENT_TRACK_CHANGED);
   }
   const branch = verifyTrackBranch(file, track);
   if (!branch || bubble.id === undefined) {
-    throw new Error('Git checkpoints require an approved Git track branch and a bubble UUID');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_BRANCH_AND_UUID_REQUIRED);
   }
   const { identity } = identityFor(track, bubble.id);
   if (identity.commit) {
-    throw new Error('Cannot replace an existing checkpoint');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_REPLACEMENT);
   }
   const checkpoint = planCheckpoint(bubblesDir, identity.uuid, files);
   if (!checkpoint) {
@@ -125,27 +129,27 @@ export function recoverCheckpoint(dir: string): string | undefined {
   }
   using lock = WorkspaceLock.acquire(dir, { recovery: true });
   if (!fs.existsSync(journal)) {
-    throw new Error('Another process finished the checkpoint — run show before continuing');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_FINISHED);
   }
   const { pending, checksum }: { pending: Pending; checksum: number } = JSON.parse(fs.readFileSync(journal, 'utf8'));
   if (!pending || crc32(JSON.stringify(pending)) !== checksum) {
-    throw new Error('Invalid Git checkpoint journal — inspect the track and Git history');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_JOURNAL_INVALID);
   }
   const loaded = activeTrack(dir);
   const { file, track } = loaded;
   const { closed: _closed, ...openTrack } = track;
   const branch = verifyTrackBranch(file, openTrack);
   if (branch?.name !== pending.branch || loaded.name !== pending.name) {
-    throw new Error('The track or branch changed during the checkpoint');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_TRACK_OR_BRANCH_CHANGED);
   }
   if (git(dir, 'rev-parse', '--verify', 'HEAD') === pending.parent) {
     fs.unlinkSync(journal);
-    throw new Error('No new commit at HEAD — check git status before retrying');
+    MessageWriterService.throwError(ErrorsCheckpoint.ERROR_COMMIT_MISSING);
   }
   const { identity } = identityFor(track, pending.id);
   if (!identity.commit) {
     if (lib.activeBubble(track)?.id !== pending.id) {
-      throw new Error('The active bubble changed during the checkpoint');
+      MessageWriterService.throwError(ErrorsCheckpoint.ERROR_ACTIVE_BUBBLE_CHANGED);
     }
     lib.ops.done(track);
   }

@@ -2,6 +2,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { enableGitData } from './state.js';
+import { ErrorsGitIdentity } from '../../errors/git-identity.errors.js';
+import { MessageWriterService } from '../../message-protocol/index.js';
 const GIT_DIR_PREFIX = 'gitdir: ';
 /** A linked worktree's .git file contains one line, e.g. "gitdir: ../main/.git/worktrees/docs". */
 function pointsToGitDirectory(marker) {
@@ -69,7 +71,7 @@ export function shouldSuggestGit(track, bubblesDir) {
  */
 export function enableGit(track, bubblesDir) {
     if (!inWorkTree(path.dirname(bubblesDir))) {
-        throw new Error('git enable needs a Git working tree for this track');
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_GIT_WORK_TREE_REQUIRED);
     }
     return enableGitData(track);
 }

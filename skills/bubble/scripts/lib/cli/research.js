@@ -5,6 +5,8 @@ import * as lib from '../index.js';
 import { isAddr } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printGuards, printHints } from './print.js';
+import { ErrorsWorkflow } from '../errors/workflow.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** The workflow for bubble n: extend the human's intent, never overrule it. */
 const WORKFLOW = (n) => `\
   1. Scope: bubble #${n} only, inside the goal and guards below. Its title, hints and fog stay the human's.
@@ -58,8 +60,9 @@ export function runResearchCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'research')
         return undefined;
     const found = activeTrack(dir);
-    if (found.track.closed)
-        throw new Error(`track "${found.name}" is closed (read-only) — its bubbles can't take findings`);
+    if (found.track.closed) {
+        MessageWriterService.throwError(ErrorsWorkflow.ERROR_RESEARCH_CLOSED(found.name));
+    }
     const target = lib.resolveBubble(found.track, isAddr(args[0]) ? args.shift() : undefined);
     const position = target.index + 1;
     console.log(`research #${position} "${target.bubble.title}" — run this once; extend the human's intent, never overrule it`);

@@ -7,6 +7,8 @@ import type * as store from '../store.js';
 import { isAddr, type Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printGuards, printHints } from './print.js';
+import { ErrorsWorkflow } from '../errors/workflow.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /** The workflow for bubble n: extend the human's intent, never overrule it. */
 const WORKFLOW = (n: number) => `\
@@ -63,7 +65,9 @@ export function printContext(
 export function runResearchCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'research') return undefined;
   const found = activeTrack(dir);
-  if (found.track.closed) throw new Error(`track "${found.name}" is closed (read-only) — its bubbles can't take findings`);
+  if (found.track.closed) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_RESEARCH_CLOSED(found.name));
+  }
   const target = lib.resolveBubble(found.track, isAddr(args[0]) ? args.shift() : undefined);
   const position = target.index + 1;
   console.log(`research #${position} "${target.bubble.title}" — run this once; extend the human's intent, never overrule it`);

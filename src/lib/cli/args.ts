@@ -5,6 +5,8 @@ import { parseArgs as parseFlags } from 'node:util';
 import { OWNERSHIPS, TITLE_GUIDANCE, type RenderOpts } from '../index.js';
 import type { ExtensionRegistry } from '../extensions/index.js';
 import { BUBBLE_ADDRESS_REGEX, BUBBLE_RANGE_REGEX } from '../positions.js';
+import { ErrorsCli } from '../errors/cli.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 export type CliOpts = ReturnType<typeof flags>['values'];
 
@@ -32,12 +34,6 @@ const OPTIONS = {
   ownership: { type: 'string' },
   help: { type: 'boolean', short: 'h' },
 } as const;
-
-/** What an option that came without its value needs, said in the bubble language. */
-const NEEDS: Record<string, string> = {
-  '--to': '--to needs a track name',
-  '--ownership': `--ownership needs a mode: ${OWNERSHIPS.join(', ')}`,
-};
 
 const flags = (args: string[]) => parseFlags({ args, options: OPTIONS, allowPositionals: true, tokens: true });
 
@@ -153,11 +149,15 @@ export const HELP = `bubble-tracks — the bubble language
   Exit codes: 0 ok, 1 error, 3 (show only) active bubble is fog — needs the human`;
 
 /** Node's parse errors are long and speak its own syntax; say them in the bubble language. */
-function flagError(err: Error & { code?: string }): Error {
+function throwFlagError(err: Error & { code?: string }): never {
   const name = OPTION_NAME_REGEX.exec(err.message)?.groups?.name;
-  if (err.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') return new Error(`unknown option "${name}" — try: help (text starting with - goes after --)`);
-  if (err.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') return new Error(NEEDS[name ?? ''] ?? `${name} needs a value`);
-  return err;
+  if (err.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {
+    MessageWriterService.throwError(ErrorsCli.ERROR_OPTION_UNKNOWN(name));
+  }
+  if (err.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') {
+    MessageWriterService.throwError(ErrorsCli.ERROR_OPTION_VALUE_MISSING(name, OWNERSHIPS));
+  }
+  throw err;
 }
 
 /** Node keeps the last of a repeated option and lifts an option out of the text around it, both
@@ -173,11 +173,11 @@ function checkOptions(tokens: NonNullable<ReturnType<typeof flags>['tokens']>): 
       continue;
     }
     if (seen.has(t.name) && seen.get(t.name) !== t.value) {
-      throw new Error(`${t.rawName} given twice — give it once (text starting with - goes after --)`);
+      MessageWriterService.throwError(ErrorsCli.ERROR_OPTION_REPEATED(t.rawName));
     }
     seen.set(t.name, t.value);
     if (words > 1 && tokens.slice(i + 1).some(n => n.kind === 'positional')) {
-      throw new Error(`${t.rawName} splits the text — put options after it (text starting with - goes after --)`);
+      MessageWriterService.throwError(ErrorsCli.ERROR_OPTION_IN_TEXT(t.rawName));
     }
   }
 }
@@ -195,7 +195,7 @@ export function parseArgs(argv: string[]): { cmd: string | undefined; args: stri
   try {
     parsed = flags(argv);
   } catch (err) {
-    throw flagError(err as Error);
+    throwFlagError(err as Error);
   }
   checkOptions(parsed.tokens!);
   const { values: opts, positionals } = parsed;
@@ -219,6 +219,8 @@ export const isRange = (s: unknown): s is string => typeof s === 'string' && BUB
  * @returns The first word as a numeric string. For `hint 3 2 new text`, this returns `'3'` and leaves `['2', 'new', 'text']`.
  */
 export function needAddr(args: string[], usage: string): string {
-  if (!isAddr(args[0])) throw new Error(`usage: ${usage}`);
+  if (!isAddr(args[0])) {
+    MessageWriterService.throwError(ErrorsCli.ERROR_USAGE(usage));
+  }
   return args.shift()!;
 }

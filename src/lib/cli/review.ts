@@ -8,6 +8,8 @@ import type { Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
 import { printContext } from './research.js';
+import { ErrorsWorkflow } from '../errors/workflow.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /** The workflow: show the human the result in five parts, in words about the work and not about the track. */
 const WORKFLOW = `\
@@ -64,15 +66,25 @@ function describeWhatFollows(file: string, track: lib.Track, { index, bubble }: 
  */
 export function runReviewCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'review') return undefined;
-  if (args.length) throw new Error('usage: review (it reviews the active bubble and takes nothing else)');
+  if (args.length) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_REVIEW_USAGE);
+  }
   const found = activeTrack(dir);
   const { name, track } = found;
-  if (track.closed) throw new Error(`track "${name}" is closed (read-only) — nothing left to review`);
-  if (track.draft) throw new Error(`track "${name}" is a draft — no work to review before the human approves it: approve`);
+  if (track.closed) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_REVIEW_CLOSED(name));
+  }
+  if (track.draft) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_REVIEW_DRAFT(name));
+  }
   const activeIndex = lib.activeIndex(track);
   const active = track.bubbles[activeIndex];
-  if (!active) throw new Error(`track "${name}" has no active bubble — nothing to review`);
-  if (active.state === 'fog') throw new Error(`#${activeIndex + 1} is fog — nothing was built to review; the human plans it first`);
+  if (!active) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_REVIEW_NO_ACTIVE_BUBBLE(name));
+  }
+  if (active.state === 'fog') {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_REVIEW_FOG(activeIndex + 1));
+  }
   console.log(`review #${activeIndex + 1} "${active.title}" — run this once, when its work is finished and before done`);
   console.log('');
   console.log(WORKFLOW);

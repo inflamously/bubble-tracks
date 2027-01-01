@@ -15,6 +15,8 @@ import { BUILTIN_EXTENSIONS } from '../extensions/builtins.js';
 import { recoverTransfer } from '../journaler/transfer.js';
 import { recoverCheckpoint } from '../journaler/checkpoint.js';
 import * as store from '../store.js';
+import { ErrorsCli } from '../errors/cli.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** Commands that take --ownership <mode>: they set who does the bubbles' work on the track. */
 const OWNERSHIP_COMMANDS = ['switch', 'create', 'init'];
 const registry = new ExtensionRegistry(BUILTIN_EXTENSIONS);
@@ -24,12 +26,15 @@ function main() {
         console.log(HELP);
         return 0;
     }
-    if (opts.ownership !== undefined && !OWNERSHIP_COMMANDS.includes(cmd))
-        throw new Error('--ownership works only with switch, create and init');
-    if (opts.draft && cmd !== 'create')
-        throw new Error('--draft works only with create — approve turns a draft into a track');
-    if (opts.commit && cmd !== 'done')
-        throw new Error('--commit works only with done');
+    if (opts.ownership !== undefined && !OWNERSHIP_COMMANDS.includes(cmd)) {
+        MessageWriterService.throwError(ErrorsCli.ERROR_OWNERSHIP_UNSUPPORTED);
+    }
+    if (opts.draft && cmd !== 'create') {
+        MessageWriterService.throwError(ErrorsCli.ERROR_DRAFT_UNSUPPORTED);
+    }
+    if (opts.commit && cmd !== 'done') {
+        MessageWriterService.throwError(ErrorsCli.ERROR_COMMIT_UNSUPPORTED);
+    }
     // Color only for a human at a terminal (or BUBBLES_COLOR=1); agents reading the output get plain text.
     const color = process.env.BUBBLES_COLOR === '1' || (process.env.BUBBLES_COLOR !== '0' && process.stdout.isTTY);
     const ctx = {
@@ -43,7 +48,7 @@ function main() {
     if (recovered) {
         // A retried move could now address a different bubble.
         if (!['show', 'status', 'tracks'].includes(cmd)) {
-            throw new Error(`${recovered} — skipped "${cmd}". Run show to check bubble numbers first.`);
+            MessageWriterService.throwError(ErrorsCli.ERROR_COMMAND_AFTER_RECOVERY(recovered, cmd));
         }
         console.log(recovered);
     }

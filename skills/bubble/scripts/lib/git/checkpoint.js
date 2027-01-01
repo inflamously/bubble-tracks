@@ -2,9 +2,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { git, runGit } from './command.js';
+import { ErrorsCheckpoint } from '../errors/checkpoint.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 function checkpointRef(uuid) {
     if (!/^[a-zA-Z0-9_-]+$/.test(uuid)) {
-        throw new Error('Invalid bubble UUID for a Git checkpoint');
+        MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_UUID_INVALID);
     }
     return `refs/bubble-tracks/checkpoints/${uuid}`;
 }
@@ -14,7 +16,7 @@ function projectFile(project, file) {
     const outsideProject = !relative || parts[0] === '..' || path.isAbsolute(relative);
     const metadata = parts.some(part => /^(?:\.git|\.bubble-tracks)$/i.test(part));
     if (outsideProject || metadata) {
-        throw new Error(`Expected a project file outside Git and track metadata, got "${file}"`);
+        MessageWriterService.throwError(ErrorsCheckpoint.ERROR_PROJECT_FILE_INVALID(file));
     }
     return parts.join('/');
 }
@@ -27,11 +29,11 @@ function checkSelection(dir, files) {
     const known = listFiles(dir, files, 'ls-files', '--with-tree=HEAD');
     for (const file of files) {
         if (!known.includes(file)) {
-            throw new Error(`Name individual tracked files. For a new file, stage "${file}" first.`);
+            MessageWriterService.throwError(ErrorsCheckpoint.ERROR_FILE_NOT_TRACKED(file));
         }
     }
     if (known.some(file => !files.includes(file))) {
-        throw new Error('A checkpoint needs individual files, not a directory');
+        MessageWriterService.throwError(ErrorsCheckpoint.ERROR_DIRECTORY_UNSUPPORTED);
     }
     // commit --only reads the working copy. Never replace a different staged version.
     const diff = ['diff', '--relative', '--name-only', '--no-renames'];
@@ -39,7 +41,7 @@ function checkSelection(dir, files) {
     const unstaged = listFiles(dir, files, ...diff);
     const mixed = staged.find(file => unstaged.includes(file));
     if (mixed) {
-        throw new Error(`"${mixed}" has both staged and unstaged edits — separate them before committing`);
+        MessageWriterService.throwError(ErrorsCheckpoint.ERROR_MIXED_EDITS(mixed));
     }
 }
 /** Record the exact expected tree before committing, without using unrelated staged edits. */
@@ -73,7 +75,7 @@ export function planCheckpoint(dir, uuid, paths) {
     }
     const ref = checkpointRef(uuid);
     if (git(dir, 'rev-parse', '--revs-only', ref)) {
-        throw new Error(`Git checkpoint already exists for ${uuid} — inspect ${ref} before continuing`);
+        MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_EXISTS(uuid, ref));
     }
     checkSelection(dir, files);
     const parent = git(dir, 'rev-parse', '--verify', 'HEAD');
@@ -110,7 +112,7 @@ export function retainCheckpoint(dir, checkpoint) {
     const format = '--format=%P%n%T%n%(trailers:key=Bubble-UUID,valueonly)';
     const actual = git(dir, 'log', '-1', format, commit);
     if (actual !== [parent, tree, uuid].join('\n')) {
-        throw new Error(`Cannot confirm the Git checkpoint for ${uuid} at HEAD — inspect git log before retrying`);
+        MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_UNVERIFIED(uuid));
     }
     // An empty old value means create only. Never move an existing reference, even on retry.
     const saved = git(dir, 'rev-parse', '--revs-only', ref);
@@ -118,7 +120,7 @@ export function retainCheckpoint(dir, checkpoint) {
         git(dir, 'update-ref', '--no-deref', ref, commit, '');
     }
     else if (saved !== commit) {
-        throw new Error(`Git checkpoint ${ref} already points to a different commit`);
+        MessageWriterService.throwError(ErrorsCheckpoint.ERROR_CHECKPOINT_REF_CONFLICT(ref));
     }
     return commit;
 }

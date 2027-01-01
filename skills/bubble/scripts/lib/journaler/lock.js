@@ -2,6 +2,8 @@
 var _a;
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { ErrorsLock } from '../errors/lock.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 const CLAIM_REGEX = /^transfer\.(?<pid>\d+)\.\d+\.lock$/;
 const WAIT_MS = 1_000;
 const RETRY_MS = 20;
@@ -71,7 +73,7 @@ export class WorkspaceLock {
         while (!lock.#tryAcquire(recovery)) {
             const remaining = deadline - performance.now();
             if (remaining <= 0) {
-                throw new Error('another track write is in progress after 1 second — run show before retrying');
+                MessageWriterService.throwError(ErrorsLock.ERROR_LOCK_TIMEOUT);
             }
             // Only a competing local process needs a synchronous wait. The demo runs one command at a time.
             Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.min(RETRY_MS, remaining));
@@ -86,10 +88,10 @@ export class WorkspaceLock {
                 return false;
             }
             if (!recovery && fs.existsSync(journalPath(this.#dir))) {
-                throw new Error('a transfer is pending — run show to recover it');
+                MessageWriterService.throwError(ErrorsLock.ERROR_TRANSFER_PENDING);
             }
             if (!recovery && fs.existsSync(checkpointPath(this.#dir))) {
-                throw new Error('A Git checkpoint is pending — retry the original checkpoint command before editing tracks');
+                MessageWriterService.throwError(ErrorsLock.ERROR_CHECKPOINT_PENDING);
             }
             this.#held = true;
             return true;
@@ -103,7 +105,7 @@ export class WorkspaceLock {
     /** Throw unless the lock is live and covers the direct parent directory of `file`. */
     assertHeld(file) {
         if (!this.#held || path.dirname(path.resolve(file)) !== this.#dir) {
-            throw new Error(`no workspace lock held for ${file}`);
+            MessageWriterService.throwError(ErrorsLock.ERROR_LOCK_MISSING(file));
         }
     }
     /** Remove this writer's claim. Releasing an already released lock has no effect. */

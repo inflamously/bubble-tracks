@@ -2,6 +2,8 @@
 
 import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
+import { ErrorsGit } from '../errors/git.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /**
  * Run Git from the project directory after stripping inherited `GIT_*` environment variables.
@@ -21,10 +23,10 @@ export function runGit(bubblesDir: string, args: string[], indexFile?: string): 
     cwd: path.dirname(bubblesDir), env, encoding: 'utf8',
   });
   if (result.error) {
-    throw new Error(`Cannot run Git for this track — ${result.error.message}`);
+    MessageWriterService.throwError(ErrorsGit.ERROR_GIT_UNAVAILABLE(result.error.message));
   }
   if (result.status !== 0) {
-    throw new Error(result.stderr.trim() || `git ${args.join(' ')} failed`);
+    MessageWriterService.throwError(ErrorsGit.ERROR_COMMAND_FAILED(result.stderr, args));
   }
   return result.stdout.trimEnd();
 }

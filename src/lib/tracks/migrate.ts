@@ -7,6 +7,8 @@ import * as git from '../extensions/git/state.js';
 import { WorkspaceLock } from '../journaler/lock.js';
 import * as model from '../model.js';
 import * as store from '../store.js';
+import { ErrorsStore } from '../errors/store.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 interface Migration {
   file: string;
@@ -19,19 +21,19 @@ function checkIds(track: model.Track): void {
   const seen = new Set<number>();
   for (const bubble of track.bubbles) {
     if (typeof bubble?.title !== 'string' || !['todo', 'active', 'fog', 'done'].includes(bubble.state)) {
-      throw new Error('invalid bubble');
+      MessageWriterService.throwError(ErrorsStore.ERROR_BUBBLE_INVALID);
     }
     const id = bubble.id;
     if (id === undefined) {
       continue;
     }
     if (!Number.isSafeInteger(id) || id < 1 || seen.has(id)) {
-      throw new Error(`invalid or duplicate bubble ID ${id}`);
+      MessageWriterService.throwError(ErrorsStore.ERROR_BUBBLE_ID_INVALID(id));
     }
     seen.add(id);
   }
   if (track.nextId !== undefined && (!Number.isSafeInteger(track.nextId) || track.nextId < 0)) {
-    throw new Error('invalid nextId');
+    MessageWriterService.throwError(ErrorsStore.ERROR_NEXT_ID_INVALID);
   }
 }
 
@@ -70,11 +72,11 @@ function plan(dir: string): Migration[] {
         continue;
       }
       if (!Number.isSafeInteger(updated.nextId)) {
-        throw new Error('no safe bubble IDs left');
+        MessageWriterService.throwError(ErrorsStore.ERROR_BUBBLE_IDS_EXHAUSTED);
       }
       changes.push({ file, before: contents, after: store.serializeTrack(updated) });
     } catch (error) {
-      throw new Error(`cannot migrate ${file} — ${(error as Error).message}`);
+      MessageWriterService.throwError(ErrorsStore.ERROR_MIGRATION_FAILED(file, (error as Error).message));
     }
   }
   return changes;

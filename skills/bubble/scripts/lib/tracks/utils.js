@@ -1,5 +1,6 @@
 // Track state checks shared by commands and fork completion.
-import { closedError } from './active-track.js';
+import { ErrorsStore } from '../errors/store.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** Return the closure record with its timestamp, or `undefined` for an open track. */
 export function isTrackClosed(track) {
     return track.closed;
@@ -11,6 +12,6 @@ export function hasTrackBubblesDone(track) {
 /** Reject edits to a closed track, including its loaded name in the error. */
 export function throwIfTrackClosed(track) {
     if (isTrackClosed(track.track)) {
-        throw closedError(track.name);
+        MessageWriterService.throwError(ErrorsStore.ERROR_TRACK_CLOSED(track.name));
     }
 }

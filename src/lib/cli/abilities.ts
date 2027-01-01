@@ -7,6 +7,8 @@ import * as store from '../store.js';
 import type { Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printHints, printTrack } from './print.js';
+import { ErrorsAbilities } from '../errors/abilities.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 const ABILITY_COMMAND_REGEX = /^\/?bubble:(?<name>.*)$/;
 
@@ -44,7 +46,7 @@ function loadContext(ability: lib.Ability, dir: string) {
   const index = track.closed ? -1 : lib.activeIndex(track);
   const bubble = track.bubbles[index];
   if (!bubble) {
-    throw new Error(`track "${name}" has no active bubble${track.closed ? ' (closed)' : ''} — a bubble ability needs one`);
+    MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_REQUIRES_BUBBLE(name, !!track.closed));
   }
   return { found, index, bubble };
 }
@@ -78,7 +80,9 @@ export function runAbilityCommand(cmd: string, args: string[], ctx: Ctx): number
   if (cmd === 'abilities') return printAbilities(dir);
   const name = ABILITY_COMMAND_REGEX.exec(cmd)?.groups?.name;
   if (name === undefined) return undefined;
-  if (!name) throw new Error('usage: bubble:<ability> [text]');
+  if (!name) {
+    MessageWriterService.throwError(ErrorsAbilities.ERROR_ABILITY_USAGE);
+  }
   const ability = lib.findAbility(dir, name);
   const context = loadContext(ability, dir);
   console.log(`ability "${ability.name}" (type: ${ability.type}) — run this workflow once, on the active ${ability.type}`);

@@ -3,10 +3,12 @@
 import * as lib from '../../index.js';
 import {saveTransfer} from '../../journaler/transfer.js';
 import type {Ctx} from '../args.js';
-import {closedError, namedTrack, type LoadedTrack} from '../../tracks/active-track.js';
+import {namedTrack, type LoadedTrack} from '../../tracks/active-track.js';
+import {throwIfTrackClosed} from '../../tracks/utils.js';
 import {printMessage, printTrack, printTrackLine, type TrackSnapshot} from '../print.js';
 import {ExtensionMessageService} from "../../extensions/message-service.js";
 import {MessageWriterService} from "../../message-protocol/index.js";
+import { ErrorsTransfer } from '../../errors/transfer.errors.js';
 
 interface Transfer {
     dir: string;
@@ -29,14 +31,10 @@ interface Transfer {
 export function moveBetweenTracks({dir, source, before, spec, targetName, force, renderOpts, registry}: Transfer): number {
     const target = namedTrack(dir, targetName);
     if (target.name.toLowerCase() === source.name.toLowerCase()) {
-        throw new Error(`"${target.name}" is the current track — use: move N to M`);
+        MessageWriterService.throwError(ErrorsTransfer.ERROR_SAME_TRACK(target.name));
     }
-    if (target.track.closed) {
-        throw closedError(target.name);
-    }
-    if (source.track.closed) {
-        throw closedError(source.name);
-    }
+    throwIfTrackClosed(target);
+    throwIfTrackClosed(source);
 
     const result = lib.ops.moveTo(source.track, spec, target.track, target.name, source.name);
     registry.onMoveTo(result, (nextSource, nextTarget, results) => {

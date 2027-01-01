@@ -4,6 +4,8 @@ import * as fs from 'node:fs';
 import * as store from '../store.js';
 import type { Bubble } from '../model.js';
 import { linked } from './follow.js';
+import { ErrorsLinks } from '../errors/links.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /** A linked track is open while its file exists and it isn't closed; an unreadable one counts as open. */
 function isOpen(file: string, rel: string): boolean {
@@ -29,9 +31,5 @@ export function checkLinksClosed(file: string, bubbles: Bubble[], { sides = fals
     .map((b) => ({ b, open: [b.fork, ...(sides ? (b.sides ?? []) : [])].filter((rel): rel is string => !!rel && isOpen(file, rel)) }))
     .filter(({ open }) => open.length);
   if (!held.length) return;
-  const what = sides ? 'fork or side track' : 'fork';
-  throw new Error(
-    held.map(({ b, open }) => `"${b.title}" has an open ${what}: ${open.join(', ')}`).join('; ') +
-      ' — close or delete it first'
-  );
+  MessageWriterService.throwError(ErrorsLinks.ERROR_LINKS_OPEN(held, sides));
 }

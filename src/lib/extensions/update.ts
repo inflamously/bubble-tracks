@@ -3,8 +3,9 @@
 import type { Track } from '../model.js';
 import { ExtensionStatus } from './extensions.const.js';
 import type { BaseExtension, ExtensionResults } from './extensions.types.js';
-import { formatExtensionMessage } from './message-service.js';
 import { checkExtensionResult, checkNamespaces } from './validate.js';
+import { ErrorsExtensions } from '../errors/extensions.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /**
  * Apply complete namespace replacements and validate the resulting track, even when no extension supplied data.
@@ -28,7 +29,7 @@ export function applyExtensionData(
   for (const [name, result] of results) {
     checkExtensionResult(name, result);
     if (result.status === ExtensionStatus.Error) {
-      throw new Error(formatExtensionMessage(name, result));
+      MessageWriterService.throwError(ErrorsExtensions.ERROR_EXTENSION_REJECTED(name, result));
     }
 
     const data = result[field];

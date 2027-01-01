@@ -1,4 +1,6 @@
 // Check the shape of the Git index and its correspondence to live IDs.
+import { ErrorsGitIdentity } from '../../errors/git-identity.errors.js';
+import { MessageWriterService } from '../../message-protocol/index.js';
 const TRACK_BRANCH_NAME = /^bubble\/[A-Za-z0-9_-]+$/;
 const FULL_COMMIT_HASH = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 function isFullCommitHash(value) {
@@ -8,19 +10,19 @@ function isFullCommitHash(value) {
 function assertBubbleId(key) {
     const id = Number(key);
     if (!Number.isSafeInteger(id) || id < 1 || String(id) !== key) {
-        throw new Error(`Invalid Git bubble ID "${key}"`);
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_BUBBLE_ID_INVALID(key));
     }
 }
 /** Require an identity with a nonempty UUID before checking it against other bubbles. */
 function assertGitIdentity(identity, id) {
     if (!identity || typeof identity !== 'object' || !('uuid' in identity)) {
-        throw new Error(`Missing Git identity for bubble ID ${id}`);
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_IDENTITY_MISSING(id));
     }
     if (typeof identity.uuid !== 'string' || !identity.uuid.trim()) {
-        throw new Error(`Missing Git UUID for bubble ID ${id}`);
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_UUID_MISSING(id));
     }
     if ('commit' in identity && !isFullCommitHash(identity.commit)) {
-        throw new Error(`Expected a full Git commit hash for bubble ID ${id}`);
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_COMMIT_HASH_INVALID(id));
     }
 }
 function isTrackBranch(branch) {
@@ -36,18 +38,18 @@ function isTrackBranch(branch) {
 /** Check the Git index and its entries before reading identities by ID. */
 export function checkGitData(data) {
     if (data.branch !== undefined && !isTrackBranch(data.branch)) {
-        throw new Error('extensions.git.branch needs a track branch name, base branch and full base commit');
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_BRANCH_INVALID);
     }
     const identities = data.bubbles;
     if (!identities || typeof identities !== 'object' || Array.isArray(identities)) {
-        throw new Error('extensions.git.bubbles must be an object keyed by bubble ID');
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_IDENTITIES_INVALID);
     }
     const seenUuids = new Set();
     for (const [id, identity] of Object.entries(identities)) {
         assertBubbleId(id);
         assertGitIdentity(identity, id);
         if (seenUuids.has(identity.uuid)) {
-            throw new Error(`Duplicate Git UUID for bubble ID ${id}`);
+            MessageWriterService.throwError(ErrorsGitIdentity.ERROR_UUID_DUPLICATE(id));
         }
         seenUuids.add(identity.uuid);
     }
@@ -64,10 +66,10 @@ export function validateGitData(data, ids) {
     const remaining = new Set(Object.keys(data.bubbles));
     for (const id of ids) {
         if (id === undefined || !remaining.delete(String(id))) {
-            throw new Error(`Missing or ambiguous Git identity for bubble ID ${id}`);
+            MessageWriterService.throwError(ErrorsGitIdentity.ERROR_IDENTITY_UNRESOLVED(id));
         }
     }
     if (remaining.size > 0) {
-        throw new Error('Git identities reference missing bubbles');
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_IDENTITIES_ORPHANED);
     }
 }

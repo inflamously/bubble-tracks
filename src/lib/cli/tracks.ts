@@ -10,6 +10,9 @@ import { WorkspaceLock } from '../journaler/lock.js';
 import * as links from '../links/index.js';
 import { isAddr, type Ctx } from './args.js';
 import { printTrack } from './print.js';
+import { ErrorsStore } from '../errors/store.errors.js';
+import { ErrorsTracks } from '../errors/tracks.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /** Open track names: a closed one only shows read-only, so it's no slip target. Unreadable ones count. */
 function openTracks(bubblesDir: string): string[] {
@@ -26,13 +29,14 @@ function openTracks(bubblesDir: string): string[] {
 function refuseNearMiss(bubblesDir: string, name: string): void {
   const near = lib.nearMisses(name, openTracks(bubblesDir));
   if (!near.length) return;
-  const list = near.map((n) => `"${n}"`).join(', ');
-  throw new Error(`no track "${name}" — did you mean ${list}? To resume: switch ${near[0]}. For a new track: create ${name}`);
+  MessageWriterService.throwError(ErrorsTracks.ERROR_TRACK_NEAR_MISS(name, near));
 }
 
 /** switch --ownership on an existing track: set the mode and save it. A closed track refuses, before anything is written. */
 function switchOwnership(lock: WorkspaceLock, file: string, name: string, track: lib.Track, mode: string): string {
-  if (track.closed) throw new Error(`track "${name}" is closed (read-only) — its ownership stays ${lib.ownershipOf(track)}`);
+  if (track.closed) {
+    MessageWriterService.throwError(ErrorsTracks.ERROR_OWNERSHIP_CLOSED(name, lib.ownershipOf(track)));
+  }
   const msg = lib.ops.setOwnership(track, mode);
   store.saveLockedTrack(lock, file, track);
   return msg;
@@ -69,13 +73,17 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
   switch (cmd) {
     case 'init': {
       const file = store.trackPath(bubblesDir, store.DEFAULT_NAME);
-      if (fs.existsSync(file)) throw new Error(`track already exists: ${file} — use: switch <name> for another track`);
+      if (fs.existsSync(file)) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_INIT_EXISTS(file));
+      }
       return create(store.DEFAULT_NAME, args.join(' ') || path.basename(dir));
     }
     case 'create': {
       const name = store.checkName(args.shift());
       const same = lib.sameName(name, store.listTracks(bubblesDir));
-      if (same) throw new Error(`track "${same}" already exists — use: switch ${same}`);
+      if (same) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_TRACK_EXISTS(same));
+      }
       return create(name, args.join(' '));
     }
     case 'switch': {
@@ -83,7 +91,9 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
       if (!name) {
         // bare switch: resume the current (last switched-to) track, else the default one
         name = [store.currentName(bubblesDir), store.DEFAULT_NAME].find((n) => fs.existsSync(store.trackPath(bubblesDir, n)));
-        if (!name) throw new Error('no tracks yet — start one with: switch <name>');
+        if (!name) {
+          MessageWriterService.throwError(ErrorsTracks.ERROR_NO_TRACKS);
+        }
       }
       store.checkName(name);
       // names ignore case: Flow-Analysis resumes flow-analysis, as stored, on every file system
@@ -113,10 +123,12 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
     case 'tracks': {
       const names = store.listTracks(bubblesDir);
       if (!names.length) {
-        console.log('no tracks yet — start one with: switch <name>');
+        console.log(ErrorsTracks.ERROR_NO_TRACKS);
         return 0;
       }
-      if (opts.closed && opts.all) throw new Error('tracks takes --closed or --all, not both');
+      if (opts.closed && opts.all) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_FILTER_CONFLICT);
+      }
       // By default closed tracks are hidden, except the current one; all-done-but-open tracks still show (they wait
       // to be closed). --closed lists only closed tracks, --all everything.
       const current = store.currentName(bubblesDir);
@@ -145,19 +157,31 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
     case 'fork':
     case 'diverge': {
       // fork: build on the bubble (child.parent, the bubble waits). diverge: a different direction (child.origin, nothing waits).
-      if (!fs.existsSync(bubblesDir)) throw new Error(`no current track to ${cmd} from — start one with: switch <name>`);
+      if (!fs.existsSync(bubblesDir)) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_SOURCE_MISSING(cmd));
+      }
       using lock = WorkspaceLock.acquire(bubblesDir);
       const found = store.findTrack(dir);
-      if (!found) throw new Error(`no current track to ${cmd} from — start one with: switch <name>`);
-      if (!found.track) throw new Error(`invalid ${found.file}: ${found.error}`);
-      if (found.track.draft) throw new Error(`track "${found.name}" is a draft — ${cmd} from it once the human approved it: approve`);
+      if (!found) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_SOURCE_MISSING(cmd));
+      }
+      if (!found.track) {
+        MessageWriterService.throwError(ErrorsStore.ERROR_TRACK_INVALID(found.file, found.error));
+      }
+      if (found.track.draft) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_SOURCE_DRAFT(found.name, cmd));
+      }
       const addr = isAddr(args[0]) ? args.shift() : undefined;
       const name = store.checkName(args.shift());
       // A side track can have its own title; a fork's title follows its bubble.
       const title = args.join(' ').trim();
-      if (title && cmd === 'fork') throw new Error(`fork takes no title — the fork is titled after its bubble and stays in sync (diverge takes one)`);
+      if (title && cmd === 'fork') {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_FORK_TITLE_UNEXPECTED);
+      }
       const childFile = store.trackPath(bubblesDir, name);
-      if (fs.existsSync(childFile)) throw new Error(`track "${name}" already exists — pick another name`);
+      if (fs.existsSync(childFile)) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_CHILD_EXISTS(name));
+      }
       // References are relative paths with forward slashes, so tracks survive a moved checkout and other OSes.
       const rel = (from: string, to: string) => path.relative(path.dirname(from), to).split(path.sep).join('/');
       const bubble = (cmd === 'fork' ? lib.ops.markFork : lib.ops.markDiverge)(found.track, addr, rel(found.file, childFile));
@@ -179,16 +203,22 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
       // Closing cascades top down to every fork under the track, whatever its state; side tracks stay open.
       const name = store.checkName(args.shift());
       const file = store.trackPath(bubblesDir, name);
-      if (!fs.existsSync(file)) throw new Error(`no track "${name}"`);
+      if (!fs.existsSync(file)) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_TRACK_MISSING(name));
+      }
       using lock = WorkspaceLock.acquire(bubblesDir);
       const track = store.loadTrack(file);
-      if (track.draft) throw new Error(`track "${name}" is a draft — approve makes it a track, delete ${name} --force removes it`);
+      if (track.draft) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_CLOSE_DRAFT(name));
+      }
       const forks = links.forkTree(file, track);
       const open = forks.filter((f) => f.track && !f.track.closed);
-      if (track.closed && !open.length) throw new Error(`track "${name}" is already closed`);
+      if (track.closed && !open.length) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_ALREADY_CLOSED(name));
+      }
       if (!opts.force) {
-        const also = open.length ? ` (and its forks ${open.map((f) => links.trackLabel(f.file)).join(', ')})` : '';
-        throw new Error(`closing "${name}"${also} is permanent (read-only, no reopen) — confirm with the human, then re-run with --force`);
+        const forksToClose = open.map(fork => links.trackLabel(fork.file));
+        MessageWriterService.throwError(ErrorsTracks.ERROR_CLOSE_CONFIRM(name, forksToClose));
       }
       const at = new Date().toISOString();
       const alreadyClosed = !!track.closed;
@@ -213,7 +243,9 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
     case 'delete': {
       const name = store.checkName(args.shift());
       const file = store.trackPath(bubblesDir, name);
-      if (!fs.existsSync(file)) throw new Error(`no track "${name}"`);
+      if (!fs.existsSync(file)) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_TRACK_MISSING(name));
+      }
       using lock = WorkspaceLock.acquire(bubblesDir);
       // An abandoned draft goes even while it is current: nothing was started on it, and no track is current after it.
       let draft = false;
@@ -223,8 +255,12 @@ export function runTrackCommand(cmd: string, args: string[], { dir, opts, render
         /* unreadable: no draft, so the rules for a track hold */
       }
       const current = name === store.currentName(bubblesDir);
-      if (current && !draft) throw new Error(`"${name}" is the current track — switch to another one first`);
-      if (!opts.force) throw new Error(`deleting "${name}" can't be undone — confirm with the human, then re-run with --force`);
+      if (current && !draft) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_DELETE_CURRENT(name));
+      }
+      if (!opts.force) {
+        MessageWriterService.throwError(ErrorsTracks.ERROR_DELETE_CONFIRM(name));
+      }
       fs.unlinkSync(file);
       if (current) store.clearCurrent(bubblesDir);
       console.log(`deleted ${draft ? 'draft' : 'track'} "${name}"${current ? ' — no track is current now: switch <name>' : ''}`);

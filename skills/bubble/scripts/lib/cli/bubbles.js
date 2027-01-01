@@ -60,12 +60,14 @@ import { runGitCommand, startTrackBranch } from './git.js';
 import * as links from '../links/index.js';
 import { isAddr, isRange, needAddr } from './args.js';
 import { bubbleUsageWarning } from './bubble-usage/index.js';
-import { closedError, activeTrack, namedTrack } from '../tracks/active-track.js';
+import { activeTrack, namedTrack } from '../tracks/active-track.js';
 import { moveBetweenTracks } from './move/between-tracks.js';
 import { printGuards, printMessage, printTrack, snapshotTrack } from './print.js';
 import { throwIfTrackClosed } from "../tracks/utils.js";
 import { ExtensionMessageService } from "../extensions/message-service.js";
 import { MessageWriterService } from "../message-protocol/index.js";
+import { ErrorsBubbles } from '../errors/bubbles.errors.js';
+import { ErrorsCli } from '../errors/cli.errors.js';
 export { activeTrack };
 /** Human-led Hybrid uses the same handover for either owner. Only the agent sees the human's reply. */
 const AFTER_HUMAN_LED_POP = 'Human-led Hybrid — Honor a pause. Otherwise continue as agreed without asking again. ' +
@@ -98,16 +100,19 @@ function guardWords(track, args, { all, force = false }) {
     if (first === 'drop') {
         if (all && !rest.length)
             return lib.ops.dropAllGuards(track, { force });
-        if (all || rest.length !== 1 || !isAddr(rest[0]))
-            throw new Error('usage: guard drop N | guard drop --all');
+        if (all || rest.length !== 1 || !isAddr(rest[0])) {
+            MessageWriterService.throwError(ErrorsBubbles.ERROR_GUARD_DROP_USAGE);
+        }
         return lib.ops.dropGuard(track, Number(rest[0]));
     }
     const n = isAddr(first) ? Number(first) : null;
     const text = (n === null ? args : rest).join(' ');
-    if (!text)
-        throw new Error(n === null ? 'guard needs text (guard N <text> rewrites guard N; guard drop N | --all drops)' : `guard ${n} needs text: guard ${n} <text> rewrites it (guard drop ${n} drops it)`);
-    if (text === '-')
-        throw new Error('guards drop with: guard drop N | guard drop --all');
+    if (!text) {
+        MessageWriterService.throwError(ErrorsBubbles.ERROR_GUARD_TEXT_MISSING(n));
+    }
+    if (text === '-') {
+        MessageWriterService.throwError(ErrorsBubbles.ERROR_GUARD_DROP_SYNTAX);
+    }
     return n === null ? lib.ops.addGuard(track, text) : lib.ops.rewriteGuard(track, n, text);
 }
 /**
@@ -121,10 +126,12 @@ function guardWords(track, args, { all, force = false }) {
  * @throws For unknown commands, invalid input or failed edits.
  */
 export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry }) {
-    if (!COMMANDS.includes(cmd))
-        throw new Error(`unknown command "${cmd}" — try: help`);
-    if (opts.to !== undefined && !TO_COMMANDS.includes(cmd))
-        throw new Error(`--to works only with add, insert, hint, boundary and move`);
+    if (!COMMANDS.includes(cmd)) {
+        MessageWriterService.throwError(ErrorsBubbles.ERROR_COMMAND_UNKNOWN(cmd));
+    }
+    if (opts.to !== undefined && !TO_COMMANDS.includes(cmd)) {
+        MessageWriterService.throwError(ErrorsBubbles.ERROR_TO_UNSUPPORTED);
+    }
     // add, insert, hint and boundary --to change the --to track; move --to takes from the current one.
     const editsNamedTrack = opts.to !== undefined && cmd !== 'move' && cmd !== 'mv';
     const loadedTrack = editsNamedTrack ? namedTrack(dir, opts.to) : activeTrack(dir);
@@ -203,8 +210,9 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         }
         case 'remove':
         case 'rm': {
-            if (!isRange(args[0]))
-                throw new Error('usage: remove N | remove N:M');
+            if (!isRange(args[0])) {
+                MessageWriterService.throwError(ErrorsBubbles.ERROR_REMOVE_USAGE);
+            }
             links.checkLinksClosed(file, picked(track, args[0]), { sides: true });
             const result = lib.ops.remove(track, args[0]);
             registry.onRemove(result, (updatedTrack, extensionResult) => {
@@ -217,13 +225,14 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         }
         case 'move':
         case 'mv': {
-            const usage = 'usage: move N to M | move N:M to M | move N:M --to <track>';
             const [spec, ...words] = args;
-            if (!isRange(spec))
-                throw new Error(usage);
+            if (!isRange(spec)) {
+                MessageWriterService.throwError(ErrorsBubbles.ERROR_MOVE_USAGE);
+            }
             if (opts.to !== undefined) {
-                if (words.length)
-                    throw new Error(usage);
+                if (words.length) {
+                    MessageWriterService.throwError(ErrorsBubbles.ERROR_MOVE_USAGE);
+                }
                 return moveBetweenTracks({
                     dir,
                     source: loadedTrack,
@@ -236,8 +245,9 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
                 });
             }
             const to = words[0] === 'to' ? words[1] : words[0];
-            if (!isAddr(to))
-                throw new Error(usage);
+            if (!isAddr(to)) {
+                MessageWriterService.throwError(ErrorsBubbles.ERROR_MOVE_USAGE);
+            }
             const result = lib.ops.move(track, spec, to);
             registry.onMove(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
@@ -261,8 +271,9 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             break;
         case 'guard':
             if (args[0] === 'show') {
-                if (args.length > 1)
-                    throw new Error('usage: guard show (it takes nothing else)');
+                if (args.length > 1) {
+                    MessageWriterService.throwError(ErrorsBubbles.ERROR_GUARD_SHOW_USAGE);
+                }
                 if (track.guards && track.guards.length)
                     printGuards(track, renderOpts);
                 else
@@ -283,15 +294,16 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
         case 'boundary': {
             const usage = 'boundary N <places> [--force] | boundary N - --force';
             const addr = needAddr(args, usage);
-            if (!args.length)
-                throw new Error(`usage: ${usage}`); // bare, it would clear the boundary unasked
+            if (!args.length) {
+                MessageWriterService.throwError(ErrorsCli.ERROR_USAGE(usage)); // bare, it would clear the boundary unasked
+            }
             msg = lib.ops.setBoundary(track, addr, args.join(' '), { force });
             break;
         }
         case 'own': {
             const spec = isRange(args[0]) ? args.shift() : undefined;
             if (args.length > 1) {
-                throw new Error(`usage: own [N | N:M] [${lib.OWNERS.join(' | ')}] | own [N | N:M] -`);
+                MessageWriterService.throwError(ErrorsBubbles.ERROR_OWN_USAGE(lib.OWNERS));
             }
             const word = args[0] ?? 'user'; // bare own takes the bubble for the human, own - hands it to the agent
             msg = lib.ops.own(track, spec, word === '-' ? 'agent' : word, { force: explicitForce });
@@ -327,17 +339,18 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             break;
         }
         case 'done': {
-            if (track.draft)
-                throw new Error(`track "${loadedTrack.name}" is a draft — no work starts before the human approves it: approve`);
+            if (track.draft) {
+                MessageWriterService.throwError(ErrorsBubbles.ERROR_DONE_ON_DRAFT(loadedTrack.name));
+            }
             const active = lib.activeBubble(track);
             if (active)
                 links.checkForkFinished(file, active, { force: explicitForce });
             if (opts.commit && !args.length) {
-                throw new Error('usage: done --commit <file>... — name the accepted files');
+                MessageWriterService.throwError(ErrorsBubbles.ERROR_DONE_COMMIT_USAGE);
             }
             if (opts.commit && active) {
                 if (lib.waitsForOwner(track, active)) {
-                    throw new Error('Choose an owner before committing this bubble');
+                    MessageWriterService.throwError(ErrorsBubbles.ERROR_COMMIT_OWNER_MISSING);
                 }
                 checkpointBubble = active;
             }
@@ -353,10 +366,10 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             break;
         }
         case 'approve':
-            if (args.length)
-                throw new Error('usage: approve (it approves the current draft and takes nothing else)');
-            if (track.closed)
-                throw closedError(loadedTrack.name);
+            if (args.length) {
+                MessageWriterService.throwError(ErrorsBubbles.ERROR_APPROVE_USAGE);
+            }
+            throwIfTrackClosed(loadedTrack);
             msg = lib.ops.approve(track);
             if (track.extensions?.git) {
                 const result = startTrackBranch(loadedTrack);
@@ -366,10 +379,9 @@ export function runBubbleCommand(cmd, args, { dir, opts, renderOpts, registry })
             }
             break;
         default:
-            throw new Error(`unknown command "${cmd}" — try: help`);
+            MessageWriterService.throwError(ErrorsBubbles.ERROR_COMMAND_UNKNOWN(cmd));
     }
-    if (track.closed)
-        throw closedError(loadedTrack.name);
+    throwIfTrackClosed(loadedTrack);
     saveAndPrint(track, msg);
     return 0; // exit 3 is reserved for `show`, so a successful mutation never looks like an error
 }

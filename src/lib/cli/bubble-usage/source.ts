@@ -3,6 +3,8 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { ErrorsCli } from '../../errors/cli.errors.js';
+import { MessageWriterService } from '../../message-protocol/index.js';
 
 /** How much of the log's end is read: the last answer is near it, and a log can be many megabytes. */
 const LOG_TAIL_BYTES = 1024 * 1024;
@@ -71,7 +73,9 @@ export abstract class BubbleUsageSource<LogEntry> {
   protected agentFolder(override: string | undefined, name: string): string {
     if (override) return override;
     const home = process.env.HOME || process.env.USERPROFILE;
-    if (!home) throw new Error('no home folder'); // readTokens takes it as "can't say"
+    if (!home) {
+      MessageWriterService.throwError(ErrorsCli.ERROR_HOME_MISSING); // readTokens takes it as "can't say"
+    }
     return path.join(home, name);
   }
 }

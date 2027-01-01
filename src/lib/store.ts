@@ -8,6 +8,8 @@ import { checkNamespaces } from './extensions/validate.js';
 import { readLegacyGit } from './extensions/git/state.js';
 import { WorkspaceLock } from './journaler/lock.js';
 import { readOldFields, type Track } from './model.js';
+import { ErrorsStore } from './errors/store.errors.js';
+import { MessageWriterService } from './message-protocol/index.js';
 
 /** What findTrack returns: where the current track is, and the track (or why it could not be read). */
 export interface Found {
@@ -30,7 +32,9 @@ const versions = new WeakMap<Track, { file: string; contents: string }>();
 
 /** Validate a bare track name (letters, digits, hyphens and underscores) and return it unchanged. */
 export function checkName(name: string | undefined): string {
-  if (!name || !NAME_RE.test(name)) throw new Error(`bad track name "${name || ''}" (letters, digits, - and _ only)`);
+  if (!name || !NAME_RE.test(name)) {
+    MessageWriterService.throwError(ErrorsStore.ERROR_TRACK_NAME_INVALID(name));
+  }
   return name;
 }
 
@@ -113,7 +117,9 @@ export function clearCurrent(bubblesDir: string): void {
 export function readStoredTrack(file: string): { track: Track; contents: string } {
   const contents = fs.readFileSync(file, 'utf8');
   const track = JSON.parse(contents);
-  if (!track || !Array.isArray(track.bubbles)) throw new Error('missing "bubbles" array');
+  if (!track || !Array.isArray(track.bubbles)) {
+    MessageWriterService.throwError(ErrorsStore.ERROR_BUBBLES_MISSING);
+  }
   checkNamespaces(track);
   return { track, contents };
 }
@@ -155,7 +161,7 @@ export function checkVersion(lock: WorkspaceLock, file: string, before: string |
   const actual = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
   if (actual !== before) {
     const name = path.basename(file, '.json');
-    throw new Error(`track "${name}" changed since it was read — run show and check bubble numbers before retrying`);
+    MessageWriterService.throwError(ErrorsStore.ERROR_TRACK_CHANGED(name));
   }
 }
 

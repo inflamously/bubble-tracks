@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import type { BubbleIds, ExtensionUpdate } from '../extensions.types.js';
 import type { GitData, GitIdentity } from './git.types.js';
 import { checkGitData } from './validate.js';
+import { ErrorsGitIdentity } from '../../errors/git-identity.errors.js';
+import { MessageWriterService } from '../../message-protocol/index.js';
 
 /**
  * Rebuild the Git namespace for the surviving bubbles, generating UUIDs only for new identities.
@@ -22,7 +24,7 @@ export function identitiesFor(
 
   for (const id of ids) {
     if (id === undefined || identities[id]) {
-      throw new Error('Git needs a unique numeric ID for each bubble');
+      MessageWriterService.throwError(ErrorsGitIdentity.ERROR_UNIQUE_IDS_REQUIRED);
     }
 
     const existing = git?.bubbles[id] ?? incoming.get(id);
@@ -50,12 +52,12 @@ export function updateGitData({ data, ids, source, transfers }: ExtensionUpdate)
     checkGitData(source);
     for (const { sourceId, targetId } of transfers) {
       if (sourceId === undefined || targetId === undefined) {
-        throw new Error('A Git transfer needs both local IDs');
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_TRANSFER_IDS_MISSING);
       }
 
       const identity = source.bubbles[sourceId];
       if (!identity) {
-        throw new Error(`Missing Git identity for bubble ID ${sourceId}`);
+        MessageWriterService.throwError(ErrorsGitIdentity.ERROR_IDENTITY_MISSING(sourceId));
       }
       incoming.set(targetId, identity);
     }

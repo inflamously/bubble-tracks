@@ -2,6 +2,8 @@
 import { BUILTIN_EXTENSIONS } from './builtins.js';
 import { EXTENSION_NAME, ExtensionStatus } from './extensions.const.js';
 import { snapshot } from './snapshot.js';
+import { ErrorsExtensions } from '../errors/extensions.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** Accept plain objects, including those created with a null prototype. */
 function isObject(value) {
     if (value === null || typeof value !== 'object') {
@@ -49,7 +51,7 @@ function isJson(value, parents) {
  */
 export function checkExtensionData(name, data) {
     if (typeof name !== 'string' || !EXTENSION_NAME.test(name) || !isObject(data) || !isJson(data, new Set())) {
-        throw new Error(`Invalid data for extension "${name}" — expected a named JSON object`);
+        MessageWriterService.throwError(ErrorsExtensions.ERROR_EXTENSION_DATA_INVALID(name));
     }
 }
 /**
@@ -61,13 +63,13 @@ export function checkExtensionData(name, data) {
  */
 export function checkExtensionResult(name, result) {
     if (!result || !Object.values(ExtensionStatus).includes(result.status)) {
-        throw new Error(`Invalid result from extension "${name}" — expected success, warn or error`);
+        MessageWriterService.throwError(ErrorsExtensions.ERROR_RESULT_STATUS_INVALID(name));
     }
     if (typeof result.reason !== 'string' || result.reason.trim() === '') {
-        throw new Error(`Invalid result from extension "${name}" — missing reason`);
+        MessageWriterService.throwError(ErrorsExtensions.ERROR_RESULT_REASON_MISSING(name));
     }
     if (result.propose !== undefined && (typeof result.propose !== 'string' || !result.propose.trim())) {
-        throw new Error(`Invalid result from extension "${name}" — propose must be nonempty text`);
+        MessageWriterService.throwError(ErrorsExtensions.ERROR_RESULT_PROPOSAL_INVALID(name));
     }
     for (const data of [result.data, result.sourceData, result.targetData]) {
         if (data !== undefined) {
@@ -87,7 +89,7 @@ export function checkNamespaces(track, registered = []) {
         return;
     }
     if (!isObject(track.extensions)) {
-        throw new Error('Invalid track extensions — expected an object');
+        MessageWriterService.throwError(ErrorsExtensions.ERROR_NAMESPACES_INVALID);
     }
     const ids = Object.freeze(track.bubbles.map(bubble => bubble.id));
     for (const [name, data] of Object.entries(track.extensions)) {

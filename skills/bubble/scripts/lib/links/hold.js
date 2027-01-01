@@ -2,6 +2,8 @@
 import * as fs from 'node:fs';
 import * as store from '../store.js';
 import { linked } from './follow.js';
+import { ErrorsLinks } from '../errors/links.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** A linked track is open while its file exists and it isn't closed; an unreadable one counts as open. */
 function isOpen(file, rel) {
     const childFile = linked(file, rel);
@@ -28,7 +30,5 @@ export function checkLinksClosed(file, bubbles, { sides = false } = {}) {
         .filter(({ open }) => open.length);
     if (!held.length)
         return;
-    const what = sides ? 'fork or side track' : 'fork';
-    throw new Error(held.map(({ b, open }) => `"${b.title}" has an open ${what}: ${open.join(', ')}`).join('; ') +
-        ' — close or delete it first');
+    MessageWriterService.throwError(ErrorsLinks.ERROR_LINKS_OPEN(held, sides));
 }

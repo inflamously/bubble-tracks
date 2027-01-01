@@ -8,6 +8,8 @@ import {isTrackHybrid, type Bubble, type Track} from '../model.js';
 import {closeIfDone} from './close.js';
 import {linked, parentOf} from './follow.js';
 import {hasTrackBubblesDone, isTrackClosed} from "../tracks/utils.js";
+import { ErrorsLinks } from '../errors/links.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /**
  * Check whether a bubble can finish without abandoning a fork.
@@ -22,11 +24,11 @@ export function checkForkFinished(file: string, bubble: Bubble, {force = false}:
     const childFile = linked(file, bubble.fork);
     if (!fs.existsSync(childFile)) {
         if (force) return;
-        throw new Error(`"${bubble.title}" waits for its fork ${bubble.fork}, which is missing — re-run with --force to pop it anyway`);
+        MessageWriterService.throwError(ErrorsLinks.ERROR_FORK_MISSING(bubble.title, bubble.fork));
     }
     const track = store.loadTrack(childFile)
     if (!isTrackClosed(track) && !hasTrackBubblesDone(track)) {
-        throw new Error(`"${bubble.title}" waits for its fork ${bubble.fork} — finish that track first (switch to it)`);
+        MessageWriterService.throwError(ErrorsLinks.ERROR_FORK_UNFINISHED(bubble.title, bubble.fork));
     }
 }
 

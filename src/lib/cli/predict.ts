@@ -7,6 +7,8 @@ import * as store from '../store.js';
 import { isAddr, type Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printContext } from './research.js';
+import { ErrorsFog } from '../errors/fog.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /** The workflow for fog bubble n: propose what it is, store the proposal on the fog, and leave the decision to the human. */
 const WORKFLOW = (n: number) => `\
@@ -35,7 +37,9 @@ export function runPredictCommand(cmd: string, args: string[], { dir, renderOpts
   const found = activeTrack(dir);
   const target = lib.resolveBubble(found.track, isAddr(args[0]) ? args.shift() : undefined);
   const { index, bubble } = target;
-  if (bubble.state !== 'fog') throw new Error(`"${bubble.title}" isn't fog — only fog is predicted; fog it first: fog N`);
+  if (bubble.state !== 'fog') {
+    MessageWriterService.throwError(ErrorsFog.ERROR_PREDICTION_REQUIRES_FOG(bubble.title));
+  }
   if (args.length) {
     const message = lib.ops.setPrediction(found.track, index + 1, args.join(' '));
     store.saveTrack(found.file, found.track, found.contents);

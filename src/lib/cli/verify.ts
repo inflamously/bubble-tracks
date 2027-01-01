@@ -5,6 +5,8 @@
 import type { Ctx } from './args.js';
 import { activeTrack } from './bubbles.js';
 import { printTrack } from './print.js';
+import { ErrorsWorkflow } from '../errors/workflow.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 
 /** The workflow: read the track as the builder will, report gaps (a split and a missing structure too), propose and never apply. */
 const WORKFLOW = `\
@@ -45,10 +47,16 @@ const STOP =
  */
 export function runVerifyCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'verify') return undefined;
-  if (args.length) throw new Error('usage: verify');
+  if (args.length) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_VERIFY_USAGE);
+  }
   const { file, name, track } = activeTrack(dir);
-  if (track.closed) throw new Error(`track "${name}" is closed (read-only) — nothing left to verify`);
-  if (!track.bubbles.length) throw new Error(`track "${name}" has no bubbles — nothing to verify`);
+  if (track.closed) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_VERIFY_CLOSED(name));
+  }
+  if (!track.bubbles.length) {
+    MessageWriterService.throwError(ErrorsWorkflow.ERROR_VERIFY_EMPTY(name));
+  }
   console.log(`verify "${name}" — run this once, without the chat's context; it only proposes`);
   console.log('');
   console.log(WORKFLOW);

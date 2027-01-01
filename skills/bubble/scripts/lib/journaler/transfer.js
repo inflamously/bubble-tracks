@@ -55,6 +55,8 @@ import * as fs from 'node:fs';
 import { crc32 } from 'node:zlib';
 import * as store from '../store.js';
 import { journalPath, WorkspaceLock } from './lock.js';
+import { ErrorsTransfer } from '../errors/transfer.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** CRC-32 over both changes, including their original file texts. */
 function checksum({ source, target }) {
     return crc32(JSON.stringify({ source, target })).toString(16).padStart(8, '0');
@@ -66,17 +68,17 @@ export function serializeTransfer(transfer) {
 /** Derive paths from local track names and validate the proposed namespaces before any write. */
 function prepare(dir, change) {
     if (typeof change?.name !== 'string' || typeof change.before !== 'string' || !Array.isArray(change.after?.bubbles)) {
-        throw new Error('invalid transfer journal entry');
+        MessageWriterService.throwError(ErrorsTransfer.ERROR_TRANSFER_ENTRY_INVALID);
     }
     store.checkName(change.name);
     for (const bubble of change.after.bubbles) {
         if (typeof bubble?.title !== 'string' || !['todo', 'active', 'fog', 'done'].includes(bubble.state)) {
-            throw new Error('invalid bubble in transfer journal');
+            MessageWriterService.throwError(ErrorsTransfer.ERROR_TRANSFER_BUBBLE_INVALID);
         }
     }
     const before = JSON.parse(change.before);
     if (!Array.isArray(before?.bubbles)) {
-        throw new Error('invalid original track in transfer journal');
+        MessageWriterService.throwError(ErrorsTransfer.ERROR_ORIGINAL_TRACK_INVALID);
     }
     return {
         ...change,
@@ -89,7 +91,7 @@ function prepareTransfer(dir, transfer) {
     const source = prepare(dir, transfer.source);
     const target = prepare(dir, transfer.target);
     if (source.name.toLowerCase() === target.name.toLowerCase() || target.countChange < 1 || target.countChange !== -source.countChange) {
-        throw new Error('invalid transfer journal — expected a move between two tracks');
+        MessageWriterService.throwError(ErrorsTransfer.ERROR_TRANSFER_INVALID);
     }
     return { source, target };
 }
@@ -102,7 +104,7 @@ function isSaved(change) {
     if (contents === change.before) {
         return false;
     }
-    throw new Error(`track "${change.name}" changed during the move — refusing to overwrite it`);
+    MessageWriterService.throwError(ErrorsTransfer.ERROR_TRACK_CHANGED(change.name));
 }
 /** Keep the journal until both replacements succeed, even if recovery itself is interrupted. */
 function finishTransfer(lock, journal, source, target) {
@@ -112,7 +114,7 @@ function finishTransfer(lock, journal, source, target) {
     }
     // Check again between replacements. Never remove the original without its copy.
     if (!isSaved(target)) {
-        throw new Error(`track "${target.name}" reverted during the move`);
+        MessageWriterService.throwError(ErrorsTransfer.ERROR_TRACK_REVERTED(target.name));
     }
     if (!sourceSaved && !isSaved(source)) {
         store.replaceTrackFile(lock, source.file, source.intended);
@@ -133,7 +135,7 @@ export function saveTransfer(dir, transfer) {
         const lock = __addDisposableResource(env_1, WorkspaceLock.acquire(dir), false);
         const { source, target } = prepareTransfer(dir, transfer);
         if (isSaved(source) || isSaved(target)) {
-            throw new Error('this move was already applied — run show to check bubble numbers');
+            MessageWriterService.throwError(ErrorsTransfer.ERROR_TRANSFER_ALREADY_APPLIED);
         }
         // An interruption before publication can leave an incomplete temp file.
         const tmp = `${journal}.tmp`;
@@ -174,14 +176,14 @@ export function recoverTransfer(dir) {
         try {
             const transfer = JSON.parse(fs.readFileSync(journal, 'utf8'));
             if (!transfer?.checksum || transfer.checksum !== checksum(transfer)) {
-                throw new Error('transfer checksum missing or incorrect — keep both tracks and the journal for review');
+                MessageWriterService.throwError(ErrorsTransfer.ERROR_CHECKSUM_INVALID);
             }
             const { source, target } = prepareTransfer(dir, transfer);
             finishTransfer(lock, journal, source, target);
             return `recovered interrupted move from "${source.name}" to "${target.name}"`;
         }
         catch (error) {
-            throw new Error(`cannot recover ${journal} — ${error.message}`);
+            MessageWriterService.throwError(ErrorsTransfer.ERROR_RECOVERY_FAILED(journal, error.message));
         }
     }
     catch (e_2) {

@@ -4,6 +4,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Track } from '../../model.js';
 import { enableGitData } from './state.js';
+import { ErrorsGitIdentity } from '../../errors/git-identity.errors.js';
+import { MessageWriterService } from '../../message-protocol/index.js';
 
 const GIT_DIR_PREFIX = 'gitdir: ';
 
@@ -82,7 +84,7 @@ export function shouldSuggestGit(track: Readonly<Track>, bubblesDir: string): bo
  */
 export function enableGit(track: Readonly<Track>, bubblesDir: string): Track {
   if (!inWorkTree(path.dirname(bubblesDir))) {
-    throw new Error('git enable needs a Git working tree for this track');
+    MessageWriterService.throwError(ErrorsGitIdentity.ERROR_GIT_WORK_TREE_REQUIRED);
   }
 
   return enableGitData(track);

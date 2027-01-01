@@ -3,6 +3,8 @@
 // It changes nothing itself; each gap comes back as a proposed command for the human to approve.
 import { activeTrack } from './bubbles.js';
 import { printTrack } from './print.js';
+import { ErrorsWorkflow } from '../errors/workflow.errors.js';
+import { MessageWriterService } from '../message-protocol/index.js';
 /** The workflow: read the track as the builder will, report gaps (a split and a missing structure too), propose and never apply. */
 const WORKFLOW = `\
   1. Hand over: start one subagent and give it this whole output, and nothing from the chat. If you
@@ -40,13 +42,16 @@ const STOP = '⏸ stop — show the gaps to the human as proposed changes and wa
 export function runVerifyCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'verify')
         return undefined;
-    if (args.length)
-        throw new Error('usage: verify');
+    if (args.length) {
+        MessageWriterService.throwError(ErrorsWorkflow.ERROR_VERIFY_USAGE);
+    }
     const { file, name, track } = activeTrack(dir);
-    if (track.closed)
-        throw new Error(`track "${name}" is closed (read-only) — nothing left to verify`);
-    if (!track.bubbles.length)
-        throw new Error(`track "${name}" has no bubbles — nothing to verify`);
+    if (track.closed) {
+        MessageWriterService.throwError(ErrorsWorkflow.ERROR_VERIFY_CLOSED(name));
+    }
+    if (!track.bubbles.length) {
+        MessageWriterService.throwError(ErrorsWorkflow.ERROR_VERIFY_EMPTY(name));
+    }
     console.log(`verify "${name}" — run this once, without the chat's context; it only proposes`);
     console.log('');
     console.log(WORKFLOW);
