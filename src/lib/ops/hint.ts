@@ -4,6 +4,7 @@ import {resolveBubble, type Addr, type Bubble, type Track} from '../model.js';
 
 const MAX_HINTS = 3;
 const HINT_REGEX = /^(?<position>\d+)(?:\s+(?<text>.+))?$/s
+const DROP_HINT_REGEX = /^(\d+) -$/
 
 /** The bubble's hints, checked to hold hint `position` (1-based). */
 function hintsWith(bubble: Bubble, position: number): string[] {
@@ -82,7 +83,7 @@ export function hint(track: Track, addr: Addr, words: string, {force = false}: {
         return dropAllHints(bubble, force);
     }
 
-    const drop = /^(\d+) -$/.exec(words);
+    const drop = DROP_HINT_REGEX.exec(words);
     if (drop) {
         return dropHint(bubble, Number(drop[1]), force);
     }
