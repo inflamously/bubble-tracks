@@ -29,7 +29,14 @@ const WORKFLOW = `\
      Fog is no gap: it is unclear on purpose, and the human fills it.
   5. No gaps is an answer too: say so in one line.`;
 const STOP = '⏸ stop — show the gaps to the human as proposed changes and wait. They approve each one. Verify runs again only when the human asks.';
-/** Run the verify command; returns an exit code, or undefined if `cmd` isn't it. */
+/**
+ * Print the verification workflow and the full plan, including guards.
+ *
+ * @param cmd `verify` to handle this request.
+ * @param args Must be empty. Verification always covers the current track.
+ * @param ctx Project directory and display settings for the plan.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runVerifyCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'verify')
         return undefined;

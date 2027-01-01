@@ -10,6 +10,7 @@ export interface PosixPath {
   relative(from: string, to: string): string;
 }
 
+/** Create POSIX path helpers. The `cwd` callback supplies the current directory at resolution time, including after `cd`. */
 export function makePath(cwd: () => string): PosixPath {
   const normalize = (p: string): string => {
     const absolute = p.startsWith('/');

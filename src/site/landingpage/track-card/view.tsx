@@ -1,4 +1,4 @@
-// The view of the hero's track card: draws what logic.mts describes and lets the visitor walk the track.
+// The view of the hero's track card: draws what state.mts describes and lets the visitor walk the track.
 // Its first render is the same markup index.html ships in #track-card (test/landing.test.js compares the two),
 // so the card looks the same before and after the script loads.
 import {useState} from 'react';
@@ -40,6 +40,7 @@ function TrackList(props: {
     </ol>
 }
 
+/** Render the interactive landing page example from local state. Its first render matches the static HTML. */
 export function TrackCard() {
     const [state, setState] = useState(START);
     const track = describe(state);

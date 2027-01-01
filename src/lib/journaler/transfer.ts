@@ -28,6 +28,7 @@ function checksum({ source, target }: Transfer): string {
   return crc32(JSON.stringify({ source, target })).toString(16).padStart(8, '0');
 }
 
+/** Encode both tracks' original text and proposed replacements with a checksum for recovery. */
 export function serializeTransfer(transfer: Transfer): string {
   return JSON.stringify({ ...transfer, checksum: checksum(transfer) });
 }
@@ -92,7 +93,13 @@ function finishTransfer(lock: WorkspaceLock, journal: string, source: Replacemen
   fs.unlinkSync(journal);
 }
 
-/** Publish a complete record before the first track replacement. */
+/**
+ * Save a move under one workspace lock, publishing a journal before either replacement.
+ *
+ * @param dir Shared `.bubble-tracks` directory for both track files.
+ * @param transfer Source and destination changes. Each carries its bare name, exact `before` text and proposed `after` track.
+ * @throws If a version changed or the move cannot be applied safely.
+ */
 export function saveTransfer(dir: string, transfer: Transfer): void {
   const journal = journalPath(dir);
   using lock = WorkspaceLock.acquire(dir);
@@ -111,7 +118,13 @@ export function saveTransfer(dir: string, transfer: Transfer): void {
   finishTransfer(lock, journal, source, target);
 }
 
-/** Run before a CLI command loads its tracks, including commands run from a subdirectory. */
+/**
+ * Finish an interrupted move before loading the tracks for a new command.
+ *
+ * @param dir Resolved `.bubble-tracks` directory, including when invoked from a project subdirectory.
+ * @returns A recovery message if bubble positions may have changed, or `undefined` if no journal existed.
+ * @throws If the journal or track versions cannot be verified.
+ */
 export function recoverTransfer(dir: string): string | undefined {
   const journal = journalPath(dir);
   if (!fs.existsSync(journal)) {

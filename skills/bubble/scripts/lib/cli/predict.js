@@ -17,7 +17,14 @@ const WORKFLOW = (n) => `\
      yourself.
   5. Show the proposal to the human and wait.`;
 const STOP = (n) => `⏸ stop — the proposal waits on the fog. The fog becomes todo only when the human approves or rewrites it: then fill ${n} <title>, and if they changed, hint ${n} M <text> --force or boundary ${n} <places> --force.`;
-/** Run the predict command; returns an exit code, or undefined if `cmd` isn't it. With a title it stores the prediction; bare, it prints the workflow. */
+/**
+ * Print the prediction workflow or save a proposed title, leaving the bubble in fog.
+ *
+ * @param cmd `predict` to handle this request.
+ * @param args Optional one-based position followed by the proposed title. Consumes the position. Omit the title for the workflow.
+ * @param ctx Project directory and display settings for the fog context.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runPredictCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'predict')
         return undefined;

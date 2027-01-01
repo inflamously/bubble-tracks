@@ -83,6 +83,7 @@ export class Player {
         if (run === this.run) this.play();
     }
 
+    /** Continue from the next pending action, restarting on a fresh disk after the last scene. */
     async play(): Promise<void> {
         if (this.playing) return;
         this.endIntro();
@@ -96,6 +97,7 @@ export class Player {
         this.finish();
     }
 
+    /** Cancel the current playback run and clear unfinished typing without advancing the action. */
     pause(): void {
         this.endIntro();
         this.run++;
@@ -120,7 +122,11 @@ export class Player {
         else this.header.update(this.state);
     }
 
-    /** Start over on a fresh disk and play from scene `si`; the scenes before it run at once. */
+    /**
+     * Start a fresh disk and rebuild the state needed for the selected scene.
+     *
+     * @param si Zero-based scene index. Earlier scenes run immediately before timed playback resumes.
+     */
     jump(si: number): void {
         this.pause();
         this.shell.boot();

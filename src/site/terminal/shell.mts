@@ -50,6 +50,7 @@ export class Shell {
     this.hooks.booted();
   }
 
+  /** Return the current prompt with the demo user's home path abbreviated to `~`. */
   prompt(): string {
     const cwd = this.machine.cwd();
     return `${cwd === HOME || cwd.startsWith(`${HOME}/`) ? `~${cwd.slice(HOME.length)}` : cwd} $`;
@@ -60,7 +61,11 @@ export class Shell {
     this.term.line(el('span', '', el('span', 'ps1', `${this.prompt()} `), el('span', 'cmdtext', text)), 'echo');
   }
 
-  /** Run one command line, echoed after the prompt like a terminal would. */
+  /**
+   * Echo and execute a complete command line, then refresh the page through the shell hooks.
+   *
+   * @param text Input as typed, including the command name and any quotes, such as `bubble hint 3 "Keep this"`.
+   */
   exec(text: string): void {
     this.echo(text);
     try {

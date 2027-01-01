@@ -22,10 +22,22 @@ export interface Machine {
   cwd(): string;
   /** Change directory; throws if `dir` isn't one. */
   cd(dir: string): void;
-  /** One CLI process: `bubble <argv…>`. Colors are on unless `color: false`. */
+  /**
+   * Run the CLI once against this machine's disk.
+   *
+   * @param argv Individual arguments after `bubble`, for example `['hint', '3', 'Keep the wording']`.
+   * @param opts Set `color: false` for plain output without ANSI escapes.
+   * @returns Captured output in call order, tagged by stream, and the CLI exit code.
+   */
   bubble(argv: string[], opts?: { color?: boolean }): RunResult;
 }
 
+/**
+ * Create an isolated browser workspace that keeps its files between CLI calls.
+ *
+ * @param opts Set `cwd` to an absolute POSIX path to create as the initial directory. Defaults to `/home/demo`.
+ * @returns A machine with its own disk, path helpers, working directory and synchronous CLI runner.
+ */
 export function createMachine(opts: { cwd?: string } = {}): Machine {
   let cwd = opts.cwd ?? '/home/demo';
   const path = makePath(() => cwd);

@@ -106,7 +106,15 @@ function finish(lock, loaded, pending) {
     fs.unlinkSync(checkpointPath(bubblesDir));
     return messages.join('\n');
 }
-/** The CLI has already validated completion and marked the bubble done in memory. */
+/**
+ * Journal the accepted files, commit them if changed, then save completion and any parent updates.
+ *
+ * @param lock Writer lock held for the current workspace.
+ * @param loaded Current track after the in-memory completion, with the original file text for comparison.
+ * @param bubble Just-completed bubble carrying its local ID for Git identity lookup.
+ * @param files Individually accepted paths relative to the project root.
+ * @returns Messages about the checkpoint and completion, including an empty selection's skipped commit.
+ */
 export function saveCheckpoint(lock, loaded, bubble, files) {
     const { name, bubblesDir, file, track, contents } = loaded;
     store.checkVersion(lock, file, contents);
@@ -140,7 +148,13 @@ export function saveCheckpoint(lock, loaded, bubble, files) {
     }
     return finish(lock, loaded, pending);
 }
-/** Never run git commit on recovery or advance a second bubble after a successful track write. */
+/**
+ * Resume an interrupted checkpoint save without creating another commit or completing another bubble.
+ *
+ * @param dir Project's `.bubble-tracks` directory.
+ * @returns Recovery messages if the original command was handled, or `undefined` if no journal exists.
+ * @throws If the pending checkpoint cannot be matched to the track, branch and commit.
+ */
 export function recoverCheckpoint(dir) {
     const env_1 = { stack: [], error: void 0, hasError: false };
     try {

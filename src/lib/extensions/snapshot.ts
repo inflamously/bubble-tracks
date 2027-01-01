@@ -23,7 +23,14 @@ export function snapshot<T>(input: T): T {
   return copy;
 }
 
-/** Read one namespace and its local IDs. Only the destination receives incoming IDs. */
+/**
+ * Extract a frozen view of one extension's proposed state.
+ *
+ * @param name Namespace key owned by the extension.
+ * @param track Proposed track after the core operation.
+ * @param incoming Transfer context for the destination only. Supplies source data and the local ID mapping.
+ * @returns Namespace data and IDs, or `undefined` when this track lacks the namespace.
+ */
 export function snapshotExtensionData(
   name: string,
   track: TrackSnapshot,

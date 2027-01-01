@@ -4,6 +4,7 @@ import { scriptsOf } from '../context.js';
 import { log, readText, slash, template } from '../io.js';
 /** Also matches blocks from before the plugin was renamed from bubble-planner. */
 const BLOCK = /<!-- bubble-(?:tracks|coding|planner):start -->[\s\S]*?<!-- bubble-(?:tracks|coding|planner):end -->/;
+/** Replace or append the marked project instructions in AGENTS.md. User-wide installs skip this adapter. */
 export function agentsMd(ctx) {
     log('\n[agents-md] AGENTS.md (soft gate, any AGENTS.md-aware agent)');
     if (ctx.user) {

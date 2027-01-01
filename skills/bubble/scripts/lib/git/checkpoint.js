@@ -56,6 +56,15 @@ function selectedTree(dir, parent, files) {
         }
     }
 }
+/**
+ * Prepare the expected commit tree in a scratch index, leaving unrelated staged changes out.
+ *
+ * @param dir Project's `.bubble-tracks` directory.
+ * @param uuid Stable Git identity of the bubble to complete.
+ * @param paths Individually accepted project files. Stage new files first. Directories and metadata are rejected.
+ * @returns A plan for the changed files, or `undefined` when the selection has no changes.
+ * @throws If a checkpoint exists, a file is unknown or a selected file has both staged and unstaged edits.
+ */
 export function planCheckpoint(dir, uuid, paths) {
     const project = path.dirname(dir);
     const files = [...new Set(paths.map(file => projectFile(project, file)))];
@@ -75,11 +84,25 @@ export function planCheckpoint(dir, uuid, paths) {
     const tree = selectedTree(dir, parent, changed);
     return { uuid, parent, tree, files: changed };
 }
+/**
+ * Commit the selected working copies with Git's normal hooks.
+ *
+ * @param dir Project's `.bubble-tracks` directory.
+ * @param checkpoint Plan from {@link planCheckpoint}, including the accepted files and bubble UUID.
+ * @param title Bubble title used as a single-line subject. The UUID goes in a commit trailer.
+ */
 export function commitFiles(dir, checkpoint, title) {
     const subject = title.replace(/[\r\n]+/g, ' ');
     git(dir, '--literal-pathspecs', 'commit', '--only', '-m', subject, '-m', `Bubble-UUID: ${checkpoint.uuid}`, '--', ...checkpoint.files);
 }
-/** A retry must identify the same child of the original HEAD before it can finish the save. */
+/**
+ * Check HEAD against the expected parent, tree and UUID before retaining the checkpoint.
+ *
+ * @param dir Project's `.bubble-tracks` directory.
+ * @param checkpoint Original plan, including on retries after an interrupted save.
+ * @returns The verified commit ID. An existing reference to that same commit is safe to reuse.
+ * @throws If HEAD differs from the plan or the reference points elsewhere.
+ */
 export function retainCheckpoint(dir, checkpoint) {
     const { uuid, parent, tree } = checkpoint;
     const ref = checkpointRef(uuid);

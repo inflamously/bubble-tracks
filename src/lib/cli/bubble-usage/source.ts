@@ -35,6 +35,7 @@ function parseLogLine(line: string): unknown {
   }
 }
 
+/** Read the latest usable context count from an agent's log, stopping at a compaction boundary. */
 export abstract class BubbleUsageSource<LogEntry> {
   /** How the human calls the skill in this agent: /bubble or $bubble. */
   abstract readonly bubbleCommand: string;

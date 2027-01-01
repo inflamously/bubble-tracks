@@ -1,4 +1,5 @@
 // Collect messages and render them as text or JSON. The caller handles output.
+/** Collect command messages in insertion order. Rendering leaves the collected entries intact. */
 export class MessageService {
     #entries = [];
     writeSuccess(message) {
@@ -28,7 +29,12 @@ export class MessageService {
         }
         return output;
     }
-    // Outputs a list of message with their field and message data attached.
+    /**
+     * Format all messages without printing them.
+     *
+     * @param format `text` keeps insertion order. `json` groups repeated fields into newline-separated strings.
+     * @returns The complete message block or serialized JSON object.
+     */
     render(format = 'text') {
         if (format === 'json') {
             return JSON.stringify(this.toJSON());

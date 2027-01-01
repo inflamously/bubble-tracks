@@ -21,6 +21,12 @@ const tool = {
   _meta: { 'openai/ui': { entrypoints: [{ type: 'statusline', resourceUri: resource.uri }] } },
 };
 
+/**
+ * Render the current step for the thread requesting the footer.
+ *
+ * @param params MCP request metadata containing the thread's absolute workspace directory.
+ * @returns A status line, an invalid-track warning, or empty text if no workspace or track is available.
+ */
 function footer(params: Params): string {
   const cwd = params._meta?.['com.openai/codex-statusline-state']?.thread?.workspace?.cwd;
   if (typeof cwd !== 'string' || !isAbsolute(cwd)) return '';
@@ -30,6 +36,7 @@ function footer(params: Params): string {
   return render(found.track, { context: 'current' });
 }
 
+/** Route a supported MCP method to its result or return a protocol error for an unknown method, tool or resource. */
 function respond(method: string, params: Params) {
   switch (method) {
     case 'initialize':
@@ -53,6 +60,7 @@ function respond(method: string, params: Params) {
   }
 }
 
+/** Handle one line of JSON-RPC input. Notifications without an ID produce no response. */
 function handle(line: string) {
   let request;
   try {

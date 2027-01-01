@@ -101,6 +101,13 @@ export function startTrackBranch(loaded) {
         __disposeResources(env_1);
     }
 }
+/**
+ * Handle explicit Git opt-in or branch creation on an open track.
+ *
+ * @param args Exactly one subcommand. `enable` assigns identities, `branch` can change the checkout.
+ * @param loaded Current track with the original file contents for version checks.
+ * @returns The resulting track, confirmation and any branch offer for the caller to display.
+ */
 export function runGitCommand(args, loaded) {
     const { bubblesDir, contents, file, name, track } = loaded;
     const [action] = args;

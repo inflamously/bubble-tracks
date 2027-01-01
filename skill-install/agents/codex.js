@@ -4,6 +4,7 @@ import { scriptsOf } from '../context.js';
 import { installCodexFooter } from '../codex-footer.js';
 import { log, nodeCmd } from '../io.js';
 import { readSettings, upsertHook } from '../settings.js';
+/** Install the skill and PreToolUse hook under the chosen base. Optionally configure the user-wide Codex footer. */
 export async function codex(ctx) {
     log('\n[codex] Codex CLI');
     const skill = ctx.installSkill();

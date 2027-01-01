@@ -21,6 +21,7 @@ replay             play the story again`;
 export const YOUR_TURN_VIEW = 'Your turn. Open the Terminal tab: it is the real CLI, and every command you type redraws the tracks below.';
 export const YOUR_TURN = '\nYour turn. This is the real CLI on a disk in this tab. Try: bubble tracks · bubble switch todo · bubble done · help';
 export const FRESH_DISK = 'A fresh disk. Start with: bubble switch my-plan "My plan"';
+/** Format the intro prompt for the number of seconds left before playback. */
 export const countdown = (seconds: number) => `The demo starts in ${seconds}…  Press any key or Play to start now.`;
 
 /** "bubble-tracks" in figlet's standard font, built from its letters so the columns line up. One line; the CSS shrinks it to fit. */

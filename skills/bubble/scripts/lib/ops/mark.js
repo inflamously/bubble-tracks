@@ -1,6 +1,14 @@
 // Mark a bubble as the source of a fork or a side track (the links themselves are in ../links).
 import { resolveBubble, ensureId } from '../model.js';
-/** Link a bubble to the child track forked from it; its state stays as is. Returns the bubble (with its id). */
+/**
+ * Link a bubble to a fork it must wait for, leaving its state unchanged.
+ *
+ * @param track Parent track to update in place.
+ * @param addr One-based position of an unfinished bubble, or `undefined` for the active one.
+ * @param childRef Relative path to the child track file.
+ * @returns The linked bubble with a stable local ID for the child's parent link.
+ * @throws If the bubble is done or already has a fork.
+ */
 export function markFork(track, addr, childRef) {
     const { bubble: b } = resolveBubble(track, addr);
     if (b.state === 'done')
@@ -11,7 +19,14 @@ export function markFork(track, addr, childRef) {
     b.fork = childRef;
     return Object.assign(b, { id });
 }
-/** Link a bubble to a side track that went a different direction from it. Any state; the bubble doesn't wait for it. */
+/**
+ * Link a side track without blocking the source bubble, even if the bubble is already done.
+ *
+ * @param track Origin track to update in place.
+ * @param addr One-based bubble position, or `undefined` for the active bubble.
+ * @param childRef Relative path to append to the bubble's side tracks.
+ * @returns The linked bubble with a stable local ID for the side track's origin link.
+ */
 export function markDiverge(track, addr, childRef) {
     const { bubble: b } = resolveBubble(track, addr);
     const id = ensureId(track, b);

@@ -42,6 +42,13 @@ function flagError(err: Error & { code?: string }): Error {
   return err;
 }
 
+/**
+ * Parse installer options and expand the agent selection without writing files.
+ *
+ * @param argv Words after `node install.js`. Agent names may be combined with `all` and installer flags.
+ * @returns Options with agents deduplicated in first-seen order and flag names converted to camel case.
+ * @throws For unknown agents, unsupported flags or missing option values.
+ */
 export function parseArgs(argv: string[]): InstallOpts {
   let parsed;
   try {

@@ -88,7 +88,14 @@ function switchOwnership(lock, file, name, track, mode) {
     store.saveLockedTrack(lock, file, track);
     return msg;
 }
-/** Run a track-level command, or return undefined for other commands. */
+/**
+ * Handle creation, selection, listing, linking, closure and deletion of tracks.
+ *
+ * @param cmd Parsed track command such as `switch`, `fork` or `close`.
+ * @param args Mutable positional words. Commands may consume the bubble address and track name before reading a title.
+ * @param ctx Starting directory, command flags and display settings.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runTrackCommand(cmd, args, { dir, opts, renderOpts }) {
     const bubblesDir = store.findBubblesDir(dir) || path.join(dir, store.TRACK_DIR);
     const create = (name, title) => {

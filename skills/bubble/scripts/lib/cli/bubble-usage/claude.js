@@ -3,6 +3,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { BubbleUsageSource } from './source.js';
+/** Read context usage from the current Claude Code session log. */
 export class ClaudeUsageSource extends BubbleUsageSource {
     bubbleCommand = '/bubble';
     chatIdVariable = 'CLAUDE_CODE_SESSION_ID';

@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import { scriptsOf } from '../context.js';
 import { REPO, SKILL_SRC, log, nodeCmd, slash } from '../io.js';
 import { readSettings } from '../settings.js';
+/** Print plugin installation steps. Only `applyStatusline` requests a change to the user's Claude settings. */
 export function claude(ctx) {
     log('\n[claude] Claude Code plugin');
     const statusLine = { type: 'command', command: nodeCmd(scriptsOf(SKILL_SRC).statusline), padding: 0 };

@@ -48,14 +48,26 @@ function isJson(value: unknown, parents: Set<object>): boolean {
   return true;
 }
 
-/** Check the extension name and require a JSON object for its data. */
+/**
+ * Validate one extension namespace before storing or passing it to a hook.
+ *
+ * @param name Key starting with a lowercase letter, followed by lowercase letters, digits or hyphens.
+ * @param data Candidate namespace. The root must be a JSON object.
+ * @throws If the name or data cannot be used as an extension namespace.
+ */
 export function checkExtensionData(name: string, data: unknown): void {
   if (typeof name !== 'string' || !EXTENSION_NAME.test(name) || !isObject(data) || !isJson(data, new Set())) {
     throw new Error(`Invalid data for extension "${name}" — expected a named JSON object`);
   }
 }
 
-/** Reject a reply with an invalid status, a blank reason or invalid data. */
+/**
+ * Check a hook's reply before interpreting its status.
+ *
+ * @param name Registered extension name used in diagnostics and namespace checks.
+ * @param result Reply with status, reason and any replacement data or proposed action.
+ * @throws For an unknown status, blank reason or suggestion, or invalid extension data.
+ */
 export function checkExtensionResult(name: string, result: ExtensionResult): void {
   if (!result || !Object.values(ExtensionStatus).includes(result.status)) {
     throw new Error(`Invalid result from extension "${name}" — expected success, warn or error`);
@@ -76,7 +88,13 @@ export function checkExtensionResult(name: string, result: ExtensionResult): voi
   }
 }
 
-/** Check each entry in track.extensions.<domain>.<fields>, then run the registered validators. */
+/**
+ * Validate every namespace against the current bubble IDs.
+ *
+ * @param track Track containing the proposed namespaces and bubbles.
+ * @param registered Try these validators first, falling back to built-in validators by name.
+ * @throws If the namespace structure is invalid or a validator rejects its frozen data.
+ */
 export function checkNamespaces(track: Track, registered: readonly BaseExtension[] = []): void {
   if (track.extensions === undefined) {
     return;

@@ -112,7 +112,12 @@ export class ExtensionRegistry {
         return results;
     }
 
-    /** Select the hook once for the operation, before visiting extensions. */
+    /**
+     * Run the matching hooks in registration order against a single frozen copy.
+     *
+     * @param context Proposed operation and its resulting track or pair of tracks.
+     * @returns Validated replies keyed by extension name. No changes are applied or saved here.
+     */
     dispatch(context: ExtensionContext): ExtensionResults {
         switch (context.operation) {
             case 'add':
@@ -133,20 +138,43 @@ export class ExtensionRegistry {
         write(track, results);
     }
 
-    /** Both add and insert produce a new bubble. */
+    /**
+     * Run hooks for an append or insertion and pass the validated result to the writer.
+     *
+     * @param proposal Result of `lib.ops.add`, including the new bubble.
+     * @param write Called with the updated track and extension replies after validation succeeds.
+     */
     onAdd({track, bubble}: ReturnType<typeof lib.ops.add>, write: WriteTrackCallback): void {
         this.#commitTrackOperation({operation: 'add', track, bubble}, write);
     }
 
+    /**
+     * Run hooks for a reorder and pass the validated result to the writer.
+     *
+     * @param proposal Result of `lib.ops.move`, including the moved block.
+     * @param write Called with the updated track and extension replies after validation succeeds.
+     */
     onMove({track, bubbles}: ReturnType<typeof lib.ops.move>, write: WriteTrackCallback): void {
         this.#commitTrackOperation({operation: 'move', track, bubbles}, write);
     }
 
+    /**
+     * Run hooks for a deletion and pass the validated result to the writer.
+     *
+     * @param proposal Result of `lib.ops.remove`, including the removed bubbles.
+     * @param write Called with the updated track and extension replies after validation succeeds.
+     */
     onRemove({track, bubbles}: ReturnType<typeof lib.ops.remove>, write: WriteTrackCallback): void {
         this.#commitTrackOperation({operation: 'remove', track, bubbles}, write);
     }
 
-    /** Both tracks must pass validation before the writer sees either one. */
+    /**
+     * Run transfer hooks once and validate both tracks before handing either to the writer.
+     *
+     * @param proposal Result of `lib.ops.moveTo`, including the old-to-new ID mapping.
+     * @param write Receives the updated source, destination and extension replies together.
+     * @param options Pass the explicit `force` choice for this transfer, including permission to drop Git UUIDs.
+     */
     onMoveTo(proposal: ReturnType<typeof lib.ops.moveTo>, write: WriteTransfer, {force = false} = {}): void {
         const {source, target, transfers} = proposal;
         const results = this.dispatch({operation: 'moveTo', source, target, transfers, force});

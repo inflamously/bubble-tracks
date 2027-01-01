@@ -53,8 +53,18 @@ function dropAllHints(bubble, force) {
     return `dropped ${count} on "${bubble.title}"`;
 }
 /**
- * Change a bubble's hints: text adds one, "M text" overwrites hint M, "M -" drops it and "-" drops them all.
- * All but adding need force, after the human confirms: the old text is gone.
+ * Edit the numbered notes in `bubble.hints` in place. This operation does not write `track.hints`.
+ *
+ * @param track Track containing the bubble to edit.
+ * @param addr One-based bubble position, or `undefined` for the active bubble.
+ * @param words Text to append, `M text` to overwrite hint M, `M -` to drop it, or `-` to drop all.
+ *   M is a one-based position within this bubble. A leading number on its own needs replacement text.
+ * @param options Set `force` to allow overwrites and deletions. The CLI supplies it automatically on drafts.
+ * @returns A message describing the edit, ready for the CLI to print.
+ * @throws If the address or hint is missing, a fourth hint would be added, or a required confirmation is absent.
+ * @example
+ * lib.ops.hint(track, 3, 'Keep the original wording');
+ * lib.ops.hint(track, 3, '1 Keep the exact wording', { force: true });
  */
 export function hint(track, addr, words, { force = false } = {}) {
     const { bubble } = resolveBubble(track, addr);

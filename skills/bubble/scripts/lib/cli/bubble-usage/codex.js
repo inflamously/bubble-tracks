@@ -8,6 +8,7 @@ import { BubbleUsageSource } from './source.js';
 function dateFolders(folder) {
     return fs.readdirSync(folder).filter((name) => /^\d+$/.test(name)).sort().reverse().map((name) => path.join(folder, name));
 }
+/** Read context usage from the latest rollout for the current Codex thread. */
 export class CodexUsageSource extends BubbleUsageSource {
     bubbleCommand = '$bubble';
     chatIdVariable = 'CODEX_THREAD_ID';

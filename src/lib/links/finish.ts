@@ -9,7 +9,14 @@ import {closeIfDone} from './close.js';
 import {linked, parentOf} from './follow.js';
 import {hasTrackBubblesDone, isTrackClosed} from "../tracks/utils.js";
 
-/** Throw if `bubble` has a fork that isn't finished yet; a missing child file needs `force`. */
+/**
+ * Check whether a bubble can finish without abandoning a fork.
+ *
+ * @param file Path of the track containing the source bubble.
+ * @param bubble Bubble whose optional fork is checked.
+ * @param options Set `force` to allow a missing child file. An existing unfinished fork still blocks completion.
+ * @throws If the fork is unreadable, unfinished or missing without confirmation.
+ */
 export function checkForkFinished(file: string, bubble: Bubble, {force = false}: { force?: boolean } = {}): void {
     if (!bubble.fork) return;
     const childFile = linked(file, bubble.fork);
@@ -46,7 +53,14 @@ function* affectedParents(childFile: string, child: Track, recovering = false) {
     }
 }
 
-/** What a final review should say about the first parent that will need separate acceptance. */
+/**
+ * Preview the first parent that would need separate human acceptance after this fork finishes.
+ *
+ * @param file Path of the child track under review.
+ * @param track Loaded child whose parent chain may be affected.
+ * @param active Active bubble object from that track, compared by identity.
+ * @returns A review notice, or `undefined` if no such parent can be identified.
+ */
 export function parentReviewAfterFork(file: string, track: Track, active: Bubble): string | undefined {
     if (!track.parent || !finishesTrack(track, active)) return undefined;
     try {
@@ -59,7 +73,15 @@ export function parentReviewAfterFork(file: string, track: Track, active: Bubble
     return undefined;
 }
 
-/** Follow finished forks up the chain. Stop before changing the first human-led parent. */
+/**
+ * Follow a completed fork up the parent chain and save eligible completions. Stop at a Hybrid parent.
+ *
+ * @param lock Workspace lock shared with the child save.
+ * @param childFile Path for resolving the initial parent link.
+ * @param child Finished or closed child track. An unfinished open track has no effect.
+ * @param options Use `recovering` to follow already saved completions after an interrupted write.
+ * @returns Completion messages and any request for separate human acceptance.
+ */
 export function popFinishedParents(lock: WorkspaceLock, childFile: string, child: Track, {recovering = false} = {}): string[] {
     if (!isTrackClosed(child) && !hasTrackBubblesDone(child)) {
         return [];
@@ -82,7 +104,15 @@ export function popFinishedParents(lock: WorkspaceLock, childFile: string, child
     return msgs;
 }
 
-/** Once the active bubble is saved, finish its track before walking up to its parents. */
+/**
+ * Close a finished track and follow completed forks up to the first parent awaiting human acceptance.
+ *
+ * @param lock Workspace lock shared with the original save and any parent updates.
+ * @param file Path of the track whose active bubble was just saved.
+ * @param track Track after marking the bubble done.
+ * @param options Set `recovering` when resuming an interrupted checkpoint.
+ * @returns Messages for any closures, parent completions or outstanding acceptance.
+ */
 export function finishBubble(lock: WorkspaceLock, file: string, track: Track, {recovering = false} = {}): string[] {
     return [...closeIfDone(lock, file, track), ...popFinishedParents(lock, file, track, {recovering})];
 }

@@ -28,7 +28,17 @@ function describeAdded(track, bubble) {
     const reason = bubble.why ? `why: ${bubble.why}` : `no reason yet, say why it's unclear: why ${position} <text>`;
     return `added fog "${bubble.title}" — ${reason}`;
 }
-/** Return the proposed track and its new bubble without changing the original. */
+/**
+ * Append or insert a bubble on a copy, updating numbered references after an insertion.
+ *
+ * @param original Source track, left unchanged.
+ * @param title Required for a todo. An unnamed fog bubble gets `???`.
+ * @param options Set `at` to a one-based insertion position, or omit it to append.
+ *   Use `fog: true` for an unplanned bubble and `why` for its optional reason.
+ * @returns The proposed track, its new bubble with a local ID, and the CLI message.
+ * @example
+ * lib.ops.add(track, undefined, { at: 2, fog: true, why: 'Waiting for a file format' });
+ */
 export function add(original, title, options = {}) {
     const track = structuredClone(original);
     const bubble = createBubble(track, title, options);

@@ -1,7 +1,15 @@
 // Run Git commands from the track's project without inheriting another repository's index.
 import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
-/** Only explicitly supplied scratch indexes can override the project's index. */
+/**
+ * Run Git from the project directory after stripping inherited `GIT_*` environment variables.
+ *
+ * @param bubblesDir The project's `.bubble-tracks` directory. Its parent becomes the working directory.
+ * @param args Git subcommand and arguments as individual words, without a leading `git`.
+ * @param indexFile Optional scratch index. Omit to use the project's index.
+ * @returns Standard output with trailing whitespace removed.
+ * @throws If Git fails to start or exits unsuccessfully.
+ */
 export function runGit(bubblesDir, args, indexFile) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
     if (indexFile) {
@@ -18,6 +26,13 @@ export function runGit(bubblesDir, args, indexFile) {
     }
     return result.stdout.trimEnd();
 }
+/**
+ * Run Git using the project's index. Use {@link runGit} for an explicit scratch index.
+ *
+ * @param bubblesDir Path to `.bubble-tracks`. Git runs in its parent directory.
+ * @param args Git subcommand and arguments passed as separate words.
+ * @returns Standard output without trailing whitespace.
+ */
 export function git(bubblesDir, ...args) {
     return runGit(bubblesDir, args);
 }

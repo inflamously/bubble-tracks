@@ -65,7 +65,14 @@ function printContext({ found, index, bubble: b }: ReturnType<typeof loadContext
   (b.findings || []).forEach((f, n) => console.log(`found ${n + 1}: ${f}`));
 }
 
-/** Run an ability command; returns an exit code, or undefined if `cmd` isn't one. */
+/**
+ * List abilities or print one workflow with its track or bubble context.
+ *
+ * @param cmd `abilities` or `bubble:<name>`, optionally with a leading slash on the invocation.
+ * @param args Extra words to include as human input when printing an ability.
+ * @param ctx Project directory for lookup and display options for the selected context.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runAbilityCommand(cmd: string, args: string[], ctx: Ctx): number | undefined {
   const { dir } = ctx;
   if (cmd === 'abilities') return printAbilities(dir);

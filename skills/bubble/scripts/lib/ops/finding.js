@@ -1,6 +1,13 @@
 // What research found for a bubble: guides or tips with their source, noted while running the research workflow.
 import { resolveBubble } from '../model.js';
-/** Note a finding on a bubble; "M -" drops finding M, "-" drops them all. */
+/**
+ * Append or remove research findings on one bubble.
+ *
+ * @param track Track to update in place.
+ * @param addr One-based bubble position, or `undefined` for the active bubble.
+ * @param text Finding with its source, `M -` to drop the Mth finding (one-based), or `-` to drop all.
+ * @returns A message describing the addition or deletion.
+ */
 export function finding(track, addr, text) {
     const { bubble: b } = resolveBubble(track, addr);
     if (!text)

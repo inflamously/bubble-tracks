@@ -106,7 +106,14 @@ function apply(dir: string, changes: Migration[]): void {
   }
 }
 
-/** Only the selected project's own tracks participate. Dry runs never create a lock. */
+/**
+ * Upgrade missing local bubble IDs and legacy Git data for open tracks during setup.
+ *
+ * @param project Project root. Only files in its own `.bubble-tracks` directory participate.
+ * @param dryRun Validate and list changes without acquiring a lock or writing backups.
+ * @returns Paths of tracks that need migration, whether previewed or written.
+ * @throws If validation fails. A real migration backs up the whole batch before replacing files.
+ */
 export function migrateProjectTracks(project: string, dryRun: boolean): string[] {
   const dir = path.join(project, store.TRACK_DIR);
   if (!fs.lstatSync(dir, { throwIfNoEntry: false })?.isDirectory()) {

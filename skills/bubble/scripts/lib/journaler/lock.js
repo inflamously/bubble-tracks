@@ -7,9 +7,11 @@ const WAIT_MS = 1_000;
 const RETRY_MS = 20;
 // esbuild uses this fallback in browsers without native explicit resource management.
 const DISPOSE = Symbol.dispose ?? Symbol.for('Symbol.dispose');
+/** Path of the pending cross-track move journal under the given `.bubble-tracks` directory. */
 export function journalPath(dir) {
     return path.join(dir, '.private', 'transfer.json');
 }
+/** Path of the pending Git checkpoint journal under the given `.bubble-tracks` directory. */
 export function checkpointPath(dir) {
     return path.join(dir, '.private', 'checkpoint.json');
 }
@@ -55,6 +57,13 @@ export class WorkspaceLock {
         }
         return false;
     }
+    /**
+     * Wait up to one second to acquire the exclusive workspace writer lock.
+     *
+     * @param dir Path to the workspace's `.bubble-tracks` directory.
+     * @param options Set `recovery` only when handling an existing transfer or checkpoint journal.
+     * @returns A scoped lock. Declare it with `using` so errors also release the claim.
+     */
     static acquire(dir, { recovery = false } = {}) {
         const lock = new _a(dir);
         fs.mkdirSync(path.dirname(lock.#claim), { recursive: true });
@@ -91,11 +100,13 @@ export class WorkspaceLock {
             }
         }
     }
+    /** Throw unless the lock is live and covers the direct parent directory of `file`. */
     assertHeld(file) {
         if (!this.#held || path.dirname(path.resolve(file)) !== this.#dir) {
             throw new Error(`no workspace lock held for ${file}`);
         }
     }
+    /** Remove this writer's claim. Releasing an already released lock has no effect. */
     release() {
         if (this.#held) {
             fs.unlinkSync(this.#claim);

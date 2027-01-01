@@ -49,7 +49,14 @@ function describeWhatFollows(file, track, { index, bubble }) {
     const hints = (following.hints || []).map((hint, index) => `\n↳ ${index + 1} ${hint}`).join('');
     return `after a yes: "${following.title}"${places}${describeWhose(track, following)}${hints}`;
 }
-/** Run the review command; returns an exit code, or undefined if `cmd` isn't it. */
+/**
+ * Print the review workflow for the active planned bubble without advancing the track.
+ *
+ * @param cmd `review` to handle this request.
+ * @param args Must be empty. Review always targets the active bubble.
+ * @param ctx Project directory and display settings for the review context.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runReviewCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'review')
         return undefined;

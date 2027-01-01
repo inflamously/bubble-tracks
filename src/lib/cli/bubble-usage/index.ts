@@ -11,7 +11,13 @@ const BUBBLE_USAGE_SOURCES = [new CodexUsageSource(), new ClaudeUsageSource()];
 /** Past this many tokens a fresh chat pays off (measured in Claude Code: results-context-size.md). */
 const BUBBLE_USAGE_LIMIT = 120_000;
 
-/** The line for the agent once the chat is heavy, or undefined below the limit or when the size is unknown. */
+/**
+ * Suggest resuming in a fresh chat after the current context passes the token limit.
+ *
+ * @param trackName Current track name to include in the resume command.
+ * @param stop Calling workflow. Only review can suggest compacting before more work on this bubble.
+ * @returns Guidance for the agent, or `undefined` for unknown usage or usage within the limit.
+ */
 export function bubbleUsageWarning(trackName: string, stop: 'review' | 'done'): string | undefined {
   for (const source of BUBBLE_USAGE_SOURCES) {
     const tokens = source.readTokens();

@@ -3,7 +3,13 @@
 import { activeIndex, bubbleAssignedToHuman, isPairBubble, type Bubble, type Track } from '../model.js';
 import { paint, paintHuman, shorten, symbolFor, symbolsFor, useColor, type RenderOpts } from './symbols.js';
 
-/** One-line render: `Title   S ●──●──◐──❓ F   prev ‹ ◐ active › next`, or `… F   🔒 closed` / `◌ draft` / `all done` / `empty` (nothing active). */
+/**
+ * Build the status line, including the track title and the path from start to finish.
+ *
+ * @param track Track to display. Drafts and closed tracks have no active position.
+ * @param opts Symbol and color preferences. Set `context: 'current'` to show the full active label alone.
+ * @returns A single line with neighbouring labels by default, or a status such as `empty` or `all done`.
+ */
 export function render(track: Track, opts?: RenderOpts & { context?: 'current' }): string {
   const sym = symbolsFor(opts);
   const bubbles = track.bubbles || [];
@@ -32,7 +38,13 @@ export function render(track: Track, opts?: RenderOpts & { context?: 'current' }
   return head + paint(color, 'context', context);
 }
 
-/** The status line's guard count after the line: `   ¦ 2 guards`, or '' when the track has none. */
+/**
+ * Format the guard count to append to the compact status line.
+ *
+ * @param track Track whose guards are counted.
+ * @param opts Symbol and color settings shared with the track line.
+ * @returns A suffix including its leading spaces, or an empty string when there are no guards.
+ */
 export function renderGuardCount(track: Track, opts?: RenderOpts): string {
   const count = (track.guards || []).length;
   if (!count) return '';

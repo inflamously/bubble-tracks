@@ -20,6 +20,7 @@ const SOURCE =
   `// Runs the status line of the installed plugin version.\n` +
   `import(${JSON.stringify(STATUSLINE)}).catch(() => process.stdout.write('\\n'));\n`;
 
+/** Refresh the stable launcher only when the plugin data directory is configured and the script changed. */
 function main(): void {
   const dataDir = process.env.CLAUDE_PLUGIN_DATA;
   if (!dataDir) return;

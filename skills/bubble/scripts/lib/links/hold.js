@@ -14,7 +14,14 @@ function isOpen(file, rel) {
         return true;
     }
 }
-/** Throw if any of `bubbles` has an open fork (or, with `sides`, an open side track); lists them per bubble. */
+/**
+ * Check linked tracks before removing bubbles or turning them into fog.
+ *
+ * @param file Source track path for resolving relative links.
+ * @param bubbles Selected bubbles whose forks must be closed.
+ * @param options Set `sides` for removal to check side tracks as well as forks.
+ * @throws If any required link points to an open or unreadable track. Missing files are ignored.
+ */
 export function checkLinksClosed(file, bubbles, { sides = false } = {}) {
     const held = bubbles
         .map((b) => ({ b, open: [b.fork, ...(sides ? (b.sides ?? []) : [])].filter((rel) => !!rel && isOpen(file, rel)) }))

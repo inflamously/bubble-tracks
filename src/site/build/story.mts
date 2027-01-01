@@ -1,8 +1,11 @@
 import type { Scene } from '../terminal/story.mjs';
 
 /**
- * demo/story.md as scenes: `## N. Title` starts one; `> who: text` is a caption; each line in a
- * code block is a command; any other paragraph is a note shown with the scene.
+ * Parse the demo script into scenes for playback.
+ *
+ * @param md Contents of `demo/story.md`. A level-two heading starts a scene, with an optional numeric prefix.
+ *   Fenced lines become commands, `> who: text` becomes dialogue, and other paragraphs become notes.
+ * @returns Scenes in source order with steps and notes kept separately.
  */
 export function parseStory(md: string): Scene[] {
   const scenes: Scene[] = [];

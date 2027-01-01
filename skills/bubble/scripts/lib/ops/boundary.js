@@ -5,7 +5,13 @@ const MAX_PLACES = 5;
 function countPlaces(places) {
     return places.replace(/\([^)]*\)/g, '').split(',').filter((place) => place.trim()).length;
 }
-/** The warning for the planned bubbles at these positions that have no boundary, or '' when none is missing. */
+/**
+ * Check selected todo bubbles for missing boundaries without editing the track.
+ *
+ * @param track Track to check.
+ * @param positions One-based positions to inspect, in display order.
+ * @returns A warning naming the affected positions, or an empty string if none need a boundary.
+ */
 export function missingBoundaryWarning(track, positions) {
     const missing = positions.filter((position) => {
         const { bubble } = resolveBubble(track, position);
@@ -17,7 +23,15 @@ export function missingBoundaryWarning(track, positions) {
         return `⚠ no boundary on bubble ${missing[0]} — name the places it may touch: boundary ${missing[0]} <places>`;
     return `⚠ no boundary on bubbles ${missing.join(', ')} — name the places each may touch: boundary N <places>`;
 }
-/** Set a bubble's boundary; "-" or empty clears it. Replacing or clearing one needs force, after the human confirms. More than five places only warn: the boundary is still saved. */
+/**
+ * Set or clear the places a bubble's work may touch. Hints stay intact.
+ *
+ * @param track Track to update in place.
+ * @param addr One-based bubble position, or `undefined` for the active bubble.
+ * @param places Comma-separated places. Use `-` or an empty string to clear the boundary.
+ * @param options Set `force` to replace or clear an existing boundary after confirmation.
+ * @returns The change message. More than five places adds a warning without rejecting the edit.
+ */
 export function setBoundary(track, addr, places, { force = false } = {}) {
     const { bubble } = resolveBubble(track, addr);
     const clear = !places || places === '-';

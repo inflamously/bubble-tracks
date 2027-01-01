@@ -7,19 +7,38 @@ function guardsWith(track, n, what = '') {
         throw new Error(`no guard ${n}${what}`);
     return guards;
 }
-/** Append a guard: a rule of what not to do. */
+/**
+ * Append a rule describing what to avoid while working on the track.
+ *
+ * @param track Track to update in place.
+ * @param text Guard wording after CLI parsing.
+ * @returns The new guard's one-based number and wording.
+ */
 export function addGuard(track, text) {
     track.guards = [...(track.guards || []), text];
     return `guard ${track.guards.length}: ${text}`;
 }
-/** Rewrite guard n in place, keeping its position. */
+/**
+ * Replace a guard without renumbering the others.
+ *
+ * @param track Track to update in place.
+ * @param n One-based position of an existing guard.
+ * @param text Complete replacement wording.
+ * @returns A message containing both versions.
+ */
 export function rewriteGuard(track, n, text) {
     const guards = guardsWith(track, n, " — guard N <text> rewrites guard N; a new guard can't start with a number");
     const old = guards[n - 1];
     guards[n - 1] = text;
     return `guard ${n}: "${old}" → "${text}"`;
 }
-/** Drop guard n; the field goes when it ends up empty. */
+/**
+ * Remove one guard and renumber any that follow it.
+ *
+ * @param track Track to update in place.
+ * @param n One-based position of an existing guard.
+ * @returns A message identifying the removed rule.
+ */
 export function dropGuard(track, n) {
     const guards = guardsWith(track, n);
     const [old] = guards.splice(n - 1, 1);
@@ -27,7 +46,13 @@ export function dropGuard(track, n) {
         delete track.guards;
     return `dropped guard ${n}: ${old}`;
 }
-/** Drop every guard; needs force, after the human confirms. */
+/**
+ * Clear the entire guard list after confirmation.
+ *
+ * @param track Track to update in place.
+ * @param options Set `force` to confirm removal. Without it, an error lists any existing guards.
+ * @returns The number removed or a message that there were none.
+ */
 export function dropAllGuards(track, { force = false } = {}) {
     const guards = track.guards || [];
     if (!guards.length)

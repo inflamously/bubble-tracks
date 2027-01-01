@@ -102,6 +102,7 @@ function refuseEdit(input) {
     }
     return refuseWork(found.name, found.track);
 }
+/** Read a hook request from stdin. Return 0 to allow the edit or 2 after explaining a refusal on stderr. */
 async function main() {
     const refusal = refuseEdit(await readStdinJson());
     if (!refusal) {

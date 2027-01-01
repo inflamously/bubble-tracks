@@ -5,7 +5,14 @@ import type { BubbleIds, ExtensionUpdate } from '../extensions.types.js';
 import type { GitData, GitIdentity } from './git.types.js';
 import { checkGitData } from './validate.js';
 
-/** Keep UUIDs for live IDs and generate one only when no local or incoming UUID exists. */
+/**
+ * Rebuild the Git namespace for the surviving bubbles, generating UUIDs only for new identities.
+ *
+ * @param ids Local bubble IDs after the operation. Each must be present and unique.
+ * @param git Existing namespace, or `undefined` when enabling Git for the first time.
+ * @param incoming Identities keyed by destination ID. Existing local entries take precedence.
+ * @returns Updated Git data with obsolete entries removed.
+ */
 export function identitiesFor(
   ids: BubbleIds,
   git: GitData | undefined,
@@ -29,7 +36,13 @@ export function identitiesFor(
   return updated;
 }
 
-/** Rebuild Git data after an edit, mapping transferred UUIDs to their new local IDs. */
+/**
+ * Carry Git identities across an edit or a move between enabled tracks.
+ *
+ * @param update Current namespace and IDs. On the destination, include source data and the transfer ID pairs.
+ * @returns The new namespace keyed by the resulting local IDs.
+ * @throws If an incoming ID or its source identity is missing.
+ */
 export function updateGitData({ data, ids, source, transfers }: ExtensionUpdate): GitData {
   checkGitData(data);
   const incoming = new Map<number, GitIdentity>();

@@ -14,7 +14,12 @@ function readOldOwner(track, bubble) {
         return { ...bubble, owner: null };
     return { ...bubble, owner: track.ownership === 'user' ? 'user' : 'agent' };
 }
-/** Bring a track from an old file up to the fields the code reads. The file itself changes only when the track is saved. */
+/**
+ * Normalize legacy fog and ownership fields in memory without saving the file.
+ *
+ * @param track Parsed track as stored on disk.
+ * @returns A shallow track copy with a new bubble array. Unchanged bubbles can still be shared.
+ */
 export function readOldFields(track) {
     const bubbles = track.bubbles.map((bubble) => {
         if (!bubble || typeof bubble !== 'object') {
@@ -34,7 +39,12 @@ function nextBubbleId(track) {
     }
     return nextId;
 }
-/** Return a copy with missing IDs assigned above all existing IDs. */
+/**
+ * Fill gaps in local IDs while preserving every assigned ID.
+ *
+ * @param track Original track, left unchanged. Reserve IDs on linked bubbles before assigning missing ones.
+ * @returns A shallow copy of the track and each bubble, with local IDs and the next free counter.
+ */
 export function withBubbleIds(track) {
     let nextId = nextBubbleId(track);
     const bubbles = track.bubbles.map(bubble => {
@@ -47,7 +57,13 @@ export function withBubbleIds(track) {
     });
     return { ...track, bubbles, nextId };
 }
-/** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */
+/**
+ * Reuse a bubble's stable ID or assign the next one from its track.
+ *
+ * @param track Owning track. Its ID counter advances only when an ID is assigned.
+ * @param b Bubble to update in place. It may still be waiting for insertion.
+ * @returns The existing or newly assigned track-local ID.
+ */
 export function ensureId(track, b) {
     if (b.id === undefined) {
         b.id = track.nextId || nextBubbleId(track);

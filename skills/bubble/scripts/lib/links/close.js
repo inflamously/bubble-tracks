@@ -4,7 +4,14 @@ import * as store from '../store.js';
 import { forkTree } from './tree.js';
 /** `"<name>"` of a track file. */
 export const trackLabel = (file) => `"${path.basename(file, '.json')}"`;
-/** Close every open fork in `forks` (from forkTree), top down; one line each. One failing fork doesn't stop the rest. */
+/**
+ * Close open forks in traversal order and continue after individual save failures.
+ *
+ * @param lock Writer lock shared by all tracks being closed.
+ * @param forks Descendants returned by `forkTree`, parents before their children.
+ * @param at Closure timestamp shared with the root track.
+ * @returns Status lines and a separate list of save errors for retry.
+ */
 export function closeForks(lock, forks, at) {
     const lines = [];
     const errors = [];
@@ -26,7 +33,14 @@ export function closeForks(lock, forks, at) {
     }
     return { lines, errors };
 }
-/** All bubbles done (an empty track isn't) -> close the track and its open forks. Returns the lines to print, none if it stays open. */
+/**
+ * Close a nonempty track and its open forks once every bubble is done.
+ *
+ * @param lock Writer lock for the track and its forks.
+ * @param file Root track path used to resolve child links.
+ * @param track Loaded track to mark closed and save in place.
+ * @returns Closure and error messages, or an empty list if no closure was needed.
+ */
 export function closeIfDone(lock, file, track) {
     if (track.closed || !track.bubbles.length || !track.bubbles.every((b) => b.state === 'done'))
         return [];

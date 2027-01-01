@@ -19,31 +19,58 @@ export interface TrackSnapshot {
 
 const BOUNDARY_SYMBOL = { unicode: '▣', ascii: '%' };
 
-/** Keep any follow-up on the next line, then leave a blank line before the track. */
+/**
+ * Print the command result and leave a blank row before the track.
+ *
+ * @param message Main confirmation from the operation.
+ * @param followUp Optional additional lines, such as linked track changes or extension replies.
+ */
 export function printMessage(message: string, followUp?: string): void {
   console.log(followUp ? `${message}\n${followUp}` : message);
   console.log('');
 }
 
+/**
+ * Print the compact track line.
+ *
+ * @param line Already rendered text, including any terminal colors.
+ * @param layout Use `standalone` for a trailing blank row or `heading` before track details.
+ */
 export function printTrackLine(line: string, layout: 'standalone' | 'heading'): void {
   console.log(line);
   if (layout === 'standalone') console.log('');
 }
 
-/** A bubble's boundary on a line of its own, or nothing when it has none. With a position it says whose it is. */
+/**
+ * Print a boundary only when the bubble has one.
+ *
+ * @param bubble Bubble supplying the boundary text.
+ * @param opts Display settings for the boundary symbol.
+ * @param position Optional one-based position to identify the bubble outside its own listing.
+ */
 export function printBoundary(bubble: lib.Bubble, opts?: lib.RenderOpts, position?: number): void {
   if (!bubble.boundary) return;
   const symbol = lib.symbolsFor(opts) === lib.SYMBOLS.ascii ? BOUNDARY_SYMBOL.ascii : BOUNDARY_SYMBOL.unicode;
   console.log(`${symbol} boundary${position ? ` (bubble ${position})` : ''}: ${bubble.boundary}`);
 }
 
-/** A bubble's hints, numbered, and its boundary, as the workflows print them with the bubble's context. */
+/**
+ * Print the current numbered bubble notes followed by the boundary.
+ *
+ * @param bubble Bubble supplying the notes in display order.
+ * @param opts Display settings passed on to the boundary printer.
+ */
 export function printHints(bubble: lib.Bubble, opts?: lib.RenderOpts): void {
   (bubble.hints || []).forEach((hint, index) => console.log(`↳ ${index + 1} ${hint}`));
   printBoundary(bubble, opts);
 }
 
-/** The track's guards, numbered; nothing when it has none. */
+/**
+ * Print a numbered list of rules before work begins.
+ *
+ * @param track Track supplying the rules. An empty list produces no output.
+ * @param opts Display settings for the guard symbol.
+ */
 export function printGuards(track: lib.Track, opts?: lib.RenderOpts): void {
   if (!track.guards || !track.guards.length) return;
   console.log(`${lib.symbolsFor(opts).guard} guards (before you act):`);
@@ -91,12 +118,14 @@ function leftOutLine(bubbleCount: number, handoff: boolean): string | undefined 
 }
 
 /**
- * Print the track saved at `file`; returns 3 when the active bubble is fog (the human has to plan it), else 0.
- * An active bubble that is the human's to do gets a notice and still returns 0: nothing is missing, the agent just keeps off.
- * Guards print only with `guards` (switch and the guard command); otherwise `guard show` lists them.
- * With `before` (after a mutation) the listing is short: notes only for the active bubble and the changed ones, the
- * handoff note only when it changed. A draft is always printed in full.
- * A draft prints as the proposal: always with its guards, nothing active, a draft notice, and 0.
+ * Print the track and any instructions for its active bubble.
+ *
+ * @param file Track file used to resolve links and detect the project's Git repository.
+ * @param track State to display. Drafts always show the complete proposal. Closed tracks have no active bubble.
+ * @param opts Rendering preferences and flags for starting a track or handing over after completion.
+ * @param guards Include the guard list even outside a draft, for example on resume.
+ * @param before Pre-edit snapshot. When supplied, show notes for active or changed bubbles and omit an unchanged handoff.
+ * @returns 3 only for active fog. Drafts, closed tracks and bubbles waiting for an owner return 0.
  */
 export function printTrack(file: string, track: lib.Track, opts?: PrintOpts, guards = false, before?: TrackSnapshot): number {
   printTrackLine(lib.render(track, opts), 'heading');

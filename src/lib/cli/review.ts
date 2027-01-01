@@ -54,7 +54,14 @@ function describeWhatFollows(file: string, track: lib.Track, { index, bubble }: 
   return `after a yes: "${following.title}"${places}${describeWhose(track, following)}${hints}`;
 }
 
-/** Run the review command; returns an exit code, or undefined if `cmd` isn't it. */
+/**
+ * Print the review workflow for the active planned bubble without advancing the track.
+ *
+ * @param cmd `review` to handle this request.
+ * @param args Must be empty. Review always targets the active bubble.
+ * @param ctx Project directory and display settings for the review context.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runReviewCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'review') return undefined;
   if (args.length) throw new Error('usage: review (it reviews the active bubble and takes nothing else)');

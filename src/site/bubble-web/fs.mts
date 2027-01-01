@@ -22,6 +22,7 @@ export interface MemoryFs {
 /** An Error shaped like Node's, so the CLI's `err.code` checks still work. */
 const fail = (code: string, op: string, p: string): Error => Object.assign(new Error(`${code}: ${op} '${p}'`), { code });
 
+/** Create an empty in-memory disk. Resolve file names through the supplied machine's POSIX path helpers. */
 export function makeFs(path: PosixPath): MemoryFs {
   const files = new Map<string, string>();
   const dirs = new Set<string>(['/']);

@@ -34,9 +34,18 @@ function checkForUnrelatedChanges(bubblesDir, name) {
         throw new Error(`Unrelated local changes block branch creation — check git status first\n${firstChange}`);
     }
 }
+/** Map a bare track name to its local `bubble/<name>` branch name. */
 export function branchName(name) {
     return `bubble/${name}`;
 }
+/**
+ * Check branch creation prerequisites and capture the starting commit without switching branches.
+ *
+ * @param bubblesDir Project's `.bubble-tracks` directory.
+ * @param name Track name without the branch prefix or file extension.
+ * @returns The proposed branch name, current branch and exact base commit.
+ * @throws On detached or unborn HEAD, unresolved conflicts or unrelated local changes.
+ */
 export function planBranch(bubblesDir, name) {
     const base = checkedBranch(bubblesDir);
     const baseCommit = git(bubblesDir, 'rev-parse', '--revs-only', 'HEAD');
@@ -46,6 +55,13 @@ export function planBranch(bubblesDir, name) {
     checkForUnrelatedChanges(bubblesDir, name);
     return { name: branchName(name), base, baseCommit };
 }
+/**
+ * Create and check out a local branch without setting an upstream.
+ *
+ * @param bubblesDir Project's `.bubble-tracks` directory.
+ * @param branch Plan from {@link planBranch}. The saved base commit pins the starting point.
+ * @throws If the branch already exists or Git cannot switch to it.
+ */
 export function createBranch(bubblesDir, branch) {
     // -c refuses an existing branch. Pin the start to the commit we are recording.
     git(bubblesDir, 'switch', '--no-track', '-c', branch.name, branch.baseCommit);
@@ -70,7 +86,14 @@ function branchFor(file, track) {
         return data.branch;
     }
 }
-/** Check before changing ownership, the current pointer or either side of a fork. */
+/**
+ * Verify the checkout before resuming a track. A fork inherits its parent's branch.
+ *
+ * @param file Track JSON path for resolving parent links and locating the project.
+ * @param track Loaded track. Drafts and closed tracks skip verification.
+ * @returns The verified branch, or `undefined` when no branch applies.
+ * @throws If the checkout, merge state or ancestry of the recorded base commit fails verification.
+ */
 export function verifyTrackBranch(file, track) {
     if (track.draft || track.closed) {
         return;

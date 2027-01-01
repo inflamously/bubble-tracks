@@ -69,7 +69,16 @@ function guardWords(track: lib.Track, args: string[], {all, force = false}: Ctx[
     return n === null ? lib.ops.addGuard(track, text) : lib.ops.rewriteGuard(track, n, text);
 }
 
-/** Run a bubble-level command on the current track (or the --to track); returns an exit code. */
+/**
+ * Run a bubble command, saving edits before printing the resulting track.
+ *
+ * @param cmd Parsed command name, including aliases such as `status`.
+ * @param args Remaining positionals. Commands may consume the address before joining the rest as text.
+ * @param ctx Workspace, flags, display settings and extension registry. With `--to`, edits target the named
+ *   track while a move takes bubbles from the current track.
+ * @returns 3 for a status display blocked by fog, otherwise 0 on success.
+ * @throws For unknown commands, invalid input or failed edits.
+ */
 export function runBubbleCommand(cmd: string, args: string[], {dir, opts, renderOpts, registry}: Ctx): number {
     if (!COMMANDS.includes(cmd)) throw new Error(`unknown command "${cmd}" — try: help`);
     if (opts.to !== undefined && !TO_COMMANDS.includes(cmd)) throw new Error(`--to works only with add, insert, hint, boundary and move`);

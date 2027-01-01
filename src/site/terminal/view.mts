@@ -93,18 +93,17 @@ export class View {
         else this.add(el('p', 'countdown', text));
     }
 
+    /** Append a scene heading using its one-based display number and title. */
     scene(number: number, title: string): void {
         this.add(el('h3', 'chat-scene', el('span', '', String(number)), title));
     }
 
-    /**
-     * Someone is about to speak: three dots on their side, until the next thing in the conversation
-     * takes their place. `null` takes them away. Not read out: the message that follows is.
-     */
+    /** True while the chat contains a typing indicator. */
     get isTyping(): boolean {
         return this.chat.querySelector('.typing') !== null;
     }
 
+    /** Show a visual typing indicator on the speaker's side. Pass `null` to remove it. */
     typing(who: string | null): void {
         this.chat.querySelector('.typing')?.remove();
         if (who === null) return;
@@ -114,6 +113,7 @@ export class View {
         this.scrollDown();
     }
 
+    /** Append the speaker's message and clear any typing indicator and narrator notice. */
     say(who: string, text: string): void {
         this.note(null);
         this.add(el('div', `msg ${who}`, el('span', 'who', WHO[who] ?? who), el('p', '', text)));

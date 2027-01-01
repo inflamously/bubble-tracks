@@ -1,7 +1,13 @@
 // Delete bubbles.
 import { resolveRange } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
-/** Delete a bubble (or N:M range). A note that mentions a deleted bubble by number names it by title from then on. */
+/**
+ * Remove bubbles on a copy. Notes refer to removed bubbles by title and surviving ones by updated position.
+ *
+ * @param original Source track, left unchanged. The caller checks linked tracks before removal.
+ * @param spec Required one-based position or inclusive range such as `2:4`.
+ * @returns The proposed track, removed bubbles in their original order, and the CLI message.
+ */
 export function remove(original, spec) {
     const [from, to] = resolveRange(original, spec);
     const track = structuredClone(original);

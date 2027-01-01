@@ -179,6 +179,14 @@ function checkOptions(tokens: NonNullable<ReturnType<typeof flags>['tokens']>): 
   }
 }
 
+/**
+ * Parse command words and options before routing a CLI invocation.
+ *
+ * @param argv Arguments after the runtime and script name. A leading `bubble` is optional.
+ *   A single positional phrase is split on whitespace. Use `--` before text starting with a dash.
+ * @returns The command, remaining positional arguments in order, and named options.
+ * @throws For unknown flags, missing values, conflicting repeats or options that split text.
+ */
 export function parseArgs(argv: string[]): { cmd: string | undefined; args: string[]; opts: CliOpts } {
   let parsed;
   try {
@@ -195,9 +203,18 @@ export function parseArgs(argv: string[]): { cmd: string | undefined; args: stri
   return { cmd: pos[0], args: pos.slice(1), opts };
 }
 
+/** Check for a digits-only token. `resolveBubble` in the model checks positions against the track. */
 export const isAddr = (s: unknown): s is string => typeof s === 'string' && /^\d+$/.test(s);
+/** Recognize the syntax `N` or `N:M`. The model checks order and bounds. */
 export const isRange = (s: unknown): s is string => typeof s === 'string' && /^\d+(:\d+)?$/.test(s);
 
+/**
+ * Consume one required bubble address, leaving the rest of the command for its operation.
+ *
+ * @param args Mutable positional arguments after the command name.
+ * @param usage Syntax to show if the first word is missing or is not a number.
+ * @returns The first word as a numeric string. For `hint 3 2 new text`, this returns `'3'` and leaves `['2', 'new', 'text']`.
+ */
 export function needAddr(args: string[], usage: string): string {
   if (!isAddr(args[0])) throw new Error(`usage: ${usage}`);
   return args.shift()!;

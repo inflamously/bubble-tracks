@@ -5,6 +5,13 @@ import { closedError, namedTrack } from '../../tracks/active-track.js';
 import { printMessage, printTrack, printTrackLine } from '../print.js';
 import { ExtensionMessageService } from "../../extensions/message-service.js";
 import { MessageService } from "../../message-protocol/index.js";
+/**
+ * Run `move --to`, apply extension updates and save both tracks with a recovery journal.
+ *
+ * @param transfer Source snapshot, one-based `spec` (N or N:M), existing target name and CLI context.
+ *   `force` confirms loss of Git UUIDs when moving to a track without Git enabled.
+ * @returns 0 after printing both results. The source stays current.
+ */
 export function moveBetweenTracks({ dir, source, before, spec, targetName, force, renderOpts, registry }) {
     const target = namedTrack(dir, targetName);
     if (target.name.toLowerCase() === source.name.toLowerCase()) {

@@ -3,6 +3,7 @@ import { ExtensionStatus } from '../extensions.const.js';
 import { snapshotExtensionData } from '../snapshot.js';
 import { updateGitData } from './update.js';
 import { validateGitData } from './validate.js';
+/** Keep Git identities aligned with local bubble IDs on tracks that have the Git namespace. */
 export class GitExtension {
     name = 'git';
     requiresNamespace = true;
@@ -18,6 +19,7 @@ export class GitExtension {
             ...(input && { data: updateGitData(input) }),
         };
     }
+    /** Map incoming UUIDs to destination IDs. Require explicit confirmation before dropping any UUIDs. */
     onMoveTo(context) {
         const sourceGit = snapshotExtensionData(this.name, context.source);
         const targetGit = snapshotExtensionData(this.name, context.target, context);

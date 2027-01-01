@@ -4,7 +4,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { HookInput } from './input.js';
 
-/** Pull target file paths from a pre-tool payload (absolute, resolved against `root`). */
+/**
+ * Collect file targets from direct tool fields and patch headers, including move destinations.
+ *
+ * @param input Pre-tool hook payload. Patch text can be in `command`, `input` or `patch`.
+ * @param root Workspace directory for resolving relative paths.
+ * @returns Absolute paths in discovery order, possibly repeated or empty.
+ */
 export function extractTargetPaths(input: HookInput, root: string): string[] {
   const ti = (input && input.tool_input) || {};
   const found: string[] = [];
@@ -25,22 +31,33 @@ export function extractTargetPaths(input: HookInput, root: string): string[] {
   return found.map((p) => path.resolve(root, p));
 }
 
-/** True if `file` is inside `<trackRoot>/.bubble-tracks`. */
+/**
+ * Check whether a target lies in the workspace's track directory.
+ *
+ * @param file Candidate path from the hook payload.
+ * @param trackFile Path of the loaded track JSON file. Its parent defines the directory to check.
+ * @returns True for the directory itself and its descendants.
+ */
 export function isInsideBubblesDir(file: string, trackFile: string): boolean {
   const bubblesDir = path.dirname(trackFile);
   const rel = path.relative(bubblesDir, file);
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
 
-/** True if `file` is a track file: `<bubblesDir>/<name>.json`, or the `current` pointer. Only the CLI writes
- *  those. Anything deeper (`abilities/`) is not one. Names ignore case, as the CLI's track names do. */
+/**
+ * Identify files reserved for CLI writes, ignoring case.
+ *
+ * @param file Candidate path from the hook payload.
+ * @param bubblesDir Directory containing track files and the current pointer.
+ * @returns True for `current` or a JSON file directly in that directory. Nested ability files are excluded.
+ */
 export function isTrackFile(file: string, bubblesDir: string): boolean {
   const rel = path.relative(bubblesDir, file).toLowerCase();
   if (rel === 'current') return true;
   return path.dirname(rel) === '.' && rel.endsWith('.json');
 }
 
-/** True if `file` exists and no longer parses as JSON. The CLI can't load such a track, so only a hand edit repairs it. */
+/** Return true on invalid JSON or a read failure other than a missing file. */
 export function isBrokenJson(file: string): boolean {
   try {
     JSON.parse(fs.readFileSync(file, 'utf8'));

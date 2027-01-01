@@ -4,15 +4,23 @@ import type {MessageService} from '../message-protocol/index.js';
 import {ExtensionStatus} from './extensions.const.js';
 import type {ExtensionResult, ExtensionResults} from './extensions.types.js';
 
-/** Use the same label for reported results and rejected operations. */
+/**
+ * Format a hook's reply for both accepted and rejected operations.
+ *
+ * @param name Extension label assigned by the registry.
+ * @param result Reply containing the reason and any suggested action.
+ * @returns A labelled message with the suggestion included as text.
+ */
 export function formatExtensionMessage(name: string, result: ExtensionResult): string {
     const message = `[${name}] ${result.reason}`;
     return result.propose ? `${message} ${result.propose}` : message;
 }
 
+/** Collect extension replies in registration order for the CLI's message block. */
 export class ExtensionMessageService {
     constructor(private readonly messageService: MessageService) {}
 
+    /** Append each labelled reply to the shared message service and return this formatter for chaining. */
     writeExtensionResults(results: ExtensionResults): ExtensionMessageService {
         for (const [name, result] of results) {
             const message = formatExtensionMessage(name, result);
@@ -32,6 +40,7 @@ export class ExtensionMessageService {
         return this;
     }
 
+    /** Return all collected messages as text without writing to the console. */
     render(): string {
         return this.messageService.render();
     }

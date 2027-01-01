@@ -61,8 +61,14 @@ export function hasNotes(bubble: Bubble): boolean {
   return detailLines(bubble).length > 0;
 }
 
-/** Render the bubbles of one track as a numbered listing, so each has an address.
- *  `showsNotes` picks the bubbles whose detail lines print; without it, all of them do. */
+/**
+ * Render a numbered listing with one address for each bubble.
+ *
+ * @param track Track in current display order.
+ * @param opts Symbol and color preferences.
+ * @param showsNotes Predicate for including detail lines, including ownership. Defaults to showing all details.
+ * @returns The listing joined by newlines. Headings remain visible even when details are filtered.
+ */
 export function renderBubbleList(track: Track, opts?: RenderOpts, showsNotes: (bubble: Bubble) => boolean = () => true): string {
   const symbols = symbolsFor(opts);
   const active = track.closed || track.draft ? -1 : activeIndex(track); // a draft is a proposal: nothing is active yet

@@ -3,6 +3,7 @@
 import * as lib from '../lib/index.js';
 import * as store from '../lib/store.js';
 import { readStdinJson, resolveRoot } from '../lib/hooks/index.js';
+/** Read the workspace from stdin and return the track with its guard count, or empty text when absent. */
 async function main() {
     const input = await readStdinJson();
     const found = store.findTrack(resolveRoot(input));

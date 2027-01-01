@@ -1,7 +1,16 @@
 // Move bubbles within the track, or to another one.
 import { resolveRange, ensureId, isTrackHybrid, startingOwner } from '../model.js';
 import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
-/** Move a bubble (or N:M block) so it starts at position `to` in the resulting track. The notes that mention a shifted bubble by number follow. */
+/**
+ * Reorder a block on a copy, keeping its IDs and updating numbered references.
+ *
+ * @param original Source track, left unchanged.
+ * @param spec Required one-based position or inclusive range such as `2:4`.
+ * @param to One-based position of the block's first bubble in the final order.
+ * @returns The proposed track, the moved bubbles in order, and the CLI message.
+ * @example
+ * lib.ops.move(track, '2:3', 4); // The two bubbles end up at positions 4 and 5.
+ */
 export function move(original, spec, to) {
     const [from, last] = resolveRange(original, spec);
     const count = last - from + 1;
@@ -34,10 +43,16 @@ function ownerAfterMove(bubble, target) {
     return isTrackHybrid(target) && !delegatedElsewhere ? bubble.owner : startingOwner(target);
 }
 /**
- * Move a bubble (or N:M block) to the end of another track, state, type and hint included. They get new ids
- * from `target`'s counter, and the owner from ownerAfterMove.
- * Bubbles with a fork or side track are refused: those tracks link back here by id.
- * Notes that mention a bubble by number follow it; a bubble that ends up on the other track is named by title and track.
+ * Append copies to another track with new local IDs and the destination's ownership rules.
+ * References across tracks use titles and track names. Neither input is modified.
+ *
+ * @param originalSource Track the bubbles leave.
+ * @param spec Required one-based position or inclusive range in the source.
+ * @param originalTarget Destination track before the move.
+ * @param targetName Destination name for the message and references left in the source.
+ * @param sourceName Origin name for references in moved notes. Omit for a generic description.
+ * @returns Both proposed tracks, source-to-target ID pairs for extensions, and the CLI message.
+ * @throws If a selected bubble has a fork or side track linked by its source ID.
  */
 export function moveTo(originalSource, spec, originalTarget, targetName, sourceName) {
     const quoteTitle = (bubble) => `"${bubble.title}"`;

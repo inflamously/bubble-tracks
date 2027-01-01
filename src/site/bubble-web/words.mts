@@ -1,4 +1,10 @@
-/** Split a command line like a shell: spaces separate words, '…' and "…" group them. */
+/**
+ * Split a demo terminal line into command words.
+ *
+ * @param line Full command including its name. Single or double quotes group whitespace and can enclose an empty word.
+ * @returns Tokens in order with grouping quotes removed. An empty line yields an empty array.
+ * @throws If a quoted word has no closing quote.
+ */
 export function words(line: string): string[] {
   const out: string[] = [];
   let word: string | null = null;

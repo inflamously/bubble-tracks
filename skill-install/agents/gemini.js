@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { scriptsOf } from '../context.js';
 import { log, nodeCmd, slash, template } from '../io.js';
 import { readSettings, upsertHook } from '../settings.js';
+/** Install the skill, BeforeTool hook and `/bubble` command under the chosen Gemini installation base. */
 export function gemini(ctx) {
     log('\n[gemini] Gemini CLI');
     const { gate, cli } = scriptsOf(ctx.installSkill());

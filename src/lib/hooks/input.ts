@@ -25,7 +25,12 @@ export function readStdinJson(): Promise<HookInput> {
   });
 }
 
-/** Workspace dir from the agent's JSON payload (Claude / Codex / Gemini), never the process cwd first. */
+/**
+ * Choose the workspace for a hook or status-line invocation.
+ *
+ * @param input Agent payload. The workspace project directory takes precedence over its current directory and `cwd`.
+ * @returns The first supplied directory, falling back to Gemini or Claude project variables, then the process directory.
+ */
 export function resolveRoot(input: HookInput): string {
   const ws = (input && input.workspace) || {};
   return (

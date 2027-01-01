@@ -52,7 +52,13 @@ export function checkGitData(data) {
         seenUuids.add(identity.uuid);
     }
 }
-/** Require exactly one Git identity per current bubble and reject leftover entries. */
+/**
+ * Require one Git identity per current bubble with no leftover entries.
+ *
+ * @param data Git extension namespace to validate.
+ * @param ids Local bubble IDs after the proposed operation.
+ * @throws If an ID is missing, repeated or has no matching identity, or an identity no longer has a bubble.
+ */
 export function validateGitData(data, ids) {
     checkGitData(data);
     const remaining = new Set(Object.keys(data.bubbles));

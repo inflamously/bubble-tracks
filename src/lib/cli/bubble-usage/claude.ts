@@ -13,6 +13,7 @@ interface ClaudeLogEntry {
   message?: { usage?: { input_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
 }
 
+/** Read context usage from the current Claude Code session log. */
 export class ClaudeUsageSource extends BubbleUsageSource<ClaudeLogEntry> {
   readonly bubbleCommand = '/bubble';
   protected readonly chatIdVariable = 'CLAUDE_CODE_SESSION_ID';

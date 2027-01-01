@@ -14,6 +14,7 @@ const STATUSLINE = new URL('./statusline.js', import.meta.url).href;
 const SOURCE = `// Written by the bubble-tracks plugin at every session start. Don't edit: it is overwritten.\n` +
     `// Runs the status line of the installed plugin version.\n` +
     `import(${JSON.stringify(STATUSLINE)}).catch(() => process.stdout.write('\\n'));\n`;
+/** Refresh the stable launcher only when the plugin data directory is configured and the script changed. */
 function main() {
     const dataDir = process.env.CLAUDE_PLUGIN_DATA;
     if (!dataDir)

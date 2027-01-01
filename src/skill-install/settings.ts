@@ -15,6 +15,7 @@ export interface Settings {
   [key: string]: unknown;
 }
 
+/** Parse an agent's JSON settings. Missing or blank files yield empty settings. Invalid JSON throws. */
 export function readSettings(file: string): Settings {
   const text = readText(file)?.trim();
   if (!text) return {};
@@ -27,7 +28,14 @@ export function readSettings(file: string): Settings {
 
 const isFogGate = (group: HookGroup): boolean => (group.hooks || []).some((h) => String(h.command || '').includes('fog-gate.js'));
 
-/** Replace any previous bubble entry for `event`, then append ours. */
+/**
+ * Replace fog-gate groups for one event while preserving unrelated groups and settings.
+ *
+ * @param settings Loaded settings object to update in place.
+ * @param event Agent hook event, such as `PreToolUse` or `BeforeTool`.
+ * @param entry Complete replacement group, including matcher and hook commands.
+ * @returns The same settings object, ready for the caller to write.
+ */
 export function upsertHook(settings: Settings, event: string, entry: HookGroup): Settings {
   settings.hooks ??= {};
   settings.hooks[event] = [...(settings.hooks[event] || []).filter((g) => !isFogGate(g)), entry];

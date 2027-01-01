@@ -5,9 +5,12 @@ import { mentionsNote, placeAmong, renumberMentions } from './mentions.js';
 import { titleNote } from './rename.js';
 
 interface AddOptions {
+  /** Create an unassigned fog bubble instead of a todo. */
   fog?: boolean;
-  at?: Addr; // the position to insert at; without it the bubble goes to the end
-  why?: string; // fog only: the one-line reason the fog exists
+  /** One-based insertion position, from 1 through the current length plus one. Omit to append. */
+  at?: Addr;
+  /** Reason for fog. Ignored for a todo. */
+  why?: string;
 }
 
 export interface AddResult {

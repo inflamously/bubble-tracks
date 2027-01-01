@@ -8,7 +8,13 @@ const RANGE_SEPARATOR = '\\s*[:–-]\\s*';
 const LIST_SEPARATOR = '\\s*[,&+]\\s*|\\s*,?\\s+(?:and|or|to)\\s+';
 /** "bubble 4", "bubble 2:4"; after "bubbles" a list too. Any case. */
 const MENTION_RE = new RegExp(`\\b(?:bubble\\s+${NUMBER}(?:(?:${RANGE_SEPARATOR})${NUMBER})*|bubbles\\s+${NUMBER}(?:(?:${RANGE_SEPARATOR}|${LIST_SEPARATOR})${NUMBER})*)\\b`, 'gi');
-/** A PlaceOf for bubbles that stay on one track: the position in `bubbles`, or `gone`'s words for a bubble no longer there. */
+/**
+ * Build a lookup for rewriting references after bubbles move.
+ *
+ * @param bubbles Final order, using the same bubble objects as before the edit.
+ * @param gone Text to insert when a referenced bubble is absent from the final order.
+ * @returns A lookup by object identity that yields a one-based position or the fallback text.
+ */
 export function placeAmong(bubbles, gone) {
     return (bubble) => {
         const index = bubbles.indexOf(bubble);
@@ -16,9 +22,13 @@ export function placeAmong(bubbles, gone) {
     };
 }
 /**
- * Rewrite every mention in the notes of `bubbles` (and in `track`'s guards and handoff note, when given). A number is read
- * as a position in `before`, the bubbles as they stood when the notes were right, and becomes what `placeOf` says of that
- * bubble now. A number past the end of `before` names no bubble and stays. Returns how many mentions changed.
+ * Rewrite numbered references such as `bubble 4` in place. Numbers outside the old order stay unchanged.
+ *
+ * @param before Order in which the references were originally written.
+ * @param placeOf Lookup from the original bubble to its new one-based position or descriptive text.
+ * @param bubbles Bubbles whose notes still use the old numbering, including copies moved between tracks.
+ * @param track Also update this track's guards and handoff when supplied.
+ * @returns The count of individual references changed.
  */
 export function renumberMentions(before, placeOf, bubbles, track) {
     let changed = 0;

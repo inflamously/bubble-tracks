@@ -4,6 +4,12 @@ import { createInterface } from 'node:readline';
 import { log } from './io.js';
 const server = 'bubble-tracks-statusline';
 const feature = 'tui_extensions_statusline';
+/**
+ * Configure the Codex footer through the app server's user settings.
+ *
+ * @param script Path to the installed `codex-statusline.js` entry point to launch with Node.
+ * @param dryRun Report the proposed change without starting Codex or modifying settings.
+ */
 export async function installCodexFooter(script, dryRun) {
     if (dryRun)
         return log('  ~ would enable the bubble footer in the Codex user config');

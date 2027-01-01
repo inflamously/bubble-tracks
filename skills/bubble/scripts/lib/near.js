@@ -1,7 +1,13 @@
 // Near-miss track names: which existing tracks a new name probably meant, so `switch flow` doesn't
 // quietly create a track next to `flow-analysis`. Like git's "did you mean": a prefix, or a small edit distance.
 // Comparing names.
-/** Levenshtein distance: the fewest one-character inserts, deletes or substitutions from `a` to `b`. */
+/**
+ * Compute case-sensitive Levenshtein distance.
+ *
+ * @param a Starting text.
+ * @param b Target text.
+ * @returns The fewest single-character insertions, deletions and substitutions needed to transform `a` into `b`.
+ */
 export function editDistance(a, b) {
     const row = Array.from({ length: b.length }, (_, j) => j + 1);
     let distance = b.length;
@@ -19,18 +25,35 @@ export function editDistance(a, b) {
 }
 /** How many edits still count as a slip: none up to 3 characters (`ui` vs `ux`), 1 at 4, 2 from 5 on. */
 export const nearCutoff = (name) => Math.min(2, Math.max(0, name.length - 3));
-/** The name among `names` that is `name` but for case, the exact one first; undefined if none. Track names ignore case,
- *  so `Flow-Analysis` and `flow-analysis` never live side by side (they'd be one file on macOS and Windows). */
+/**
+ * Resolve a requested track name while preserving its on-disk spelling.
+ *
+ * @param name Name supplied to the CLI.
+ * @param names Existing track names to search.
+ * @returns The exact match first, otherwise the first case-insensitive match or `undefined`.
+ */
 export function sameName(name, names) {
     return names.includes(name) ? name : names.find((other) => other.toLowerCase() === name.toLowerCase());
 }
-/** Whether `name` looks like a slip for the existing `other`: the start of it, or within the cutoff. Ignores case. */
+/**
+ * Check a possible typo or abbreviation, ignoring case.
+ *
+ * @param name Requested name. Its length determines the edit-distance cutoff.
+ * @param other Existing track name against which to check the prefix and distance.
+ * @returns True for a distinct name that starts with the request or falls within the cutoff.
+ */
 export function isNearMiss(name, other) {
     const a = name.toLowerCase();
     const b = other.toLowerCase();
     return a !== b && (b.startsWith(a) || editDistance(a, b) <= nearCutoff(a));
 }
-/** The names among `names` that `name` probably meant, closest first. */
+/**
+ * Rank possible matches for a proposed track name.
+ *
+ * @param name Requested spelling or prefix.
+ * @param names Candidate names, typically the open tracks.
+ * @returns A new list of near matches sorted by distance, then by name. Exact matches are excluded.
+ */
 export function nearMisses(name, names) {
     const a = name.toLowerCase();
     return names

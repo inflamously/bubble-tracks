@@ -25,6 +25,7 @@ async function copyCommand(command: HTMLElement): Promise<CopyResult> {
   }
 }
 
+/** Copy the command element's text without decorative prompts, falling back to selecting the command. */
 export function CopyButton({ command }: { command: HTMLElement }) {
   // An object, so that a second click is a new state too and starts the two seconds again.
   const [result, setResult] = useState<{ label: CopyResult } | null>(null);

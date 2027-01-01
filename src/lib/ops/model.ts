@@ -4,15 +4,20 @@ import type {Bubble, Track} from '../model.js';
 
 /** One idea in the track's history. Keep its exact wording even when a correction follows. */
 interface BasicHintEntry {
-    readonly id: number; // stable within this track
-    readonly bubbleId?: number; // stable bubble ID when known, including on drafts
+    /** Stable hint ID within the track. Corrections refer to this ID. */
+    readonly id: number;
+    /** Stable local bubble ID when the target is known, including on drafts. Omit for a track-wide idea. */
+    readonly bubbleId?: number;
+    /** Original wording of this idea, preserved when a later hint corrects it. */
     readonly hint: string;
 }
 
 type TrackHintEntry = {
     readonly type: 'human' | 'agent';
-    readonly createdAt: string; // ISO 8601 UTC
-    readonly replacesHintId?: number; // earlier hint in this track
+    /** Creation time in ISO 8601 UTC. Legacy notes have no known timestamp. */
+    readonly createdAt: string;
+    /** ID of the earlier hint this entry replaces. Only a human correction may replace human input. */
+    readonly replacesHintId?: number;
 }
 
 type TrackHintEntryLegacy = {
@@ -21,7 +26,7 @@ type TrackHintEntryLegacy = {
     readonly replacesHintId?: never;
 }
 
-/** Derive valid/deprecated from replacement links. Only a human can replace a human hint. */
+/** A recorded idea. A later replacement marks the earlier entry deprecated without rewriting its text. */
 export type TrackHint = BasicHintEntry & (
     | TrackHintEntry
     | TrackHintEntryLegacy
@@ -41,7 +46,12 @@ function readOldOwner(track: Track, bubble: Bubble): Bubble {
     return {...bubble, owner: track.ownership === 'user' ? 'user' : 'agent'};
 }
 
-/** Bring a track from an old file up to the fields the code reads. The file itself changes only when the track is saved. */
+/**
+ * Normalize legacy fog and ownership fields in memory without saving the file.
+ *
+ * @param track Parsed track as stored on disk.
+ * @returns A shallow track copy with a new bubble array. Unchanged bubbles can still be shared.
+ */
 export function readOldFields(track: Track): Track {
     const bubbles = track.bubbles.map((bubble) => {
         if (!bubble || typeof bubble !== 'object') {
@@ -65,7 +75,12 @@ function nextBubbleId(track: Readonly<Track>): number {
     return nextId;
 }
 
-/** Return a copy with missing IDs assigned above all existing IDs. */
+/**
+ * Fill gaps in local IDs while preserving every assigned ID.
+ *
+ * @param track Original track, left unchanged. Reserve IDs on linked bubbles before assigning missing ones.
+ * @returns A shallow copy of the track and each bubble, with local IDs and the next free counter.
+ */
 export function withBubbleIds(track: Readonly<Track>) {
     let nextId = nextBubbleId(track);
     const bubbles = track.bubbles.map(bubble => {
@@ -81,7 +96,13 @@ export function withBubbleIds(track: Readonly<Track>) {
     return {...track, bubbles, nextId};
 }
 
-/** A bubble's stable id from the track's counter. Positions shift on move/insert/remove; ids don't. */
+/**
+ * Reuse a bubble's stable ID or assign the next one from its track.
+ *
+ * @param track Owning track. Its ID counter advances only when an ID is assigned.
+ * @param b Bubble to update in place. It may still be waiting for insertion.
+ * @returns The existing or newly assigned track-local ID.
+ */
 export function ensureId(track: Track, b: Bubble): number {
     if (b.id === undefined) {
         b.id = track.nextId || nextBubbleId(track);

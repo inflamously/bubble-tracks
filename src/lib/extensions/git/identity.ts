@@ -54,7 +54,13 @@ function inWorkTree(dir: string): boolean {
   }
 }
 
-/** A missing or unreadable Git marker must never interrupt a track command. */
+/**
+ * Decide whether to offer Git without interrupting the current command.
+ *
+ * @param track Candidate track. Drafts, closed tracks and tracks already using Git are excluded.
+ * @param bubblesDir The project's `.bubble-tracks` directory.
+ * @returns True for an eligible working tree. Missing or unreadable Git markers suppress the offer.
+ */
 export function shouldSuggestGit(track: Readonly<Track>, bubblesDir: string): boolean {
   if (track.extensions?.git || track.closed || track.draft) {
     return false;
@@ -67,7 +73,13 @@ export function shouldSuggestGit(track: Readonly<Track>, bubblesDir: string): bo
   }
 }
 
-/** Return the original track when there is nothing to save. */
+/**
+ * Prepare local IDs and Git UUIDs without changing branches or writing the track.
+ *
+ * @param track Loaded track whose existing identities should be kept.
+ * @param bubblesDir Project's `.bubble-tracks` directory. Its parent must be in a Git working tree.
+ * @returns A track to save, or the same object if all identities are present.
+ */
 export function enableGit(track: Readonly<Track>, bubblesDir: string): Track {
   if (!inWorkTree(path.dirname(bubblesDir))) {
     throw new Error('git enable needs a Git working tree for this track');

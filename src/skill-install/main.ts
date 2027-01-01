@@ -15,6 +15,13 @@ type MigrateProjectTracks = (project: string, dryRun: boolean) => string[];
 
 const ADAPTERS: Record<Agent, (ctx: Ctx) => void | Promise<void>> = { claude, codex, gemini, 'agents-md': agentsMd };
 
+/**
+ * Read the installer command line, prepare the project and run the selected adapters in order.
+ *
+ * @param migrateProjectTracks Project migration callback receiving the resolved root and dry-run flag.
+ *   Returns paths to report. User-wide installations skip this step.
+ * @throws If the user and project flags conflict or setup fails.
+ */
 export async function install(migrateProjectTracks: MigrateProjectTracks): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help || !opts.agents.length) return log(HELP);

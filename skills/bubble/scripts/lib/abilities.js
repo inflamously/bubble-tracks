@@ -36,7 +36,14 @@ function splitFrontmatter(text) {
         throw new Error('missing --- frontmatter (name, description, type)');
     return { meta: readMeta(lines.slice(1, end)), body: lines.slice(end + 1).join('\n').trim() };
 }
-/** Parse an ability file's text; throws with the reason when it isn't one. */
+/**
+ * Read one ability definition from Markdown.
+ *
+ * @param text Complete file contents with frontmatter delimited by `---` and a workflow body.
+ * @param file Source path for the result. Its basename supplies the default ability name.
+ * @returns Metadata, workflow body and file path.
+ * @throws If the definition is missing required content or contains an invalid name or type.
+ */
 export function parseAbility(text, file) {
     const { meta, body } = splitFrontmatter(text);
     const name = meta.name || path.basename(file, '.md');
@@ -74,7 +81,14 @@ export function listAbilities(dir) {
     }
     return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
-/** The ability `name`; throws when it is missing or broken. */
+/**
+ * Resolve a workflow by name, giving project definitions precedence over user definitions.
+ *
+ * @param dir Project directory or subdirectory from which to search.
+ * @param name Exact ability name without the `bubble:` prefix.
+ * @returns The parsed definition and its source file.
+ * @throws If the selected ability is missing or malformed.
+ */
 export function findAbility(dir, name) {
     const entries = listAbilities(dir);
     const entry = entries.find((e) => e.name === name);

@@ -35,7 +35,14 @@ const WORKFLOW = `\
 const STOP =
   '⏸ stop — show the gaps to the human as proposed changes and wait. They approve each one. Verify runs again only when the human asks.';
 
-/** Run the verify command; returns an exit code, or undefined if `cmd` isn't it. */
+/**
+ * Print the verification workflow and the full plan, including guards.
+ *
+ * @param cmd `verify` to handle this request.
+ * @param args Must be empty. Verification always covers the current track.
+ * @param ctx Project directory and display settings for the plan.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runVerifyCommand(cmd: string, args: string[], { dir, renderOpts }: Ctx): number | undefined {
   if (cmd !== 'verify') return undefined;
   if (args.length) throw new Error('usage: verify');

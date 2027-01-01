@@ -14,6 +14,7 @@ export interface Ctx {
   installSkill(): string;
 }
 
+/** Resolve CLI, gate, status line and skill documentation paths inside a bubble skill directory. */
 export const scriptsOf = (skillDir: string) => ({
   cli: path.join(skillDir, 'scripts', 'cli', 'bubble.js'),
   gate: path.join(skillDir, 'scripts', 'cli', 'fog-gate.js'),
@@ -21,6 +22,13 @@ export const scriptsOf = (skillDir: string) => ({
   skillMd: path.join(skillDir, 'SKILL.md'),
 });
 
+/**
+ * Share installation paths, write policy and one skill copy across all selected adapters.
+ *
+ * @param opts Parsed installer flags, including dry run and status-line opt-in.
+ * @param base Resolved project root or home directory for a user install.
+ * @returns An adapter context that copies the skill at most once, on demand.
+ */
 export function createCtx(opts: InstallOpts, base: string): Ctx {
   const write = createWriter(!!opts.dryRun);
   const dest = path.join(base, '.agents', 'skills', 'bubble');

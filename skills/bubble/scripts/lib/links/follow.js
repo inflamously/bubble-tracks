@@ -2,9 +2,22 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as store from '../store.js';
-/** The file a link path points to; link paths are relative to the linking track file. */
+/**
+ * Resolve a link relative to the track that stores it.
+ *
+ * @param fromFile Path of the linking track file.
+ * @param rel Relative path saved in a fork, side, parent or origin link.
+ * @returns Absolute path of the referenced file without checking its existence.
+ */
 export const linked = (fromFile, rel) => path.resolve(path.dirname(fromFile), rel);
-/** Closed parents are read-only. Recovery can still follow their links after an interrupted close. */
+/**
+ * Look up the source bubble of a fork by stable ID.
+ *
+ * @param childFile Path used to resolve the child's relative parent link.
+ * @param child Forked track. A side track has an origin instead of a parent.
+ * @param options Set `includeClosed` to follow a read-only parent during recovery or branch checks.
+ * @returns Parent file, track and bubble, or `null` if the link is missing, unresolved or excluded.
+ */
 export function parentOf(childFile, child, { includeClosed = false } = {}) {
     if (!child.parent)
         return null;

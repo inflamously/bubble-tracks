@@ -38,7 +38,13 @@ export function host(): Host {
   return current;
 }
 
-/** Run `fn` (one CLI invocation, synchronous) with `h` as its world. */
+/**
+ * Provide the browser's Node substitutes for one synchronous CLI call.
+ *
+ * @param h Machine-specific disk, paths, process and output capture.
+ * @param fn Synchronous entry point. The current host is cleared as soon as the callback returns or throws.
+ * @returns The callback's result.
+ */
 export function withHost<T>(h: Host, fn: () => T): T {
   current = h;
   process = h.process;

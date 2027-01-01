@@ -6,7 +6,16 @@ import type { BaseExtension, ExtensionResults } from './extensions.types.js';
 import { formatExtensionMessage } from './message-service.js';
 import { checkExtensionResult, checkNamespaces } from './validate.js';
 
-/** Validate the final state even when no extension supplied data. */
+/**
+ * Apply complete namespace replacements and validate the resulting track, even when no extension supplied data.
+ *
+ * @param track Proposed track from a core operation.
+ * @param results Extension replies keyed by registered name.
+ * @param field Select `data` for one track, or `sourceData` and `targetData` for the respective sides of a transfer.
+ * @param registered Extensions whose validators should check the final namespaces.
+ * @returns A shallow copy with updated namespaces, or the same track when no data changed.
+ * @throws If an extension reports an error or the resulting namespaces fail validation.
+ */
 export function applyExtensionData(
   track: Track,
   results: ExtensionResults,

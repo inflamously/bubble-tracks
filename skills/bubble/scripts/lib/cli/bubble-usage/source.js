@@ -30,6 +30,7 @@ function parseLogLine(line) {
         return undefined;
     }
 }
+/** Read the latest usable context count from an agent's log, stopping at a compaction boundary. */
 export class BubbleUsageSource {
     /** The tokens the running chat holds, or undefined when this source can't say. Never throws: it is only advice. */
     readTokens() {

@@ -24,7 +24,7 @@ const MARK_OF_TYPE: Record<FogType, FogMark | undefined> = {
 export const OWNERSHIPS = ['agent', 'hybrid', 'user'] as const;
 export type Ownership = (typeof OWNERSHIPS)[number];
 
-/** A bubble address as the CLI passes it: "3", "2:4", or undefined for the active bubble. */
+/** One-based bubble position. Only operations that accept ranges allow `N:M`. Check the operation before passing `undefined`. */
 export type Addr = string | number | undefined;
 
 export type BubbleState = 'todo' | 'active' | 'fog' | 'done';
@@ -35,19 +35,28 @@ export type BubbleOwnership = 'user' | 'agent' | 'user+agent' | null;
 /** The owner a planned bubble starts with. On a user or agent track every bubble has this one; on a hybrid track the human chooses. */
 const OWNER_OF_MODE: Record<Ownership, BubbleOwnership> = { user: 'user', hybrid: null, agent: 'agent' };
 
+/** One task in a track. The first unfinished bubble is active even when its stored state is `todo`. */
 export interface Bubble {
   title: string;
   state: BubbleState;
+  /** Stable track-local ID. A bubble's position can change independently of its ID. */
   id?: number;
   fogtype?: FogType; // the old fog classification, called type in old files (see readOldFields): still read (see markOf), no longer written
   mark?: FogMark; // what the fog waits for: predict or research
-  prediction?: string; // the agent's proposed title for this fog, stored by predict N <title> until the human fills or rewrites it
-  hints?: string[]; // existing CLI format, up to three notes with no recorded author, deprecated
-  boundary?: string; // the places its work may touch
-  owner: BubbleOwnership; // who does its work; only a hybrid track lets the human change it
-  why?: string; // why it is fog: what is unclear (not what it is); set while fog, kept after fill
-  answer?: string; // the human's own words on it while it stays fog; kept after fill
-  findings?: string[]; // what research found for it: guides or tips, each with its source
+  /** Proposed title for a fog bubble. Filling the bubble consumes the proposal. */
+  prediction?: string;
+  /** Legacy format used by the current CLI. Holds up to three mutable notes without authors or timestamps. */
+  hints?: string[];
+  /** Comma-separated places this bubble's work may touch. Stored separately from its hints. */
+  boundary?: string;
+  /** Who does the work. On a Hybrid track, null means the decision is still open. */
+  owner: BubbleOwnership;
+  /** Reason the bubble was unclear. Remains after the fog is filled. */
+  why?: string;
+  /** Human reply recorded while the bubble was fog. Remains after filling it. */
+  answer?: string;
+  /** Research notes in display order, each with its source. */
+  findings?: string[];
   fork?: string; // child track this bubble waits for
   sides?: string[]; // side tracks that diverged from it
 }
@@ -60,20 +69,25 @@ export interface ResolvedBubble {
 
 /** A link from a child track back to the bubble it came from. */
 export interface Link {
+  /** Path to the source track, relative to the file containing this link. */
   track: string;
+  /** Stable ID of the source bubble in the linked track. */
   bubble: number;
   title: string;
 }
 
+/** A plan in display order. Track filenames and the current selection are stored separately. */
 export interface Track {
   title?: string;
   goal?: string; // the one end result every bubble serves
   guards?: string[]; // what not to do on the way: soft rules read before acting
-  readonly hints?: readonly TrackHint[]; // append-only history for the track and its bubbles
+  /** Append-only history for the track and its bubbles. The current CLI still edits Bubble.hints. */
+  readonly hints?: readonly TrackHint[];
   ownership?: Exclude<Ownership, 'agent'>; // who does the bubbles' work; agent is the default and isn't stored
   draft?: true; // a proposal the human hasn't approved yet: nothing on it is active, and no work starts
   extensions?: ExtensionNamespaces;
   bubbles: Bubble[];
+  /** Next local bubble ID to assign. Older tracks can omit this counter. */
   nextId?: number;
   handoff?: { note: string; at: string };
   parent?: Link; // forked from this bubble
@@ -86,6 +100,7 @@ export function normalizeType(type: string | undefined): string | undefined {
   return type === undefined ? undefined : TYPE_ALIASES[type] || type;
 }
 
+/** Validate a full legacy fog type or `undefined`. Expand aliases with {@link normalizeType} first. */
 export function checkType(type: string | undefined): asserts type is FogType | undefined {
   if (type !== undefined && !(TYPES as readonly string[]).includes(type)) {
     throw new Error(`unknown fog type "${type}" (use: ${TYPES.join(', ')} — or kk, ku, uk, uu)`);
@@ -121,7 +136,13 @@ export function startingOwner(track: Track): BubbleOwnership {
   return OWNER_OF_MODE[ownershipOf(track)];
 }
 
-/** True when the human does this bubble's work alone, so the agent's edits wait: every bubble on a user track, the ones they took on a hybrid track. */
+/**
+ * Check whether the human works alone on this bubble.
+ *
+ * @param track Ownership mode for the whole plan.
+ * @param bubble On a Hybrid track, the bubble whose individual assignment decides access.
+ * @returns True for a user track or a Hybrid bubble assigned solely to the human.
+ */
 export function bubbleAssignedToHuman(track: Track, bubble: Bubble): boolean {
   switch (ownershipOf(track)) {
     case 'user':
@@ -133,18 +154,30 @@ export function bubbleAssignedToHuman(track: Track, bubble: Bubble): boolean {
   }
 }
 
-/** True when the human and the agent do this bubble as a pair. The human drives; nothing here enforces that. */
+/**
+ * Identify shared work led by the human.
+ *
+ * @param track Track whose ownership mode must be Hybrid for pair work.
+ * @param bubble Bubble to check for the `user+agent` assignment.
+ * @returns True when both conditions hold. Delegation remains a separate decision.
+ */
 export function isPairBubble(track: Track, bubble: Bubble): boolean {
   return isTrackHybrid(track) && bubble.owner === 'user+agent';
 }
 
-/** True when the human still has to choose who does this planned bubble. A fog is planned first, so it waits for that instead. */
+/**
+ * Determine whether to offer an ownership choice before work starts.
+ *
+ * @param track Track supplying the ownership mode.
+ * @param bubble Candidate bubble. Fog needs planning first and completed bubbles keep their owner.
+ * @returns True for a planned, unfinished Hybrid bubble with no owner.
+ */
 export function waitsForOwner(track: Track, bubble: Bubble): boolean {
   const planned = bubble.state !== 'fog' && bubble.state !== 'done';
   return isTrackHybrid(track) && planned && bubble.owner === null;
 }
 
-/** Index of the active bubble: the first one that isn't done. -1 = everything done. */
+/** Zero-based index of the first unfinished bubble or -1 if none. Callers handle draft and closed tracks. */
 export function activeIndex(track: Track): number {
   return (track.bubbles || []).findIndex((b) => b.state !== 'done');
 }
@@ -154,7 +187,14 @@ export function activeBubble(track: Track): Bubble | null {
   return track.bubbles?.[activeIndex(track)] ?? null;
 }
 
-/** Resolve an address once so callers can use the checked bubble and its index together. */
+/**
+ * Look up one bubble by its current position.
+ *
+ * @param track Track whose bubble array supplies the display order.
+ * @param addr One-based number or numeric string. Omitted, null and empty addresses select the first unfinished bubble.
+ * @returns A reference to the original bubble and its zero-based array index.
+ * @throws If the requested position is invalid or there is no active bubble for an omitted address.
+ */
 export function resolveBubble(track: Track, addr?: string | number | null): ResolvedBubble {
   let index: number;
   if (addr === undefined || addr === null || addr === '') {
@@ -171,12 +211,25 @@ export function resolveBubble(track: Track, addr?: string | number | null): Reso
   return { index, bubble };
 }
 
-/** Resolve an address to a bubble index: "3" -> 3rd bubble; undefined -> the active bubble. */
+/**
+ * Resolve a single display position for indexing an array.
+ *
+ * @param track Track to search.
+ * @param addr One-based position, or omit to select the first unfinished bubble.
+ * @returns A zero-based index. Use {@link resolveBubble} to get the bubble as well.
+ */
 export function resolve(track: Track, addr?: string | number | null): number {
   return resolveBubble(track, addr).index;
 }
 
-/** Resolve "N" or "N:M" (inclusive, 1-based) to zero-based [from, to]. */
+/**
+ * Validate an explicit position or consecutive block of bubbles.
+ *
+ * @param track Track whose length bounds the selection.
+ * @param spec Required one-based position or inclusive `N:M` range. There is no active-bubble default.
+ * @returns Zero-based inclusive endpoints. For `2:4` the result is `[1, 3]`. Slice through `to + 1`.
+ * @throws If the range is missing, reversed, malformed or outside the track.
+ */
 export function resolveRange(track: Track, spec: string | number | undefined): [number, number] {
   const m = /^(\d+)(?::(\d+))?$/.exec(String(spec || ''));
   if (!m) throw new Error(`bad bubble range "${spec}" (use N or N:M)`);

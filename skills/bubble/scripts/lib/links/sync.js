@@ -2,7 +2,14 @@
 import * as fs from 'node:fs';
 import * as store from '../store.js';
 import { linked, parentOf } from './follow.js';
-/** Child retitled -> the parent bubble takes the new title. Returns a message, or ''. */
+/**
+ * Propagate a renamed fork to its parent bubble and refresh the child's stored link title.
+ *
+ * @param lock Workspace writer lock for both files.
+ * @param childFile Path of the renamed child.
+ * @param child Track carrying the new title and parent link.
+ * @returns A message identifying the renamed parent or an empty string if no sync was needed.
+ */
 export function syncTitle(lock, childFile, child) {
     const p = parentOf(childFile, child);
     if (!p || !child.parent || !child.title || p.bubble.title === child.title)
@@ -13,7 +20,14 @@ export function syncTitle(lock, childFile, child) {
     store.saveLockedTrack(lock, childFile, child);
     return `parent bubble #${p.bubble.id} in ${child.parent.track} renamed too`;
 }
-/** Parent bubble renamed -> its fork's title (and the child's copy of it) follow. Returns a message, or ''. */
+/**
+ * Propagate a renamed parent bubble to its open fork, including the child's copy of the parent title.
+ *
+ * @param lock Workspace writer lock for the linked save.
+ * @param file Path of the parent track.
+ * @param bubble Renamed bubble with the optional relative fork path.
+ * @returns A message naming the updated fork, or an empty string for absent or closed children.
+ */
 export function syncForkTitle(lock, file, bubble) {
     if (!bubble.fork)
         return '';

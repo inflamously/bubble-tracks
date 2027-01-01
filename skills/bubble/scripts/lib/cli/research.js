@@ -17,7 +17,13 @@ const WORKFLOW = (n) => `\
      fork or diverge; a finding that goes against what the human asked → ask them. On fog, findings help
      the human classify and fill it; never fill it yourself.`;
 const STOP = '⏸ stop — show the findings and proposals to the human and wait. Research runs again only when the human asks.';
-/** Print bubble i's context: the goal and guards that bound it, the bubble itself, and its neighbours. */
+/**
+ * Print a bubble's goal, guards, notes, findings and neighbours for a workflow.
+ *
+ * @param found Loaded track and its name.
+ * @param target Bubble and zero-based index from `resolveBubble`. Output positions start at 1.
+ * @param opts Display preferences shared with the CLI.
+ */
 export function printContext({ name, track }, { index: i, bubble: b }, opts) {
     const title = track.title ? ` — ${track.title}` : '';
     const active = i === lib.activeIndex(track) ? ', active' : '';
@@ -40,7 +46,14 @@ export function printContext({ name, track }, { index: i, bubble: b }, opts) {
     if (next)
         console.log(`after: #${i + 2} "${next.title}" (${next.state})`);
 }
-/** Run the research command; returns an exit code, or undefined if `cmd` isn't it. */
+/**
+ * Print the research workflow for a selected bubble without saving findings.
+ *
+ * @param cmd `research` to handle this request.
+ * @param args Optional one-based position followed by focus words. Consumes the position or uses the active bubble.
+ * @param ctx Project directory and display settings for the research context.
+ * @returns The command exit code, or `undefined` to let the next handler try.
+ */
 export function runResearchCommand(cmd, args, { dir, renderOpts }) {
     if (cmd !== 'research')
         return undefined;

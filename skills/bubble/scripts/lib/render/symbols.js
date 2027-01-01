@@ -5,8 +5,23 @@ export const SYMBOLS = {
 };
 // ANSI colors: title dark green, track blue, prev ‹ active › next dark yellow, the human's bubbles red.
 const COLORS = { title: '\x1b[32m', track: '\x1b[34m', context: '\x1b[33m', human: '\x1b[31m', reset: '\x1b[0m' };
+/**
+ * Color a section of the track line.
+ *
+ * @param on Whether ANSI colors are enabled.
+ * @param color Palette entry for the section being rendered.
+ * @param text Plain text to wrap with the color and reset codes.
+ * @returns The original text when empty or when colors are off.
+ */
 export const paint = (on, color, text) => on && text ? `${COLORS[color]}${text}${COLORS.reset}` : text;
-/** A human's bubble symbol in red, inside text that `paint` colors as `around`: red, then back to that color. */
+/**
+ * Highlight a human or shared bubble within an already colored section.
+ *
+ * @param on Whether ANSI colors are enabled.
+ * @param around Surrounding color to restore after the red symbol.
+ * @param symbol Glyph selected for this bubble.
+ * @returns The decorated symbol, or the plain glyph when colors are off.
+ */
 export const paintHuman = (on, around, symbol) => on ? `${COLORS.human}${symbol}${COLORS[around]}` : symbol;
 /** Color is opt-in per call (opts.color); NO_COLOR always wins. */
 export function useColor(opts) {
@@ -14,11 +29,20 @@ export function useColor(opts) {
         return false;
     return !!(opts && opts.color);
 }
+/** Select ASCII or Unicode symbols. An explicit `ascii` option overrides `BUBBLES_ASCII`. */
 export function symbolsFor(opts) {
     const ascii = opts && typeof opts.ascii === 'boolean' ? opts.ascii : process.env.BUBBLES_ASCII === '1';
     return ascii ? SYMBOLS.ascii : SYMBOLS.unicode;
 }
-/** A bubble's symbol; `human` (the human does its work) gives it its own shape. Fog looks the same for both. */
+/**
+ * Choose the glyph for a bubble on the compact line or detailed list.
+ *
+ * @param bubble Bubble to render. Fog and done states take precedence over the active flag.
+ * @param isActive Whether this position is the current step.
+ * @param sym Symbol set from {@link symbolsFor}.
+ * @param human Use the human or pair glyphs. Fog has a single glyph for all owners.
+ * @returns One symbol without color codes.
+ */
 export function symbolFor(bubble, isActive, sym, human = false) {
     if (bubble.state === 'fog')
         return sym.fog;
@@ -29,7 +53,13 @@ export function symbolFor(bubble, isActive, sym, human = false) {
     return human ? sym.humanTodo : sym.todo;
 }
 const LABEL_MAX = 20;
-/** Cut a title to LABEL_MAX chars, at a word boundary when there is one. */
+/**
+ * Fit a neighbouring bubble label into 20 characters, preferring a word break.
+ *
+ * @param title Full title, trimmed before measuring. A missing title yields an empty label.
+ * @param sym Symbol set whose continuation marker counts towards the limit.
+ * @returns The display label, leaving the stored title intact.
+ */
 export function shorten(title, sym) {
     const text = String(title || '').trim();
     if (text.length <= LABEL_MAX)
