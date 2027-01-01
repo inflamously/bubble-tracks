@@ -2,6 +2,8 @@
 
 import {resolveBubble, type Addr, type Bubble, type Track} from '../model.js';
 import {DROP_POSITION_REGEX} from '../positions.js';
+import {MessageWriterService} from "../message-protocol/index.js";
+import {ErrorsHint} from "../errors/hint.errors.js";
 
 const MAX_HINTS = 3;
 const HINT_REGEX = /^(?<position>\d+)(?:\s+(?<text>.+))?$/s;
@@ -76,7 +78,7 @@ export function hint(track: Track, addr: Addr, words: string, {force = false}: {
     const {bubble} = resolveBubble(track, addr);
 
     if (!words) {
-        throw new Error('hint needs text (or with --force: M - to drop hint M, - to drop all)');
+        MessageWriterService.throwError(ErrorsHint.ERROR_HINT_TEXT_MISSING)
     }
 
     if (words === '-') {

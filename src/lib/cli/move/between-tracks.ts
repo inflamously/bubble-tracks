@@ -6,7 +6,7 @@ import type {Ctx} from '../args.js';
 import {closedError, namedTrack, type LoadedTrack} from '../../tracks/active-track.js';
 import {printMessage, printTrack, printTrackLine, type TrackSnapshot} from '../print.js';
 import {ExtensionMessageService} from "../../extensions/message-service.js";
-import {MessageService} from "../../message-protocol/index.js";
+import {MessageWriterService} from "../../message-protocol/index.js";
 
 interface Transfer {
     dir: string;
@@ -42,7 +42,7 @@ export function moveBetweenTracks({dir, source, before, spec, targetName, force,
     registry.onMoveTo(result, (nextSource, nextTarget, results) => {
         // A malformed target can fail to render. Check it before writing either file.
         const targetLine = lib.render(nextTarget, renderOpts);
-        const messages = new ExtensionMessageService(new MessageService());
+        const messages = new ExtensionMessageService(new MessageWriterService());
         messages.writeExtensionResults(results);
 
         saveTransfer(source.bubblesDir, {

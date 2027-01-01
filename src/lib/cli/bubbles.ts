@@ -14,7 +14,7 @@ import {moveBetweenTracks} from './move/between-tracks.js';
 import {printGuards, printMessage, printTrack, snapshotTrack} from './print.js';
 import {throwIfTrackClosed} from "../tracks/utils.js";
 import {ExtensionMessageService} from "../extensions/message-service.js";
-import {MessageService} from "../message-protocol/index.js";
+import {MessageWriterService} from "../message-protocol/index.js";
 
 export {activeTrack};
 
@@ -153,7 +153,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             registry.onAdd(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
                 saveAndPrint(updatedTrack, result.message,
-                    new ExtensionMessageService(new MessageService()).writeExtensionResults(extensionResult).render());
+                    new ExtensionMessageService(new MessageWriterService()).writeExtensionResults(extensionResult).render());
             });
             return 0;
         }
@@ -165,7 +165,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             registry.onRemove(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
 
-                const extensionService = new ExtensionMessageService(new MessageService())
+                const extensionService = new ExtensionMessageService(new MessageWriterService())
                 extensionService.writeExtensionResults(extensionResult)
 
                 saveAndPrint(updatedTrack, result.message, extensionService.render());
@@ -195,7 +195,7 @@ export function runBubbleCommand(cmd: string, args: string[], {dir, opts, render
             const result = lib.ops.move(track, spec, to);
             registry.onMove(result, (updatedTrack, extensionResult) => {
                 throwIfTrackClosed(loadedTrack);
-                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageService()).writeExtensionResults(extensionResult).render());
+                saveAndPrint(updatedTrack, result.message, new ExtensionMessageService(new MessageWriterService()).writeExtensionResults(extensionResult).render());
             });
             return 0;
         }

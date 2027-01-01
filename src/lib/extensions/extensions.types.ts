@@ -31,8 +31,8 @@ export interface ExtensionUpdate {
 export interface ExtensionResult {
     readonly status: ExtensionStatus;
     readonly reason: string;
-    /** A suggestion for human review. The core never executes this text. */
-    readonly propose?: string;
+    readonly propose?: string; // A suggestion for human review. The core never executes this text.
+
     /** A complete replacement for this extension's own namespace. */
     readonly data?: ExtensionData;
     /** A transfer can update either track independently. */

@@ -1,6 +1,6 @@
 // Label extension replies with the name assigned by the registry.
 
-import type {MessageService} from '../message-protocol/index.js';
+import type {MessageWriterService} from '../message-protocol/index.js';
 import {ExtensionStatus} from './extensions.const.js';
 import type {ExtensionResult, ExtensionResults} from './extensions.types.js';
 
@@ -18,7 +18,7 @@ export function formatExtensionMessage(name: string, result: ExtensionResult): s
 
 /** Collect extension replies in registration order for the CLI's message block. */
 export class ExtensionMessageService {
-    constructor(private readonly messageService: MessageService) {}
+    constructor(private readonly messageService: MessageWriterService) {}
 
     /** Append each labelled reply to the shared message service and return this formatter for chaining. */
     writeExtensionResults(results: ExtensionResults): ExtensionMessageService {

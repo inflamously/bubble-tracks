@@ -1,4 +1,4 @@
 // Public exports for messages and their writer.
 
-export { MessageService } from './message-service.js';
+export { MessageWriterService } from './message-writer-service.js';
 export type { CommandMessage, MessageWriter } from './types.js';
