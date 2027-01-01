@@ -5,7 +5,7 @@ import type {Bubble, Track} from '../model.js';
 /** One idea in the track's history. Keep its exact wording even when a correction follows. */
 interface BasicHintEntry {
     readonly id: number; // Stable track-local ID used by corrections.
-    readonly bubbleId?: number; // Stable ID even on drafts. Omit for track-wide ideas.
+    readonly bubbleId: number | undefined; // Stable ID even on drafts. Omit for track-wide ideas.
     readonly hint: string; // Original wording, preserved after correction.
 }
 

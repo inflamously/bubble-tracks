@@ -94,6 +94,16 @@ test('resolving a bubble returns its zero-based index and the original bubble', 
   assert.throws(() => lib.resolveBubble({ bubbles: [track.bubbles[0]] }), /all bubbles are done/);
 });
 
+test('only missing or empty bubble addresses default to the first unfinished bubble', () => {
+  const track = sample();
+  for (const addr of [undefined, null, '']) {
+    assert.strictEqual(lib.resolveBubble(track, addr).bubble, track.bubbles[1]);
+  }
+  for (const addr of [0, '0', -1, 1.5, '2:3']) {
+    assert.throws(() => lib.resolveBubble(track, addr), { message: `bad bubble address "${addr}"` });
+  }
+});
+
 test('addressing: N, active, errors', () => {
   const t = sample();
   lib.ops.fog(t, '3', 'known-unknown');

@@ -196,19 +196,24 @@ export function activeBubble(track: Track): Bubble | null {
  * @returns A reference to the original bubble and its zero-based array index.
  * @throws If the requested position is invalid or there is no active bubble for an omitted address.
  */
-export function resolveBubble(track: Track, addr?: string | number | null): ResolvedBubble {
-  let index: number;
-  if (addr === undefined || addr === null || addr === '') {
-    if (!track.bubbles?.length) throw new Error('the track is empty — nothing active');
-    index = activeIndex(track);
-    if (index === -1) throw new Error('all bubbles are done — nothing active');
-  } else {
-    const n = Number(addr);
-    if (!Number.isInteger(n) || n < 1) throw new Error(`bad bubble address "${addr}"`);
-    index = n - 1;
+export function resolveBubble(track: Track, addr?: Addr | null): ResolvedBubble {
+  const useActive = addr === undefined || addr === null || addr === '';
+  const index = useActive ? activeIndex(track) : Number(addr) - 1;
+
+  if (useActive && index === -1) {
+    const reason = track.bubbles?.length ? 'all bubbles are done' : 'the track is empty';
+    throw new Error(`${reason} — nothing active`);
   }
+
+  if (!Number.isInteger(index) || index < 0) {
+    throw new Error(`bad bubble address "${addr}"`);
+  }
+
   const bubble = track.bubbles[index];
-  if (!bubble) throw new Error(`no bubble at "${addr}"`);
+  if (!bubble) {
+    throw new Error(`no bubble at "${addr}"`);
+  }
+
   return { index, bubble };
 }
 

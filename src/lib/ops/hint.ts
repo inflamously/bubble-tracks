@@ -2,14 +2,14 @@
 
 import {ErrorsHint} from '../errors/hint.errors.js';
 import {MessageWriterService} from '../message-protocol/index.js';
-import {resolveBubble, type Addr, type Bubble, type Track} from '../model.js';
+import {resolveBubble, type Addr, type Bubble, type Track, TrackHint} from '../model.js';
 import {DROP_POSITION_REGEX} from '../positions.js';
 
 const MAX_HINTS = 3;
 const HINT_REGEX = /^(?<position>\d+)(?:\s+(?<text>.+))?$/s;
 
 /** Get the hints and the text at the requested one-based position. */
-function hintsWith(bubble: Bubble, position: number) {
+function hintsWithLegacy(bubble: Bubble, position: number) {
     const hints = bubble.hints || [];
     const old = hints[position - 1];
     if (old === undefined) {
@@ -19,7 +19,7 @@ function hintsWith(bubble: Bubble, position: number) {
 }
 
 /** Add a hint after the ones that are there; a fourth is refused. */
-function addHint(bubble: Bubble, text: string): string {
+function addHintLegacy(bubble: Bubble, text: string): string {
     const hints = bubble.hints || [];
     if (hints.length >= MAX_HINTS) {
         MessageWriterService.throwError(ErrorsHint.ERROR_HINT_LIMIT(bubble.title, hints, MAX_HINTS));
@@ -30,8 +30,8 @@ function addHint(bubble: Bubble, text: string): string {
 }
 
 /** Overwrite one hint in place; needs force, because the old text is gone. */
-function overwriteHint(bubble: Bubble, position: number, text: string | undefined, force: boolean): string {
-    const {hints, old} = hintsWith(bubble, position);
+function overwriteHintLegacy(bubble: Bubble, position: number, text: string | undefined, force: boolean): string {
+    const {hints, old} = hintsWithLegacy(bubble, position);
     if (!text) {
         MessageWriterService.throwError(ErrorsHint.ERROR_HINT_REPLACEMENT_MISSING(position));
     }
@@ -43,8 +43,8 @@ function overwriteHint(bubble: Bubble, position: number, text: string | undefine
 }
 
 /** Drop one hint, with force; the field goes when it ends up empty. */
-function dropHint(bubble: Bubble, position: number, force: boolean): string {
-    const {hints, old} = hintsWith(bubble, position);
+function dropHintLegacy(bubble: Bubble, position: number, force: boolean): string {
+    const {hints, old} = hintsWithLegacy(bubble, position);
     if (!force) {
         MessageWriterService.throwError(ErrorsHint.ERROR_HINT_DROP_CONFIRM(position, bubble.title, old));
     }
@@ -54,7 +54,7 @@ function dropHint(bubble: Bubble, position: number, force: boolean): string {
 }
 
 /** Drop every hint, with force. The boundary stays. */
-function dropAllHints(bubble: Bubble, force: boolean): string {
+function dropAllHintsLegacy(bubble: Bubble, force: boolean): string {
     const hints = bubble.hints || [];
     if (!hints.length) return `no hints on "${bubble.title}" to drop`;
     const count = `${hints.length} hint${hints.length === 1 ? '' : 's'}`;
@@ -87,17 +87,48 @@ export function hint(track: Track, addr: Addr, words: string, {force = false}: {
     }
 
     if (words === '-') {
-        return dropAllHints(bubble, force);
+        return dropAllHintsLegacy(bubble, force);
     }
 
     const dropPosition = DROP_POSITION_REGEX.exec(words)?.groups?.position;
     if (dropPosition !== undefined) {
-        return dropHint(bubble, Number(dropPosition), force);
+        return dropHintLegacy(bubble, Number(dropPosition), force);
     }
 
     const match = HINT_REGEX.exec(words);
     const position = match?.groups?.position;
     const text = match?.groups?.text;
 
-    return match ? overwriteHint(bubble, Number(position), text, force) : addHint(bubble, words);
+    return match ? overwriteHintLegacy(bubble, Number(position), text, force) : addHintLegacy(bubble, words);
+}
+
+function findHint(track: Track, id: number): TrackHint | undefined {
+    return track.hints?.find(hint => hint.id === id)
+}
+
+function addHint(track: Track, bubbleAddr: Addr): Track {
+    const hint = findHint(track, -1) // TODO
+
+    const {bubble} = resolveBubble(track, bubbleAddr)
+
+    if (!hint) {
+        return {
+            ...track,
+            hints: [
+                ...track.hints ?? [], {
+                    hint: '',
+                    id: 0,
+                    type: 'agent',
+                    createdAt: new Date().toISOString(),
+                    bubbleId: bubble.id,
+                } satisfies TrackHint
+            ]
+        }
+    }
+
+    return track
+}
+
+export const TrackHints = {
+    addHintLegacy
 }

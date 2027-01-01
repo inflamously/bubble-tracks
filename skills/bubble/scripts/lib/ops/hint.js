@@ -6,7 +6,7 @@ import { DROP_POSITION_REGEX } from '../positions.js';
 const MAX_HINTS = 3;
 const HINT_REGEX = /^(?<position>\d+)(?:\s+(?<text>.+))?$/s;
 /** Get the hints and the text at the requested one-based position. */
-function hintsWith(bubble, position) {
+function hintsWithLegacy(bubble, position) {
     const hints = bubble.hints || [];
     const old = hints[position - 1];
     if (old === undefined) {
@@ -15,7 +15,7 @@ function hintsWith(bubble, position) {
     return { hints, old };
 }
 /** Add a hint after the ones that are there; a fourth is refused. */
-function addHint(bubble, text) {
+function addHintLegacy(bubble, text) {
     const hints = bubble.hints || [];
     if (hints.length >= MAX_HINTS) {
         MessageWriterService.throwError(ErrorsHint.ERROR_HINT_LIMIT(bubble.title, hints, MAX_HINTS));
@@ -24,8 +24,8 @@ function addHint(bubble, text) {
     return `hint ${bubble.hints.length} on "${bubble.title}": ${text}`;
 }
 /** Overwrite one hint in place; needs force, because the old text is gone. */
-function overwriteHint(bubble, position, text, force) {
-    const { hints, old } = hintsWith(bubble, position);
+function overwriteHintLegacy(bubble, position, text, force) {
+    const { hints, old } = hintsWithLegacy(bubble, position);
     if (!text) {
         MessageWriterService.throwError(ErrorsHint.ERROR_HINT_REPLACEMENT_MISSING(position));
     }
@@ -36,8 +36,8 @@ function overwriteHint(bubble, position, text, force) {
     return `hint ${position} on "${bubble.title}": "${old}" → "${text}"`;
 }
 /** Drop one hint, with force; the field goes when it ends up empty. */
-function dropHint(bubble, position, force) {
-    const { hints, old } = hintsWith(bubble, position);
+function dropHintLegacy(bubble, position, force) {
+    const { hints, old } = hintsWithLegacy(bubble, position);
     if (!force) {
         MessageWriterService.throwError(ErrorsHint.ERROR_HINT_DROP_CONFIRM(position, bubble.title, old));
     }
@@ -47,7 +47,7 @@ function dropHint(bubble, position, force) {
     return `dropped hint ${position} on "${bubble.title}": ${old}`;
 }
 /** Drop every hint, with force. The boundary stays. */
-function dropAllHints(bubble, force) {
+function dropAllHintsLegacy(bubble, force) {
     const hints = bubble.hints || [];
     if (!hints.length)
         return `no hints on "${bubble.title}" to drop`;
@@ -78,14 +78,39 @@ export function hint(track, addr, words, { force = false } = {}) {
         MessageWriterService.throwError(ErrorsHint.ERROR_HINT_TEXT_MISSING);
     }
     if (words === '-') {
-        return dropAllHints(bubble, force);
+        return dropAllHintsLegacy(bubble, force);
     }
     const dropPosition = DROP_POSITION_REGEX.exec(words)?.groups?.position;
     if (dropPosition !== undefined) {
-        return dropHint(bubble, Number(dropPosition), force);
+        return dropHintLegacy(bubble, Number(dropPosition), force);
     }
     const match = HINT_REGEX.exec(words);
     const position = match?.groups?.position;
     const text = match?.groups?.text;
-    return match ? overwriteHint(bubble, Number(position), text, force) : addHint(bubble, words);
+    return match ? overwriteHintLegacy(bubble, Number(position), text, force) : addHintLegacy(bubble, words);
 }
+function findHint(track, id) {
+    return track.hints?.find(hint => hint.id === id);
+}
+function addHint(track, bubbleAddr) {
+    const hint = findHint(track, -1); // TODO
+    const { bubble } = resolveBubble(track, bubbleAddr);
+    if (!hint) {
+        return {
+            ...track,
+            hints: [
+                ...track.hints ?? [], {
+                    hint: '',
+                    id: 0,
+                    type: 'agent',
+                    createdAt: new Date().toISOString(),
+                    bubbleId: bubble.id,
+                }
+            ]
+        };
+    }
+    return track;
+}
+export const TrackHints = {
+    addHintLegacy
+};
