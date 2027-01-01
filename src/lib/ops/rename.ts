@@ -7,7 +7,12 @@ const TITLE_WORDS = { min: 2, max: 4 };
 const TITLE_MAX_CHARACTERS = 30;
 export const TITLE_GUIDANCE = `${TITLE_WORDS.min}–${TITLE_WORDS.max} words and at most ${TITLE_MAX_CHARACTERS} characters`;
 
-/** Warn once about a proposed or saved bubble title. Always keep the full text. */
+/**
+ * Check title length without shortening or changing the input.
+ *
+ * @param title Full bubble title to check against the word and character limits.
+ * @returns A warning to append to a message, or an empty string when the title fits.
+ */
 export function titleNote(title: string): string {
   const words = title.trim().split(/\s+/).filter(Boolean).length;
   const outsideWordRange = words < TITLE_WORDS.min || words > TITLE_WORDS.max;
@@ -20,6 +25,14 @@ export function titleNote(title: string): string {
   return ` (⚠ ${wordCount} — a title is ${TITLE_WORDS.min}–${TITLE_WORDS.max} words; details go in a hint)`;
 }
 
+/**
+ * Rename a planned bubble. Use `fill` to give a fog bubble its title.
+ *
+ * @param track Track to update in place.
+ * @param addr One-based bubble position, or `undefined` for the active bubble.
+ * @param title Nonempty replacement title, stored in full.
+ * @returns The old and new titles with any length warning.
+ */
 export function rename(track: Track, addr: Addr, title: string): string {
   const { bubble: b } = resolveBubble(track, addr);
   if (b.state === 'fog') throw new Error(`"${b.title}" is fog — plan it with fill`);
@@ -29,7 +42,13 @@ export function rename(track: Track, addr: Addr, title: string): string {
   return `renamed "${old}" → "${title}"${titleNote(title)}`;
 }
 
-/** Rename the track itself. */
+/**
+ * Change the track's display title while keeping its name and file path.
+ *
+ * @param track Track to update in place.
+ * @param title Nonempty display title for the whole track.
+ * @returns A message containing the previous and new titles.
+ */
 export function setTitle(track: Track, title: string): string {
   if (!title) throw new Error('title needs text');
   const old = track.title;

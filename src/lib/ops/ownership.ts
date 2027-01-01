@@ -28,7 +28,12 @@ const ALREADY: Record<Exclude<Ownership, 'hybrid'>, string> = {
 
 const NEW_TRACK = 'a different mode is a new track: diverge <name>';
 
-/** The track's ownership in one line: `ownership: hybrid — who does what`. */
+/**
+ * Describe the track's ownership mode for display.
+ *
+ * @param track Track to inspect. Missing ownership means `agent`.
+ * @returns A single line naming the mode and who does the work.
+ */
 export function describeOwnership(track: Track): string {
   const mode = ownershipOf(track);
   return `ownership: ${mode} — ${WHO[mode]}`;
@@ -59,7 +64,14 @@ function assignAll(track: Track, owner: BubbleOwnership): void {
   for (const bubble of track.bubbles) if (bubble.owner !== null) bubble.owner = owner;
 }
 
-/** Set the track's ownership mode. `agent` is the default, so it clears the field. */
+/**
+ * Change the track's mode. Entering Hybrid keeps existing assignments and is permanent.
+ *
+ * @param track Track and assigned bubbles to update in place.
+ * @param mode `agent` (stored by omitting the field), `user` or `hybrid`.
+ * @returns A description of the transition or unchanged mode.
+ * @throws If the mode is unknown, leaves Hybrid, or swaps agent and user after a completion.
+ */
 export function setOwnership(track: Track, mode: string): string {
   checkMode(mode);
   checkLock(track, mode);
@@ -99,7 +111,16 @@ function checkTurnsHybrid(mode: Ownership, force: boolean): void {
   throw new Error(`this turns the ${mode} track hybrid for good (a hybrid track stays hybrid) — confirm with the human, then re-run with --force`);
 }
 
-/** Store who does the bubbles' work: the human's choice. On a user or agent track every bubble has that owner already, and any other one turns the track hybrid, which needs `force`. */
+/**
+ * Assign open bubbles to the owner chosen by the human.
+ *
+ * @param track Track to update in place. Assigning a different owner changes a single-owner track to Hybrid.
+ * @param spec One-based position, inclusive range such as `2:4`, or `undefined` for the active bubble.
+ * @param owner `user`, `user+agent` or `agent`. The CLI expands `-` to `agent` before calling.
+ * @param options Set `force` only after confirming the permanent switch to Hybrid.
+ * @returns The new assignments and any change of track mode.
+ * @throws If a selected bubble is done or the requested assignment is invalid.
+ */
 export function own(track: Track, spec: Addr, owner: string, { force = false }: { force?: boolean } = {}): string {
   checkOwner(owner);
   const picked = openBubbles(track, spec);
@@ -118,7 +139,12 @@ export function own(track: Track, spec: Addr, owner: string, { force = false }: 
   return ownMessage(picked, owner, switched);
 }
 
-/** The three ways to work on bubble N, each with the command that stores it: what the agent offers the human. */
+/**
+ * Build the three choices for the human to assign a bubble.
+ *
+ * @param position One-based bubble position to insert into each `own` command.
+ * @returns Manual, pair and agent choices in menu order.
+ */
 export function ownerChoices(position: number): string[] {
   return [
     `Manual: the human does it, the agent helps on request — own ${position} user`,

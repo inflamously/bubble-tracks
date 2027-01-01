@@ -2,7 +2,13 @@
 
 import { activeBubble, type Track } from '../model.js';
 
-/** Mark the active bubble done. */
+/**
+ * Mark the first unfinished bubble done in memory. The caller handles fork checks and track closure.
+ *
+ * @param track Track to update in place after acceptance.
+ * @returns A message naming the completed bubble.
+ * @throws If the track is empty, already finished, or blocked by fog.
+ */
 export function done(track: Track): string {
   if (!track.bubbles?.length) throw new Error('the track is empty — add a bubble first');
   const b = activeBubble(track);

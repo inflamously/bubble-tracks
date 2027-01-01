@@ -12,7 +12,13 @@ function describeDelegated(track: Track): string {
   return `\nthe agent owns: ${delegated.join(', ') || 'no bubble'}`;
 }
 
-/** Turn the draft into a normal track. Only the human's go leads here; an empty draft is no plan yet. A planned bubble without a boundary only warns. */
+/**
+ * Activate a draft after human approval by removing its draft flag.
+ *
+ * @param track Nonempty draft to update in place.
+ * @returns The approval message, including Hybrid delegations and any missing-boundary warning.
+ * @throws If the track has no bubbles or is already approved.
+ */
 export function approve(track: Track): string {
   if (!track.draft) throw new Error('the current track is no draft — nothing to approve');
   if (!track.bubbles.length) throw new Error('the draft has no bubbles — add one before the human approves it');

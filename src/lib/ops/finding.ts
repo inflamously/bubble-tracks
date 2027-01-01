@@ -2,7 +2,14 @@
 
 import { resolveBubble, type Addr, type Track } from '../model.js';
 
-/** Note a finding on a bubble; "M -" drops finding M, "-" drops them all. */
+/**
+ * Append or remove research findings on one bubble.
+ *
+ * @param track Track to update in place.
+ * @param addr One-based bubble position, or `undefined` for the active bubble.
+ * @param text Finding with its source, `M -` to drop the Mth finding (one-based), or `-` to drop all.
+ * @returns A message describing the addition or deletion.
+ */
 export function finding(track: Track, addr: Addr, text: string): string {
   const { bubble: b } = resolveBubble(track, addr);
   if (!text) throw new Error('finding needs text (or M - to drop finding M, - to drop all)');

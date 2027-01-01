@@ -2,8 +2,14 @@
 
 import type { Track } from '../model.js';
 
-/** Set the track's goal: the one end result every bubble serves. It's set once: a new goal is a new track,
- *  and only force (after the human confirms) rewords it. */
+/**
+ * Set the outcome every bubble serves. A different goal belongs on a new track.
+ *
+ * @param track Track to update in place.
+ * @param text Nonempty goal. A goal cannot be cleared with `-`.
+ * @param options Set `force` to reword an existing goal after confirmation.
+ * @returns The new goal, including the previous wording when changed.
+ */
 export function setGoal(track: Track, text: string, { force = false }: { force?: boolean } = {}): string {
   if (!text) throw new Error('goal needs text');
   const old = track.goal;
