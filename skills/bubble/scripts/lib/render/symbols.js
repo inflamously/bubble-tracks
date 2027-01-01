@@ -68,3 +68,4 @@ export function shorten(title, sym) {
     const cut = text.slice(0, room + 1).lastIndexOf(' ');
     return text.slice(0, cut > room / 2 ? cut : room).trimEnd() + sym.more;
 }
+//# sourceMappingURL=symbols.js.map

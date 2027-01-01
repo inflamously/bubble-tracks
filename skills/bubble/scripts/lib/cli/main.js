@@ -73,3 +73,4 @@ export function run() {
         process.exitCode = 1;
     }
 }
+//# sourceMappingURL=main.js.map

@@ -35,3 +35,4 @@ export function finding(track, addr, text) {
     b.findings = [...findings, text];
     return `finding ${b.findings.length} on "${b.title}": ${text}`;
 }
+//# sourceMappingURL=finding.js.map

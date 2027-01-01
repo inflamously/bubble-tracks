@@ -157,3 +157,4 @@ export class ExtensionRegistry {
     }
 }
 _a = ExtensionRegistry;
+//# sourceMappingURL=registry.js.map

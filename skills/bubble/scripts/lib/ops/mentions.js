@@ -62,3 +62,4 @@ export function renumberMentions(before, placeOf, bubbles, track) {
 export function mentionsNote(changed) {
     return changed ? `\nupdated ${changed} "bubble N" mention${changed === 1 ? '' : 's'} in the notes` : '';
 }
+//# sourceMappingURL=mentions.js.map

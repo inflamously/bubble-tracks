@@ -17,3 +17,4 @@ export function setHandoff(track, note, now = new Date()) {
     track.handoff = { note, at: now.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' };
     return 'saved the handoff note';
 }
+//# sourceMappingURL=handoff.js.map

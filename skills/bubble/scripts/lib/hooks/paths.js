@@ -66,3 +66,4 @@ export function isBrokenJson(file) {
         return err.code !== 'ENOENT';
     }
 }
+//# sourceMappingURL=paths.js.map

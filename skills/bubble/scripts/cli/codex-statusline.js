@@ -78,3 +78,4 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     if (reply)
         process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...reply }) + '\n');
 }
+//# sourceMappingURL=codex-statusline.js.map

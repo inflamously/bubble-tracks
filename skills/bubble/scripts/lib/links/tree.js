@@ -55,3 +55,4 @@ export function forkTree(file, track, seen = new Set([path.resolve(file)])) {
     }
     return out;
 }
+//# sourceMappingURL=tree.js.map

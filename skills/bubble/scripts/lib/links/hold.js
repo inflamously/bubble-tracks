@@ -32,3 +32,4 @@ export function checkLinksClosed(file, bubbles, { sides = false } = {}) {
     throw new Error(held.map(({ b, open }) => `"${b.title}" has an open ${what}: ${open.join(', ')}`).join('; ') +
         ' — close or delete it first');
 }
+//# sourceMappingURL=hold.js.map

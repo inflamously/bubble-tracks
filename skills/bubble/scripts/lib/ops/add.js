@@ -53,3 +53,4 @@ export function add(original, title, options = {}) {
     const message = describeAdded(track, bubble) + mentions;
     return { track, bubble, message };
 }
+//# sourceMappingURL=add.js.map

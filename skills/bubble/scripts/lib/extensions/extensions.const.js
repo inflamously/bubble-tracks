@@ -6,3 +6,4 @@ export var ExtensionStatus;
     ExtensionStatus["Error"] = "error";
 })(ExtensionStatus || (ExtensionStatus = {}));
 export const EXTENSION_NAME = /^[a-z][a-z0-9-]*$/;
+//# sourceMappingURL=extensions.const.js.map

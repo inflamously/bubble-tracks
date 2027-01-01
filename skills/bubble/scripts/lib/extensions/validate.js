@@ -98,3 +98,4 @@ export function checkNamespaces(track, registered = []) {
         owner?.validate?.(snapshot(data), ids);
     }
 }
+//# sourceMappingURL=validate.js.map

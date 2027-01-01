@@ -31,3 +31,4 @@ try {
 catch {
     // a status line that stays blank is better than a session that starts with an error
 }
+//# sourceMappingURL=statusline-launcher.js.map

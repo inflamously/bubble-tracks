@@ -71,3 +71,4 @@ export function validateGitData(data, ids) {
         throw new Error('Git identities reference missing bubbles');
     }
 }
+//# sourceMappingURL=validate.js.map

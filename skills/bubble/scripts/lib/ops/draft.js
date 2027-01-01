@@ -25,3 +25,4 @@ export function approve(track) {
     const warning = missingBoundaryWarning(track, track.bubbles.map((_, index) => index + 1));
     return `approved — the draft is a track now: keep to its guards. Run verify once, then ask the human about every fog, and wait for another go before the first bubble${describeDelegated(track)}${warning && `\n${warning}`}`;
 }
+//# sourceMappingURL=draft.js.map

@@ -158,3 +158,4 @@ export function fill(track, addr, title = '') {
     const note = titleNote(b.title) + (warning && `\n${warning}`);
     return accepted ? `accepted the prediction "${b.title}"${note}` : `filled "${b.title}"${note}`;
 }
+//# sourceMappingURL=fog.js.map

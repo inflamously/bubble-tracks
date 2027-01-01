@@ -19,3 +19,4 @@ export function setGoal(track, text, { force = false } = {}) {
     track.goal = text;
     return old ? `goal "${old}" → "${text}"` : `goal: ${text}`;
 }
+//# sourceMappingURL=goal.js.map

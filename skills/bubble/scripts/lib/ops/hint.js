@@ -1,6 +1,8 @@
 // The human's notes on a bubble: three hints at most, each one added, overwritten or dropped on its own.
 import { resolveBubble } from '../model.js';
 import { DROP_POSITION_REGEX } from '../positions.js';
+import { MessageService } from "../message-protocol/index.js";
+import { ErrorsHint } from "../errors/hint.errors.js";
 const MAX_HINTS = 3;
 const HINT_REGEX = /^(?<position>\d+)(?:\s+(?<text>.+))?$/s;
 /** The bubble's hints, checked to hold hint `position` (1-based). */
@@ -70,8 +72,9 @@ function dropAllHints(bubble, force) {
  */
 export function hint(track, addr, words, { force = false } = {}) {
     const { bubble } = resolveBubble(track, addr);
+    const x = new MessageService().writeError(ErrorsHint.ERROR_HINT_TEXT_MISSING).render();
     if (!words) {
-        throw new Error('hint needs text (or with --force: M - to drop hint M, - to drop all)');
+        throw new Error('');
     }
     if (words === '-') {
         return dropAllHints(bubble, force);
@@ -85,3 +88,4 @@ export function hint(track, addr, words, { force = false } = {}) {
     const text = match?.groups?.text;
     return match ? overwriteHint(bubble, Number(position), text, force) : addHint(bubble, words);
 }
+//# sourceMappingURL=hint.js.map

@@ -5,3 +5,4 @@
 // in lib/cli/abilities, research in lib/cli/research, verify in lib/cli/verify, review in lib/cli/review.
 import { run } from '../lib/cli/main.js';
 run();
+//# sourceMappingURL=bubble.js.map

@@ -33,3 +33,4 @@ export function markDiverge(track, addr, childRef) {
     b.sides = [...(b.sides || []), childRef];
     return Object.assign(b, { id });
 }
+//# sourceMappingURL=mark.js.map

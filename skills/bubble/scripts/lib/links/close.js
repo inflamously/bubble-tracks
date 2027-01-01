@@ -51,3 +51,4 @@ export function closeIfDone(lock, file, track) {
     const { lines, errors } = closeForks(lock, open, at);
     return [`all done — closed track ${trackLabel(file)}: read-only from now on; a follow-up is a diverge or a new track`, ...lines, ...errors];
 }
+//# sourceMappingURL=close.js.map

@@ -20,3 +20,4 @@ async function main() {
 main()
     .then((line) => process.stdout.write(line + '\n'))
     .catch(() => process.stdout.write('\n'));
+//# sourceMappingURL=statusline.js.map

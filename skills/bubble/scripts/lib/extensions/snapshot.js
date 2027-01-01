@@ -33,3 +33,4 @@ export function snapshotExtensionData(name, track, incoming) {
     const transfers = incoming?.transfers ?? [];
     return snapshot({ data, ids, ...(source !== undefined && { source }), transfers });
 }
+//# sourceMappingURL=snapshot.js.map

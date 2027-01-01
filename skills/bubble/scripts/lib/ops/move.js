@@ -110,3 +110,4 @@ export function moveTo(originalSource, spec, originalTarget, targetName, sourceN
     const message = `moved ${movedTitles} to track "${targetName}"${updateNote}`;
     return { source, target, transfers, message };
 }
+//# sourceMappingURL=move.js.map

@@ -54,3 +54,4 @@ export function setTitle(track, title) {
     track.title = title;
     return `track "${old}" → "${title}"`;
 }
+//# sourceMappingURL=rename.js.map

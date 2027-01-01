@@ -73,3 +73,4 @@ export function runResearchCommand(cmd, args, { dir, renderOpts }) {
     console.log(STOP);
     return 0;
 }
+//# sourceMappingURL=research.js.map

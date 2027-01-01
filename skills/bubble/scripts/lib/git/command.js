@@ -36,3 +36,4 @@ export function runGit(bubblesDir, args, indexFile) {
 export function git(bubblesDir, ...args) {
     return runGit(bubblesDir, args);
 }
+//# sourceMappingURL=command.js.map

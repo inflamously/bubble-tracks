@@ -2,3 +2,4 @@
 export { SYMBOLS, shorten, symbolsFor } from './symbols.js';
 export * from './line.js';
 export * from './list.js';
+//# sourceMappingURL=index.js.map

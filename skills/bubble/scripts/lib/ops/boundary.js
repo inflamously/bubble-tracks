@@ -49,3 +49,4 @@ export function setBoundary(track, addr, places, { force = false } = {}) {
     const note = count > MAX_PLACES ? ` (⚠ ${count} places, about ${MAX_PLACES} at most — a wide boundary often means two bubbles)` : '';
     return `boundary on "${bubble.title}": ${places}${note}`;
 }
+//# sourceMappingURL=boundary.js.map

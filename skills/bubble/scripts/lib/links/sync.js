@@ -43,3 +43,4 @@ export function syncForkTitle(lock, file, bubble) {
     store.saveLockedTrack(lock, childFile, child);
     return `fork ${bubble.fork} renamed too`;
 }
+//# sourceMappingURL=sync.js.map

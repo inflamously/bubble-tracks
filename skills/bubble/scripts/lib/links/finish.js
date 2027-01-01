@@ -117,3 +117,4 @@ export function popFinishedParents(lock, childFile, child, { recovering = false 
 export function finishBubble(lock, file, track, { recovering = false } = {}) {
     return [...closeIfDone(lock, file, track), ...popFinishedParents(lock, file, track, { recovering })];
 }
+//# sourceMappingURL=finish.js.map

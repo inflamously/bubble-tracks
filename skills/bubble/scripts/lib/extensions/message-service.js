@@ -40,3 +40,4 @@ export class ExtensionMessageService {
         return this.messageService.render();
     }
 }
+//# sourceMappingURL=message-service.js.map

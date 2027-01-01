@@ -87,3 +87,4 @@ export const ops = {
     /** Activate a nonempty draft after human approval and report missing boundaries. */
     approve,
 };
+//# sourceMappingURL=index.js.map

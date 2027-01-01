@@ -4,21 +4,27 @@ export class MessageService {
     #entries = [];
     writeSuccess(message) {
         this.#entries.push(['success', message]);
+        return this;
     }
     writeReason(message) {
         this.#entries.push(['reason', message]);
+        return this;
     }
     writeWarning(message) {
         this.#entries.push(['warning', message]);
+        return this;
     }
     writeError(message) {
         this.#entries.push(['error', message]);
+        return this;
     }
     writeUsage(message) {
         this.#entries.push(['usage', message]);
+        return this;
     }
     writeHint(message) {
         this.#entries.push(['hint', message]);
+        return this;
     }
     /** Keep each JSON field a string even when several extensions report the same kind of message. */
     toJSON() {
@@ -42,3 +48,4 @@ export class MessageService {
         return this.#entries.map(([field, message]) => `${field}: ${message}`).join('\n');
     }
 }
+//# sourceMappingURL=message-service.js.map

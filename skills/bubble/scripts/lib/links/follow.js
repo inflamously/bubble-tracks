@@ -30,3 +30,4 @@ export function parentOf(childFile, child, { includeClosed = false } = {}) {
     const bubble = track.bubbles.find((b) => b.id === child.parent.bubble);
     return bubble ? { file, track, bubble } : null;
 }
+//# sourceMappingURL=follow.js.map

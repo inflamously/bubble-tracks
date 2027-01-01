@@ -143,3 +143,4 @@ export function ownerChoices(position) {
         `Agentic: the agent does all of it, the human reviews — own ${position} agent`,
     ];
 }
+//# sourceMappingURL=ownership.js.map
