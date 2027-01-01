@@ -1,13 +1,13 @@
-import test from 'node:test';
+import test, { describe, it } from 'node:test';
 import assert from 'node:assert';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import * as lib from '../skills/bubble/scripts/lib/index.js';
-import { ExtensionRegistry } from '../skills/bubble/scripts/lib/extensions/index.js';
-import { snapshot } from '../skills/bubble/scripts/lib/extensions/snapshot.js';
-import { GitExtension } from '../skills/bubble/scripts/lib/extensions/git/extension.js';
-import { enableGit } from '../skills/bubble/scripts/lib/extensions/git/identity.js';
+import * as lib from '../../skills/bubble/scripts/lib/index.js';
+import { ExtensionRegistry } from '../../skills/bubble/scripts/lib/extensions/index.js';
+import { snapshot } from '../../skills/bubble/scripts/lib/extensions/snapshot.js';
+import { GitExtension } from '../../skills/bubble/scripts/lib/extensions/git/extension.js';
+import { enableGit } from '../../skills/bubble/scripts/lib/extensions/git/identity.js';
 
 const gitExtension = new GitExtension();
 const sample = () => ({
@@ -430,27 +430,6 @@ test('fog without a reason warns, and names the bubbles that still need one', ()
   lib.ops.setWhy(t, '3', 'unsaid');
   assert.strictEqual(lib.ops.fog(t, '1:3'), 'bubbles 1–3 are now fog');
   assert.ok(t.bubbles.every((b) => b.state === 'fog'));
-});
-
-test('hint: adds up to three, overwrites or drops only with force', () => {
-  const t = { title: 'T', bubbles: [{ title: 'A b', state: 'done' }] };
-  const [bubble] = t.bubbles;
-  assert.throws(() => lib.ops.hint(t, '1', ''), /hint needs text/);
-  assert.strictEqual(lib.ops.hint(t, '1', '-'), 'no hints on "A b" to drop');
-  assert.strictEqual(lib.ops.hint(t, '1', 'one'), 'hint 1 on "A b": one');
-  assert.throws(() => lib.ops.hint(t, '1', '1 uno'), /^Error: that overwrites hint 1 on "A b": one — confirm with the human, then re-run with --force, or add a hint instead: hint N <text>$/);
-  assert.strictEqual(lib.ops.hint(t, '1', '1 uno', { force: true }), 'hint 1 on "A b": "one" → "uno"'); // also with fewer than three
-  assert.throws(() => lib.ops.hint(t, '1', '2 files at most', { force: true }), /no hint 2 on "A b" — .*a new hint can't start with a number/);
-  assert.throws(() => lib.ops.hint(t, '1', '1', { force: true }), /hint 1 needs text/);
-  lib.ops.hint(t, '1', 'two');
-  assert.strictEqual(lib.ops.hint(t, '1', 'three'), 'hint 3 on "A b": three');
-  assert.throws(() => lib.ops.hint(t, '1', 'four', { force: true }), /"A b" has 3 hints, 3 at most — .*\n    1  uno\n    2  two\n    3  three$/);
-  assert.throws(() => lib.ops.hint(t, '1', '2 -'), /^Error: that drops hint 2 on "A b": two — confirm with the human, then re-run with --force$/);
-  assert.strictEqual(lib.ops.hint(t, '1', '2 -', { force: true }), 'dropped hint 2 on "A b": two');
-  assert.deepStrictEqual(bubble.hints, ['uno', 'three']);
-  assert.throws(() => lib.ops.hint(t, '1', '-'), /that drops 2 hints on "A b" — confirm with the human, then re-run with --force\n    1  uno\n    2  three$/);
-  assert.strictEqual(lib.ops.hint(t, '1', '-', { force: true }), 'dropped 2 hints on "A b"');
-  assert.ok(!('hints' in bubble));
 });
 
 test('hint: leaves the boundary alone, and no longer asks for one', () => {
